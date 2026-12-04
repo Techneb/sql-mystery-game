@@ -75,7 +75,7 @@
 <p>El terminal del juego sigue las reglas de PostgreSQL, más una propia sobre los tipos (consulta <a href="select-where.html#types">Tipos</a>). Una consulta que incumple una regla <b>no se ejecuta</b>, y el terminal responde con una línea de error en las palabras de PostgreSQL y una frase sobre cómo corregirla. La consulta cuenta igualmente, pero no se guarda en el Historial. Esta página da el orden en que se calcula una consulta, del que se deducen casi todas las reglas, y después enumera cada regla con un enlace a la página que la explica, con ejemplos sobre la <a href="database.html">base de la panadería</a>. Por qué el terminal sigue a PostgreSQL mientras ejecuta SQLite, y en qué se diferencian las dos bases de datos, está en <a href="postgresql-vs-sqlite.html">PostgreSQL frente a SQLite</a>.</p>
 
 <h2 id="order-of-execution">Orden de ejecución</h2>
-<p>Una consulta se escribe empezando por <code>SELECT</code>, pero no se calcula en ese orden. En teoría, la base de datos toma las cláusulas en el orden siguiente, y cada paso solo ve lo que produjo el anterior:</p>
+<p>Una consulta se escribe empezando por <code>SELECT</code>, pero no se calcula en ese orden. Conceptualmente, la base de datos toma las cláusulas en el orden siguiente, y cada paso solo ve lo que produjo el anterior:</p>
 <ol class="steps">
 <li><b><code>FROM</code> y <code>JOIN</code></b><span>reúne las filas de las tablas y las empareja</span></li>
 <li><b><code>WHERE</code></b><span>conserva las filas cuya condición es verdadera</span></li>
@@ -93,7 +93,7 @@
 <div class="rule-groups">
 <section><h3><a href="select-where.html">SELECT y WHERE</a></h3>
 <ul class="rules">
-<li><a href="select-where.html#double-quotes">Comillas dobles</a><span><code>'text'</code> es un valor, <code>"name"</code> un nombre, y un nombre entre comillas conserva sus mayúsculas y minúsculas.</span></li>
+<li><a href="select-where.html#double-quotes">Comillas dobles</a><span><code>'texto'</code> es un valor, <code>"nombre"</code> un nombre, y un nombre entre comillas conserva sus mayúsculas y minúsculas.</span></li>
 <li><a href="select-where.html#double-equals">Un solo signo igual</a><span>SQL compara con <code>=</code>, nunca con <code>==</code>.</span></li>
 <li><a href="select-where.html#types">Tipos</a><span>Un número con un número, texto con texto, <code>||</code> con texto.</span></li>
 <li><a href="select-where.html#aliases">Alias en WHERE y HAVING</a><span>Un nombre de <code>SELECT</code> todavía no existe ahí.</span></li>
@@ -104,9 +104,9 @@
 <li><a href="order-by-limit.html#distinct-order">DISTINCT y ORDER BY</a><span>Ordena por lo que se seleccionó.</span></li>
 <li><a href="order-by-limit.html#limit-offset">LIMIT y OFFSET</a><span><code>LIMIT 3 OFFSET 2</code>, no <code>LIMIT 2, 3</code>.</span></li>
 </ul></section>
-<section><h3><a href="like.html">LIKE y patrones de texto</a></h3>
+<section><h3><a href="like.html">LIKE y los patrones de texto</a></h3>
 <ul class="rules">
-<li><a href="like.html#like-ilike">LIKE e ILIKE</a><span>Las búsquedas de patrones que acepta el terminal, distingan o no mayúsculas de minúsculas.</span></li>
+<li><a href="like.html#like-ilike">LIKE e ILIKE</a><span>Las búsquedas por patrón que acepta el terminal, distingan o no mayúsculas de minúsculas.</span></li>
 </ul></section>
 <section><h3><a href="dates-times.html">Fechas y horas</a></h3>
 <ul class="rules">
@@ -119,7 +119,7 @@
 <li><a href="group-by-having.html#order-by-grouped">ORDER BY después de GROUP BY</a><span>Columnas agrupadas, funciones de agregación o alias.</span></li>
 <li><a href="group-by-having.html#group-concat">string_agg y SUM</a><span>No <code>GROUP_CONCAT</code> ni <code>TOTAL</code>.</span></li>
 </ul></section>
-<section><h3><a href="nulls.html">NULL y valores ausentes</a></h3>
+<section><h3><a href="nulls.html">NULL y los valores ausentes</a></h3>
 <ul class="rules">
 <li><a href="nulls.html#coalesce">COALESCE e IS</a><span>No <code>IFNULL</code>; <code>IS</code> solo con <code>NULL</code>, <code>TRUE</code> o <code>FALSE</code>.</span></li>
 </ul></section>

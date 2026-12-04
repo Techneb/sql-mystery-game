@@ -153,7 +153,7 @@ export default {
   "Done": "Hecho",
   "Not quite. Look at the item column of the row you found.": "No del todo. Mira la columna item de la fila que encontraste.",
   "The query below asks for every row of the book. Press Run. Each row is one thing a guest left behind.": "La consulta de abajo pide todas las filas del libro. Pulsa Ejecutar. Cada fila es un objeto que un huésped olvidó.",
-  "Well read. Now keep only what was found in the garden: add WHERE found_in = 'Garden' at the end of the query and press Run again.": "Bien leído. Ahora quédate solo con lo que se encontró en el jardín: añade WHERE found_in = 'Garden' al final de la consulta y pulsa Ejecutar otra vez.",
+  "Well read. Now keep only what was found in the garden: add WHERE found_in = 'Garden' at the end of the query and press Run again.": "Bien leído. Ahora quédate solo con lo que se encontró en el jardín (Garden): añade WHERE found_in = 'Garden' al final de la consulta y pulsa Ejecutar otra vez.",
   "One row is left. What did the guest leave in the garden? Type it in the answer box and press Submit.": "Queda una fila. ¿Qué olvidó el huésped en el jardín? Escríbelo en el recuadro de respuesta y pulsa Enviar.",
   "Correct. That is the job: query, read, answer. The inspector's archives are bigger, and their answers are not on the first page.": "Correcto. En eso consiste el trabajo: consultar, leer, responder. Los archivos del inspector son más grandes, y sus respuestas no están en la primera página.",
   "The schema lists the tables you can query and their columns. More appear as the case goes on.": "El esquema muestra las tablas que puedes consultar y sus columnas. Aparecerán más a medida que avance el caso.",
@@ -186,8 +186,8 @@ export default {
   "nothing like it": "ninguno",
   "RETURNING": "RETURNING",
   "the condition alone": "la condición sola",
-  "SQL quotes a name with double quotes, not backticks or square brackets: write {quoted}, or the bare name.": "En SQL un nombre se pone entre comillas dobles, no entre acentos graves ni corchetes: escribe {quoted}, o el nombre sin comillas.",
-  "SQL quotes a name with double quotes, not backticks or square brackets.": "En SQL un nombre se pone entre comillas dobles, no entre acentos graves ni corchetes.",
+  "SQL quotes a name with double quotes, not backticks or square brackets: write {quoted}, or the bare name.": "En SQL un nombre se pone entre comillas dobles, no entre comillas invertidas ni corchetes: escribe {quoted}, o el nombre sin comillas.",
+  "SQL quotes a name with double quotes, not backticks or square brackets.": "En SQL un nombre se pone entre comillas dobles, no entre comillas invertidas ni corchetes.",
   "{bad} is not standard SQL: write {good} (the row count first, then how many rows to skip).": "{bad} no es SQL estándar: escribe {good} (primero el número de filas, después cuántas filas saltar).",
   "A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or capitals.": "El alias de una columna es un nombre, no un valor de texto: escribe {bare}, o {quoted} entre comillas dobles para conservar espacios o mayúsculas.",
   "IS only goes with NULL, TRUE or FALSE: write {eq} to compare with {v}, or {nd} if NULLs must match too.": "IS solo se usa con NULL, TRUE o FALSE: escribe {eq} para comparar con {v}, o {nd} si los NULL también deben coincidir.",
@@ -311,7 +311,7 @@ export default {
   "The schema shows the bakery's tables, their columns and the lines that link them. Enlarge opens it full size.": "El esquema muestra las tablas de la panadería, sus columnas y las líneas que las relacionan. Ampliar lo abre a tamaño completo.",
   "Write a query in the box above and press Run (or Ctrl+Enter). Tab completes table and column names.": "Escribe una consulta en el recuadro de arriba y pulsa Ejecutar (o Ctrl+Enter). Tab completa los nombres de tablas y columnas.",
   "Pick a level (Warm-up, Practice or Challenge), then a question from this list. If you get stuck, Show solution under the question opens a worked answer.": "Elige un nivel (Calentamiento, Práctica o Reto) y después una pregunta de esta lista. Si te atascas, Ver la solución, debajo de la pregunta, abre una respuesta explicada.",
-  "A result that matches the question's gets a green Solved mark beside QUESTION and a tick in the list.": "Un resultado que coincide con el de la pregunta recibe una marca verde Resuelto junto a PREGUNTA y una marca en la lista.",
+  "A result that matches the question's gets a green Solved mark beside QUESTION and a tick in the list.": "Un resultado que coincide con el de la pregunta recibe la etiqueta verde Resuelto junto a PREGUNTA y una marca de verificación en la lista.",
   "History keeps the queries you ran. Click one to put it back in the box.": "El historial guarda las consultas que ejecutaste. Haz clic en una para devolverla al recuadro.",
 
   // --- badges.js: names and how each is earned ---

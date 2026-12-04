@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ORDER BY y LIMIT en SQL, con ejemplos -- AlephB</title>
-<meta name="description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.">
+<meta name="description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes en SQL con ejemplos que se pueden ejecutar en SQLite.">
 <link rel="canonical" href="https://alephb.uk/learn/es/order-by-limit.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/order-by-limit.html">
@@ -18,14 +18,14 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="ORDER BY y LIMIT en SQL, con ejemplos -- AlephB">
-<meta property="og:description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.">
+<meta property="og:description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes en SQL con ejemplos que se pueden ejecutar en SQLite.">
 <meta property="og:url" content="https://alephb.uk/learn/es/order-by-limit.html">
 <meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ORDER BY y LIMIT","description":"Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.","url":"https://alephb.uk/learn/es/order-by-limit.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ORDER BY y LIMIT","description":"Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes en SQL con ejemplos que se pueden ejecutar en SQLite.","url":"https://alephb.uk/learn/es/order-by-limit.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -201,7 +201,7 @@
 <tr><td>bollería</td></tr>
 <tr><td>pastel</td></tr>
 </table>
-<p><code>GROUP BY</code> también deja una fila por categoría, y permite ordenar las categorías por una <b>función de agregación</b>, una cifra calculada sobre todas las filas de un grupo, aquí el precio de su producto más barato (consulta <a href="group-by-having.html">GROUP BY</a>).</p>
+<p><code>GROUP BY</code> también deja una fila por categoría, y permite ordenar las categorías por un <b>agregado</b>, una cifra que una función de agregación calcula sobre todas las filas de un grupo, aquí el precio de su producto más barato (consulta <a href="group-by-having.html">GROUP BY</a>).</p>
 
 <h2 id="limit-offset" class="rule">Gramática: LIMIT y OFFSET</h2>
 <p>Saltarse filas se escribe con <code>OFFSET</code>, después del número de filas. La forma corta con coma, que pone primero las filas saltadas, no es SQL estándar.</p>
@@ -225,7 +225,7 @@
 <p>Las cláusulas van siempre en el mismo orden: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, después <code>ORDER BY</code> y después <code>LIMIT</code>. Poner <code>LIMIT</code> antes de <code>ORDER BY</code> es un error de sintaxis, y escribir <code>ORDER BY</code> antes de <code>WHERE</code> también. Las páginas siguientes añaden <code>GROUP BY</code> y <code>HAVING</code>, que van entre <code>WHERE</code> y <code>ORDER BY</code>.</p>
 
 <h2 id="order-by-limit-common-mistakes" class="mistakes">Errores frecuentes</h2>
-<p>Fiarse del orden de inserción o del id como sustituto del tiempo: la fila con el id más alto no siempre es el hecho más reciente, así que ordena por la propia fecha. Olvidar <code>DESC</code> y leer el final de una lista como si fuera el principio. Ordenar fechas guardadas con una forma que no se ordena como texto, como día/mes/año. Usar <code>LIMIT 1</code> sin comprobar si hay empates. Ordenar por un número guardado como texto, donde <code>'10'</code> va antes que <code>'9'</code>.</p>
+<p>Fiarse del orden de inserción o del id como sustituto del tiempo: la fila con el id más alto no siempre es el suceso más reciente, así que ordena por la propia fecha. Olvidar <code>DESC</code> y leer el final de una lista como si fuera el principio. Ordenar fechas guardadas con una forma que no se ordena como texto, como día/mes/año. Usar <code>LIMIT 1</code> sin comprobar si hay empates. Ordenar por un número guardado como texto, donde <code>'10'</code> va antes que <code>'9'</code>.</p>
 
 <p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#the-cheap-shelf">El estante barato</a>, en la página de ejercicios.</p>
 <p class="in-game"><b>En el juego:</b> en el capítulo II, <i>La suite vecina</i>, se practican <code>ORDER BY</code> y <code>LIMIT</code>.</p>

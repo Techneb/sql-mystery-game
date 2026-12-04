@@ -92,7 +92,7 @@
 <li><a href="select-where.html#reading-a-table">palabra clave</a><span>Una palabra que SQL se reserva, como <code>SELECT</code> o <code>WHERE</code>. Las mayúsculas son una costumbre; SQL lee igual de bien <code>select</code>.</span></li>
 <li><a href="grammar.html#order-of-execution">cláusula</a><span>Una parte de una consulta, que empieza por su palabra clave: la cláusula <code>FROM</code>, la cláusula <code>WHERE</code>.</span></li>
 <li><a href="grammar.html#order-of-execution">orden de ejecución</a><span>El orden en que se calculan las cláusulas: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</span></li>
-<li><a href="select-where.html#double-quotes">'text' y "name"</a><span>Las comillas simples encierran un valor: <code>'pastel'</code>. Las comillas dobles encierran un nombre, y rara vez te harán falta.</span></li>
+<li><a href="select-where.html#double-quotes">'texto' y "nombre"</a><span>Las comillas simples encierran un valor: <code>'pastel'</code>. Las comillas dobles encierran un nombre, y rara vez te harán falta.</span></li>
 <li><a href="select-where.html#reading-a-table"><code>;</code></a><span>Termina una consulta. Un terminal que ejecuta las consultas de una en una no lo necesita.</span></li>
 </ul></section>
 <section><h3>Leer filas</h3>
@@ -108,10 +108,10 @@
 <ul class="rules">
 <li><a href="select-where.html#keeping-only-some-rows-where"><code>WHERE</code></a><span>Conserva solo las filas para las que una condición es verdadera. <code>WHERE price &lt; 2</code></span></li>
 <li><a href="select-where.html#boolean">condición</a><span>Algo que es verdadero o falso para cada fila, como <code>category = 'pastel'</code>.</span></li>
-<li><a href="select-where.html#keeping-only-some-rows-where"><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></a><span>Igual, distinto, menor que, como mucho, mayor que, al menos. SQL compara con un solo signo igual.</span></li>
+<li><a href="select-where.html#keeping-only-some-rows-where"><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></a><span>Igual, distinto, menor que, menor o igual que, mayor que, mayor o igual que. SQL compara con un solo signo igual.</span></li>
 <li><a href="select-where.html#combining-conditions"><code>AND</code>, <code>OR</code>, <code>NOT</code></a><span>Combinan condiciones: las dos verdaderas, al menos una verdadera, lo contrario. Añade paréntesis cuando mezcles <code>AND</code> y <code>OR</code>.</span></li>
 <li><a href="select-where.html#combining-conditions"><code>IN</code></a><span>Verdadero cuando el valor está en una lista. <code>town IN ('Las Lomas', 'Casco Viejo')</code></span></li>
-<li><a href="dates-times.html#comparing-and-filtering-ranges"><code>BETWEEN</code></a><span>Verdadero dentro de un rango, con los dos extremos incluidos. <code>price BETWEEN 2 AND 3</code></span></li>
+<li><a href="dates-times.html#comparing-and-filtering-ranges"><code>BETWEEN</code></a><span>Verdadero dentro de un intervalo, con los dos extremos incluidos. <code>price BETWEEN 2 AND 3</code></span></li>
 <li><a href="like.html#two-wildcards"><code>LIKE</code></a><span>Compara un texto con un patrón, y las mayúsculas cuentan. <code>name LIKE '%chocolate'</code></span></li>
 <li><a href="like.html#two-wildcards"><code>%</code> y <code>_</code></a><span>Los comodines de un patrón: <code>%</code> vale por cualquier serie de caracteres, incluso ninguno, y <code>_</code> por exactamente uno.</span></li>
 <li><a href="like.html#case-like-and-ilike"><code>ILIKE</code></a><span><code>LIKE</code> sin distinguir mayúsculas de minúsculas. <code>name ILIKE '%cruasán%'</code></span></li>

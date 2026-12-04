@@ -123,7 +123,7 @@
 <p>El orden de las columnas en el resultado es el orden en que las escribiste, no el que tienen en la tabla.</p>
 
 <div class="task">
-<p class="task-q"><b>Tu turno.</b> Muestra el nombre y el puesto de cada persona del personal, y ninguna otra columna. &middot; Resultado esperado: 6 filas.</p>
+<p class="task-q"><b>Tu turno.</b> Muestra el nombre y el puesto de cada miembro del personal, y ninguna otra columna. &middot; Resultado esperado: 6 filas.</p>
 <details class="solution"><summary>Solución</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">role</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
@@ -255,7 +255,7 @@
 <tr><td>Focaccia</td></tr>
 <tr><td>Pan de nueces</td></tr>
 </table>
-<p>Lo mismo vale para los alias: un alias es un nombre, así que escribe <code>AS total</code>, o <code>AS "Total"</code> para conservar una mayúscula o un espacio, y nunca <code>AS 'total'</code>. Los nombres se entrecomillan solo con comillas dobles, no con acentos graves ni con corchetes.</p>
+<p>Lo mismo vale para los alias: un alias es un nombre, así que escribe <code>AS total</code>, o <code>AS "Total"</code> para conservar una mayúscula o un espacio, y nunca <code>AS 'total'</code>. Los nombres se entrecomillan solo con comillas dobles, no con comillas invertidas (`) ni con corchetes.</p>
 
 <h2 id="double-equals" class="rule">Gramática: un solo signo igual</h2>
 <p>SQL compara con un solo <code>=</code>. El doble <code>==</code> es de los lenguajes de programación, no de SQL.</p>

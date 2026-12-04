@@ -75,10 +75,10 @@
 <details class="howto"><summary class="label">CÓMO USAR ESTA PÁGINA</summary>
 <ol>
 <li>Elige un nivel, <b>Calentamiento</b>, <b>Práctica</b> o <b>Reto</b>, y después una pregunta de la lista.</li>
-<li>Escribe tu consulta en el terminal y pulsa <b>Ejecutar</b> (Ctrl+Enter; Tab completa un nombre, Ctrl+F ordena la presentación). El esquema muestra las tablas y sus claves; su botón lo amplía.</li>
+<li>Escribe tu consulta en el terminal y pulsa <b>Ejecutar</b> (Ctrl+Enter; Tab completa un nombre, Ctrl+F arregla el formato). El esquema muestra las tablas y sus claves; su botón lo amplía.</li>
 <li>La página comprueba cada resultado: las mismas filas y valores que la solución, llames como llames a las columnas. El orden solo cuenta cuando la pregunta pide uno. Una pregunta resuelta recibe una marca, que se guarda en este navegador.</li>
 <li>¿Te has atascado? <b>Ver la solución</b> abre la respuesta explicada. Una consulta rechazada dice por qué y enlaza a la regla que incumplió: el terminal sigue las reglas de PostgreSQL.</li>
-<li>Para trabajar en otro sitio, la <a href="database.html">página de la base de datos</a> tiene el script que recrea los datos en cualquier herramienta de SQLite (allí escribe <code>lower(name) LIKE</code> en lugar de <code>ILIKE</code>).</li>
+<li>Para trabajar en otro sitio, la <a href="database.html">página de la base de la panadería</a> tiene el script que recrea los datos en cualquier herramienta de SQLite (allí escribe <code>lower(name) LIKE</code> en lugar de <code>ILIKE</code>).</li>
 </ol>
 </details>
 
@@ -341,7 +341,7 @@
 <tr><td>Tara Rossi</td><td>tara.rossi@webmail.org </td></tr>
 <tr><td>Yusuf Eriksen</td><td> yusuf.eriksen@mail.com</td></tr>
 </table>
-<p><code>trim</code> quita los espacios de los dos extremos y <code>lower</code> las mayúsculas, así que un correo ordenado es igual a su propia copia limpia y uno desordenado no. Un cliente sin correo tiene un NULL, y una comparación con NULL nunca es verdadera, así que esas filas se caen sin que se pida: <code>WHERE email IS NOT NULL</code> no cambiaría nada. Tres pruebas con <code>LIKE</code> (<code>email &lt;&gt; lower(email) OR email LIKE ' %' OR email LIKE '% '</code>) encuentran los mismos seis.</p>
+<p><code>trim</code> quita los espacios de los dos extremos y <code>lower</code> las mayúsculas, así que un correo ordenado es igual a su propia copia limpia y uno desordenado no. Un cliente sin correo tiene un NULL, y una comparación con NULL nunca es verdadera, así que esas filas quedan fuera sin que lo pidas: <code>WHERE email IS NOT NULL</code> no cambiaría nada. Tres pruebas con <code>LIKE</code> (<code>email &lt;&gt; lower(email) OR email LIKE ' %' OR email LIKE '% '</code>) encuentran los mismos seis.</p>
 </details>
 
 <p class="exercise" id="the-counter-by-category"><b>8. El mostrador por categoría.</b> Para cada categoría, muestra cuántos productos tiene y el precio del más caro. (<a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 3 filas.</p>
@@ -393,7 +393,7 @@
 <tr><td>2026-03-28</td><td>138.2</td></tr>
 <tr><td>2026-03-29</td><td>159.0</td></tr>
 </table>
-<p>El dinero de una línea es su cantidad por <code>unit_price</code>, el precio pagado en esa línea, así que <code>product</code> no hace falta. Falta el viernes 27 de marzo porque la panadería cierra los viernes y nadie hizo pedidos: un grupo necesita filas. La <a href="ctes.html">página de las CTE</a> construye un calendario que muestra un día así con un cero, y el ejercicio 22 usa uno.</p>
+<p>El importe de una línea es su cantidad por <code>unit_price</code>, el precio pagado en esa línea, así que <code>product</code> no hace falta. Falta el viernes 27 de marzo porque la panadería cierra los viernes y nadie hizo pedidos: un grupo necesita filas. La <a href="ctes.html">página de las CTE</a> construye un calendario que muestra un día así con un cero, y el ejercicio 22 usa uno.</p>
 </details>
 
 <p class="exercise" id="the-price-rise"><b>11. La subida de precios.</b> En algunas líneas de pedido, el precio pagado es distinto del precio actual del producto en el catálogo. ¿Qué productos son y, para cada uno, cuál es el precio pagado en esas líneas y cuál el precio actual? Da una fila por producto y precio pagado. (<a href="joins.html">JOIN</a>, <a href="select-where.html">SELECT y WHERE</a>) &middot; Resultado esperado: 3 filas.</p>
@@ -412,7 +412,7 @@
 <p>Tres productos subieron de precio el lunes 16 de marzo. <code>product.price</code> solo guarda el precio de hoy; la línea conserva lo que el cliente pagó de verdad, y por eso los ingresos se calculan con <code>unit_price</code>: el precio de catálogo inflaría las dos primeras semanas. <code>DISTINCT</code> reduce las muchas líneas vendidas al precio antiguo a una fila por producto.</p>
 </details>
 
-<p class="exercise" id="busy-hours" data-ordered><b>12. Horas punta.</b> Toma como hora de un pedido los dos primeros caracteres de su hora ('07' para 07:20). ¿Qué horas tuvieron al menos 25 pedidos en las cuatro semanas? La de más pedidos primero, y las horas con el mismo recuento en el orden del reloj. (<a href="dates-times.html">Fechas y horas</a>, <a href="group-by-having.html">HAVING</a>) &middot; Resultado esperado: 6 filas.</p>
+<p class="exercise" id="busy-hours" data-ordered><b>12. Horas punta.</b> Toma como hora de un pedido los dos primeros caracteres de su columna <code>time</code> ('07' para 07:20). ¿Qué horas tuvieron al menos 25 pedidos en las cuatro semanas? La de más pedidos primero, y las horas con el mismo recuento en el orden del reloj. (<a href="dates-times.html">Fechas y horas</a>, <a href="group-by-having.html">HAVING</a>) &middot; Resultado esperado: 6 filas.</p>
 <details class="solution"><summary>Solución</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">substr</span>(<span class="sql-id">time</span>, <span class="sql-num">1</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">hour</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
@@ -527,7 +527,7 @@
 <tr><td>Financier de pistacho</td></tr>
 <tr><td>Relámpago de café</td></tr>
 </table>
-<p>Todos los productos, menos los que se vendieron ese fin de semana. La primera mitad lee solo <code>product</code>, así que el financier de pistacho, que nadie compró en todo el mes, también está en la respuesta; una combinación sola nunca podría mostrarlo. Se nombran los dos días: <code>o.day &gt;= '2026-03-21'</code> abarcaría también el último fin de semana, y el relámpago de café, vendido entonces, se caería de la lista. Comparar nombres funciona porque no hay dos productos que se llamen igual; con una columna que puede repetirse, compara los ids. El ejercicio 18 hace el mismo tipo de pregunta con <code>NOT EXISTS</code>.</p>
+<p>Todos los productos, menos los que se vendieron ese fin de semana. La primera mitad lee solo <code>product</code>, así que el financier de pistacho, que nadie compró en todo el mes, también está en la respuesta; una combinación sola nunca podría mostrarlo. Se nombran los dos días: <code>o.day &gt;= '2026-03-21'</code> abarcaría también el último fin de semana, y el relámpago de café, vendido entonces, se caería de la lista. Comparar nombres funciona porque no hay dos productos que se llamen igual; con una columna que puede repetirse, compara los id. El ejercicio 18 hace el mismo tipo de pregunta con <code>NOT EXISTS</code>.</p>
 </details>
 
 <h2 data-level="challenge">Reto</h2>
@@ -550,7 +550,7 @@
 <tr><td>Marco Costa</td></tr>
 <tr><td>Vera Tanaka</td></tr>
 </table>
-<p>La respuesta que tienta combina todo y filtra con <code>WHERE p.category &lt;&gt; 'pan'</code>, pero eso muestra a los clientes que compraron algo que no es pan, entre ellos compradores de pan que también se llevaron un cruasán, y deja fuera a Hugo Silva y a los demás que no compraron nada. La pregunta trata de la ausencia de una fila, que es lo que pregunta <code>NOT EXISTS</code>.</p>
+<p>La respuesta tentadora lo combina todo y filtra con <code>WHERE p.category &lt;&gt; 'pan'</code>, pero eso muestra a los clientes que compraron algo que no es pan, entre ellos compradores de pan que también se llevaron un cruasán, y deja fuera a Hugo Silva y a los demás que no compraron nada. La pregunta trata de la ausencia de una fila, que es lo que pregunta <code>NOT EXISTS</code>.</p>
 </details>
 
 <p class="exercise" id="money-back"><b>19. Dinero devuelto.</b> Para cada día del lunes 16 al domingo 22 de marzo que tuvo pedidos, muestra cuánto sumaron las líneas de pedido de ese día (al precio pagado), los reembolsos pagados ese día (un reembolso cuenta en su propio día, sea cual sea el día de su pedido; 0 cuando no hubo ninguno) y lo que quedó. Redondea todos los importes a dos decimales. (<a href="ctes.html">CTE</a>, <a href="nulls.html#coalesce">COALESCE</a>) &middot; Resultado esperado: 6 filas.</p>

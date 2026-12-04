@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JOIN, LEFT JOIN y autocombinaciones en SQL -- AlephB</title>
-<meta name="description" content="Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
+<meta name="description" content="Combinar tablas en SQL: combinación interna por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
 <link rel="canonical" href="https://alephb.uk/learn/es/joins.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/joins.html">
@@ -18,14 +18,14 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="JOIN, LEFT JOIN y autocombinaciones en SQL -- AlephB">
-<meta property="og:description" content="Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
+<meta property="og:description" content="Combinar tablas en SQL: combinación interna por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
 <meta property="og:url" content="https://alephb.uk/learn/es/joins.html">
 <meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JOIN, LEFT JOIN y autocombinaciones","description":"Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.","url":"https://alephb.uk/learn/es/joins.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JOIN, LEFT JOIN y autocombinaciones","description":"Combinar tablas en SQL: combinación interna por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.","url":"https://alephb.uk/learn/es/joins.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@
 <p>En la base de la panadería (consulta la <a href="database.html">página de la base de la panadería</a>), un pedido no repite el nombre ni la localidad del cliente. Guarda <code>customer_id</code>, el id de una fila de <code>customer</code>. Una columna como <code>customer.id</code>, que identifica cada fila, es una <b>clave primaria</b>; una columna como <code>orders.customer_id</code>, que guarda la clave primaria de otra tabla, es una <b>clave foránea</b>. Una combinación sigue ese puntero.</p>
 
 <h2 id="the-inner-join">El JOIN interno</h2>
-<p><code>FROM a JOIN b ON condición</code> empareja cada fila de <code>a</code> con cada fila de <code>b</code> para la que la condición es verdadera. La condición es casi siempre «esta clave foránea es igual a aquella clave primaria». Da a cada tabla un <b>alias</b> corto, un apodo escrito justo después de su nombre en <code>FROM</code> (<code>o</code> para <code>orders</code>, <code>c</code> para <code>customer</code>), y ponlo delante de cada columna con un punto, <code>c.name</code>, para que tanto tú como la base de datos sepan de qué <code>id</code> se trata.</p>
+<p><code>FROM a JOIN b ON condición</code> es una combinación interna (<code>INNER JOIN</code>): empareja cada fila de <code>a</code> con cada fila de <code>b</code> para la que la condición es verdadera. La condición es casi siempre «esta clave foránea es igual a aquella clave primaria». Da a cada tabla un <b>alias</b> corto, un apodo escrito justo después de su nombre en <code>FROM</code> (<code>o</code> para <code>orders</code>, <code>c</code> para <code>customer</code>), y ponlo delante de cada columna con un punto, <code>c.name</code>, para que tanto tú como la base de datos sepan de qué <code>id</code> se trata.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">id</span>, <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-id">c</span>.<span class="sql-id">town</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
 <span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>

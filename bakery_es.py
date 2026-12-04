@@ -22,7 +22,7 @@
 #       Napolitana de chocolate, Relámpago de chocolate, the two Porción de ...). '%tart%' would make 5 rows.
 #       The sentence on '%choc%' names "Relámpago de chocolate" and "Napolitana de chocolate".
 #   like.html, Common mistakes (prose): name = '%tart%' -> name = '%tarta%'; 'croissant%' missing "Almond croissant"
-#       -> 'Tarta%' missing "Porción de tarta de queso".
+#       -> 'tarta%' missing "Porción de tarta de queso" (lower case, so only the missing % is at fault).
 #   exercises.html, block 6 (ILIKE '%croissant%', 2 rows): ILIKE '%cruasán%' (2 rows, the same two products).
 #   postgresql-vs-sqlite.html, blocks 2 (LIKE '%Croissant%', 1 row) and 3 (ILIKE '%croissant%', 2 rows):
 #       LIKE '%Tarta de%' -> Tarta de limón only (1 row); ILIKE '%tarta de%' (2 rows).
@@ -30,7 +30,7 @@
 #       block 10 "cake"): "pan", "pastel".
 #   Same row count, other order or cell text (re-paste only): group-by-having.html blocks 5 and 16 (ORDER BY category
 #       now reads bollería, pan, pastel; MIN(name) and string_agg follow the Spanish names), case-when.html block 6
-#       (the CASE keeps 'bollería' 1, 'pan' 2), every ORDER BY name, set-operations.html block 2.
+#       (the CASE puts 'pan' 1, 'bollería' 2: alphabetical order already shows bollería first), every ORDER BY name, set-operations.html block 2.
 VALUES = {
     # product.name
     'Almond croissant': 'Cruasán de almendra',
