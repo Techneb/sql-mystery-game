@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les sous-requêtes SQL : IN, EXISTS et tables dérivées -- AlephB</title>
+<meta name="description" content="Les sous-requêtes SQL expliquées : sous-requêtes scalaires, IN, EXISTS et NOT EXISTS, sous-requêtes corrélées et tables dérivées dans FROM, et les cas où un JOIN ou une CTE se lit mieux. Un guide pour débutants, avec des exemples SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/subqueries.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/subqueries.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/subqueries.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/subqueries.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="Les sous-requêtes SQL : IN, EXISTS et tables dérivées -- AlephB">
+<meta property="og:description" content="Les sous-requêtes SQL expliquées : sous-requêtes scalaires, IN, EXISTS et NOT EXISTS, sous-requêtes corrélées et tables dérivées dans FROM, et les cas où un JOIN ou une CTE se lit mieux. Un guide pour débutants, avec des exemples SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/subqueries.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Les sous-requêtes","description":"Les sous-requêtes SQL expliquées : sous-requêtes scalaires, IN, EXISTS et NOT EXISTS, sous-requêtes corrélées et tables dérivées dans FROM, et les cas où un JOIN ou une CTE se lit mieux. Un guide pour débutants, avec des exemples SQLite.","url":"https://alephb.uk/learn/fr/subqueries.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 11. Subqueries</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><span class="current" aria-current="page">11. Subqueries</span></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../subqueries.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="../database.html">1. Database</a></li>
+  <li><a href="../schema.html">2. Schema</a></li>
+  <li><a href="../select-where.html">3. SELECT</a></li>
+  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="../like.html">5. LIKE</a></li>
+  <li><a href="../dates-times.html">6. Dates</a></li>
+  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="../joins.html">8. JOIN</a></li>
+  <li><a href="../nulls.html">9. NULL</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li class="here"><span aria-current="page">11. Subqueries</span>
+    <ol>
+      <li><a href="#a-query-in-brackets">Une requête entre parenthèses</a></li>
+      <li><a href="#one-value-the-scalar-subquery">Une valeur : la sous-requête scalaire</a></li>
+      <li><a href="#a-list-in">Une liste : IN</a></li>
+      <li><a href="#is-there-one-exists-and-not-exists">Y en a-t-il une ? EXISTS et NOT EXISTS</a></li>
+      <li><a href="#correlated-subqueries">Les sous-requêtes corrélées</a></li>
+      <li><a href="#a-table-subqueries-in-from">Une table : les sous-requêtes dans FROM</a></li>
+      <li><a href="#when-a-join-or-a-cte-reads-better">Quand un JOIN ou une CTE se lit mieux</a></li>
+      <li><a href="#subqueries-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li><a href="window-functions.html">13. Windows</a></li>
+  <li><a href="ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>Les sous-requêtes</h1>
+<p class="game-label">Jeu : chapitres <a href="../../">VII</a> et <a href="../../">VIII</a></p>
+<p class="lede">Une requête renvoie une table, une liste ou une seule valeur, et chacune peut servir à l'intérieur d'une autre requête. C'est une <b>sous-requête</b> : une question posée au milieu d'une question plus grande.</p>
+
+<h2 id="a-query-in-brackets">Une requête entre parenthèses</h2>
+<p>Une sous-requête est un <code>SELECT</code> complet écrit entre parenthèses à l'intérieur d'une autre instruction. La base la calcule et utilise son résultat à l'endroit des parenthèses. Ce que vous pouvez en faire dépend de la forme de ce résultat :</p>
+<table class="result">
+<tr><th>La sous-requête renvoie</th><th>Elle peut se placer</th><th>Exemple</th></tr>
+<tr><td>une valeur (une ligne, une colonne)</td><td>partout où une valeur le peut : WHERE, SELECT, HAVING</td><td><code>price &gt; (SELECT AVG(price) FROM product)</code></td></tr>
+<tr><td>une colonne, un nombre quelconque de lignes</td><td>après IN ou NOT IN</td><td><code>id IN (SELECT customer_id FROM orders)</code></td></tr>
+<tr><td>des lignes, quelles qu'elles soient</td><td>après EXISTS ou NOT EXISTS</td><td><code>EXISTS (SELECT 1 FROM orders WHERE ...)</code></td></tr>
+<tr><td>une table entière</td><td>dans FROM, avec un alias</td><td><code>FROM (SELECT ...) AS per_order</code></td></tr>
+</table>
+<p>Les exemples s'exécutent sur la base de la boulangerie, décrite sur la <a href="database.html">page de la base de la boulangerie</a>.</p>
+
+<h2 id="one-value-the-scalar-subquery">Une valeur : la sous-requête scalaire</h2>
+<p>Quels produits coûtent plus que la moyenne des produits ? La moyenne est un fait qui concerne toute la table, alors que le filtre travaille ligne par ligne : une requête seule ne peut donc pas faire les deux. <code>WHERE price &gt; AVG(price)</code> est refusé, parce que <code>WHERE</code> s'exécute avant qu'aucun agrégat n'existe (voir la <a href="group-by-having.html">page GROUP BY</a>). Une sous-requête calcule d'abord la moyenne et passe le nombre à la requête extérieure.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>, <span class="sql-fn">ROUND</span>(<span class="sql-id">price</span> - (<span class="sql-kw">SELECT</span> <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">FROM</span> <span class="sql-id">product</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">above_average</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt; (<span class="sql-kw">SELECT</span> <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">FROM</span> <span class="sql-id">product</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th><th>above_average</th></tr>
+<tr><td>Pain au levain</td><td>4.5</td><td>1.63</td></tr>
+<tr><td>Pain aux noix</td><td>4.2</td><td>1.33</td></tr>
+<tr><td>Tarte aux framboises</td><td>4.1</td><td>1.23</td></tr>
+<tr><td>Tarte au citron</td><td>3.9</td><td>1.03</td></tr>
+<tr><td>Pain de seigle</td><td>3.8</td><td>0.93</td></tr>
+<tr><td>Petits pains aux graines</td><td>3.8</td><td>0.93</td></tr>
+<tr><td>Flan pâtissier</td><td>3.8</td><td>0.93</td></tr>
+<tr><td>Fougasse</td><td>3.6</td><td>0.73</td></tr>
+<tr><td>Gâteau aux carottes</td><td>3.2</td><td>0.33</td></tr>
+</table>
+<p>La même sous-requête apparaît deux fois, une fois pour filtrer et une fois pour afficher l'écart ; les deux donnent le même 2.87. Une sous-requête <b>scalaire</b> (scalaire veut dire une valeur unique) doit renvoyer au plus une ligne et une colonne. Sans ligne, elle donne NULL. Avec plusieurs lignes, PostgreSQL s'arrête sur une erreur (« more than one row returned by a subquery used as an expression »), tandis que SQLite prend la première ligne sans rien dire et continue, ce qui est pire : la requête s'exécute et la réponse est fausse. Si une sous-requête risque un jour de renvoyer plus d'une ligne, elle n'a pas sa place après <code>=</code> ou <code>&gt;</code>.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Quels produits coûtent plus que le prix moyen de tous les produits ? Affichez leur nom et leur prix. &middot; Attendu : 9 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt; (<span class="sql-kw">SELECT</span> <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">FROM</span> <span class="sql-id">product</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Pain au levain</td><td>4.5</td></tr>
+<tr><td>Pain de seigle</td><td>3.8</td></tr>
+<tr><td>Tarte au citron</td><td>3.9</td></tr>
+<tr><td>Gâteau aux carottes</td><td>3.2</td></tr>
+<tr><td>Petits pains aux graines</td><td>3.8</td></tr>
+<tr><td>Fougasse</td><td>3.6</td></tr>
+<tr><td>Flan pâtissier</td><td>3.8</td></tr>
+<tr><td>Pain aux noix</td><td>4.2</td></tr>
+<tr><td>Tarte aux framboises</td><td>4.1</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="a-list-in">Une liste : IN</h2>
+<p><code>x IN (sous-requête)</code> est vrai quand <code>x</code> est égal à l'une des valeurs que la sous-requête renvoie. Quels clients ont acheté une Petite brioche de Pâques, la viennoiserie mise en rayon le lundi 16 mars ? La sous-requête va des lignes de commande aux commandes et recueille les ids des clients ; la requête extérieure affiche ces clients.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> <span class="sql-kw">IN</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+             <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+             <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+             <span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+             <span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">name</span> = <span class="sql-str">'Petite brioche de Pâques'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>town</th></tr>
+<tr><td>Emma Novak</td><td>Hauteville</td></tr>
+<tr><td>Grace Lee</td><td>Rivebelle</td></tr>
+<tr><td>Daniel Moreno</td><td>Hauteville</td></tr>
+<tr><td>Quentin Schmidt</td><td>Rivebelle</td></tr>
+<tr><td>Wen Petrov</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Hassan Ivanova</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Jonas Eriksen</td><td>Hauteville</td></tr>
+<tr><td>Iris Costa</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Felix Bianchi</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Lena Dubois</td><td>Hauteville</td></tr>
+<tr><td>Iris Olsen</td><td>Rivebelle</td></tr>
+<tr><td>Yusuf Moreno</td><td>Le Vieux Bourg</td></tr>
+</table>
+<p>Une simple jointure répondrait aussi, mais elle renvoie une ligne par ligne de commande de Petite brioche de Pâques : 15 lignes pour 12 clients, dont trois en ont acheté sur deux commandes différentes et apparaîtraient deux fois. Il faudrait donc <code>DISTINCT</code> pour faire le ménage. <code>IN</code> pose seulement une question à réponse oui ou non sur chaque client, si bien que chaque client apparaît au plus une fois. Choisissez la jointure quand le résultat a besoin de colonnes des autres tables (combien, quel jour) ; choisissez <code>IN</code> quand les autres tables décident seulement des lignes à garder.</p>
+<p><code>NOT IN</code> est le contraire, avec un piège sérieux : si la colonne de la sous-requête contient un seul NULL, <code>NOT IN</code> ne garde aucune ligne. La <a href="nulls.html">page NULL</a> montre le cas et la façon de l'éviter.</p>
+
+<h2 id="is-there-one-exists-and-not-exists">Y en a-t-il une ? EXISTS et NOT EXISTS</h2>
+<p><code>EXISTS (sous-requête)</code> est vrai quand la sous-requête renvoie au moins une ligne, quel que soit son contenu ; <code>NOT EXISTS</code> est vrai quand elle n'en renvoie aucune. Ce que la sous-requête sélectionne n'a pas d'importance, et c'est pourquoi on écrit souvent <code>SELECT 1</code>. La partie intéressante est son <code>WHERE</code>, qui fait en général référence à la ligne de la requête extérieure. Quels clients n'ont jamais passé de commande ?</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-id">c</span>.<span class="sql-id">joined</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">WHERE</span> <span class="sql-kw">NOT</span> <span class="sql-kw">EXISTS</span> (<span class="sql-kw">SELECT</span> <span class="sql-num">1</span> <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>joined</th></tr>
+<tr><td>Hugo Silva</td><td>2024-07-23</td></tr>
+<tr><td>Marco Olsen</td><td>2025-05-03</td></tr>
+<tr><td>Greta Rossi</td><td>2025-12-04</td></tr>
+<tr><td>Marco Costa</td><td>2026-01-06</td></tr>
+</table>
+<p>Lisez-la comme elle est écrite : garder chaque client <code>c</code> pour lequel il n'existe pas de commande dont le <code>customer_id</code> vaut <code>c.id</code>. <code>NOT EXISTS</code> fait le même travail que le motif <code>LEFT JOIN ... IS NULL</code> de la <a href="joins.html">page JOIN</a>, et contrairement à <code>NOT IN</code> il ne se laisse jamais tromper par NULL : un NULL ne correspond tout simplement à rien, et n'empêche donc jamais une ligne d'être retenue.</p>
+
+<h2 id="correlated-subqueries">Les sous-requêtes corrélées</h2>
+<p>La sous-requête du dernier exemple ne peut pas s'exécuter seule : <code>c.id</code> appartient à la requête extérieure. Une telle sous-requête est <b>corrélée</b>, liée à la ligne qui se trouve à l'extérieur. En logique, elle est recalculée pour chaque ligne de la requête extérieure, avec les valeurs de cette ligne. (La base est libre de trouver un plan plus rapide, mais le résultat doit être le même que si elle l'avait fait.)</p>
+<p>La corrélation répond aux questions qui comparent une ligne à son propre groupe. Quels produits coûtent plus que la moyenne de leur propre catégorie ? La requête intérieure emploie un second <b>alias</b> (un surnom donné à une table dans <code>FROM</code>), <code>q</code>, pour la même table, et sa condition la lie à la catégorie de la ligne extérieure <code>p</code>.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">price</span> &gt; (<span class="sql-kw">SELECT</span> <span class="sql-fn">AVG</span>(<span class="sql-id">q</span>.<span class="sql-id">price</span>)
+                 <span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">q</span>
+                 <span class="sql-kw">WHERE</span> <span class="sql-id">q</span>.<span class="sql-id">category</span> = <span class="sql-id">p</span>.<span class="sql-id">category</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th><th>price</th></tr>
+<tr><td>Pain au levain</td><td>pain</td><td>4.5</td></tr>
+<tr><td>Pain de seigle</td><td>pain</td><td>3.8</td></tr>
+<tr><td>Petits pains aux graines</td><td>pain</td><td>3.8</td></tr>
+<tr><td>Fougasse</td><td>pain</td><td>3.6</td></tr>
+<tr><td>Pain aux noix</td><td>pain</td><td>4.2</td></tr>
+<tr><td>Tarte au citron</td><td>pâtisserie</td><td>3.9</td></tr>
+<tr><td>Flan pâtissier</td><td>pâtisserie</td><td>3.8</td></tr>
+<tr><td>Tarte aux framboises</td><td>pâtisserie</td><td>4.1</td></tr>
+<tr><td>Croissant aux amandes</td><td>viennoiserie</td><td>2.2</td></tr>
+<tr><td>Brioche</td><td>viennoiserie</td><td>2.1</td></tr>
+<tr><td>Roulé à la cannelle</td><td>viennoiserie</td><td>2.6</td></tr>
+</table>
+<p>Une sous-requête corrélée dans <code>SELECT</code> calcule un chiffre par ligne. Compter ainsi les commandes de chaque client donne 0 pour un client qui n'est jamais venu, sans jointure et sans <code>COALESCE</code> : le <code>COUNT</code> d'aucune ligne vaut 0.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>,
+       (<span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Hauteville'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>orders</th></tr>
+<tr><td>Ben Okafor</td><td>14</td></tr>
+<tr><td>Emma Novak</td><td>17</td></tr>
+<tr><td>Hugo Silva</td><td>0</td></tr>
+<tr><td>Daniel Moreno</td><td>16</td></tr>
+<tr><td>Kofi Tanaka</td><td>6</td></tr>
+<tr><td>Ugo Dubois</td><td>2</td></tr>
+<tr><td>Zoe Garcia</td><td>2</td></tr>
+<tr><td>Nadia Jensen</td><td>4</td></tr>
+<tr><td>Jonas Eriksen</td><td>9</td></tr>
+<tr><td>Greta Rossi</td><td>0</td></tr>
+<tr><td>Lena Dubois</td><td>4</td></tr>
+<tr><td>Marco Costa</td><td>0</td></tr>
+</table>
+<p>Qualifiez toujours les colonnes à l'intérieur d'une sous-requête corrélée, c'est-à-dire écrivez l'alias devant chacune. Si la condition intérieure disait <code>WHERE q.category = category</code>, le <code>category</code> seul serait lu comme <code>q.category</code>, la table la plus proche qui en possède un, et la condition comparerait chaque ligne à elle-même : toujours vraie, aucune erreur, réponse fausse.</p>
+
+<h2 id="a-table-subqueries-in-from">Une table : les sous-requêtes dans FROM</h2>
+<p>Une sous-requête dans <code>FROM</code>, souvent appelée <b>table dérivée</b>, s'utilise comme une table : la requête extérieure la lit, la filtre, la joint. C'est la réponse classique à « l'agrégat d'un agrégat », un chiffre calculé à partir d'autres chiffres eux-mêmes comptés ou additionnés. Combien de lignes compte une commande, en moyenne ? Comptez d'abord les lignes de chaque commande, puis faites la moyenne de ces comptes.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(<span class="sql-id">lines</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">average_lines</span>, <span class="sql-fn">MAX</span>(<span class="sql-id">lines</span>) <span class="sql-kw">AS</span> <span class="sql-id">most_lines</span>
+<span class="sql-kw">FROM</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">order_id</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">lines</span>
+      <span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>
+      <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">order_id</span>) <span class="sql-kw">AS</span> <span class="sql-id">per_order</span>;</code></pre>
+<table class="result">
+<tr><th>orders</th><th>average_lines</th><th>most_lines</th></tr>
+<tr><td>303</td><td>2.24</td><td>4</td></tr>
+</table>
+<p>Donnez un alias à la table dérivée (<code>AS per_order</code>) : PostgreSQL en exigeait un jusqu'à la version 16, et un nom dit ce que l'étape contient. Les colonnes de la requête extérieure sont celles que la sous-requête sélectionne, sous les noms qu'elle leur donne : <code>lines</code> n'existe donc à l'extérieur que parce que la requête intérieure a écrit <code>AS lines</code>.</p>
+
+<h2 id="when-a-join-or-a-cte-reads-better">Quand un JOIN ou une CTE se lit mieux</h2>
+<p>Les sous-requêtes s'emboîtent, et c'est là qu'elles cessent d'être agréables : une table dérivée dans une table dérivée, avec un <code>IN</code> à l'intérieur, se lit de l'intérieur vers l'extérieur, à l'inverse de la lecture habituelle. Une <a href="ctes.html">CTE</a> (une étape nommée, écrite en tête de la requête avec <code>WITH</code>) sort la même sous-requête des parenthèses, lui donne un nom et la place en premier, si bien que la requête se lit de haut en bas. Elle permet aussi d'utiliser une étape deux fois sans l'écrire deux fois, et de regarder chaque étape séparément pendant que vous construisez.</p>
+<p>La comparaison par catégorie ci-dessus, réécrite avec une CTE et une jointure, calcule une seule fois la moyenne de chaque catégorie et peut l'afficher à côté de chaque produit, ce que la version corrélée ne pouvait pas faire sans se répéter.</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">category_average</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">average</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span>, <span class="sql-fn">ROUND</span>(<span class="sql-id">a</span>.<span class="sql-id">average</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">category_average</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">category_average</span> <span class="sql-kw">AS</span> <span class="sql-id">a</span> <span class="sql-kw">ON</span> <span class="sql-id">a</span>.<span class="sql-id">category</span> = <span class="sql-id">p</span>.<span class="sql-id">category</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">price</span> &gt; <span class="sql-id">a</span>.<span class="sql-id">average</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th><th>price</th><th>category_average</th></tr>
+<tr><td>Pain au levain</td><td>pain</td><td>4.5</td><td>3.52</td></tr>
+<tr><td>Pain de seigle</td><td>pain</td><td>3.8</td><td>3.52</td></tr>
+<tr><td>Petits pains aux graines</td><td>pain</td><td>3.8</td><td>3.52</td></tr>
+<tr><td>Fougasse</td><td>pain</td><td>3.6</td><td>3.52</td></tr>
+<tr><td>Pain aux noix</td><td>pain</td><td>4.2</td><td>3.52</td></tr>
+<tr><td>Tarte au citron</td><td>pâtisserie</td><td>3.9</td><td>3.29</td></tr>
+<tr><td>Flan pâtissier</td><td>pâtisserie</td><td>3.8</td><td>3.29</td></tr>
+<tr><td>Tarte aux framboises</td><td>pâtisserie</td><td>4.1</td><td>3.29</td></tr>
+<tr><td>Croissant aux amandes</td><td>viennoiserie</td><td>2.2</td><td>1.9</td></tr>
+<tr><td>Brioche</td><td>viennoiserie</td><td>2.1</td><td>1.9</td></tr>
+<tr><td>Roulé à la cannelle</td><td>viennoiserie</td><td>2.6</td><td>1.9</td></tr>
+</table>
+<p>Un guide approximatif. Prenez une sous-requête scalaire pour un nombre auquel vous comparez. Prenez <code>IN</code> ou <code>EXISTS</code> quand d'autres tables décident seulement des lignes à garder. Prenez une jointure quand vous avez besoin de leurs colonnes dans le résultat. Prenez une CTE dès qu'une sous-requête dépasse quelques lignes, apparaît deux fois, ou se trouverait à l'intérieur d'une autre. Toutes savent exprimer la plupart des questions ; choisissez celle qu'un lecteur comprendra le plus vite.</p>
+
+<h2 id="subqueries-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Une sous-requête scalaire qui peut renvoyer plusieurs lignes, que PostgreSQL refuse et que SQLite réduit sans rien dire à sa première ligne. <code>NOT IN</code> sur une colonne qui peut contenir NULL. Des colonnes non qualifiées dans une sous-requête corrélée, qui se rattachent à la table intérieure. Oublier l'alias d'une table dérivée, ou faire référence à l'extérieur à une colonne qu'elle n'a pas sélectionnée. Écrire <code>= (SELECT ...)</code> là où il fallait <code>IN (SELECT ...)</code>. Emboîter trois niveaux quand trois étapes nommées se liraient d'une traite.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#above-their-category">Au-dessus de leur catégorie</a>, <a href="exercises.html#no-bread-thank-you">Pas de pain, merci</a> et <a href="exercises.html#shutters-down">Rideau baissé</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> le chapitre VII, <i>L'heure la plus calme</i>, et le chapitre VIII, <i>La première commande avant l'aube</i>, sont ceux où une sous-requête, ou la CTE qu'elle peut devenir, trouve sa place.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="case-when.html">Previous: CASE WHEN</a><a class="next" href="set-operations.html">Next: UNION, INTERSECT et EXCEPT</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

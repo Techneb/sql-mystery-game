@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTE y WITH RECURSIVE en SQL, con ejemplos -- AlephB</title>
+<meta name="description" content="Expresiones de tabla comunes en SQL: dar nombre a un paso con WITH, encadenar varios pasos, combinar una CTE, y seguir cadenas o generar filas con WITH RECURSIVE. Una guía para principiantes con ejemplos en SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/es/ctes.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/ctes.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/ctes.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/ctes.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="CTE y WITH RECURSIVE en SQL, con ejemplos -- AlephB">
+<meta property="og:description" content="Expresiones de tabla comunes en SQL: dar nombre a un paso con WITH, encadenar varios pasos, combinar una CTE, y seguir cadenas o generar filas con WITH RECURSIVE. Una guía para principiantes con ejemplos en SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/es/ctes.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CTEs y WITH RECURSIVE","description":"Expresiones de tabla comunes en SQL: dar nombre a un paso con WITH, encadenar varios pasos, combinar una CTE, y seguir cadenas o generar filas con WITH RECURSIVE. Una guía para principiantes con ejemplos en SQLite.","url":"https://alephb.uk/learn/es/ctes.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 14. CTEs</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><span class="current" aria-current="page">14. CTEs</span></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../ctes.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="../database.html">1. Database</a></li>
+  <li><a href="../schema.html">2. Schema</a></li>
+  <li><a href="../select-where.html">3. SELECT</a></li>
+  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="../like.html">5. LIKE</a></li>
+  <li><a href="../dates-times.html">6. Dates</a></li>
+  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="../joins.html">8. JOIN</a></li>
+  <li><a href="../nulls.html">9. NULL</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li><a href="subqueries.html">11. Subqueries</a></li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li><a href="window-functions.html">13. Windows</a></li>
+  <li class="here"><span aria-current="page">14. CTEs</span>
+    <ol>
+      <li><a href="#with-naming-a-result">WITH: dar nombre a un resultado</a></li>
+      <li><a href="#several-steps-and-joining-a-cte">Varios pasos, y combinar una CTE</a></li>
+      <li><a href="#with-recursive-following-a-chain">WITH RECURSIVE: seguir una cadena</a></li>
+      <li><a href="#with-recursive-generating-rows">WITH RECURSIVE: generar filas</a></li>
+      <li><a href="#ctes-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+</ol></nav>
+<!-- /side menu -->
+<h1>CTEs y WITH RECURSIVE</h1>
+<p class="game-label">Juego: capítulos <a href="../../">VIII</a>, <a href="../../">IX</a> y <a href="../../">XII</a></p>
+<p class="lede">Las consultas largas son más fáciles de escribir, de leer y de comprobar cuando se construyen por pasos con nombre. Una CTE es un paso con nombre.</p>
+
+<h2 id="with-naming-a-result">WITH: dar nombre a un resultado</h2>
+<p>Una <b>expresión de tabla común</b>, o CTE, es una consulta a la que se da un nombre al principio de una sentencia con <code>WITH name AS (...)</code>. El resto de la sentencia puede usar ese nombre como si fuera una tabla. No se guarda nada: la CTE solo existe mientras dura la consulta. Lo que ganas es legibilidad: en lugar de una <a href="subqueries.html">subconsulta</a> (una consulta dentro de otra) enterrada a tres niveles de profundidad, tienes una lista de pasos, cada uno con un nombre que dice lo que contiene.</p>
+<p>Los ejemplos usan la base de la panadería, descrita en la <a href="database.html">página de la base de datos</a>. Aquí el primer paso calcula el valor de cada línea de pedido, su cantidad multiplicada por <code>unit_price</code>, el precio pagado en esa línea, y la consulta principal suma esos valores por pedido y se queda con los pedidos de 20 o más.</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">line</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">order_id</span>, <span class="sql-id">quantity</span> * <span class="sql-id">unit_price</span> <span class="sql-kw">AS</span> <span class="sql-id">amount</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">order_id</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">amount</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">total</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">line</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">order_id</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(<span class="sql-id">amount</span>) &gt;= <span class="sql-num">20</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">total</span> <span class="sql-kw">DESC</span>, <span class="sql-id">order_id</span>;</code></pre>
+<table class="result">
+<tr><th>order_id</th><th>total</th></tr>
+<tr><td>95</td><td>24.7</td></tr>
+<tr><td>182</td><td>24.2</td></tr>
+<tr><td>247</td><td>23.3</td></tr>
+<tr><td>249</td><td>22.5</td></tr>
+<tr><td>10</td><td>21.9</td></tr>
+<tr><td>216</td><td>21.6</td></tr>
+<tr><td>31</td><td>21.4</td></tr>
+<tr><td>186</td><td>20.7</td></tr>
+<tr><td>67</td><td>20.2</td></tr>
+</table>
+<p>El precio de la línea, no el de hoy. Tres productos cuestan más desde el lunes 16 de marzo, y <code>product.price</code> solo guarda el precio actual, así que un paso que combinara <code>product</code> y multiplicara por <code>p.price</code> valoraría las líneas anteriores a un precio que nadie pagó: el pedido 10 marcaría 22.10 en lugar de 21.90, y el pedido 12, que sumó 19.60, entraría en la lista con 20.00.</p>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> Pon los productos de la categoría <code>pastel</code> en una CTE llamada <code>cakes</code> y después muestra el nombre y el precio de los pasteles que cuestan más de 3. &middot; Resultado esperado: 4 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">cakes</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+  <span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">cakes</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt; <span class="sql-num">3</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+<tr><td>Porción de tarta de queso</td><td>3.8</td></tr>
+<tr><td>Tarta de limón</td><td>3.9</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="several-steps-and-joining-a-cte">Varios pasos, y combinar una CTE</h2>
+<p>Separa varias CTE con comas, bajo un único <code>WITH</code>. Cada paso puede usar los que se definieron antes, y la consulta final puede combinarlos como tablas corrientes. Así se vuelve manejable una pregunta con varias partes: calcula un dato por paso, comprueba cada paso por separado seleccionando sus filas, y después combina. ¿Cuánto pagó en las cuatro semanas cada cliente que tuvo un reembolso, cuánto recuperó y cuánto le quedó gastado?</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">paid</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>) <span class="sql-kw">AS</span> <span class="sql-id">paid</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+),
+<span class="sql-id">refunded</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">r</span>.<span class="sql-id">amount</span>) <span class="sql-kw">AS</span> <span class="sql-id">refunded</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">refund</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">id</span> = <span class="sql-id">r</span>.<span class="sql-id">order_id</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-fn">ROUND</span>(<span class="sql-id">p</span>.<span class="sql-id">paid</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">paid</span>, <span class="sql-fn">ROUND</span>(<span class="sql-id">r</span>.<span class="sql-id">refunded</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">refunded</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-id">p</span>.<span class="sql-id">paid</span> - <span class="sql-id">r</span>.<span class="sql-id">refunded</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">net</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refunded</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">paid</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">r</span>.<span class="sql-id">customer_id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">r</span>.<span class="sql-id">customer_id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>paid</th><th>refunded</th><th>net</th></tr>
+<tr><td>Alice Turner</td><td>178.5</td><td>1.2</td><td>177.3</td></tr>
+<tr><td>Chloe Martin</td><td>120.6</td><td>5.1</td><td>115.5</td></tr>
+<tr><td>Emma Novak</td><td>144.0</td><td>1.9</td><td>142.1</td></tr>
+<tr><td>Oscar Nakamura</td><td>44.3</td><td>3.2</td><td>41.1</td></tr>
+<tr><td>Jonas Eriksen</td><td>90.4</td><td>3.6</td><td>86.8</td></tr>
+<tr><td>Vera Bianchi</td><td>229.2</td><td>2.2</td><td>227.0</td></tr>
+<tr><td>Felix Bianchi</td><td>154.9</td><td>3.9</td><td>151.0</td></tr>
+</table>
+<p>Cada paso suma una tabla por cliente: lo que pagó, a partir de las líneas de pedido, y lo que se le devolvió, a partir de <code>refund</code>. Combinar las dos solo al final es lo que mantiene las cifras correctas. Escrito como una sola consulta, con <code>orders</code> combinada a la vez con <code>order_item</code> y con <code>refund</code>, cada reembolso se repetiría una vez por línea de su pedido y cada línea una vez por reembolso de su pedido: los reembolsos de Chloe Martin, 5.10, sumarían 10.20, y sus pagos 129.60 en lugar de 120.60. Con una fila por cliente en cada paso, la combinación final no tiene nada que multiplicar. Parte de <code>refunded</code>, así que solo aparecen los siete clientes con reembolso; un <code>LEFT JOIN</code> desde <code>paid</code> con <code>COALESCE(r.refunded, 0)</code> mostraría a todos los clientes que hicieron pedidos.</p>
+<p>Para depurar una consulta así, sustituye el <code>SELECT</code> final por <code>SELECT * FROM paid</code> y mira el resultado intermedio. Después haz lo mismo con el paso siguiente. Un error suele aparecer en el primer paso cuyas filas tienen mala pinta.</p>
+<p>Las CTE encajan bien con las <a href="window-functions.html">funciones de ventana</a>: calcula un rango o un valor anterior en una CTE y filtra por él fuera, ya que una función de ventana no puede aparecer en <code>WHERE</code> (consulta <a href="grammar.html#order-of-execution">Orden de ejecución</a>).</p>
+
+<h2 id="with-recursive-following-a-chain">WITH RECURSIVE: seguir una cadena</h2>
+<p>Algunas preguntas no tienen un número fijo de pasos. «¿Quién trajo a este cliente a la tienda, y quién trajo a aquel, y así hasta arriba del todo?» puede necesitar una combinación o diez. De eso se encarga una CTE <b>recursiva</b>: recursiva quiere decir que usa sus propias filas para producir más filas. Tiene dos partes unidas por <code>UNION ALL</code> (que apila dos resultados, consulta <a href="set-operations.html">UNION</a>): un <b>ancla</b>, que produce las filas de partida, y una <b>parte recursiva</b>, que hace referencia a la propia CTE y produce las filas siguientes a partir de las anteriores. La base de datos ejecuta el ancla y después ejecuta la parte recursiva una y otra vez sobre las filas más recientes, hasta que no produce nada.</p>
+<p>En la panadería, <code>customer.referred_by</code> apunta al cliente que recomendó la tienda. ¿Quién trajo a Wen Petrov (id 12)? El ancla es Wen sola. Cada ronda añade al cliente cuyo <code>id</code> es el <code>referred_by</code> de la fila anterior, un paso más arriba, y la recursión se detiene en un cliente que llegó por su cuenta: un <code>referred_by</code> NULL no coincide con nadie, así que la ronda no añade ninguna fila.</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">chain</span>(<span class="sql-id">id</span>, <span class="sql-id">name</span>, <span class="sql-id">referred_by</span>, <span class="sql-id">steps</span>) <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">name</span>, <span class="sql-id">referred_by</span>, <span class="sql-num">0</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">id</span> = <span class="sql-num">12</span>
+  <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+  <span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-id">c</span>.<span class="sql-id">referred_by</span>, <span class="sql-id">ch</span>.<span class="sql-id">steps</span> + <span class="sql-num">1</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">chain</span> <span class="sql-kw">AS</span> <span class="sql-id">ch</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">ch</span>.<span class="sql-id">referred_by</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">steps</span> <span class="sql-kw">FROM</span> <span class="sql-id">chain</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">steps</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>steps</th></tr>
+<tr><td>Wen Petrov</td><td>0</td></tr>
+<tr><td>Farid Haddad</td><td>1</td></tr>
+<tr><td>Emma Novak</td><td>2</td></tr>
+<tr><td>Chloe Martin</td><td>3</td></tr>
+<tr><td>Alice Turner</td><td>4</td></tr>
+</table>
+<p>Cuatro pasos llevan de Wen Petrov hasta Alice Turner, la cadena más larga de la tienda. Para recorrerla en el otro sentido, hasta abajo del todo, dale la vuelta a la combinación: <code>c.referred_by = ch.id</code> añade, en cada ronda, a los clientes que trajeron los anteriores. Si empiezas por Emma Novak, encuentra a Farid Haddad y a Ugo Dubois, y después a Wen Petrov. La tabla del personal guarda una cadena del mismo tipo en <code>staff.manager_id</code>, de tres niveles, desde la dueña hasta el mostrador.</p>
+<p>Llevar columnas adicionales a lo largo de la recursión es un truco útil. Un contador como <code>steps</code> te dice a qué distancia del principio está cada fila, y una columna de texto que se va alargando con <code>||</code> puede registrar el camino entero, que a menudo es la respuesta que buscas.</p>
+
+<h2 id="with-recursive-generating-rows">WITH RECURSIVE: generar filas</h2>
+<p>Una CTE recursiva ni siquiera necesita una tabla. Puede contar, o producir todas las fechas de un periodo, lo que viene bien para encontrar los días que faltan en los datos. El ancla da el primer día, la parte recursiva suma uno al día del mes y escribe la fecha como texto (<code>RIGHT('0' || n, 2)</code> pone un 0 delante de una sola cifra, de modo que 6 se convierte en <code>06</code>), y una condición en su <code>WHERE</code> detiene la recursión. Contar el día del mes solo funciona dentro de un mismo mes; la aritmética de fechas de verdad cambia de una base de datos a otra (<code>CAST(day AS DATE) + 1</code> o <code>generate_series</code> en PostgreSQL, <code>date(day, '+1 day')</code> en SQLite), y el terminal del juego la rechaza (consulta <a href="dates-times.html#date-functions">Fechas, substr y CAST</a>).</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">calendar</span>(<span class="sql-id">n</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-num">2</span>, <span class="sql-str">'2026-03-02'</span>
+  <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">RIGHT</span>(<span class="sql-str">'0'</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>), <span class="sql-num">2</span>) <span class="sql-kw">FROM</span> <span class="sql-id">calendar</span> <span class="sql-kw">WHERE</span> <span class="sql-id">n</span> &lt; <span class="sql-num">8</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">cal</span>.<span class="sql-id">day</span>, <span class="sql-fn">COUNT</span>(<span class="sql-id">o</span>.<span class="sql-id">id</span>) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">calendar</span> <span class="sql-kw">AS</span> <span class="sql-id">cal</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> = <span class="sql-id">cal</span>.<span class="sql-id">day</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">cal</span>.<span class="sql-id">day</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">cal</span>.<span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>orders</th></tr>
+<tr><td>2026-03-02</td><td>13</td></tr>
+<tr><td>2026-03-03</td><td>10</td></tr>
+<tr><td>2026-03-04</td><td>10</td></tr>
+<tr><td>2026-03-05</td><td>11</td></tr>
+<tr><td>2026-03-06</td><td>0</td></tr>
+<tr><td>2026-03-07</td><td>14</td></tr>
+<tr><td>2026-03-08</td><td>16</td></tr>
+</table>
+<p>El <a href="joins.html#left-join">left join</a> conserva todos los días del calendario, tengan pedidos o no, así que el viernes 6 de marzo, cuando la tienda estaba cerrada, aparece con un recuento de cero; al agrupar solo la tabla <code>orders</code> ese día se habría saltado sin más.</p>
+
+<h2 id="ctes-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Olvidar la condición de parada, de modo que la recursión no termina nunca: asegúrate siempre de que cada ronda avanza hacia un límite y, mientras experimentas, añade un contador de profundidad con una condición como <code>WHERE steps &lt; 20</code>. Seguir una cadena que vuelve sobre sí misma, que tampoco termina nunca a menos que se lleve la cuenta del camino. Usar <code>UNION</code> donde hacía falta <code>UNION ALL</code>, o al revés, sin pensar en los duplicados (consulta <a href="set-operations.html">UNION, INTERSECT y EXCEPT</a>). Poner la referencia recursiva dentro de una subconsulta o de una función de agregación, cosa que SQLite no permite. Escribir el ancla y la parte recursiva con un número distinto de columnas.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#above-their-category">Por encima de su categoría</a>, <a href="exercises.html#word-of-mouth">El boca a boca</a>, <a href="exercises.html#money-back">Dinero devuelto</a> y <a href="exercises.html#shutters-down">Persianas bajadas</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> el capítulo VIII, <i>El primer pedido antes del alba</i>, y el capítulo IX, <i>El baúl</i>, usan una CTE; el capítulo XII, <i>Sigue el dinero</i>, practica <code>WITH RECURSIVE</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="window-functions.html">Previous: Funciones de ventana: RANK y LAG</a><a class="next" href="exercises.html">Next: Ejercicios de SQL con soluciones</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

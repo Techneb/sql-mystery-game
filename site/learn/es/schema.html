@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo leer el esquema de una base de datos: tablas y claves -- AlephB</title>
+<meta name="description" content="Cómo leer el esquema de una base de datos antes de consultarla: tablas y columnas, claves primarias, claves foráneas, relaciones de uno a muchos, NULL, y cómo explorar una base de datos SQLite desconocida con sqlite_master y PRAGMA.">
+<link rel="canonical" href="https://alephb.uk/learn/es/schema.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/schema.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/schema.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/schema.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="Cómo leer el esquema de una base de datos: tablas y claves -- AlephB">
+<meta property="og:description" content="Cómo leer el esquema de una base de datos antes de consultarla: tablas y columnas, claves primarias, claves foráneas, relaciones de uno a muchos, NULL, y cómo explorar una base de datos SQLite desconocida con sqlite_master y PRAGMA.">
+<meta property="og:url" content="https://alephb.uk/learn/es/schema.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tablas, claves y el esquema","description":"Cómo leer el esquema de una base de datos antes de consultarla: tablas y columnas, claves primarias, claves foráneas, relaciones de uno a muchos, NULL, y cómo explorar una base de datos SQLite desconocida con sqlite_master y PRAGMA.","url":"https://alephb.uk/learn/es/schema.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 2. Schema</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><span class="current" aria-current="page">2. Schema</span></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../schema.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li class="here"><span aria-current="page">2. Schema</span>
+    <ol>
+      <li><a href="#tables-rows-and-columns">Tablas, filas y columnas</a></li>
+      <li><a href="#primary-keys">Claves primarias</a></li>
+      <li><a href="#foreign-keys-and-relationships">Claves foráneas y relaciones</a></li>
+      <li><a href="#exploring-an-unknown-database">Explorar una base de datos desconocida</a></li>
+      <li><a href="#looking-at-the-data-itself">Mirar los datos</a></li>
+      <li><a href="#null-is-not-a-value">NULL no es un valor</a></li>
+      <li><a href="#schema-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>Tablas, claves y el esquema</h1>
+<p class="lede">Antes de la primera consulta viene una pregunta que se hace todo analista: ¿qué hay en esta base de datos y cómo encajan sus tablas?</p>
+
+<h2 id="tables-rows-and-columns">Tablas, filas y columnas</h2>
+<p>Una <b>base de datos relacional</b> es un conjunto de tablas. Cada <b>tabla</b> describe un tipo de cosa, y cada <b>fila</b> es una de esas cosas. Cada <b>columna</b> tiene un nombre y guarda un tipo de valor: un número, un texto, una fecha escrita como texto. El <b>esquema</b> es la descripción de todas las tablas, de sus columnas y de los enlaces entre ellas, y a menudo se dibuja como un diagrama. En la base de la panadería que se usa en todo este manual (descrita en <a href="database.html">su propia página</a>), <code>customer</code> guarda personas, <code>product</code> guarda lo que está a la venta, <code>staff</code> guarda a quienes atienden el mostrador, <code>orders</code> guarda las visitas al mostrador, <code>order_item</code> guarda las líneas de cada pedido y <code>refund</code> guarda el dinero devuelto.</p>
+<p>Fíjate en lo que no está. Un pedido no repite el nombre del cliente, y una línea de pedido no repite el nombre ni la categoría del producto. Cada dato se guarda una sola vez, en la tabla a la que pertenece, y las demás tablas apuntan a él. Eso mantiene los datos coherentes (cambia el nombre de un producto en un sitio y queda cambiado en todas partes) y hace necesarias las combinaciones: una <b>combinación</b> (JOIN) es una consulta que lee dos tablas a la vez siguiendo uno de esos punteros, como muestra la <a href="joins.html">página de JOIN</a>.</p>
+<p>Una línea de pedido sí lleva un precio, <code>unit_price</code>, pero es otro dato: el precio pagado ese día. <code>product.price</code> es el precio de hoy, y tres productos cuestan más desde el lunes 16 de marzo, así que las líneas vendidas antes de esa fecha conservan el precio antiguo. Antes de dar por hecho que dos columnas dicen lo mismo, pregúntate qué registra cada una.</p>
+
+<h2 id="primary-keys">Claves primarias</h2>
+<p>Una <b>clave primaria</b> es una columna cuyo valor identifica una fila y solo una. En la panadería, todas las tablas menos <code>order_item</code> tienen una columna <code>id</code> para eso. Un id es una etiqueta, no una medida: el id 7 no es «posterior» ni «mayor» que el id 6, aunque probablemente se insertara después. Nunca le des a un id un significado que los datos no prometen.</p>
+
+<h2 id="foreign-keys-and-relationships">Claves foráneas y relaciones</h2>
+<p>Una <b>clave foránea</b> es una columna que guarda la clave primaria de otra tabla: <code>orders.customer_id</code> guarda un <code>customer.id</code>. Expresa una relación, y la mayoría de las relaciones son de <b>uno a muchos</b>: un cliente, muchos pedidos; un pedido, muchas líneas. La tabla apuntada es la <b>madre</b> (el cliente) y la tabla que apunta es la <b>hija</b> (el pedido). Los diagramas de esquema lo dibujan como una línea entre las dos tablas, a menudo marcada con un 1 en el extremo de la madre y una N (o una pata de gallo) en el de la hija. Cuando leas un diagrama, sigue las líneas: son las combinaciones que vas a escribir.</p>
+<p>Una clave foránea puede apuntar de vuelta a su propia tabla. <code>customer.referred_by</code> guarda el id de otro cliente, y <code>staff.manager_id</code> el id de otra persona del personal, y así funcionan los ejemplos de <a href="joins.html">autocombinación</a> y los <a href="ctes.html">recursivos</a> del manual.</p>
+
+<h2 id="exploring-an-unknown-database">Explorar una base de datos desconocida</h2>
+<p>SQLite se describe a sí mismo en una tabla integrada llamada <code>sqlite_master</code>. Al consultarla se obtiene la lista de todas las tablas, junto con la sentencia que creó cada una. Las consultas de esta página usan tres piezas de SQL que las páginas siguientes enseñan a fondo: <code>SELECT ... FROM ... WHERE</code> lee una tabla y se queda con algunas de sus filas (la <a href="select-where.html">página de SELECT</a>), y <code>ORDER BY name</code> ordena el resultado, aquí alfabéticamente (la <a href="order-by-limit.html">página de ORDER BY</a>).</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">sqlite_master</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">type</span> = <span class="sql-str">'table'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>customer</td></tr>
+<tr><td>order_item</td></tr>
+<tr><td>orders</td></tr>
+<tr><td>product</td></tr>
+<tr><td>refund</td></tr>
+<tr><td>staff</td></tr>
+</table>
+<p>Para las columnas de una tabla, <code>PRAGMA table_info</code> da sus nombres, sus tipos y si cada una forma parte de la clave primaria. Escrito como <code>pragma_table_info('orders')</code>, como abajo, se comporta como una tabla, así que un <code>SELECT</code> normal puede leerlo y tú eliges las columnas que quieres ver. <code>ORDER BY cid</code> las ordena por su posición en la tabla.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">type</span>, <span class="sql-id">pk</span>
+<span class="sql-kw">FROM</span> <span class="sql-fn">pragma_table_info</span>(<span class="sql-str">'orders'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">cid</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>type</th><th>pk</th></tr>
+<tr><td>id</td><td>INTEGER</td><td>1</td></tr>
+<tr><td>customer_id</td><td>INTEGER</td><td>0</td></tr>
+<tr><td>day</td><td>TEXT</td><td>0</td></tr>
+<tr><td>time</td><td>TEXT</td><td>0</td></tr>
+<tr><td>staff_id</td><td>INTEGER</td><td>0</td></tr>
+</table>
+<p>Y <code>pragma_foreign_key_list</code> da la lista de las claves foráneas de una tabla: qué columna apunta a qué tabla y a qué columna.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-str">"from"</span>, <span class="sql-str">"table"</span>, <span class="sql-str">"to"</span>
+<span class="sql-kw">FROM</span> <span class="sql-fn">pragma_foreign_key_list</span>(<span class="sql-str">'order_item'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-str">"from"</span>;</code></pre>
+<table class="result">
+<tr><th>from</th><th>table</th><th>to</th></tr>
+<tr><td>order_id</td><td>orders</td><td>id</td></tr>
+<tr><td>product_id</td><td>product</td><td>id</td></tr>
+</table>
+
+<h2 id="looking-at-the-data-itself">Mirar los datos</h2>
+<p>Un esquema te dice qué se puede guardar, no qué hay guardado. El paso siguiente es siempre mirar unas pocas filas y contarlas. Añadir <code>LIMIT 5</code> al final de una consulta deja solo sus cinco primeras filas (consulta <a href="order-by-limit.html#keeping-the-first-rows-limit">Quedarse con las primeras filas: LIMIT</a>), suficientes para ver la forma de los valores: ¿una fecha se escribe <code>2026-03-02</code> o <code>02/03/2026</code>? ¿Las horas son <code>07:15</code> o <code>715</code>? Y <code>COUNT</code>, que cuenta filas (consulta <a href="group-by-having.html#aggregate-functions">Funciones de agregación</a>), muestra columna por columna dónde faltan valores. En la consulta de abajo, <code>AS customers</code> da un nombre en el resultado a la columna contada, y <code>COUNT(DISTINCT town)</code> cuenta una vez cada localidad distinta.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">customers</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-id">referred_by</span>) <span class="sql-kw">AS</span> <span class="sql-id">with_referrer</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-id">email</span>) <span class="sql-kw">AS</span> <span class="sql-id">with_email</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-kw">DISTINCT</span> <span class="sql-id">town</span>) <span class="sql-kw">AS</span> <span class="sql-id">towns</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>;</code></pre>
+<table class="result">
+<tr><th>customers</th><th>with_referrer</th><th>with_email</th><th>towns</th></tr>
+<tr><td>40</td><td>33</td><td>30</td><td>3</td></tr>
+</table>
+<p>Siete clientes llegaron sin que nadie los recomendara y diez no dejaron correo electrónico. Cinco minutos dedicados a esto ahorran una hora más tarde. Saber que una columna puede ser NULL te dice que uses <code>IS NULL</code>; saber que las horas son texto con un cero delante te dice que puedes compararlas como texto; saber cuántas filas tiene una tabla te dice si un resultado de cincuenta filas es mucho o poco.</p>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> Cuenta los productos, y las categorías a las que pertenecen, en una fila de dos números. <code>COUNT(DISTINCT category)</code> cuenta cada categoría una vez. &middot; Resultado esperado: 1 fila.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-kw">DISTINCT</span> <span class="sql-id">category</span>) <span class="sql-kw">AS</span> <span class="sql-id">categories</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<table class="result">
+<tr><th>products</th><th>categories</th></tr>
+<tr><td>20</td><td>3</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="null-is-not-a-value">NULL no es un valor</h2>
+<p>Un valor ausente se guarda como <b>NULL</b>. No es cero ni el texto vacío: significa «desconocido». Cualquier comparación con NULL es a su vez desconocida, así que <code>WHERE referred_by = 3</code> se salta sin avisar las filas en las que <code>referred_by</code> es NULL, y lo mismo hace <code>WHERE referred_by &lt;&gt; 3</code>. Las <b>funciones de agregación</b>, las que convierten muchas filas en una sola cifra (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>), ignoran los NULL, salvo <code>COUNT(*)</code>, que cuenta filas. Tenlo presente cada vez que un recuento parezca demasiado bajo. La <a href="nulls.html">página de NULL</a> tiene las reglas completas.</p>
+
+<h2 id="schema-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Empezar a escribir una consulta larga antes de mirar las tablas. Tratar un id como una fecha o una clasificación. Combinar dos tablas por columnas que solo comparten el nombre, en vez de por una clave foránea real. Suponer que una columna nunca está vacía. Suponer que todos los valores se escriben igual: un <code>SELECT DISTINCT</code> rápido sobre una columna de texto, que da una vez cada valor distinto, muestra si «Casco Viejo» aparece también como «casco viejo» en algún sitio. Las localidades de la panadería están limpias, pero sus correos no: unos cuantos están en mayúsculas o llevan un espacio de más (consulta <a href="like.html">LIKE</a>).</p>
+
+<p class="in-game"><b>En el juego:</b> el esquema que hay junto al terminal crece a medida que los capítulos desvelan tablas nuevas, con las claves y las líneas de relación dibujadas como se describe aquí; cada capítulo empieza por leerlo.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="database.html">Previous: La base de la panadería</a><a class="next" href="select-where.html">Next: SELECT y WHERE</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

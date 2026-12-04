@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOIN, LEFT JOIN y autocombinaciones en SQL -- AlephB</title>
+<meta name="description" content="Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/es/joins.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/joins.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/joins.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/joins.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="JOIN, LEFT JOIN y autocombinaciones en SQL -- AlephB">
+<meta property="og:description" content="Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/es/joins.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JOIN, LEFT JOIN y autocombinaciones","description":"Combinar tablas en SQL: JOIN interno por una clave foránea, encadenar varias combinaciones, LEFT JOIN para conservar las filas sin pareja y encontrar lo que falta, y combinar una tabla consigo misma. Ejemplos para principiantes en SQLite.","url":"https://alephb.uk/learn/es/joins.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 8. JOIN</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><span class="current" aria-current="page">8. JOIN</span></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../joins.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li class="here"><span aria-current="page">8. JOIN</span>
+    <ol>
+      <li><a href="#keys-how-tables-point-at-each-other">Claves: cómo se apuntan las tablas entre sí</a></li>
+      <li><a href="#the-inner-join">El JOIN interno</a></li>
+      <li><a href="#several-joins-in-a-row">Varias combinaciones seguidas</a></li>
+      <li><a href="#left-join">Conservar las filas sin pareja: LEFT JOIN</a></li>
+      <li><a href="#a-table-joined-to-itself">Una tabla combinada consigo misma</a></li>
+      <li><a href="#joins-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>JOIN, LEFT JOIN y autocombinaciones</h1>
+<p class="game-label">Juego: capítulos <a href="../../">V</a>, <a href="../../">VI</a>, <a href="../../">IX</a> y <a href="../../">X</a></p>
+<p class="lede">Una buena base de datos guarda cada dato en un solo sitio, así que la mayoría de las preguntas reales necesitan dos o más tablas a la vez. Una <b>combinación</b> (JOIN) lee dos tablas a la vez y empareja cada fila de una con las filas de la otra que le corresponden.</p>
+
+<h2 id="keys-how-tables-point-at-each-other">Claves: cómo se apuntan las tablas entre sí</h2>
+<p>En la base de la panadería (consulta la <a href="database.html">página de la base de la panadería</a>), un pedido no repite el nombre ni la localidad del cliente. Guarda <code>customer_id</code>, el id de una fila de <code>customer</code>. Una columna como <code>customer.id</code>, que identifica cada fila, es una <b>clave primaria</b>; una columna como <code>orders.customer_id</code>, que guarda la clave primaria de otra tabla, es una <b>clave foránea</b>. Una combinación sigue ese puntero.</p>
+
+<h2 id="the-inner-join">El JOIN interno</h2>
+<p><code>FROM a JOIN b ON condición</code> empareja cada fila de <code>a</code> con cada fila de <code>b</code> para la que la condición es verdadera. La condición es casi siempre «esta clave foránea es igual a aquella clave primaria». Da a cada tabla un <b>alias</b> corto, un apodo escrito justo después de su nombre en <code>FROM</code> (<code>o</code> para <code>orders</code>, <code>c</code> para <code>customer</code>), y ponlo delante de cada columna con un punto, <code>c.name</code>, para que tanto tú como la base de datos sepan de qué <code>id</code> se trata.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">id</span>, <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-id">c</span>.<span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> = <span class="sql-str">'2026-03-02'</span> <span class="sql-kw">AND</span> <span class="sql-id">o</span>.<span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>day</th><th>name</th><th>town</th></tr>
+<tr><td>1</td><td>2026-03-02</td><td>Alice Turner</td><td>La Ribera</td></tr>
+<tr><td>2</td><td>2026-03-02</td><td>Daniel Moreno</td><td>Las Lomas</td></tr>
+<tr><td>3</td><td>2026-03-02</td><td>Ben Okafor</td><td>Las Lomas</td></tr>
+<tr><td>4</td><td>2026-03-02</td><td>Emma Novak</td><td>Las Lomas</td></tr>
+<tr><td>5</td><td>2026-03-02</td><td>Stefan Lambert</td><td>Casco Viejo</td></tr>
+<tr><td>6</td><td>2026-03-02</td><td>Farid Haddad</td><td>Casco Viejo</td></tr>
+</table>
+<p>Un <code>JOIN</code> a secas es una <b>combinación interna</b>: conserva solo las parejas que coinciden. Un pedido cuyo cliente faltara desaparecería del resultado, y lo mismo un cliente que nunca hubiera hecho un pedido.</p>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> Para cada reembolso, muestra el importe devuelto y el día en que se hizo su pedido. El día del pedido está en <code>orders</code>, y <code>refund.order_id</code> apunta a él. &middot; Resultado esperado: 8 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">r</span>.<span class="sql-id">amount</span>, <span class="sql-id">o</span>.<span class="sql-id">day</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refund</span> <span class="sql-id">r</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">id</span> = <span class="sql-id">r</span>.<span class="sql-id">order_id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">r</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>amount</th><th>day</th></tr>
+<tr><td>3.2</td><td>2026-03-11</td></tr>
+<tr><td>2.2</td><td>2026-03-15</td></tr>
+<tr><td>1.2</td><td>2026-03-17</td></tr>
+<tr><td>3.6</td><td>2026-03-16</td></tr>
+<tr><td>3.9</td><td>2026-03-17</td></tr>
+<tr><td>1.9</td><td>2026-03-18</td></tr>
+<tr><td>3.9</td><td>2026-03-23</td></tr>
+<tr><td>1.2</td><td>2026-03-23</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="several-joins-in-a-row">Varias combinaciones seguidas</h2>
+<p>Las combinaciones se encadenan. Cada nuevo <code>JOIN</code> añade una tabla y una condición que la enlaza con una tabla que ya está en la consulta. Para saber cuánto dinero gastó cada cliente de Las Lomas, ve del cliente a sus pedidos, de los pedidos a sus líneas y de las líneas a los productos: tres combinaciones, y después un <a href="group-by-having.html">GROUP BY</a> con <code>SUM</code> para sumar las líneas de cada cliente; <code>HAVING</code>, el filtro sobre los grupos, conserva a los clientes que gastaron más de 40. Lo que pagaron es el <code>unit_price</code> de cada línea, el precio de aquel día; la última columna valora las mismas piezas al <code>product.price</code> de hoy, y sale más alta para la mayoría, porque tres productos subieron el lunes 16 de marzo.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">spent</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">p</span>.<span class="sql-id">price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">at_todays_prices</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>      <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>     <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Las Lomas'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>) &gt; <span class="sql-num">40</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">spent</span> <span class="sql-kw">DESC</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>spent</th><th>at_todays_prices</th></tr>
+<tr><td>Daniel Moreno</td><td>179.4</td><td>180.1</td></tr>
+<tr><td>Emma Novak</td><td>144.0</td><td>146.0</td></tr>
+<tr><td>Ben Okafor</td><td>120.8</td><td>121.2</td></tr>
+<tr><td>Jonas Eriksen</td><td>90.4</td><td>90.6</td></tr>
+<tr><td>Lena Dubois</td><td>47.5</td><td>47.5</td></tr>
+</table>
+<p>Cuatro clientes de Las Lomas gastaron menos y <code>HAVING</code> los descarta. Hugo Silva, Greta Rossi y Marco Costa, que nunca hicieron un pedido, faltan por otra razón: una combinación interna conserva solo las filas que coinciden, así que nunca llegan a la agrupación (consulta <a href="#left-join">LEFT JOIN</a> más abajo).</p>
+<p>Cuando construyas una consulta así, añade las combinaciones de una en una y mira las filas antes de agruparlas. Si el número de filas da un salto inesperado, falta una condición o está mal, y todas las sumas posteriores saldrán infladas.</p>
+
+<h2 id="left-join">Conservar las filas sin pareja: LEFT JOIN</h2>
+<p><code>LEFT JOIN</code> conserva todas las filas de la tabla de su izquierda (la que se nombra antes de la palabra clave <code>JOIN</code>), aunque nada coincida en la derecha. En esas filas, las columnas de la tabla de la derecha se rellenan con NULL, la marca de un valor ausente. Eso lo convierte en la herramienta para las preguntas sobre ausencias: qué clientes nunca han hecho un pedido, qué productos no compró nadie. Combina, y después quédate con las filas en las que el lado derecho es NULL. Aquí encuentra el único producto del catálogo que nunca se vendió.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> = <span class="sql-id">p</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th></tr>
+<tr><td>Financier de pistacho</td><td>pastel</td></tr>
+</table>
+<p>El mismo patrón con <code>staff</code> y <code>orders</code> encuentra a Sam Ito, el panadero, que nunca atendió el mostrador. Con una combinación izquierda importa dónde escribes una condición. Una condición sobre la tabla de la derecha puesta en <code>ON</code> limita lo que puede coincidir, y sigue conservando todas las filas de la izquierda. La misma condición puesta en <code>WHERE</code> se ejecuta después de la combinación y descarta las filas cuyo lado derecho es NULL, lo que vuelve a convertir la combinación izquierda en una interna.</p>
+
+<h2 id="a-table-joined-to-itself">Una tabla combinada consigo misma</h2>
+<p>A veces el puntero lleva de vuelta a la misma tabla. En la panadería, <code>customer.referred_by</code> guarda el id del cliente que recomendó la tienda. Para mostrar a cada cliente junto al cliente que lo recomendó, combina <code>customer</code> consigo misma, una <b>autocombinación</b>, con dos alias distintos, uno en el papel del recién llegado y otro en el de quien lo recomendó. Una combinación izquierda conserva a los clientes que vinieron por su cuenta. Los ocho primeros clientes bastan para ver los dos casos; Alice Turner trajo a Chloe Martin, que trajo a Emma Novak, que trajo a Farid Haddad, una cadena que las <a href="ctes.html">CTE</a> siguen hasta el final.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">newcomer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">customer</span>, <span class="sql-id">referrer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">referred_by</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">newcomer</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span> <span class="sql-kw">ON</span> <span class="sql-id">referrer</span>.<span class="sql-id">id</span> = <span class="sql-id">newcomer</span>.<span class="sql-id">referred_by</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">newcomer</span>.<span class="sql-id">joined</span> &lt; <span class="sql-str">'2024-08-01'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">newcomer</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>customer</th><th>referred_by</th></tr>
+<tr><td>Alice Turner</td><td>NULL</td></tr>
+<tr><td>Ben Okafor</td><td>Alice Turner</td></tr>
+<tr><td>Chloe Martin</td><td>Alice Turner</td></tr>
+<tr><td>David Chen</td><td>NULL</td></tr>
+<tr><td>Emma Novak</td><td>Chloe Martin</td></tr>
+<tr><td>Farid Haddad</td><td>Emma Novak</td></tr>
+<tr><td>Grace Lee</td><td>Ben Okafor</td></tr>
+<tr><td>Hugo Silva</td><td>NULL</td></tr>
+</table>
+<p>Las autocombinaciones también comparan entre sí filas de la misma tabla: dos pedidos del mismo cliente el mismo día, o dos clientes con el mismo nombre. En ese caso añade una condición como <code>a.id &lt; b.id</code>, para que una fila no se empareje consigo misma y cada pareja aparezca una vez y no dos.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">a</span>.<span class="sql-id">id</span>, <span class="sql-id">b</span>.<span class="sql-id">id</span> <span class="sql-kw">AS</span> <span class="sql-id">other_id</span>, <span class="sql-id">a</span>.<span class="sql-id">name</span>, <span class="sql-id">a</span>.<span class="sql-id">town</span>, <span class="sql-id">b</span>.<span class="sql-id">town</span> <span class="sql-kw">AS</span> <span class="sql-id">other_town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">a</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">b</span> <span class="sql-kw">ON</span> <span class="sql-id">b</span>.<span class="sql-id">name</span> = <span class="sql-id">a</span>.<span class="sql-id">name</span> <span class="sql-kw">AND</span> <span class="sql-id">a</span>.<span class="sql-id">id</span> &lt; <span class="sql-id">b</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">a</span>.<span class="sql-id">id</span>, <span class="sql-id">b</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>other_id</th><th>name</th><th>town</th><th>other_town</th></tr>
+<tr><td>14</td><td>27</td><td>Zoe Garcia</td><td>Las Lomas</td><td>La Ribera</td></tr>
+</table>
+
+<h2 id="joins-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Olvidar la condición <code>ON</code>, o escribir dos tablas separadas por una coma sin ninguna condición: cada fila se empareja con todas las demás, y unos pocos miles de filas se convierten en millones. Combinar por las columnas equivocadas, como <code>o.id = c.id</code>, que se ejecuta sin error y devuelve disparates. Dejar sin prefijo el nombre de una columna que está en las dos tablas. Sumar después de una combinación que ha duplicado filas. Filtrar en <code>WHERE</code> la tabla de la derecha de una combinación izquierda y perder las filas sin pareja que querías conservar.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#orders-by-town">Pedidos por localidad</a>, <a href="exercises.html#takings-per-day">Ingresos por día</a>, <a href="exercises.html#referred-from-afar">Recomendados desde lejos</a>, <a href="exercises.html#the-price-rise">La subida de precios</a> y <a href="exercises.html#the-staff-room">La sala del personal</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> el capítulo V, <i>La casa de huéspedes</i>, presenta <code>JOIN</code>; el capítulo VI, <i>Sigue los francos</i>, encadena tres; el capítulo IX, <i>El baúl</i>, combina dentro de una CTE; en el capítulo X, <i>Nunca vistos juntos</i>, se practica la autocombinación.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="group-by-having.html">Previous: GROUP BY, funciones de agregación y HAVING</a><a class="next" href="nulls.html">Next: NULL y los valores ausentes</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

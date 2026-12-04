@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNION, INTERSECT y EXCEPT en SQL -- AlephB</title>
+<meta name="description" content="Operaciones de conjuntos en SQL: apilar dos resultados con UNION y UNION ALL, conservar las filas que comparten con INTERSECT, y las filas de uno que no están en el otro con EXCEPT. Columnas emparejadas, duplicados y ORDER BY, con ejemplos en SQLite para principiantes.">
+<link rel="canonical" href="https://alephb.uk/learn/es/set-operations.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/set-operations.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/set-operations.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/set-operations.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="UNION, INTERSECT y EXCEPT en SQL -- AlephB">
+<meta property="og:description" content="Operaciones de conjuntos en SQL: apilar dos resultados con UNION y UNION ALL, conservar las filas que comparten con INTERSECT, y las filas de uno que no están en el otro con EXCEPT. Columnas emparejadas, duplicados y ORDER BY, con ejemplos en SQLite para principiantes.">
+<meta property="og:url" content="https://alephb.uk/learn/es/set-operations.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UNION, INTERSECT y EXCEPT","description":"Operaciones de conjuntos en SQL: apilar dos resultados con UNION y UNION ALL, conservar las filas que comparten con INTERSECT, y las filas de uno que no están en el otro con EXCEPT. Columnas emparejadas, duplicados y ORDER BY, con ejemplos en SQLite para principiantes.","url":"https://alephb.uk/learn/es/set-operations.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 12. UNION</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><span class="current" aria-current="page">12. UNION</span></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../set-operations.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="../database.html">1. Database</a></li>
+  <li><a href="../schema.html">2. Schema</a></li>
+  <li><a href="../select-where.html">3. SELECT</a></li>
+  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="../like.html">5. LIKE</a></li>
+  <li><a href="../dates-times.html">6. Dates</a></li>
+  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="../joins.html">8. JOIN</a></li>
+  <li><a href="../nulls.html">9. NULL</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li><a href="subqueries.html">11. Subqueries</a></li>
+  <li class="here"><span aria-current="page">12. UNION</span>
+    <ol>
+      <li><a href="#union-one-list-from-two-queries">UNION: una lista a partir de dos consultas</a></li>
+      <li><a href="#union-all-keeping-every-row">UNION ALL: conservar todas las filas</a></li>
+      <li><a href="#matching-the-columns">Hacer coincidir las columnas</a></li>
+      <li><a href="#intersect-the-rows-both-results-share">INTERSECT: las filas que comparten los dos resultados</a></li>
+      <li><a href="#except-the-rows-of-one-but-not-the-other">EXCEPT: las filas de uno que no están en el otro</a></li>
+      <li><a href="#set-operations-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="window-functions.html">13. Windows</a></li>
+  <li><a href="ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>UNION, INTERSECT y EXCEPT</h1>
+<p class="game-label">Juego: capítulo <a href="../../">XII</a></p>
+<p class="lede">Una combinación pone las tablas una al lado de otra. Una <b>operación de conjuntos</b> toma los resultados de dos consultas y pone uno encima del otro, y después se queda con todas sus filas, con las filas que comparten, o con las filas del primero que le faltan al segundo.</p>
+
+<h2 id="union-one-list-from-two-queries">UNION: una lista a partir de dos consultas</h2>
+<p>Escribe dos sentencias <code>SELECT</code> completas y pon <code>UNION</code> entre ellas: el resultado contiene las filas de la primera seguidas de las filas de la segunda, sin los <b>duplicados</b> (filas exactamente iguales), de modo que cada fila distinta aparece una vez. Cada mitad puede leer sus propias tablas y usar sus propias condiciones, y por eso resulta útil cuando un solo <code>WHERE</code> no puede decir las dos cosas a la vez.</p>
+<p>Los ejemplos usan la base de la panadería, descrita en la <a href="database.html">página de la base de datos</a>. Supón que la panadería quiere enviar un vale a todas las personas que Alice Turner trajo a la tienda (los clientes cuyo <code>referred_by</code> es su id, 1) y a todas las que recibieron un reembolso. La primera mitad lee una tabla; la segunda necesita dos combinaciones.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
+<span class="sql-kw">UNION</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">refund</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span> <span class="sql-kw">ON</span> <span class="sql-id">r</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Alice Turner</td></tr>
+<tr><td>Ben Okafor</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Emma Novak</td></tr>
+<tr><td>Felix Bianchi</td></tr>
+<tr><td>Jonas Eriksen</td></tr>
+<tr><td>Oscar Nakamura</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+</table>
+<p>A Chloe Martin y a Vera Bianchi las trajo Alice y además recibieron un reembolso, así que las dos mitades las devuelven, y Chloe tuvo dos reembolsos en el mismo pedido, así que la segunda mitad la devuelve dos veces; aun así cada una aparece una sola vez. La propia Alice Turner está en la lista por un reembolso suyo. El único <code>ORDER BY</code>, al final del todo, ordena el resultado entero y no la segunda mitad: una operación de conjuntos no admite <code>ORDER BY</code> ni <code>LIMIT</code> dentro de sus mitades, solo un par después de la última.</p>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> Usa <code>UNION</code> para mostrar, en una sola columna, los nombres del personal y los nombres de los productos de la categoría <code>pan</code>. &middot; Resultado esperado: 12 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">UNION</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pan'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Baguette</td></tr>
+<tr><td>Focaccia</td></tr>
+<tr><td>Lucy Brandt</td></tr>
+<tr><td>Margaret Hale</td></tr>
+<tr><td>Nina Patel</td></tr>
+<tr><td>Omar Reyes</td></tr>
+<tr><td>Pan de centeno</td></tr>
+<tr><td>Pan de masa madre</td></tr>
+<tr><td>Pan de nueces</td></tr>
+<tr><td>Panecillos de semillas</td></tr>
+<tr><td>Sam Ito</td></tr>
+<tr><td>Tom Becker</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="union-all-keeping-every-row">UNION ALL: conservar todas las filas</h2>
+<p><code>UNION ALL</code> apila los dos resultados tal como están. No se compara nada, así que no se quita nada, y además es el más rápido de los dos, porque quitar duplicados obliga a comparar cada fila con las demás. Esta es la misma lista de vales con <code>UNION ALL</code>.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
+<span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">refund</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span> <span class="sql-kw">ON</span> <span class="sql-id">r</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Alice Turner</td></tr>
+<tr><td>Ben Okafor</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Emma Novak</td></tr>
+<tr><td>Felix Bianchi</td></tr>
+<tr><td>Jonas Eriksen</td></tr>
+<tr><td>Oscar Nakamura</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+</table>
+<p>Chloe Martin sale ahora tres veces, una por la primera mitad y dos por la segunda, una fila por reembolso, y Vera Bianchi una vez por cada mitad. Cuál usar depende de la pregunta. Para una lista de personas, <code>UNION</code>. Para hechos que después vas a contar o sumar, <code>UNION ALL</code>: dos importes iguales el mismo día son dos pagos, y <code>UNION</code> se quedaría con uno sin avisar.</p>
+<p>Los duplicados son filas enteras. Añade una columna que diga por qué está cada nombre en la lista, y las filas que Chloe Martin y Vera Bianchi reciben de las dos mitades dejan de ser iguales, así que incluso <code>UNION</code> conserva las dos. Las dos filas de reembolso de Chloe siguen siendo iguales, y <code>UNION</code> las sigue fundiendo en una.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-str">'recomendación de Alice'</span> <span class="sql-kw">AS</span> <span class="sql-id">reason</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
+<span class="sql-kw">UNION</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-str">'tuvo un reembolso'</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">refund</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span> <span class="sql-kw">ON</span> <span class="sql-id">r</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>, <span class="sql-id">reason</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>reason</th></tr>
+<tr><td>Alice Turner</td><td>tuvo un reembolso</td></tr>
+<tr><td>Ben Okafor</td><td>recomendación de Alice</td></tr>
+<tr><td>Chloe Martin</td><td>recomendación de Alice</td></tr>
+<tr><td>Chloe Martin</td><td>tuvo un reembolso</td></tr>
+<tr><td>Emma Novak</td><td>tuvo un reembolso</td></tr>
+<tr><td>Felix Bianchi</td><td>tuvo un reembolso</td></tr>
+<tr><td>Jonas Eriksen</td><td>tuvo un reembolso</td></tr>
+<tr><td>Oscar Nakamura</td><td>tuvo un reembolso</td></tr>
+<tr><td>Vera Bianchi</td><td>recomendación de Alice</td></tr>
+<tr><td>Vera Bianchi</td><td>tuvo un reembolso</td></tr>
+</table>
+
+<h2 id="matching-the-columns">Hacer coincidir las columnas</h2>
+<p>Las dos mitades deben devolver el mismo número de columnas, y las columnas se emparejan por posición, no por nombre: la primera columna de una va debajo de la primera columna de la otra, se llame como se llame cada una. El resultado toma los nombres de sus columnas de la primera mitad, y por eso solo la primera mitad de arriba dice <code>AS reason</code>. Las columnas emparejadas deben contener además el mismo tipo de valor. Esta cronología del trato de Oscar Nakamura con la panadería apila una fecha de <code>customer</code> sobre fechas de <code>orders</code> y de <code>refund</code>, texto sobre texto, con una etiqueta para distinguirlas. Una tercera mitad es un <code>UNION ALL</code> más; el <code>ORDER BY</code> final ordena las tres juntas.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">joined</span> <span class="sql-kw">AS</span> <span class="sql-id">day</span>, <span class="sql-str">'alta'</span> <span class="sql-kw">AS</span> <span class="sql-id">event</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">id</span> = <span class="sql-num">20</span>
+<span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-str">'pedido'</span> <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">WHERE</span> <span class="sql-id">customer_id</span> = <span class="sql-num">20</span>
+<span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">r</span>.<span class="sql-id">day</span>, <span class="sql-str">'reembolso'</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refund</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">id</span> = <span class="sql-id">r</span>.<span class="sql-id">order_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-num">20</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">event</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>event</th></tr>
+<tr><td>2025-05-25</td><td>alta</td></tr>
+<tr><td>2026-03-10</td><td>pedido</td></tr>
+<tr><td>2026-03-11</td><td>pedido</td></tr>
+<tr><td>2026-03-11</td><td>pedido</td></tr>
+<tr><td>2026-03-12</td><td>reembolso</td></tr>
+<tr><td>2026-03-21</td><td>pedido</td></tr>
+</table>
+<p>Una columna de etiqueta como <code>event</code> es la compañera habitual de <code>UNION ALL</code>: una vez apiladas las filas, es la única forma que queda de saber de qué mitad vino cada una. Ese mismo apilado es el primer paso de una <a href="ctes.html">CTE recursiva</a>, una consulta que repite un paso hasta que no sale nada nuevo; sus dos partes van unidas por <code>UNION ALL</code>.</p>
+
+<h2 id="intersect-the-rows-both-results-share">INTERSECT: las filas que comparten los dos resultados</h2>
+<p><code>INTERSECT</code> conserva solo las filas que aparecen en los dos resultados, una vez cada una. ¿Qué clientes de Las Lomas hicieron pedidos tanto entre semana como en fin de semana?</p>
+<p>Ninguna columna dice qué día de la semana es una fecha, y las funciones que lo calculan cambian de una base de datos a otra (<code>EXTRACT(DOW FROM ...)</code> en PostgreSQL, <code>strftime</code> en SQLite, que el terminal del juego rechaza). Aquí basta un poco de aritmética. Todos los pedidos caen en marzo de 2026, cuyos sábados son el 7, el 14, el 21 y el 28, así que el día del mes dividido entre 7 deja un resto de 0 en sábado y de 1 en domingo (<code>%</code> da ese resto: 14 % 7 es 0, 15 % 7 es 1): <code>CAST(substr(o.day, 9, 2) AS INTEGER) % 7 IN (0, 1)</code> quiere decir «en fin de semana» (<code>substr</code> y <code>CAST</code> como en la <a href="dates-times.html">página de fechas</a>), y <code>NOT IN (0, 1)</code> quiere decir un día entre semana, de lunes a jueves, porque la tienda cierra los viernes. Un límite de fecha como <code>day &gt;= '2026-03-07'</code> no es «el fin de semana»: son todos los días desde el primer sábado, incluidos los días laborables de las tres semanas siguientes.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Las Lomas'</span>
+  <span class="sql-kw">AND</span> <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) % <span class="sql-num">7</span> <span class="sql-kw">NOT</span> <span class="sql-kw">IN</span> (<span class="sql-num">0</span>, <span class="sql-num">1</span>)
+<span class="sql-kw">INTERSECT</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Las Lomas'</span>
+  <span class="sql-kw">AND</span> <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) % <span class="sql-num">7</span> <span class="sql-kw">IN</span> (<span class="sql-num">0</span>, <span class="sql-num">1</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Ben Okafor</td></tr>
+<tr><td>Daniel Moreno</td></tr>
+<tr><td>Emma Novak</td></tr>
+<tr><td>Jonas Eriksen</td></tr>
+<tr><td>Kofi Tanaka</td></tr>
+<tr><td>Lena Dubois</td></tr>
+<tr><td>Ugo Dubois</td></tr>
+</table>
+<p>Una sola consulta cuyo <code>WHERE</code> pidiera las dos cosas, <code>% 7 NOT IN (0, 1) AND % 7 IN (0, 1)</code>, no devolvería nada: un pedido no puede caer a la vez entre semana y en fin de semana. La pregunta trata de dos filas distintas del mismo cliente, e <code>INTERSECT</code> compara las dos listas de nombres en lugar de una fila consigo misma. <code>EXISTS</code> o una <a href="joins.html">autocombinación</a> pueden preguntar lo mismo.</p>
+
+<h2 id="except-the-rows-of-one-but-not-the-other">EXCEPT: las filas de uno que no están en el otro</h2>
+<p><code>EXCEPT</code> conserva las filas del primer resultado que el segundo no contiene. ¿Qué clientes hicieron pedidos entre semana pero nunca en fin de semana? Esta vez en todas las localidades.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) % <span class="sql-num">7</span> <span class="sql-kw">NOT</span> <span class="sql-kw">IN</span> (<span class="sql-num">0</span>, <span class="sql-num">1</span>)
+<span class="sql-kw">EXCEPT</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) % <span class="sql-num">7</span> <span class="sql-kw">IN</span> (<span class="sql-num">0</span>, <span class="sql-num">1</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Nadia Jensen</td></tr>
+<tr><td>Quentin Jensen</td></tr>
+<tr><td>Vera Tanaka</td></tr>
+</table>
+<p>Con <code>UNION</code> e <code>INTERSECT</code> el orden de las dos mitades da igual. Con <code>EXCEPT</code> no: intercambia las mitades y la pregunta pasa a ser «en fin de semana pero nunca entre semana», cuya respuesta, comparando por id como explica el párrafo siguiente, es Elena Nakamura, Greta Hughes, Iris Costa y una de las Zoe Garcia. Es otra manera de preguntar por una fila que falta, junto a <code>NOT EXISTS</code> y <code>NOT IN</code> de la <a href="subqueries.html">página de subconsultas</a>, y a diferencia de <code>NOT IN</code> trata dos NULL como iguales, así que un NULL en el segundo resultado no vacía la respuesta.</p>
+<p>A la respuesta de arriba le falta un nombre. Hay dos clientas distintas que se llaman Zoe Garcia: la de Las Lomas (id 14) solo vino entre semana, la de La Ribera (id 27) solo en fin de semana. Las mitades comparan nombres, así que los pedidos de fin de semana de la Zoe de La Ribera quitan del resultado a la Zoe de Las Lomas. Selecciona <code>c.id, c.name</code> en las dos mitades y las dos Zoe vuelven a ser filas distintas: la respuesta pasa a tener cuatro filas, con Zoe Garcia (id 14) entre ellas. Siempre que dos personas puedan llamarse igual, compara los ids, y recupera los nombres después con una combinación si los necesitas.</p>
+
+<h2 id="set-operations-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Mitades con un número distinto de columnas, que todas las bases de datos rechazan. Columnas en distinto orden en cada mitad, que se ejecuta y apila localidades debajo de nombres. Una columna de texto emparejada con un número, que PostgreSQL rechaza y SQLite apila sin avisar. Un <code>ORDER BY</code> al final de la primera mitad, que es un error de sintaxis: el único va después de la última mitad. Usar <code>UNION</code> cuando los duplicados son hechos reales que hay que contar, o <code>UNION ALL</code> cuando se quería una lista de personas. Encadenar varios operadores distintos sin pensar en el orden en que se ejecutan: PostgreSQL calcula primero <code>INTERSECT</code>, SQLite los lee de izquierda a derecha, así que es mejor dar nombre a cada paso en una <a href="ctes.html">CTE</a> que fiarse de uno u otro.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#not-on-the-weekend-menu">Fuera del menú del fin de semana</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> el capítulo XII, <i>Sigue el dinero</i>, usa <code>UNION ALL</code> dentro de <code>WITH RECURSIVE</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="subqueries.html">Previous: Subconsultas</a><a class="next" href="window-functions.html">Next: Funciones de ventana: RANK y LAG</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

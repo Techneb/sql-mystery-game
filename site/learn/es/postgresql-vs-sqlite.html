@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL frente a SQLite: las diferencias que encuentra quien aprende SQL -- AlephB</title>
+<meta name="description" content="PostgreSQL frente a SQLite para quien aprende SQL: un servidor frente a un solo archivo, cuándo usar cada uno, y las diferencias que aparecen en la práctica (tipos, LIKE e ILIKE, fechas, GROUP BY, comillas, LIMIT, booleanos, IFNULL, IIF, ROUND), cada una con un ejemplo y una tabla resumen.">
+<link rel="canonical" href="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="PostgreSQL frente a SQLite: las diferencias que encuentra quien aprende SQL -- AlephB">
+<meta property="og:description" content="PostgreSQL frente a SQLite para quien aprende SQL: un servidor frente a un solo archivo, cuándo usar cada uno, y las diferencias que aparecen en la práctica (tipos, LIKE e ILIKE, fechas, GROUP BY, comillas, LIMIT, booleanos, IFNULL, IIF, ROUND), cada una con un ejemplo y una tabla resumen.">
+<meta property="og:url" content="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PostgreSQL frente a SQLite","description":"PostgreSQL frente a SQLite para quien aprende SQL: un servidor frente a un solo archivo, cuándo usar cada uno, y las diferencias que aparecen en la práctica (tipos, LIKE e ILIKE, fechas, GROUP BY, comillas, LIMIT, booleanos, IFNULL, IIF, ROUND), cada una con un ejemplo y una tabla resumen.","url":"https://alephb.uk/learn/es/postgresql-vs-sqlite.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Article","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../postgresql-vs-sqlite.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn">
+<h1>PostgreSQL frente a SQLite</h1>
+<p class="game-label">Juego: el terminal de todos los <a href="../../">capítulos</a></p>
+<p class="lede">PostgreSQL y SQLite hablan SQL los dos, y la mayoría de las consultas se ejecutan igual en ambos. Esta página trata de los puntos en que se diferencian: qué es cada uno, cuándo elegir cuál, y las diferencias con las que se encuentra de verdad quien está aprendiendo, cada una con un ejemplo sobre la <a href="database.html">base de la panadería</a>.</p>
+<p>El terminal de este manual y del juego ejecuta SQLite dentro de tu navegador, pero lee tu SQL con las reglas de PostgreSQL. Así que si aquí se rechaza una consulta sacada de un tutorial de SQLite, o si una consulta que escribiste aquí falla en un servidor PostgreSQL del trabajo, alguna de las secciones siguientes explica por qué. Una tabla al final lo resume todo.</p>
+
+<h2 id="a-server-and-a-file">Un servidor y un archivo</h2>
+<p><b>PostgreSQL</b> es un servidor de bases de datos. Es un programa que funciona por su cuenta, a menudo en otra máquina, y espera conexiones, por defecto en el puerto 5432. Tu aplicación, un cliente de línea de comandos como <code>psql</code> o una herramienta de escritorio se conecta a él, envía una consulta y recibe las filas. El servidor guarda los datos en su propio directorio de archivos, que tú nunca abres. Atiende muchas conexiones a la vez, sabe quién es cada usuario y qué puede hacer, y sigue funcionando mientras cientos de programas leen y escriben.</p>
+<p><b>SQLite</b> es una biblioteca. No hay ningún servidor que arrancar: el programa que quiere una base de datos incluye SQLite, y SQLite lee y escribe un archivo corriente del disco, como <code>bakery.db</code>. Copia el archivo y habrás copiado la base de datos, con sus tablas, sus datos y todo lo demás. No hay nada que configurar, y el archivo va adonde lo envíes. Por eso SQLite está dentro de casi todos los teléfonos, de la mayoría de los navegadores y de muchísimos programas de escritorio, normalmente sin que sus usuarios lo sepan.</p>
+<p>Los dos son gratuitos, de código abierto y maduros: cada uno lleva más de veinticinco años de desarrollo, cada uno para un trabajo distinto.</p>
+
+<h2 id="when-to-use-which">Cuándo usar cuál</h2>
+<p>Elige SQLite cuando los datos pertenecen a un solo programa. Los datos locales de una aplicación móvil, los documentos de una herramienta de escritorio, unas pruebas automáticas que necesitan una base de datos de usar y tirar, un sitio web pequeño en una sola máquina que escribe de vez en cuando, un conjunto de datos que quieres pasarle a un compañero en un solo archivo, un cuaderno en el que exploras datos en tu portátil: SQLite sirve para todo eso. Su propia documentación resume bien su lugar: SQLite no compite con las bases de datos cliente/servidor, compite con <code>fopen()</code>, la función con la que un programa abre un archivo corriente.</p>
+<p>Elige PostgreSQL cuando varios programas o personas comparten los datos, cuando muchos usuarios escriben en el mismo momento, cuando necesitas cuentas y permisos, o cuando los datos deben vivir en su propia máquina, con copias de seguridad y una réplica en reserva. La mayoría de las aplicaciones web con tráfico real, y la mayoría de las bases de datos que comparte un equipo, funcionan en un servidor como PostgreSQL (o MySQL, SQL Server, Oracle). PostgreSQL aporta además cosas para las que SQLite no tiene equivalente: tipos de fecha, hora e intervalo de verdad, decimales exactos, arrays y extensiones como PostGIS para mapas.</p>
+<p>Para quien está aprendiendo, la elección importa menos de lo que parece. El núcleo de SQL, <code>SELECT</code>, <code>WHERE</code>, las combinaciones, la agrupación, las subconsultas, las funciones de ventana, es el mismo en los dos. Aprende ese núcleo, practica donde te resulte cómodo y ten presentes las diferencias que siguen.</p>
+
+<h2 id="why-postgresql-grammar">Por qué el manual escribe el SQL de PostgreSQL</h2>
+<p>Ejecutar SQLite en la página tiene ventajas reales. No hay nada que instalar ni hace falta una cuenta, tus consultas se ejecutan en tu navegador, y la panadería es lo bastante pequeña para que todas las consultas respondan al instante.</p>
+<p>Pero SQLite es indulgente. Ejecuta consultas que la mayoría de las demás bases de datos rechazan, y a menudo da una respuesta donde debería dar un error. Compara un número con un texto y no obtienes ninguna fila, sin aviso. Deja una columna fuera de <code>GROUP BY</code> y elige un valor de alguna fila. Pon un valor entre comillas dobles y puede que lo tome por texto. Quien practica solo con SQLite adquiere costumbres que fallan en el primer servidor que usa.</p>
+<p>Por eso el terminal comprueba cada consulta con la gramática de PostgreSQL antes de que SQLite la vea. Una consulta que PostgreSQL rechazaría no se ejecuta: el terminal responde con la línea de error del propio PostgreSQL y una frase sobre cómo corregirla, enlazada a la regla en <a href="grammar.html">La gramática de SQL</a>. También acepta algunas formas de PostgreSQL que SQLite no tiene y las traduce para SQLite: <code>ILIKE</code>, <code>LEFT(text, n)</code>, <code>RIGHT(text, n)</code> y la conversión <code>x::type</code>. Y aquí <code>LIKE</code> distingue mayúsculas de minúsculas, como en PostgreSQL.</p>
+<p>En un punto el terminal pide más que PostgreSQL: un número entre comillas, como en <code>price &gt; '3'</code>, se rechaza, aunque PostgreSQL leería como número el 3 entrecomillado. El terminal quiere los números escritos como números, para que el tipo se vea en la consulta. El objetivo es un SQL que puedas llevar tal cual a un servidor PostgreSQL; las secciones siguientes dicen qué revisar cuando lo hagas.</p>
+
+<h2 id="types-declared-or-suggested">Tipos: declarados o sugeridos</h2>
+<p>En PostgreSQL el tipo de una columna es una promesa. Una columna declarada <code>integer</code> contiene números enteros y nada más: insertar <code>'abc'</code> falla con <i>invalid input syntax for type integer</i>. Los tipos son muchos y precisos: <code>integer</code> y <code>bigint</code>, <code>numeric</code> para decimales exactos, <code>real</code> y <code>double precision</code> para coma flotante, <code>text</code> y <code>varchar(n)</code>, <code>boolean</code>, <code>date</code>, <code>time</code>, <code>timestamp</code>, <code>interval</code> y más.</p>
+<p>En SQLite un tipo declarado se parece más a una preferencia, que SQLite llama <b>afinidad de tipo</b>. Cada valor lleva su propio tipo, una de cinco clases de almacenamiento: NULL, INTEGER, REAL, TEXT y BLOB. Una columna declarada <code>INTEGER</code> convierte <code>'12'</code> en el número 12 cuando puede, pero conserva <code>'abc'</code> como texto, sin quejarse. Desde la versión 3.37, una tabla creada con la palabra clave <code>STRICT</code> comprueba los tipos de forma parecida a PostgreSQL; las tablas corrientes, incluidas las de la panadería, no lo hacen.</p>
+<p>Las comparaciones siguen la misma lógica. En la panadería, <code>orders.day</code> es <code>TEXT</code> y contiene fechas como <code>'2026-03-02'</code>. Compárala con un número y PostgreSQL se detiene con un error. SQLite ejecuta la consulta, ve que el texto y el número no son iguales y no devuelve ninguna fila, sin ningún aviso. El terminal la rechaza, como haría PostgreSQL:</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> = <span class="sql-num">20260302</span>;</code></pre>
+<div class="refusal"><code>ERROR: operator does not exist: text = integer</code> day es una columna de texto y 20260302 es un número: escribe el valor como texto entre comillas simples, con el mismo formato que usa la columna.</div>
+<p>Escribe la fecha como texto, con el formato de la propia columna: <code>day = '2026-03-02'</code>. La regla completa está en <a href="select-where.html#types">Gramática: Tipos</a>.</p>
+<p>El texto y los números también se ordenan de forma distinta. Como texto, <code>'10'</code> va antes que <code>'9'</code>, porque primero se comparan los primeros caracteres. Las fechas escritas año-mes-día se libran de esta trampa porque cada parte tiene un ancho fijo, y por eso la panadería puede guardarlas como texto: consulta <a href="dates-times.html#why-text-order-is-calendar-order">por qué el orden del texto es el orden del calendario</a>.</p>
+
+<h2 id="like-ilike-and-case">LIKE, ILIKE y las mayúsculas</h2>
+<p>El <code>LIKE</code> de PostgreSQL distingue mayúsculas de minúsculas: <code>'Porción de tarta de queso' LIKE '%Tarta de%'</code> es falso. Para una búsqueda que no las distinga, PostgreSQL añade <code>ILIKE</code>. El <code>LIKE</code> de SQLite no las distingue, pero solo en las 26 letras del inglés corriente: <code>'Pan' LIKE 'pan'</code> es verdadero, mientras que <code>'CAFÉ' LIKE 'café'</code> es falso. SQLite no tiene <code>ILIKE</code>.</p>
+<p>Este terminal sigue a PostgreSQL. Con T mayúscula, <code>LIKE</code> solo encuentra la tarta de limón:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">LIKE</span> <span class="sql-str">'%Tarta de%'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Tarta de limón</td></tr>
+</table>
+<p><code>ILIKE</code> encuentra también la porción de tarta de queso:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%tarta de%'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Tarta de limón</td></tr>
+<tr><td>Porción de tarta de queso</td></tr>
+</table>
+<p>En SQLite a secas la primera consulta ya devolvería las dos filas, y la segunda sería un error de sintaxis. Si una consulta tiene que ignorar las mayúsculas en las dos bases de datos, pasa antes el texto a minúsculas: <code>lower(name) LIKE '%tarta de%'</code> funciona en todas partes. El <code>GLOB</code> de SQLite, una búsqueda de patrones que distingue mayúsculas y usa <code>*</code> y <code>?</code>, solo existe en SQLite. Más en <a href="like.html#case-like-and-ilike">Mayúsculas: LIKE e ILIKE</a> y en <a href="like.html#like-ilike">Gramática: LIKE e ILIKE</a>.</p>
+
+<h2 id="dates-and-times-in-both">Fechas y horas</h2>
+<p>PostgreSQL tiene tipos de fecha y hora de verdad. Una columna <code>date</code> contiene un día del calendario, y <code>'2026-02-30'</code> se rechaza porque febrero no tiene día 30. Puedes sumar días a una fecha (<code>day + 1</code> es el día siguiente), restar dos fechas para obtener un número de días, sacar una parte con <code>EXTRACT(MONTH FROM day)</code> o <code>EXTRACT(DOW FROM day)</code> (0 es domingo), recortar una marca de tiempo a su mes con <code>date_trunc('month', ts)</code> y darle formato con <code>to_char(day, 'YYYY-MM')</code>.</p>
+<p>SQLite no tiene ningún tipo de fecha. Una fecha se guarda como texto (<code>'2026-03-02'</code>), como número de día juliano (REAL) o como tiempo Unix, los segundos desde 1970 (INTEGER), y una familia de funciones lee cualquiera de los tres: <code>date()</code>, <code>time()</code>, <code>datetime()</code>, <code>julianday()</code> y <code>strftime()</code>. Así, <code>date('2026-03-02', '+1 day')</code> da <code>'2026-03-03'</code> y <code>strftime('%w', day)</code> da el día de la semana, 0 para el domingo. Son prácticas, pero ninguna existe en PostgreSQL. SQLite tampoco comprueba que una fecha sea real: <code>date('2026-02-30')</code> devuelve <code>'2026-03-02'</code>.</p>
+<p>La panadería guarda <code>day</code> y <code>time</code> como texto, como muchas bases de datos SQLite. El manual trabaja con ellas de maneras que aceptan las dos bases de datos: compara el texto, lo cual funciona porque estas fechas se ordenan en el orden del calendario, y saca una parte con <code>substr</code> o <code>CAST</code>. Estos son los pedidos de los tres primeros días:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> &gt;= <span class="sql-str">'2026-03-02'</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">day</span> &lt; <span class="sql-str">'2026-03-05'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>orders</th></tr>
+<tr><td>2026-03-02</td><td>13</td></tr>
+<tr><td>2026-03-03</td><td>10</td></tr>
+<tr><td>2026-03-04</td><td>10</td></tr>
+</table>
+<p>Las funciones de fecha propias de SQLite se rechazan, como las rechazaría PostgreSQL:</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-fn">strftime</span>(<span class="sql-str">'%w'</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> <span class="sql-id">weekday</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>;</code></pre>
+<div class="refusal"><code>ERROR: function strftime(unknown, text) does not exist</code> strftime() no es SQL estándar. Equivalente estándar: una comparación del texto de la fecha, como d &gt;= 'AAAA-MM-DD', o substr(d, 1, 7) para obtener su año y su mes.</div>
+<p>La página de <a href="dates-times.html">fechas y horas</a> recorre todo este terreno: <a href="dates-times.html#comparing-and-filtering-ranges">comparar y filtrar rangos</a>, <a href="dates-times.html#taking-apart">descomponer una fecha</a> y <a href="dates-times.html#date-functions">Gramática: Fechas, substr y CAST</a>. Si llevas una base de datos así a PostgreSQL, declara esas columnas como <code>date</code> y <code>time</code>. Las comparaciones con una fecha entre comillas siguen funcionando, y pasas a tener disponibles las funciones de fecha de PostgreSQL.</p>
+
+<h2 id="joining-text">Unir texto con ||</h2>
+<p>Las dos bases de datos unen texto con <code>||</code>, el operador estándar. (<code>+</code> es solo para números, en las dos.)</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> || <span class="sql-str">' ('</span> || <span class="sql-id">category</span> || <span class="sql-str">')'</span>
+       <span class="sql-kw">AS</span> <span class="sql-id">label</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt; <span class="sql-num">4</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>label</th></tr>
+<tr><td>Pan de masa madre (pan)</td></tr>
+<tr><td>Pan de nueces (pan)</td></tr>
+<tr><td>Tartaleta de frambuesa (pastel)</td></tr>
+</table>
+<p>La diferencia aparece con dos números. SQLite convierte <code>2 || 3</code> en el texto <code>'23'</code>; PostgreSQL lo rechaza, porque <code>||</code> no significa nada para dos enteros. El terminal sigue a PostgreSQL:</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span> || <span class="sql-id">staff_id</span> <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>;</code></pre>
+<div class="refusal"><code>ERROR: operator does not exist: integer || integer</code> || une textos, y id y staff_id son números: súmalos con +, o convierte antes uno de ellos en texto, como en CAST(id AS TEXT) || ...</div>
+<p>Convierte antes un lado en texto, como en <code>CAST(id AS TEXT) || '-' || staff_id</code>. Una regla es igual en las dos: cualquier cosa unida a NULL es NULL, así que un valor ausente deja en blanco toda la etiqueta. <code>COALESCE</code> (más abajo) rellena el hueco. El <code>concat()</code> de PostgreSQL, en cambio, se salta los NULL, y SQLite también tiene <code>concat()</code> desde la versión 3.44. Para unir los valores de un grupo entero, PostgreSQL tiene <code>string_agg(name, ', ')</code>, donde el SQLite antiguo solo tenía <code>group_concat</code>; SQLite añadió <code>string_agg</code> en esa misma versión. Consulta <a href="group-by-having.html#group-concat">Gramática: string_agg y SUM</a>.</p>
+
+<h2 id="group-by-in-both">GROUP BY y las columnas que puedes mostrar</h2>
+<p>La regla de PostgreSQL: en una consulta agrupada, cada columna de <code>SELECT</code> o bien figura en <code>GROUP BY</code> o bien va dentro de una función de agregación como <code>MAX</code> o <code>COUNT</code>. (Agrupar por la clave primaria de una tabla cubre también las demás columnas de esa tabla.) Cualquier otra cosa es un error, porque un grupo puede tener varios valores para esa columna y PostgreSQL no va a elegir uno por ti.</p>
+<p>SQLite permite estas columnas «sueltas» y elige un valor él mismo. Pide el precio más alto de cada categoría con un nombre de producto al lado:</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-fn">MAX</span>(<span class="sql-id">price</span>)
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "product.name" must appear in the GROUP BY clause or be used in an aggregate function</code> Cada fila del resultado es un grupo, y product.name puede tener varios valores dentro de un grupo: añade product.name a GROUP BY, o ponlo dentro de una función de agregación como MAX(product.name).</div>
+<p>SQLite a secas ejecuta esto y responde Rollo de canela, Pan de masa madre y Tartaleta de frambuesa. Con un único <code>MAX</code> o <code>MIN</code>, SQLite documenta que las columnas sueltas salen de la fila que tiene ese valor, así que esta vez los nombres son correctos. Añade una segunda función de agregación, o usa <code>AVG</code>, y el nombre sale de alguna fila del grupo, sin que nada te diga cuál. Si dos productos compartieran el precio más alto, verías uno de ellos y nunca sabrías del otro.</p>
+<p>PostgreSQL rechaza la consulta, y el terminal también. Muestra solo lo que la agrupación puede responder:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">MAX</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">top_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>top_price</th></tr>
+<tr><td>bollería</td><td>2.6</td></tr>
+<tr><td>pan</td><td>4.5</td></tr>
+<tr><td>pastel</td><td>4.1</td></tr>
+</table>
+<p>Para obtener también el nombre, clasifica las filas con una función de ventana, como en la <a href="#windows-and-ctes-in-both">sección de funciones de ventana</a> de más abajo. La regla se expone en <a href="group-by-having.html#group-by">Gramática: GROUP BY</a>, y el orden en que se ejecutan las cláusulas está en <a href="grammar.html#order-of-execution">la página de gramática</a>.</p>
+
+<h2 id="single-and-double-quotes">Comillas simples y dobles</h2>
+<p>En SQL estándar, PostgreSQL incluido, las comillas simples encierran un valor (<code>'pastel'</code>) y las comillas dobles encierran un nombre, de una tabla o de una columna (<code>"category"</code>). Rara vez necesitas comillas dobles: solo para un nombre que lleva un espacio o mayúsculas, o que además es una palabra clave. PostgreSQL pasa a minúsculas los nombres sin comillas, de modo que <code>Category</code> y <code>category</code> son la misma columna, mientras que <code>"Category"</code> entre comillas nombra otra distinta.</p>
+<p>SQLite también acepta comillas dobles para los nombres, pero cuando la palabra entrecomillada no coincide con ninguna columna, la toma como un valor de texto sin avisar. La propia documentación de SQLite cuenta esto entre sus rarezas, mantenida para que los programas antiguos sigan funcionando. Así que la consulta siguiente se ejecuta en SQLite a secas y encuentra los pasteles. El problema llega después: si alguna vez se añadiera una columna llamada <code>pastel</code>, la misma consulta cambiaría de significado sin avisar.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">"pastel"</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "pastel" does not exist</code> "pastel" entre comillas dobles es el nombre de una columna, y no existe ninguna que se llame así: un valor de texto va entre comillas simples, 'pastel'.</div>
+<p>Con comillas simples para el valor se ejecuta en las dos:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span> <span class="sql-kw">AND</span> <span class="sql-id">price</span> &gt; <span class="sql-num">3.5</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Tarta de limón</td></tr>
+<tr><td>Porción de tarta de queso</td></tr>
+<tr><td>Tartaleta de frambuesa</td></tr>
+</table>
+<p>Consulta <a href="select-where.html#double-quotes">Gramática: Comillas dobles</a>, que trata también los acentos graves de SQLite y <code>AS 'text'</code>.</p>
+
+<h2 id="limit-and-offset-in-both">LIMIT y OFFSET</h2>
+<p>Las dos aceptan <code>LIMIT n OFFSET m</code>: salta m filas y después conserva n. SQLite admite además <code>LIMIT m, n</code>, con el número de filas que saltar en primer lugar, al revés de lo que espera la mayoría de los lectores. PostgreSQL rechaza esa forma con <i>LIMIT #,# syntax is not supported</i>. PostgreSQL acepta también la forma más larga del estándar SQL, <code>OFFSET 3 ROWS FETCH FIRST 2 ROWS ONLY</code>, que SQLite no acepta.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">3</span>, <span class="sql-num">2</span>;</code></pre>
+<div class="refusal"><code>ERROR: LIMIT #,# syntax is not supported</code> LIMIT 3, 2 no es SQL estándar: escribe LIMIT 2 OFFSET 3 (primero el número de filas, después cuántas filas saltar).</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">2</span> <span class="sql-kw">OFFSET</span> <span class="sql-num">3</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Tarta de limón</td><td>3.9</td></tr>
+<tr><td>Pan de centeno</td><td>3.8</td></tr>
+</table>
+<p>Sin <code>ORDER BY</code>, ninguna de las dos bases de datos garantiza qué filas salen primero, y es muy posible que no coincidan. El <code>id</code> de arriba deshace los empates entre precios iguales, así que el resultado es el mismo en todas partes. Consulta <a href="order-by-limit.html#limit-offset">Gramática: LIMIT y OFFSET</a> y <a href="order-by-limit.html#ties-and-limit">los empates y LIMIT</a>.</p>
+
+<h2 id="true-and-false">Verdadero y falso</h2>
+<p>PostgreSQL tiene un tipo <code>boolean</code> con tres valores: verdadero, falso y NULL. Una comparación como <code>price &gt; 3</code> es un booleano, y <code>WHERE</code>, <code>HAVING</code>, <code>ON</code> y <code>CASE WHEN</code> necesitan uno cada uno. SQLite no tiene tipo booleano: una comparación da 1 o 0, y desde la versión 3.23 las palabras <code>TRUE</code> y <code>FALSE</code> son otros nombres para 1 y 0.</p>
+<p>La misma consulta muestra la diferencia. Aquí la columna <code>dear</code> marca 1 y 0; PostgreSQL mostraría true y false (<code>psql</code> los imprime como t y f).</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>, <span class="sql-id">price</span> &gt; <span class="sql-num">3</span> <span class="sql-kw">AS</span> <span class="sql-id">dear</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pan'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th><th>dear</th></tr>
+<tr><td>Baguette</td><td>1.2</td><td>0</td></tr>
+<tr><td>Pan de masa madre</td><td>4.5</td><td>1</td></tr>
+<tr><td>Pan de centeno</td><td>3.8</td><td>1</td></tr>
+<tr><td>Panecillos de semillas</td><td>3.8</td><td>1</td></tr>
+<tr><td>Focaccia</td><td>3.6</td><td>1</td></tr>
+<tr><td>Pan de nueces</td><td>4.2</td><td>1</td></tr>
+</table>
+<p>Como SQLite trata una condición como un número, te deja sumar condiciones: <code>SUM(price &gt; 3)</code> cuenta los productos caros. PostgreSQL no tiene suma de booleanos, y el terminal la rechaza. Rechaza <code>WHERE 1</code> por la misma razón: 1 es un número, no una condición.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span>(<span class="sql-id">price</span> &gt; <span class="sql-num">3</span>) <span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<div class="refusal"><code>ERROR: function sum(boolean) does not exist</code> price &gt; 3 es una condición (verdadera o falsa), no un número: cuenta las filas que la cumplen con SUM(CASE WHEN price &gt; 3 THEN 1 ELSE 0 END).</div>
+<p>Cuenta con una condición. <code>FILTER</code> después de una función de agregación funciona en las dos (en SQLite desde la 3.30), y <code>SUM(CASE WHEN price &gt; 3 THEN 1 ELSE 0 END)</code> funciona en todas partes:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">FILTER</span> (<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt; <span class="sql-num">3</span>)
+         <span class="sql-kw">AS</span> <span class="sql-id">dear</span>,
+       <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<table class="result">
+<tr><th>dear</th><th>products</th></tr>
+<tr><td>9</td><td>20</td></tr>
+</table>
+<p>Consulta <a href="select-where.html#boolean">Gramática: Condiciones</a> y <a href="case-when.html#conditional-counts-and-sums">recuentos y sumas condicionales</a>.</p>
+
+<h2 id="ifnull-and-coalesce">IFNULL, COALESCE y NULL</h2>
+<p><code>COALESCE(a, b, ...)</code> devuelve el primero de sus argumentos que no es NULL, en las dos bases de datos. SQLite tiene además <code>IFNULL(a, b)</code>, la versión de dos argumentos, que PostgreSQL no tiene.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-fn">IFNULL</span>(<span class="sql-id">email</span>, <span class="sql-str">'sin correo'</span>)
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>;</code></pre>
+<div class="refusal"><code>ERROR: function ifnull(text, unknown) does not exist</code> ifnull() no es SQL estándar. Equivalente estándar: COALESCE(a, b).</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>,
+       <span class="sql-fn">COALESCE</span>(<span class="sql-id">email</span>, <span class="sql-str">'sin correo'</span>) <span class="sql-kw">AS</span> <span class="sql-id">email</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">town</span> = <span class="sql-str">'Casco Viejo'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">4</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>email</th></tr>
+<tr><td>David Chen</td><td>sin correo</td></tr>
+<tr><td>Farid Haddad</td><td>FARID.HADDAD@MAIL.COM</td></tr>
+<tr><td>Wen Petrov</td><td>sin correo</td></tr>
+<tr><td>Hassan Ivanova</td><td>hassan.ivanova@post.net</td></tr>
+</table>
+<p><code>NULLIF(a, b)</code>, que convierte un valor en NULL, existe en las dos. Conviene conocer dos diferencias más sobre NULL. Al ordenar, SQLite pone los NULL primero en orden ascendente y PostgreSQL los pone al final; cuando importe, escribe <code>NULLS FIRST</code> o <code>NULLS LAST</code>, que aceptan las dos (SQLite desde la 3.30). Y el <code>x IS 3</code> de SQLite, una igualdad que trata dos NULL como iguales, se escribe <code>x IS NOT DISTINCT FROM 3</code> en SQL estándar, una forma que aceptan las dos. Consulta <a href="nulls.html#coalesce">Gramática: COALESCE e IS</a> y <a href="nulls.html#null-in-sorting-and-grouping">NULL al ordenar y al agrupar</a>.</p>
+
+<h2 id="iif-and-case">IIF y CASE</h2>
+<p>SQLite 3.32 añadió <code>IIF(condition, a, b)</code>, tomado de las bases de datos de Microsoft. PostgreSQL no tiene <code>IIF</code>. <code>CASE</code> está en el estándar SQL y en las dos, y hace todo lo que hace <code>IIF</code>:</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-fn">IIF</span>(<span class="sql-id">price</span> &gt; <span class="sql-num">3</span>, <span class="sql-str">'caro'</span>, <span class="sql-str">'barato'</span>)
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<div class="refusal"><code>ERROR: function iif(boolean, unknown, unknown) does not exist</code> iif() no es SQL estándar. Equivalente estándar: CASE WHEN ... THEN ... ELSE ... END.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>,
+       <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">price</span> &gt; <span class="sql-num">3</span> <span class="sql-kw">THEN</span> <span class="sql-str">'caro'</span>
+            <span class="sql-kw">ELSE</span> <span class="sql-str">'barato'</span> <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">band</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>band</th></tr>
+<tr><td>Tarta de limón</td><td>caro</td></tr>
+<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Porción de tarta de queso</td><td>caro</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
+<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Financier de pistacho</td><td>barato</td></tr>
+</table>
+<p>Consulta <a href="case-when.html#iif">Gramática: CASE, no IIF</a>.</p>
+
+<h2 id="round-and-division">ROUND, la división y los decimales</h2>
+<p>El <code>ROUND(x, n)</code> de SQLite redondea cualquier número a n decimales. El <code>round</code> de dos argumentos de PostgreSQL quiere un <code>numeric</code>, su tipo decimal exacto. Con un valor <code>real</code> o <code>double precision</code> falla con <i>function round(double precision, integer) does not exist</i>. La media de una columna <code>real</code> es un <code>double precision</code>, así que <code>ROUND(AVG(price), 2)</code>, correcto en SQLite, falla allí. Convierte primero:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(<span class="sql-id">price</span>)::<span class="sql-id">numeric</span>, <span class="sql-num">2</span>)
+         <span class="sql-kw">AS</span> <span class="sql-id">avg_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>avg_price</th></tr>
+<tr><td>bollería</td><td>1.9</td></tr>
+<tr><td>pan</td><td>3.52</td></tr>
+<tr><td>pastel</td><td>3.29</td></tr>
+</table>
+<p>La conversión no cambia nada en SQLite y permite que la consulta se ejecute en PostgreSQL. <code>CAST(AVG(price) AS NUMERIC)</code> es lo mismo, escrito con todas las letras. Otras páginas de este manual redondean sin la conversión, porque sus ejemplos están escritos para el terminal; es lo primero que hay que añadir cuando lleves uno a un servidor PostgreSQL.</p>
+<p>La división funciona igual en un aspecto: las dos dividen dos enteros como enteros, así que <code>7 / 2</code> es 3. Escribe <code>7 / 2.0</code>, o convierte uno de los lados, para obtener 3.5. La división entre cero es distinta: SQLite devuelve NULL, PostgreSQL se detiene con <i>division by zero</i>. Los decimales también son distintos. En SQLite un número como <code>0.1</code> es de coma flotante, así que <code>0.1 + 0.2 = 0.3</code> es falso. En PostgreSQL ese mismo literal es <code>numeric</code>, que es exacto, y la comparación es verdadera; con valores <code>real</code> (<code>0.1::real</code>) vuelve a ser coma flotante. Para el dinero, usa el <code>numeric</code> de PostgreSQL; SQLite no trae ningún tipo decimal exacto.</p>
+
+<h2 id="returning-and-upserts">Cambiar datos: RETURNING y los upserts</h2>
+<p>Este manual solo lee datos, y su terminal no ejecuta <code>INSERT</code>, <code>UPDATE</code> ni <code>DELETE</code>. Aun así conviene conocer dos funciones para cambiar datos, porque las dos bases de datos las comparten ya, con la misma sintaxis.</p>
+<p><code>RETURNING</code> hace que un <code>INSERT</code>, un <code>UPDATE</code> o un <code>DELETE</code> devuelva las filas que ha tocado. El uso más común es obtener el id de una fila nueva: <code>INSERT INTO product (name, category, price) VALUES ('Rollo de higo', 'bollería', 2.3) RETURNING id</code>. PostgreSQL lo tiene desde hace muchos años; SQLite lo añadió en la versión 3.35.</p>
+<p>Un <b>upsert</b> inserta una fila, o la actualiza cuando su clave ya existe: <code>INSERT INTO product (id, name, category, price) VALUES (1, 'Baguette', 'pan', 1.3) ON CONFLICT (id) DO UPDATE SET price = excluded.price</code>. PostgreSQL lo tiene desde la 9.5, SQLite desde la 3.24. El <code>INSERT OR REPLACE</code> de SQLite, más antiguo, solo existe en SQLite y se comporta de otra manera: borra la fila antigua e inserta una nueva, de modo que cualquier columna que no hayas dado vuelve a su valor por defecto. PostgreSQL tiene también <code>MERGE</code>, desde la versión 15.</p>
+
+<h2 id="windows-and-ctes-in-both">Funciones de ventana y CTE: iguales en las dos</h2>
+<p>Aquí las dos coinciden. SQLite incorporó las funciones de ventana en la versión 3.25 (2018) y las expresiones de tabla comunes, <code>WITH RECURSIVE</code> incluido, en la 3.8.3 (2014). PostgreSQL tiene las dos cosas desde la 8.4 (2009). <code>ROW_NUMBER</code>, <code>RANK</code>, <code>LAG</code>, <code>PARTITION BY</code> y <code>WITH</code> se escriben igual en las dos. Los tutoriales antiguos que dicen que SQLite no las tiene están desfasados, igual que los que dicen que no tiene <code>RIGHT JOIN</code> ni <code>FULL OUTER JOIN</code>: los dos llegaron en SQLite 3.39 (2022).</p>
+<p>Así se obtiene el nombre del producto más caro de cada categoría, la pregunta que la columna suelta de antes no podía responder con seguridad. Se ejecuta sin cambios en las dos:</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">ranked</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-id">price</span>,
+         <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+                      <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>)
+           <span class="sql-kw">AS</span> <span class="sql-id">r</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">ranked</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">r</span> = <span class="sql-num">1</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>name</th><th>price</th></tr>
+<tr><td>bollería</td><td>Rollo de canela</td><td>2.6</td></tr>
+<tr><td>pan</td><td>Pan de masa madre</td><td>4.5</td></tr>
+<tr><td>pastel</td><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+</table>
+<p>A diferencia de la columna suelta, esta consulta no esconde los empates: dos productos que compartieran el precio más alto recibirían los dos el puesto 1, y los dos saldrían en la lista. Consulta <a href="window-functions.html#numbering-and-ranking">numerar y clasificar</a> y <a href="ctes.html#with-naming-a-result">WITH: dar nombre a un resultado</a>.</p>
+
+<h2 id="many-users-at-once">Muchos usuarios a la vez</h2>
+<p>SQLite deja que cualquier número de conexiones lea al mismo tiempo, pero solo una puede escribir a la vez, y quien escribe bloquea todo el archivo de la base de datos, no solo las filas que cambia. En modo WAL (registro de escritura anticipada), los lectores siguen adelante durante una escritura, pero los escritores siguen esperando su turno. Para una sola aplicación, o para un sitio web que escribe de vez en cuando, es de sobra. Si mucha gente escribe en el mismo momento, hacen cola. SQLite tampoco tiene usuarios: quien puede abrir el archivo puede leer y cambiar todo lo que contiene, así que el acceso depende de los permisos de archivo del sistema operativo.</p>
+<p>PostgreSQL se construyó para muchos usuarios a la vez. A cada conexión la atiende su propio proceso. Un mecanismo llamado control de concurrencia multiversión hace que, en palabras de su manual, leer nunca bloquee a quien escribe y escribir nunca bloquee a quien lee; dos escritores solo se esperan uno a otro cuando cambian la misma fila. Tiene roles con contraseña, <code>GRANT</code> y <code>REVOKE</code> por tabla, e incluso reglas por fila (seguridad a nivel de fila). Puede mantener copias de la base de datos en servidores de reserva. Nada de esto se ve en un <code>SELECT</code>, pero explica en buena parte por qué las empresas usan un servidor.</p>
+
+<h2 id="pg-sqlite-summary">Tabla resumen</h2>
+<table class="result shorthands">
+<tr><th>Tema</th><th>PostgreSQL</th><th>SQLite</th></tr>
+<tr><td>Qué es</td><td>un servidor al que se conectan los programas</td><td>una biblioteca que lee un archivo</td></tr>
+<tr><td>Tipos de las columnas</td><td>obligatorios</td><td>una preferencia (afinidad); las tablas <code>STRICT</code> los imponen</td></tr>
+<tr><td>Texto comparado con un número</td><td>un error</td><td>se ejecuta, y normalmente no encuentra nada</td></tr>
+<tr><td><code>LIKE</code></td><td>distingue mayúsculas; <code>ILIKE</code> no las distingue</td><td>no distingue mayúsculas de la A a la Z; sin <code>ILIKE</code></td></tr>
+<tr><td>Fechas</td><td><code>date</code>, <code>time</code>, <code>timestamp</code>, <code>interval</code>; <code>EXTRACT</code>, <code>to_char</code></td><td>texto o números; <code>date()</code>, <code>strftime()</code></td></tr>
+<tr><td><code>2 || 3</code></td><td>un error</td><td><code>'23'</code></td></tr>
+<tr><td>Columna que no está en <code>GROUP BY</code></td><td>un error</td><td>un valor de alguna fila</td></tr>
+<tr><td><code>"pastel"</code></td><td>un nombre de columna</td><td>texto, cuando ninguna columna se llama así</td></tr>
+<tr><td><code>LIMIT 3, 2</code></td><td>un error; <code>LIMIT 2 OFFSET 3</code> o <code>FETCH FIRST</code></td><td>salta 3, conserva 2</td></tr>
+<tr><td>Booleanos</td><td>un tipo <code>boolean</code>: true, false</td><td>1 y 0</td></tr>
+<tr><td><code>IFNULL</code>, <code>IIF</code></td><td>no existen: <code>COALESCE</code>, <code>CASE</code></td><td>los dos, además de <code>COALESCE</code> y <code>CASE</code></td></tr>
+<tr><td><code>ROUND(x, 2)</code> sobre <code>real</code></td><td>necesita <code>x::numeric</code></td><td>funciona</td></tr>
+<tr><td>División entre cero</td><td>un error</td><td>NULL</td></tr>
+<tr><td>Los NULL en orden ascendente</td><td>al final</td><td>al principio</td></tr>
+<tr><td><code>RETURNING</code>, <code>ON CONFLICT</code></td><td>sí</td><td>sí (3.35, 3.24)</td></tr>
+<tr><td>Funciones de ventana, CTE</td><td>sí</td><td>sí (3.25, 3.8.3)</td></tr>
+<tr><td>Escritores al mismo tiempo</td><td>muchos</td><td>uno</td></tr>
+<tr><td>Usuarios y permisos</td><td>roles, <code>GRANT</code>, seguridad a nivel de fila</td><td>ninguno: los permisos del archivo</td></tr>
+</table>
+
+<h2 id="moving-a-query">Llevar una consulta de una a otra</h2>
+<p>Una consulta que se ejecuta en este terminal está escrita con la gramática de PostgreSQL, así que la mayor parte del trabajo está hecha. Antes de ejecutarla en un servidor PostgreSQL, revisa tres cosas. Un <code>ROUND(x, n)</code> sobre un valor <code>real</code> necesita <code>::numeric</code>. Un <code>ORDER BY</code> sobre una columna con NULL los pone en el otro extremo a menos que digas <code>NULLS FIRST</code> o <code>NULLS LAST</code>. Y las tablas del servidor pueden declarar las fechas como <code>date</code> en lugar de texto, lo que da acceso a <code>EXTRACT</code> y a la aritmética de fechas pero impide usar <code>substr</code> con ellas.</p>
+<p>En el otro sentido, de PostgreSQL a SQLite a secas, busca <code>ILIKE</code>, la conversión <code>::</code>, <code>LEFT</code> y <code>RIGHT</code>, las funciones de fecha como <code>EXTRACT</code> y <code>date_trunc</code>, y cualquier tipo de columna que SQLite no conozca, como los arrays o los intervalos. Y recuerda que SQLite a secas ejecutará algunos errores que PostgreSQL habría detectado, que es la razón por la que este manual los comprueba por ti.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="glossary.html">Previous: Glosario de SQL</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

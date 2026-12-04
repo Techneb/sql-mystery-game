@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULL y los valores ausentes en SQL -- AlephB</title>
+<meta name="description" content="Cómo trata SQL los valores ausentes: qué significa NULL, la lógica de tres valores (verdadero, falso, desconocido), IS NULL, COUNT(*) frente a COUNT(columna), COALESCE, NULL en las combinaciones y la trampa de NOT IN. Una guía para principiantes con ejemplos en SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/es/nulls.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/nulls.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/nulls.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/nulls.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="NULL y los valores ausentes en SQL -- AlephB">
+<meta property="og:description" content="Cómo trata SQL los valores ausentes: qué significa NULL, la lógica de tres valores (verdadero, falso, desconocido), IS NULL, COUNT(*) frente a COUNT(columna), COALESCE, NULL en las combinaciones y la trampa de NOT IN. Una guía para principiantes con ejemplos en SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/es/nulls.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"NULL y los valores ausentes","description":"Cómo trata SQL los valores ausentes: qué significa NULL, la lógica de tres valores (verdadero, falso, desconocido), IS NULL, COUNT(*) frente a COUNT(columna), COALESCE, NULL en las combinaciones y la trampa de NOT IN. Una guía para principiantes con ejemplos en SQLite.","url":"https://alephb.uk/learn/es/nulls.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 9. NULL</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><span class="current" aria-current="page">9. NULL</span></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../nulls.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li class="here"><span aria-current="page">9. NULL</span>
+    <ol>
+      <li><a href="#what-null-means">Qué significa NULL</a></li>
+      <li><a href="#three-answers-not-two-true-false-and-unknown">Tres respuestas, no dos: verdadero, falso y desconocido</a></li>
+      <li><a href="#asking-about-null-is-null-and-is-not-null">Preguntar por NULL: IS NULL e IS NOT NULL</a></li>
+      <li><a href="#aggregates-skip-null">Las funciones de agregación se saltan los NULL</a></li>
+      <li><a href="#replacing-null-coalesce">Sustituir NULL: COALESCE</a></li>
+      <li><a href="#coalesce">Gramática: COALESCE e IS</a></li>
+      <li><a href="#null-in-joins">NULL en las combinaciones</a></li>
+      <li><a href="#the-not-in-trap">La trampa de NOT IN</a></li>
+      <li><a href="#null-in-sorting-and-grouping">NULL al ordenar y al agrupar</a></li>
+      <li><a href="#nulls-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>NULL y los valores ausentes</h1>
+<p class="game-label">Juego: capítulos <a href="../../">X</a> y <a href="../../">XI</a></p>
+<p class="lede">Los datos reales tienen huecos. SQL marca un hueco con NULL, y NULL sigue reglas propias: de ellas viene la mayoría de las sorpresas de una consulta que «parece correcta».</p>
+
+<h2 id="what-null-means">Qué significa NULL</h2>
+<p>NULL no es un valor. Es la marca que SQL pone en una celda cuando no hay valor: el dato se desconoce, o no procede. No es cero, que es un número, ni es el texto vacío <code>''</code>, que es un texto sin letras. Un precio de 0 dice «gratis»; un precio NULL dice «nadie apuntó el precio».</p>
+<p>En la base de la panadería (consulta la <a href="database.html">página de la base de la panadería</a>), <code>customer.referred_by</code> guarda el id del cliente que recomendó la tienda. Siete clientes entraron por su cuenta, así que su <code>referred_by</code> es NULL. Del mismo modo, <code>staff.manager_id</code> guarda el responsable de cada persona del personal, y Margaret Hale, la dueña de la tienda, no responde ante nadie: su <code>manager_id</code> es NULL. Las columnas no están mal en su caso; sencillamente no hay nada que poner en ellas. Todas las reglas de esta página se derivan de registrar así una ausencia.</p>
+
+<h2 id="three-answers-not-two-true-false-and-unknown">Tres respuestas, no dos: verdadero, falso y desconocido</h2>
+<p>Una comparación suele responder verdadero o falso. Cuando uno de los lados es NULL, responde <i>desconocido</i>: ¿un responsable ausente es igual a Tom Becker, el empleado número 2? Nadie puede decirlo. La lógica de SQL tiene por tanto <b>tres valores</b>, y la regla que más importa es corta: <code>WHERE</code>, <code>HAVING</code> y <code>ON</code> conservan una fila solo cuando la condición es <b>verdadera</b>. Lo desconocido se descarta, exactamente igual que lo falso.</p>
+<p>La consulta de abajo pide el personal que no depende de Tom Becker. Cuatro de los seis dependen de él, así que parece que debería devolver a los otros dos, el propio Tom y Margaret Hale, pero Margaret falta: para ella <code>manager_id &lt;&gt; 2</code> es desconocido.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">manager_id</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">manager_id</span> &lt;&gt; <span class="sql-num">2</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>manager_id</th></tr>
+<tr><td>Tom Becker</td><td>1</td></tr>
+</table>
+<p>Si la dueña debe estar en la respuesta, dilo: <code>WHERE manager_id &lt;&gt; 2 OR manager_id IS NULL</code>. Un CASE deja a la vista los tres desenlaces. Su primera rama recoge lo verdadero, la segunda lo falso, y lo que queda es lo desconocido.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>,
+       <span class="sql-kw">CASE</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">manager_id</span> = <span class="sql-num">2</span> <span class="sql-kw">THEN</span> <span class="sql-str">'sí'</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-kw">NOT</span> (<span class="sql-id">manager_id</span> = <span class="sql-num">2</span>) <span class="sql-kw">THEN</span> <span class="sql-str">'no'</span>
+         <span class="sql-kw">ELSE</span> <span class="sql-str">'desconocido'</span>
+       <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">managed_by_tom</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>managed_by_tom</th></tr>
+<tr><td>Margaret Hale</td><td>desconocido</td></tr>
+<tr><td>Tom Becker</td><td>no</td></tr>
+<tr><td>Nina Patel</td><td>sí</td></tr>
+<tr><td>Omar Reyes</td><td>sí</td></tr>
+<tr><td>Lucy Brandt</td><td>sí</td></tr>
+<tr><td>Sam Ito</td><td>sí</td></tr>
+</table>
+<p>Fíjate en que <code>NOT</code> no rescata a la dueña: lo contrario de desconocido sigue siendo desconocido. <code>AND</code> y <code>OR</code> siguen el sentido común si lees desconocido como «podría ser cualquiera de los dos»:</p>
+<table class="result">
+<tr><th>a</th><th>b</th><th>a AND b</th><th>a OR b</th></tr>
+<tr><td>verdadero</td><td>desconocido</td><td>desconocido</td><td>verdadero</td></tr>
+<tr><td>falso</td><td>desconocido</td><td>falso</td><td>desconocido</td></tr>
+<tr><td>desconocido</td><td>desconocido</td><td>desconocido</td><td>desconocido</td></tr>
+</table>
+<p>Falso AND cualquier cosa es falso, resulte ser lo que resulte lo desconocido; verdadero OR cualquier cosa es verdadero. Todas las demás mezclas se quedan en desconocido. La aritmética se comporta igual: <code>price + NULL</code> es NULL, y también lo es <code>'Sr. ' || NULL</code>.</p>
+
+<h2 id="asking-about-null-is-null-and-is-not-null">Preguntar por NULL: IS NULL e IS NOT NULL</h2>
+<p>Como una comparación con NULL nunca es verdadera, <code>referred_by = NULL</code> no conserva ninguna fila, ni siquiera aquellas en las que la columna es NULL. SQL tiene para eso una prueba específica: <code>IS NULL</code>, y su contraria <code>IS NOT NULL</code>. Estas dos responden siempre verdadero o falso, nunca desconocido, así que son seguras en cualquier sitio donde vaya una condición. Aquí encuentran a los clientes que entraron por su cuenta y dejaron un correo (<code>customer.email</code> es NULL para quienes no dieron ninguno).</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">email</span> <span class="sql-kw">IS</span> <span class="sql-kw">NOT</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>town</th></tr>
+<tr><td>Alice Turner</td><td>La Ribera</td></tr>
+<tr><td>Stefan Lambert</td><td>Casco Viejo</td></tr>
+<tr><td>Zoe Garcia</td><td>La Ribera</td></tr>
+</table>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> ¿Qué clientes no dejaron correo electrónico? Muestra su nombre. &middot; Resultado esperado: 10 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">email</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>David Chen</td></tr>
+<tr><td>Hugo Silva</td></tr>
+<tr><td>Kofi Tanaka</td></tr>
+<tr><td>Quentin Schmidt</td></tr>
+<tr><td>Wen Petrov</td></tr>
+<tr><td>Iris Costa</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+<tr><td>Felix Bianchi</td></tr>
+<tr><td>Iris Olsen</td></tr>
+<tr><td>Vera Tanaka</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="aggregates-skip-null">Las funciones de agregación se saltan los NULL</h2>
+<p>Una <b>función de agregación</b> convierte muchas filas en una sola cifra (consulta <a href="group-by-having.html">GROUP BY</a>). <code>COUNT(*)</code> cuenta filas. <code>COUNT(columna)</code> cuenta las filas en las que esa columna no es NULL. <code>SUM</code>, <code>AVG</code>, <code>MIN</code> y <code>MAX</code> también ignoran los NULL: una media se calcula solo sobre los valores conocidos, no sobre todas las filas contando las desconocidas como cero. Una consulta muestra la diferencia.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">customers</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-id">referred_by</span>) <span class="sql-kw">AS</span> <span class="sql-id">referred</span>,
+       <span class="sql-fn">COUNT</span>(<span class="sql-kw">DISTINCT</span> <span class="sql-id">referred_by</span>) <span class="sql-kw">AS</span> <span class="sql-id">referrers</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>;</code></pre>
+<table class="result">
+<tr><th>customers</th><th>referred</th><th>referrers</th></tr>
+<tr><td>40</td><td>33</td><td>14</td></tr>
+</table>
+<p>Cuarenta clientes, 33 de ellos recomendados, por 14 personas distintas (solo Chloe Martin recomendó a seis). Cada columna responde a una pregunta distinta, y elegir el <code>COUNT</code> equivocado da un número verosímil que responde a otra.</p>
+<p>Una función de agregación sobre ninguna fila es un caso especial. <code>COUNT</code> de nada es 0, pero <code>SUM</code>, <code>AVG</code>, <code>MIN</code> y <code>MAX</code> de nada son NULL: una lista vacía no tiene total. El Financier de pistacho, el producto 19, nunca se pidió, así que la suma de sus cantidades es NULL, no 0.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">lines</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">quantity</span>) <span class="sql-kw">AS</span> <span class="sql-id">pieces</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">product_id</span> = <span class="sql-num">19</span>;</code></pre>
+<table class="result">
+<tr><th>lines</th><th>pieces</th></tr>
+<tr><td>0</td><td>NULL</td></tr>
+</table>
+
+<h2 id="replacing-null-coalesce">Sustituir NULL: COALESCE</h2>
+<p><code>COALESCE(a, b, ...)</code> devuelve el primero de sus argumentos (los valores que van entre sus paréntesis) que no es NULL. Es la forma estándar de mostrar un valor de reserva en lugar de un hueco, y funciona en todas las bases de datos (<code>IFNULL</code> no es SQL estándar; consulta <a href="#coalesce">Gramática: COALESCE e IS</a>). Su uso más habitual es devolver a cero la suma NULL de un grupo vacío. Aquí cada pastel se combina con sus líneas de pedido mediante un <a href="joins.html">LEFT JOIN</a>, de modo que el Financier de pistacho, que nadie compró, sigue en el resultado con cantidades NULL, y <code>COALESCE</code> informa de 0 piezas.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-fn">COALESCE</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>), <span class="sql-num">0</span>) <span class="sql-kw">AS</span> <span class="sql-id">pieces</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> = <span class="sql-id">p</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>pieces</th></tr>
+<tr><td>Tarta de limón</td><td>58</td></tr>
+<tr><td>Relámpago de chocolate</td><td>52</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>46</td></tr>
+<tr><td>Porción de tarta de queso</td><td>39</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>51</td></tr>
+<tr><td>Relámpago de café</td><td>51</td></tr>
+<tr><td>Financier de pistacho</td><td>0</td></tr>
+</table>
+<p>Usa <code>COALESCE</code> para mostrar datos, o cuando un NULL signifique de verdad cero. No lo uses para esconder los NULL que significan «desconocido»: sustituir un precio desconocido por 0 antes de calcular una media la baja con precios que nadie cobró nunca. También existe la herramienta inversa: <code>NULLIF(a, b)</code> da NULL cuando <code>a</code> es igual a <code>b</code>, y así se evita dividir entre cero (<code>total / NULLIF(orders, 0)</code> es NULL en lugar de un error: PostgreSQL da un error al dividir entre cero, mientras que SQLite ya devuelve NULL).</p>
+
+<h2 id="coalesce" class="rule">Gramática: COALESCE e IS</h2>
+<p>La forma estándar de sustituir un NULL es <code>COALESCE</code>, como arriba; <code>IFNULL</code> no es SQL estándar. Una consulta con el borde rojo es una que el terminal del juego rechaza: la respuesta que hay debajo es la del propio terminal.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-fn">IFNULL</span>(<span class="sql-id">referred_by</span>, <span class="sql-num">0</span>) <span class="sql-kw">AS</span> <span class="sql-id">referrer</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>;</code></pre>
+<div class="refusal"><code>ERROR: function ifnull(integer, integer) does not exist</code> ifnull() no es SQL estándar. Equivalente estándar: COALESCE(a, b).</div>
+<p><code>IS</code> solo se usa con <code>NULL</code>, <code>TRUE</code> o <code>FALSE</code>. Para comparar con un valor, escribe <code>=</code>; cuando dos NULL deban contar como iguales, escribe <code>IS NOT DISTINCT FROM</code>.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> <span class="sql-kw">IS</span> <span class="sql-num">1</span>;</code></pre>
+<div class="refusal"><code>ERROR: syntax error at or near "1"</code> IS solo se usa con NULL, TRUE o FALSE: escribe = 1 para comparar con 1, o IS NOT DISTINCT FROM 1 si los NULL también deben coincidir.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Ben Okafor</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+</table>
+
+<h2 id="null-in-joins">NULL en las combinaciones</h2>
+<p>Una <b>combinación</b> (JOIN) lee dos tablas a la vez y empareja las filas para las que su condición <code>ON</code> es verdadera (consulta la <a href="joins.html">página de JOIN</a>). Esa condición es una condición como cualquier otra, así que una clave NULL nunca coincide con nada, ni siquiera con otro NULL. Combinar a cada persona del personal con su responsable mediante una combinación simple (una <b>combinación interna</b>, que conserva solo las parejas que coinciden) deja fuera a la dueña sin avisar: vuelven cinco filas, no seis.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">s</span>.<span class="sql-id">name</span>, <span class="sql-id">m</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">manager</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span> <span class="sql-kw">AS</span> <span class="sql-id">s</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">staff</span> <span class="sql-kw">AS</span> <span class="sql-id">m</span> <span class="sql-kw">ON</span> <span class="sql-id">m</span>.<span class="sql-id">id</span> = <span class="sql-id">s</span>.<span class="sql-id">manager_id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">s</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>manager</th></tr>
+<tr><td>Tom Becker</td><td>Margaret Hale</td></tr>
+<tr><td>Nina Patel</td><td>Tom Becker</td></tr>
+<tr><td>Omar Reyes</td><td>Tom Becker</td></tr>
+<tr><td>Lucy Brandt</td><td>Tom Becker</td></tr>
+<tr><td>Sam Ito</td><td>Tom Becker</td></tr>
+</table>
+<p>Un <code>LEFT JOIN</code> conserva las filas sin pareja y rellena con NULL las columnas del lado derecho, lo que trae su propia trampa a la hora de contar. Con una combinación izquierda, <code>COUNT(*)</code> cuenta también la fila rellenada, así que un cliente sin pedidos cuenta uno igualmente; <code>COUNT(o.id)</code> cuenta solo los pedidos reales. Compara las dos columnas en Hugo Silva, Greta Rossi y Marco Costa, que nunca hicieron un pedido.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">joined_rows</span>, <span class="sql-fn">COUNT</span>(<span class="sql-id">o</span>.<span class="sql-id">id</span>) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Las Lomas'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>joined_rows</th><th>orders</th></tr>
+<tr><td>Ben Okafor</td><td>14</td><td>14</td></tr>
+<tr><td>Emma Novak</td><td>17</td><td>17</td></tr>
+<tr><td>Hugo Silva</td><td>1</td><td>0</td></tr>
+<tr><td>Daniel Moreno</td><td>16</td><td>16</td></tr>
+<tr><td>Kofi Tanaka</td><td>6</td><td>6</td></tr>
+<tr><td>Ugo Dubois</td><td>2</td><td>2</td></tr>
+<tr><td>Zoe Garcia</td><td>2</td><td>2</td></tr>
+<tr><td>Nadia Jensen</td><td>4</td><td>4</td></tr>
+<tr><td>Jonas Eriksen</td><td>9</td><td>9</td></tr>
+<tr><td>Greta Rossi</td><td>1</td><td>0</td></tr>
+<tr><td>Lena Dubois</td><td>4</td><td>4</td></tr>
+<tr><td>Marco Costa</td><td>1</td><td>0</td></tr>
+</table>
+
+<h2 id="the-not-in-trap">La trampa de NOT IN</h2>
+<p>¿Qué personas del personal no tienen a nadie a su cargo? Un primer intento natural pide el personal cuyo id no está en la lista de responsables, una lista que produce una <b>subconsulta</b>, una consulta escrita entre paréntesis dentro de otra (consulta <a href="subqueries.html">Subconsultas</a>). No devuelve nada.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> <span class="sql-kw">NOT</span> <span class="sql-kw">IN</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">manager_id</span> <span class="sql-kw">FROM</span> <span class="sql-id">staff</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+</table>
+<p>La lista que produce la subconsulta contiene un NULL (el <code>manager_id</code> vacío de la dueña). <code>x NOT IN (1, 2, NULL)</code> significa <code>x &lt;&gt; 1 AND x &lt;&gt; 2 AND x &lt;&gt; NULL</code>, y la última parte es desconocida en todas las filas, así que ninguna fila llega a ser verdadera. A <code>IN</code> no le afecta de la misma manera (una coincidencia sigue siendo una coincidencia), y eso hace que el fallo sea difícil de ver: la consulta es correcta hasta que aparece un NULL en los datos. Hay dos arreglos, y conviene conocer los dos: quitar los NULL de la lista, o usar <code>NOT EXISTS</code> (consulta <a href="subqueries.html">Subconsultas</a>), que solo pregunta si existe una fila que coincida y al que NULL nunca engaña.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> <span class="sql-kw">NOT</span> <span class="sql-kw">IN</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">manager_id</span> <span class="sql-kw">FROM</span> <span class="sql-id">staff</span> <span class="sql-kw">WHERE</span> <span class="sql-id">manager_id</span> <span class="sql-kw">IS</span> <span class="sql-kw">NOT</span> <span class="sql-kw">NULL</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Nina Patel</td></tr>
+<tr><td>Omar Reyes</td></tr>
+<tr><td>Lucy Brandt</td></tr>
+<tr><td>Sam Ito</td></tr>
+</table>
+
+<h2 id="null-in-sorting-and-grouping">NULL al ordenar y al agrupar</h2>
+<p>Para <code>GROUP BY</code> (que junta las filas con el mismo valor) y para <code>DISTINCT</code> (que da una vez cada valor distinto), todos los NULL se tratan como un solo valor, así que los siete clientes que entraron por su cuenta forman un único grupo. Al ordenar, las bases de datos no se ponen de acuerdo: SQLite, que ejecuta estos ejemplos, pone los NULL primero en orden ascendente, mientras que PostgreSQL los pone al final. Cuando importe, no te fíes de ninguno de los dos: dilo con <code>NULLS FIRST</code> o <code>NULLS LAST</code>. Aquí <code>HAVING</code> conserva a quienes recomendaron la tienda a tres clientes o más, y el grupo de los que entraron por su cuenta queda el último.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">referred_by</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">customers</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">referred_by</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt;= <span class="sql-num">3</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">referred_by</span> <span class="sql-id">NULLS</span> <span class="sql-id">LAST</span>;</code></pre>
+<table class="result">
+<tr><th>referred_by</th><th>customers</th></tr>
+<tr><td>1</td><td>3</td></tr>
+<tr><td>3</td><td>6</td></tr>
+<tr><td>7</td><td>5</td></tr>
+<tr><td>10</td><td>3</td></tr>
+<tr><td>15</td><td>3</td></tr>
+<tr><td>NULL</td><td>7</td></tr>
+</table>
+
+<h2 id="nulls-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Escribir <code>= NULL</code> o <code>&lt;&gt; NULL</code> en lugar de <code>IS NULL</code> o <code>IS NOT NULL</code>. Olvidar que <code>&lt;&gt;</code> y <code>NOT</code> también descartan las filas con NULL. Usar <code>COUNT(*)</code> después de una combinación izquierda y contar las filas rellenadas. Usar <code>NOT IN</code> con una subconsulta cuya columna puede ser NULL. Esperar que <code>SUM</code> de nada sea 0. Sustituir con <code>COALESCE</code> un valor desconocido por uno inventado antes de un cálculo. Guardar el texto <code>'ninguno'</code> o <code>'N/D'</code> en lugar de NULL, con lo que <code>IS NULL</code> no encuentra esas filas y <code>COUNT(columna)</code> las cuenta.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#back-again">De vuelta</a>, <a href="exercises.html#untidy-emails">Correos desordenados</a> y <a href="exercises.html#money-back">Dinero devuelto</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> los archivos registran un valor ausente como NULL, igual que la panadería; el capítulo X, <i>Nunca vistos juntos</i>, y el capítulo XI, <i>El silencio</i>, son donde más importan las reglas de esta página.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="joins.html">Previous: JOIN, LEFT JOIN y autocombinaciones</a><a class="next" href="../case-when.html">Next: CASE WHEN</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

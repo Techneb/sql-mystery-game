@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORDER BY y LIMIT en SQL, con ejemplos -- AlephB</title>
+<meta name="description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/es/order-by-limit.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/order-by-limit.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/order-by-limit.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/order-by-limit.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="ORDER BY y LIMIT en SQL, con ejemplos -- AlephB">
+<meta property="og:description" content="Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/es/order-by-limit.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ORDER BY y LIMIT","description":"Cómo ordenar los resultados de una consulta con ORDER BY (ascendente, descendente, varias claves) y quedarse con las primeras filas con LIMIT y OFFSET, explicado para principiantes de SQL con ejemplos que se pueden ejecutar en SQLite.","url":"https://alephb.uk/learn/es/order-by-limit.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 4. ORDER BY</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><span class="current" aria-current="page">4. ORDER BY</span></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../order-by-limit.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li class="here"><span aria-current="page">4. ORDER BY</span>
+    <ol>
+      <li><a href="#why-rows-need-sorting">Por qué hay que ordenar las filas</a></li>
+      <li><a href="#several-sort-keys">Varias claves de ordenación</a></li>
+      <li><a href="#keeping-the-first-rows-limit">Quedarse con las primeras filas: LIMIT</a></li>
+      <li><a href="#ties-and-limit">Los empates y LIMIT</a></li>
+      <li><a href="#distinct-order">Gramática: DISTINCT y ORDER BY</a></li>
+      <li><a href="#limit-offset">Gramática: LIMIT y OFFSET</a></li>
+      <li><a href="#order-of-clauses">El orden de las cláusulas</a></li>
+      <li><a href="#order-by-limit-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>ORDER BY y LIMIT</h1>
+<p class="game-label">Juego: capítulo <a href="../../">II</a></p>
+<p class="lede">Una tabla no tiene un orden natural. Si el orden de las filas te importa, tienes que pedirlo.</p>
+
+<h2 id="why-rows-need-sorting">Por qué hay que ordenar las filas</h2>
+<p>Quien empieza suele suponer que las filas vuelven en el orden en que se insertaron. A veces ocurre, por casualidad, pero el estándar SQL no lo promete, y una base de datos es libre de devolver las filas en el orden que le resulte más rápido. En cuanto una pregunta contiene palabras como «el más barato», «el último», «el primero» o «los tres primeros», la consulta necesita una <b>cláusula</b> <code>ORDER BY</code> (una cláusula es una parte de una consulta, y recibe el nombre de la palabra clave que la abre).</p>
+<p><code>ORDER BY</code> va después de <code>WHERE</code> y nombra una o varias columnas por las que ordenar, las <b>claves de ordenación</b>. Cada columna se ordena de forma <b>ascendente</b> si no se indica otra cosa (<code>ASC</code>: el número más pequeño, la fecha más antigua, la A antes que la Z); añade <code>DESC</code> después de una columna para invertirla. Los ejemplos usan la base de datos de la <a href="database.html">página de la base de la panadería</a>.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'bollería'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Rollo de canela</td><td>2.6</td></tr>
+<tr><td>Cruasán de almendra</td><td>2.2</td></tr>
+<tr><td>Brioche</td><td>2.1</td></tr>
+<tr><td>Empanadilla de manzana</td><td>1.9</td></tr>
+<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
+<tr><td>Bollo de Pascua</td><td>1.5</td></tr>
+<tr><td>Cruasán</td><td>1.4</td></tr>
+</table>
+
+<h2 id="several-sort-keys">Varias claves de ordenación</h2>
+<p>Dos filas <b>empatan</b> cuando tienen el mismo valor en la columna por la que ordenas. Cuando dos filas empatan en la primera columna, decide la segunda, después la tercera, y así sucesivamente. Cada columna lleva su propio sentido, así que puedes ordenar por categoría alfabéticamente y, dentro de cada categoría, por precio del más caro al más barato, con el nombre como tercera clave para los dos panes que cuestan lo mismo. El ejemplo conserva los productos de 3 euros o más. La base de datos no mira la segunda clave salvo que la primera empate.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &gt;= <span class="sql-num">3</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>, <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>name</th><th>price</th></tr>
+<tr><td>pan</td><td>Pan de masa madre</td><td>4.5</td></tr>
+<tr><td>pan</td><td>Pan de nueces</td><td>4.2</td></tr>
+<tr><td>pan</td><td>Pan de centeno</td><td>3.8</td></tr>
+<tr><td>pan</td><td>Panecillos de semillas</td><td>3.8</td></tr>
+<tr><td>pan</td><td>Focaccia</td><td>3.6</td></tr>
+<tr><td>pastel</td><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+<tr><td>pastel</td><td>Tarta de limón</td><td>3.9</td></tr>
+<tr><td>pastel</td><td>Porción de tarta de queso</td><td>3.8</td></tr>
+<tr><td>pastel</td><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+</table>
+<p>Puedes ordenar por una columna que no muestras, por un cálculo como <code>price * 2</code> o por un <b>alias</b>, un nombre dado a una columna con <code>AS</code> en <code>SELECT</code>. La ordenación se hace después de elegir las filas, y por eso los alias funcionan aquí y no en <code>WHERE</code> (consulta <a href="grammar.html#order-of-execution">Orden de ejecución</a>).</p>
+
+<h2 id="keeping-the-first-rows-limit">Quedarse con las primeras filas: LIMIT</h2>
+<p><code>LIMIT n</code>, escrito al final del todo de la consulta, conserva solo las n primeras filas del resultado y descarta el resto. Por sí solo conserva las n filas con las que la base de datos se encuentre primero, lo que rara vez sirve de algo; combinado con <code>ORDER BY</code> responde a preguntas como «los tres pedidos más recientes» o «la pieza de bollería más barata». <code>OFFSET k</code> se salta las k primeras filas antes de contar, y así es como un sitio web muestra la segunda página de una lista.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span> <span class="sql-kw">DESC</span>, <span class="sql-id">time</span> <span class="sql-kw">DESC</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">3</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>customer_id</th><th>day</th><th>time</th></tr>
+<tr><td>303</td><td>2</td><td>2026-03-29</td><td>17:45</td></tr>
+<tr><td>302</td><td>7</td><td>2026-03-29</td><td>16:40</td></tr>
+<tr><td>301</td><td>9</td><td>2026-03-29</td><td>16:00</td></tr>
+</table>
+<p>Aquí la segunda clave importa: el último día, el domingo 29 de marzo, se hicieron dieciséis pedidos, y solo la hora los distingue. Sin <code>time DESC</code>, la base de datos sería libre de elegir cualesquiera de ellos en cualquier orden.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">2</span> <span class="sql-kw">OFFSET</span> <span class="sql-num">2</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Bollo de Pascua</td><td>1.5</td></tr>
+<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
+</table>
+<p>Son el tercer y el cuarto producto más baratos: los dos más baratos se saltan y los dos siguientes se conservan.</p>
+
+<div class="task" data-ordered>
+<p class="task-q"><b>Tu turno.</b> Muestra el nombre y el precio de los tres productos más caros, el más caro primero. &middot; Resultado esperado: 3 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">3</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Pan de masa madre</td><td>4.5</td></tr>
+<tr><td>Pan de nueces</td><td>4.2</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="ties-and-limit">Los empates y LIMIT</h2>
+<p>Ten cuidado cuando dos filas pueden empatar justo donde <code>LIMIT</code> corta la lista: la última fila conservada y la primera descartada pueden tener el mismo valor. Si dos productos cuestan lo mismo y pides <code>LIMIT 1</code>, recibes uno de ellos, y no está definido cuál. En la panadería, el Pan de centeno, los Panecillos de semillas y la Porción de tarta de queso cuestan 3.80, y los dos relámpagos, 2.80. Cuando la pregunta es «qué producto es el más barato», merece la pena comprobar si la segunda fila tiene el mismo precio que la primera: quita el límite, o súbelo a cinco, y lee el principio de la lista con tus propios ojos. Añadir una segunda clave de ordenación, como el nombre o el id, hace al menos que la respuesta sea la misma cada vez que ejecutas la consulta.</p>
+<p>Los valores NULL (un NULL marca un valor ausente, consulta la <a href="nulls.html">página de NULL</a>) también piden atención: en SQLite se ordenan antes que cualquier otro valor en orden ascendente, y después en orden descendente. PostgreSQL hace lo contrario (al final en ascendente, al principio en descendente); escribe <code>NULLS FIRST</code> o <code>NULLS LAST</code> después de la clave de ordenación para decir cuál quieres, y los dos coinciden. Si en una columna pueden faltar valores, el principio de una lista ordenada puede estar lleno de NULL en lugar de los valores reales más pequeños; fíltralos con <code>WHERE ... IS NOT NULL</code> cuando no formen parte de la respuesta.</p>
+
+<h2 id="distinct-order" class="rule">Gramática: DISTINCT y ORDER BY</h2>
+<p>Una consulta con el borde rojo es una que el terminal del juego rechaza: la respuesta que hay debajo es la del propio terminal, y la consulta que viene después es la versión correcta.</p>
+<p><code>SELECT DISTINCT</code> quita las filas repetidas antes de ordenar, así que la ordenación solo puede usar lo que se seleccionó.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-kw">DISTINCT</span> <span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span>;</code></pre>
+<div class="refusal"><code>ERROR: for SELECT DISTINCT, ORDER BY expressions must appear in select list</code> DISTINCT quita las filas repetidas antes de ordenar, así que para entonces price ya no está: ordena por una columna que hayas seleccionado, o usa GROUP BY y ordena por una función de agregación como MIN(price).</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">MIN</span>(<span class="sql-id">price</span>);</code></pre>
+<table class="result">
+<tr><th>category</th></tr>
+<tr><td>pan</td></tr>
+<tr><td>bollería</td></tr>
+<tr><td>pastel</td></tr>
+</table>
+<p><code>GROUP BY</code> también deja una fila por categoría, y permite ordenar las categorías por una <b>función de agregación</b>, una cifra calculada sobre todas las filas de un grupo, aquí el precio de su producto más barato (consulta <a href="group-by-having.html">GROUP BY</a>).</p>
+
+<h2 id="limit-offset" class="rule">Gramática: LIMIT y OFFSET</h2>
+<p>Saltarse filas se escribe con <code>OFFSET</code>, después del número de filas. La forma corta con coma, que pone primero las filas saltadas, no es SQL estándar.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">2</span>, <span class="sql-num">3</span>;</code></pre>
+<div class="refusal"><code>ERROR: LIMIT #,# syntax is not supported</code> LIMIT 2, 3 no es SQL estándar: escribe LIMIT 3 OFFSET 2 (primero el número de filas, después cuántas filas saltar).</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">3</span> <span class="sql-kw">OFFSET</span> <span class="sql-num">2</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+<tr><td>Tarta de limón</td><td>3.9</td></tr>
+<tr><td>Pan de centeno</td><td>3.8</td></tr>
+</table>
+
+<h2 id="order-of-clauses">El orden de las cláusulas</h2>
+<p>Las cláusulas van siempre en el mismo orden: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, después <code>ORDER BY</code> y después <code>LIMIT</code>. Poner <code>LIMIT</code> antes de <code>ORDER BY</code> es un error de sintaxis, y escribir <code>ORDER BY</code> antes de <code>WHERE</code> también. Las páginas siguientes añaden <code>GROUP BY</code> y <code>HAVING</code>, que van entre <code>WHERE</code> y <code>ORDER BY</code>.</p>
+
+<h2 id="order-by-limit-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Fiarse del orden de inserción o del id como sustituto del tiempo: la fila con el id más alto no siempre es el hecho más reciente, así que ordena por la propia fecha. Olvidar <code>DESC</code> y leer el final de una lista como si fuera el principio. Ordenar fechas guardadas con una forma que no se ordena como texto, como día/mes/año. Usar <code>LIMIT 1</code> sin comprobar si hay empates. Ordenar por un número guardado como texto, donde <code>'10'</code> va antes que <code>'9'</code>.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#the-cheap-shelf">El estante barato</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> en el capítulo II, <i>La suite vecina</i>, se practican <code>ORDER BY</code> y <code>LIMIT</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="select-where.html">Previous: SELECT y WHERE</a><a class="next" href="like.html">Next: LIKE y los patrones de texto</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

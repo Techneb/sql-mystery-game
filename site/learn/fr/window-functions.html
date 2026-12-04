@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les fonctions de fenêtrage SQL : RANK, ROW_NUMBER et LAG -- AlephB</title>
+<meta name="description" content="Une introduction aux fonctions de fenêtrage SQL avec OVER, PARTITION BY et ORDER BY : classer des lignes avec ROW_NUMBER et RANK, et comparer une ligne à la précédente avec LAG. Des exemples pour débutants sur SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/window-functions.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/window-functions.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/window-functions.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/window-functions.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="Les fonctions de fenêtrage SQL : RANK, ROW_NUMBER et LAG -- AlephB">
+<meta property="og:description" content="Une introduction aux fonctions de fenêtrage SQL avec OVER, PARTITION BY et ORDER BY : classer des lignes avec ROW_NUMBER et RANK, et comparer une ligne à la précédente avec LAG. Des exemples pour débutants sur SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/window-functions.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Les fonctions de fenêtrage : RANK et LAG","description":"Une introduction aux fonctions de fenêtrage SQL avec OVER, PARTITION BY et ORDER BY : classer des lignes avec ROW_NUMBER et RANK, et comparer une ligne à la précédente avec LAG. Des exemples pour débutants sur SQLite.","url":"https://alephb.uk/learn/fr/window-functions.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 13. Windows</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><span class="current" aria-current="page">13. Windows</span></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../window-functions.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="../database.html">1. Database</a></li>
+  <li><a href="../schema.html">2. Schema</a></li>
+  <li><a href="../select-where.html">3. SELECT</a></li>
+  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="../like.html">5. LIKE</a></li>
+  <li><a href="../dates-times.html">6. Dates</a></li>
+  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="../joins.html">8. JOIN</a></li>
+  <li><a href="../nulls.html">9. NULL</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li><a href="subqueries.html">11. Subqueries</a></li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li class="here"><span aria-current="page">13. Windows</span>
+    <ol>
+      <li><a href="#the-idea-of-a-window">L'idée d'une fenêtre</a></li>
+      <li><a href="#numbering-and-ranking">Numéroter et classer</a></li>
+      <li><a href="#looking-at-the-previous-row-lag">Regarder la ligne précédente : LAG</a></li>
+      <li><a href="#partitions-matter">Les partitions comptent</a></li>
+      <li><a href="#window-functions-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>Les fonctions de fenêtrage : RANK et LAG</h1>
+<p class="game-label">Jeu : chapitres <a href="../../">VIII</a> et <a href="../../">XI</a></p>
+<p class="lede">Une <b>fonction d'agrégation</b> comme <code>COUNT</code> ou <code>SUM</code> réduit plusieurs lignes à un seul chiffre. Une fonction de fenêtrage regarde elle aussi plusieurs lignes, mais elle garde chaque ligne et écrit sa réponse à côté.</p>
+
+<h2 id="the-idea-of-a-window">L'idée d'une fenêtre</h2>
+<p>Supposons que vous vouliez numéroter les commandes de chaque client, première, deuxième, troisième, dans l'ordre des dates. <code>GROUP BY</code> ne le peut pas, parce qu'il réduit chaque client à une seule ligne. Une <b>fonction de fenêtrage</b> calcule une valeur pour chaque ligne à partir d'un ensemble de lignes apparentées, sa <b>fenêtre</b>, et laisse les lignes telles qu'elles sont.</p>
+<p>La fenêtre est décrite par <code>OVER (...)</code>, juste après la fonction. Entre les parenthèses, <code>PARTITION BY</code> répartit les lignes en groupes séparés, les <b>partitions</b> (une par client, par exemple), et <code>ORDER BY</code> fixe l'ordre à l'intérieur de chaque groupe. Les deux parties sont facultatives : un <code>OVER ()</code> vide veut dire « toutes les lignes, sans ordre particulier ». Les fonctions de fenêtrage demandent SQLite 3.25 (2018) ou plus récent, ce qu'offrent tous les outils SQLite actuels et Python. Les exemples utilisent la base de la boulangerie, décrite sur la <a href="database.html">page de la base de la boulangerie</a>.</p>
+
+<h2 id="numbering-and-ranking">Numéroter et classer</h2>
+<p>Trois fonctions donnent des positions. <code>ROW_NUMBER()</code> numérote les lignes 1, 2, 3, sans trou ni égalité. <code>RANK()</code> donne aux lignes <b>à égalité</b> (celles qui ont la même valeur dans la colonne de tri) le même rang, puis saute : 1, 1, 3. <code>DENSE_RANK()</code> donne aux lignes à égalité le même rang sans sauter : 1, 1, 2. Elles ne diffèrent que si la valeur de l'<code>ORDER BY</code> présente une égalité, et c'est le cas ici, tout en haut : en quatre semaines, la boulangerie a vendu 58 croissants et 58 roulés à la cannelle, et les viennoiseries ont donc deux meilleures ventes. <code>RANK</code> et <code>DENSE_RANK</code> le disent, 1 pour les deux ; <code>ROW_NUMBER</code> doit tout de même en placer un en premier, et lequel n'est pas défini à moins d'ajouter une seconde clé de tri, comme le fait l'exemple avec <code>p.name</code> (dans la seule fenêtre de <code>ROW_NUMBER</code>, pour que <code>RANK</code> et <code>DENSE_RANK</code> montrent encore l'égalité). Demandez « la meilleure vente » avec <code>ROW_NUMBER() = 1</code> et vous obtenez l'un des deux, selon l'alphabet ; demandez-la avec <code>RANK() = 1</code> et vous obtenez les deux.</p>
+<p>Ici, la fenêtre s'applique à un résultat regroupé : <code>GROUP BY</code> produit d'abord une ligne par viennoiserie avec son <code>SUM(oi.quantity)</code>, puis les fonctions de fenêtrage ordonnent ces lignes, et c'est pourquoi le <code>OVER</code> peut trier par l'agrégat. L'exemple ne garde que les viennoiseries avec <code>WHERE</code>, si bien qu'une seule fenêtre les couvre toutes. Pour classer chaque catégorie séparément dans une seule requête, écrivez <code>OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity) DESC)</code> et regroupez aussi par la catégorie : la numérotation repart alors de 1 dans chaque catégorie.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">AS</span> <span class="sql-id">sold</span>,
+       <span class="sql-fn">ROW_NUMBER</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>) <span class="sql-kw">AS</span> <span class="sql-id">row_number</span>,
+       <span class="sql-fn">RANK</span>()       <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">rank</span>,
+       <span class="sql-fn">DENSE_RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">dense_rank</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">category</span> = <span class="sql-str">'viennoiserie'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">sold</span> <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>sold</th><th>row_number</th><th>rank</th><th>dense_rank</th></tr>
+<tr><td>Croissant</td><td>58</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>Roulé à la cannelle</td><td>58</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>Chausson aux pommes</td><td>52</td><td>3</td><td>3</td><td>2</td></tr>
+<tr><td>Croissant aux amandes</td><td>49</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>Pain au chocolat</td><td>41</td><td>5</td><td>5</td><td>4</td></tr>
+<tr><td>Brioche</td><td>38</td><td>6</td><td>6</td><td>5</td></tr>
+<tr><td>Petite brioche de Pâques</td><td>24</td><td>7</td><td>7</td><td>6</td></tr>
+</table>
+<p>Une fonction de fenêtrage ne peut pas figurer dans <code>WHERE</code>, parce que les fenêtres sont calculées après le filtrage des lignes (voir <a href="grammar.html#order-of-execution">Ordre d'exécution</a>). Pour ne garder, par exemple, que la première commande de chaque client (ici les huit clients des débuts de la boulangerie, ids 1 à 8), calculez le numéro dans une première requête, une <a href="ctes.html">CTE</a> (une étape nommée) ou une <a href="subqueries.html">sous-requête</a> (une requête dans une autre), puis filtrez dessus dans la requête extérieure qui la lit. Ce motif « numéroter, puis filtrer » répond à toutes les questions de la forme « le premier », « le dernier en date » ou « les deux premiers » par groupe.</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">numbered</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>,
+         <span class="sql-fn">ROW_NUMBER</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>) <span class="sql-kw">AS</span> <span class="sql-id">n</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">numbered</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">n</span> = <span class="sql-num">1</span> <span class="sql-kw">AND</span> <span class="sql-id">customer_id</span> &lt;= <span class="sql-num">8</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span>;</code></pre>
+<table class="result">
+<tr><th>customer_id</th><th>day</th><th>time</th></tr>
+<tr><td>1</td><td>2026-03-02</td><td>07:15</td></tr>
+<tr><td>2</td><td>2026-03-02</td><td>08:40</td></tr>
+<tr><td>3</td><td>2026-03-03</td><td>07:50</td></tr>
+<tr><td>4</td><td>2026-03-02</td><td>12:30</td></tr>
+<tr><td>5</td><td>2026-03-02</td><td>09:25</td></tr>
+<tr><td>6</td><td>2026-03-02</td><td>10:50</td></tr>
+<tr><td>7</td><td>2026-03-04</td><td>08:40</td></tr>
+</table>
+<p>Sept lignes pour huit clients : Hugo Silva (id 8) n'a jamais commandé, il n'a donc aucune ligne à numéroter.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Classez les produits de la catégorie <code>pâtisserie</code> par prix, du plus cher au moins cher : affichez le nom, le prix et le rang que donne <code>RANK()</code>. Deux pâtisseries coûtent le même prix et partagent donc un rang. &middot; Attendu : 7 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>,
+       <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">price_rank</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pâtisserie'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price_rank</span>, <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th><th>price_rank</th></tr>
+<tr><td>Tarte aux framboises</td><td>4.1</td><td>1</td></tr>
+<tr><td>Tarte au citron</td><td>3.9</td><td>2</td></tr>
+<tr><td>Flan pâtissier</td><td>3.8</td><td>3</td></tr>
+<tr><td>Gâteau aux carottes</td><td>3.2</td><td>4</td></tr>
+<tr><td>Religieuse au café</td><td>2.8</td><td>5</td></tr>
+<tr><td>Religieuse au chocolat</td><td>2.8</td><td>5</td></tr>
+<tr><td>Financier à la pistache</td><td>2.4</td><td>7</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="looking-at-the-previous-row-lag">Regarder la ligne précédente : LAG</h2>
+<p><code>LAG(colonne)</code> renvoie la valeur de cette colonne dans la ligne précédente de la fenêtre ; <code>LEAD(colonne)</code> renvoie la suivante. Placez-les à côté de la valeur courante et vous pouvez mesurer le changement entre deux lignes consécutives : l'écart entre deux visites, la croissance d'un mois au suivant. La première ligne de chaque partition n'a pas de ligne précédente, et <code>LAG</code> y renvoie donc NULL. Un deuxième argument facultatif regarde plus loin en arrière, et un troisième donne une valeur par défaut à la place de NULL.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>,
+       <span class="sql-fn">LAG</span>(<span class="sql-id">day</span>) <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>) <span class="sql-kw">AS</span> <span class="sql-id">previous_visit</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">customer_id</span> <span class="sql-kw">IN</span> (<span class="sql-num">17</span>, <span class="sql-num">20</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>;</code></pre>
+<table class="result">
+<tr><th>customer_id</th><th>day</th><th>time</th><th>previous_visit</th></tr>
+<tr><td>17</td><td>2026-03-04</td><td>08:35</td><td>NULL</td></tr>
+<tr><td>17</td><td>2026-03-09</td><td>08:10</td><td>2026-03-04</td></tr>
+<tr><td>17</td><td>2026-03-09</td><td>16:35</td><td>2026-03-09</td></tr>
+<tr><td>17</td><td>2026-03-24</td><td>16:35</td><td>2026-03-09</td></tr>
+<tr><td>20</td><td>2026-03-10</td><td>08:05</td><td>NULL</td></tr>
+<tr><td>20</td><td>2026-03-11</td><td>08:05</td><td>2026-03-10</td></tr>
+<tr><td>20</td><td>2026-03-11</td><td>10:50</td><td>2026-03-11</td></tr>
+<tr><td>20</td><td>2026-03-21</td><td>17:55</td><td>2026-03-11</td></tr>
+</table>
+<p>Les deux clients sont venus deux fois le même jour, et pour la seconde visite de ce jour la visite précédente est du même jour. C'est à cela que sert le <code>ORDER BY day, time</code> de la fenêtre : avec <code>day</code> seul, les deux commandes du 9 mars (ou du 11 mars) seraient à égalité, et laquelle compte comme « précédente » serait laissé au hasard.</p>
+<p>Des dates écrites comme du texte ne se soustraient pas directement. Toutes les commandes tombent ici en mars 2026, et le jour du mois suffit donc : <code>substr</code> le découpe dans le texte et <code>CAST(... AS INTEGER)</code> le transforme en nombre, et la différence entre deux de ces nombres est un écart en jours. (Le <code>julianday()</code> de SQLite traiterait deux dates quelconques, mais PostgreSQL n'a pas cette fonction : vous y transformeriez le texte en vraie date avec <code>CAST(day AS DATE)</code> avant de soustraire.) Placer la fenêtre dans une CTE permet ensuite de filtrer ou de trier sur cet écart, par exemple pour trouver le plus long silence entre deux visites d'un même client.</p>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">visits</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>,
+         <span class="sql-fn">LAG</span>(<span class="sql-id">day</span>) <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>) <span class="sql-kw">AS</span> <span class="sql-id">previous_visit</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-id">previous_visit</span>, <span class="sql-id">day</span>,
+       <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">day</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) - <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">previous_visit</span>, <span class="sql-num">9</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) <span class="sql-kw">AS</span> <span class="sql-id">gap_days</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">visits</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">previous_visit</span> <span class="sql-kw">IS</span> <span class="sql-kw">NOT</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">gap_days</span> <span class="sql-kw">DESC</span>, <span class="sql-id">customer_id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">4</span>;</code></pre>
+<table class="result">
+<tr><th>customer_id</th><th>previous_visit</th><th>day</th><th>gap_days</th></tr>
+<tr><td>34</td><td>2026-03-08</td><td>2026-03-28</td><td>20</td></tr>
+<tr><td>16</td><td>2026-03-07</td><td>2026-03-22</td><td>15</td></tr>
+<tr><td>17</td><td>2026-03-09</td><td>2026-03-24</td><td>15</td></tr>
+<tr><td>18</td><td>2026-03-10</td><td>2026-03-25</td><td>15</td></tr>
+</table>
+<p>Le <code>LIMIT</code> vaut 4, et non 3, parce que trois clients sont à égalité à 15 jours : avec <code>LIMIT 3</code>, la coupure tomberait au milieu de l'égalité, garderait deux des trois et écarterait le troisième, et seule la seconde clé de tri, <code>customer_id</code>, déciderait de celui qui reste dehors. Regardez les lignes situées juste après une coupure avant de vous y fier. La même technique vaut pour les heures : transformer chaque valeur <code>HH:MM</code> en minutes, les heures multipliées par soixante plus les minutes, découpées et converties de la même façon, donne les minutes entre deux heures du même jour.</p>
+
+<h2 id="partitions-matter">Les partitions comptent</h2>
+<p>Oublier <code>PARTITION BY</code> dans un <code>LAG</code> est l'erreur classique : la ligne précédente appartient alors à un autre client, et l'écart calculé n'a aucun sens. Avant d'écrire la fenêtre, demandez-vous : « précédente à l'intérieur de quoi ? » La réponse va dans <code>PARTITION BY</code>, et « précédente dans quel ordre ? » va dans <code>ORDER BY</code>. Si l'ordre peut présenter une égalité (deux commandes le même jour), ajoutez une seconde clé pour que « précédente » soit bien défini.</p>
+
+<h2 id="window-functions-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Employer une fonction de fenêtrage dans <code>WHERE</code> ou <code>HAVING</code> au lieu de filtrer dans une requête extérieure. Omettre <code>PARTITION BY</code>, si bien que la fenêtre s'étend d'un groupe à l'autre. Omettre l'<code>ORDER BY</code> à l'intérieur de <code>OVER</code>, ce qui fait dépendre <code>LAG</code> et <code>ROW_NUMBER</code> d'un ordre arbitraire. Confondre l'<code>ORDER BY</code> de la fenêtre, qui commande le calcul, avec celui de la fin de la requête, qui ne fait que trier l'affichage. Choisir <code>ROW_NUMBER</code> quand les lignes à égalité devraient partager une place, ou <code>RANK</code> quand on veut exactement une ligne par groupe.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#best-seller-of-each-category">La meilleure vente de chaque catégorie</a> et <a href="exercises.html#back-again">De retour</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> le chapitre VIII, <i>La première commande avant l'aube</i>, fait pratiquer <code>RANK() OVER</code> avec une CTE ; le chapitre XI, <i>Le silence</i>, fait pratiquer <code>LAG() OVER</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="set-operations.html">Previous: UNION, INTERSECT et EXCEPT</a><a class="next" href="ctes.html">Next: Les CTE et WITH RECURSIVE</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>
