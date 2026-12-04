@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de SQL gratuito para principiantes, con ejercicios -- AlephB</title>
+<meta name="description" content="Un manual de SQL gratuito para principiantes: SELECT, WHERE, ORDER BY, LIKE, fechas, GROUP BY, JOIN, NULL, CASE, subconsultas, UNION, funciones de ventana y CTE recursivas, explicado en español sencillo sobre una pequeña base de datos de ejemplo que puedes ejecutar por tu cuenta, con ejercicios graduados y soluciones.">
+<link rel="canonical" href="https://alephb.uk/learn/es/">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="Manual de SQL gratuito para principiantes, con ejercicios -- AlephB">
+<meta property="og:description" content="Un manual de SQL gratuito para principiantes: SELECT, WHERE, ORDER BY, LIKE, fechas, GROUP BY, JOIN, NULL, CASE, subconsultas, UNION, funciones de ventana y CTE recursivas, explicado en español sencillo sobre una pequeña base de datos de ejemplo que puedes ejecutar por tu cuenta, con ejercicios graduados y soluciones.">
+<meta property="og:url" content="https://alephb.uk/learn/es/">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"El manual del escribano","description":"Un manual de SQL gratuito para principiantes: SELECT, WHERE, ORDER BY, LIKE, fechas, GROUP BY, JOIN, NULL, CASE, subconsultas, UNION, funciones de ventana y CTE recursivas, explicado en español sencillo sobre una pequeña base de datos de ejemplo que puedes ejecutar por tu cuenta, con ejercicios graduados y soluciones.","url":"https://alephb.uk/learn/es/","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><span class="current" aria-current="page">Index</span> &middot;
+  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn">
+<h1>El manual del escribano</h1>
+<p class="muted byline">Por <a href="https://alephb.uk/">AlephB</a></p>
+<img class="vignette" src="../handbook-book.webp" width="440" height="338" alt="" decoding="async">
+<p class="lede">Páginas en español sencillo sobre el SQL que se practica en <a href="../../">El caso del Ritz</a>, pensadas para un primer curso de SQL. <b>SQL</b> es el lenguaje con el que se hacen preguntas a una base de datos; una pregunta escrita en SQL es una <b>consulta</b>. Cada página explica una pieza del lenguaje y define sus palabras a medida que aparecen. Todos los ejemplos se ejecutan sobre la pequeña base de datos de una panadería, nunca sobre los archivos del juego, así que aquí nada desvela un capítulo. El terminal del juego, el recuadro donde escribes y ejecutas una consulta, sigue las reglas de PostgreSQL; <a href="grammar.html">La gramática de SQL</a> las resume.</p>
+<h2 class="toc-head">Por dónde empezar</h2>
+<ol class="start-path">
+<li><a href="exercises.html#meet-the-staff"><b>Calienta</b><span>Escribe una primera consulta en dos minutos.</span></a></li>
+<li><a href="database.html"><b>Lee</b><span>Conoce la base de la panadería y, después, una pieza de SQL por página.</span></a></li>
+<li><a href="exercises.html"><b>Practica</b><span>Veintitrés preguntas graduadas, que se comprueban al ejecutarlas.</span></a></li>
+<li><a href="../../"><b>Juega</b><span>Ponlo todo en práctica en El caso del Ritz.</span></a></li>
+</ol>
+<div class="toc-groups">
+<h2 class="toc-head">Lecciones</h2>
+<p class="muted toc-what">Para leer: una pieza de SQL por página, con ejemplos sobre la base de la panadería.</p>
+<!-- toc: colour_learn.mjs -->
+<ol class="toc">
+<li><a href="database.html"><b>La base de la panadería</b><span>the example data, with a script to recreate it.</span></a></li>
+<li><a href="schema.html"><b>Tablas, claves y el esquema</b><span>keys, relationships, exploring a database.</span></a></li>
+<li><a href="select-where.html"><b>SELECT y WHERE</b><span>choosing columns and filtering rows.</span></a></li>
+<li><a href="order-by-limit.html"><b>ORDER BY y LIMIT</b><span>sorting and keeping the top rows.</span></a></li>
+<li><a href="like.html"><b>LIKE y los patrones de texto</b><span>searching text with wildcards.</span></a></li>
+<li><a href="dates-times.html"><b>Fechas y horas guardadas como texto o como números</b><span>comparing, ranges, substr and CAST, and why ISO dates sort.</span></a></li>
+<li><a href="group-by-having.html"><b>GROUP BY, funciones de agregación y HAVING</b><span>counting and summing per group.</span></a></li>
+<li><a href="joins.html"><b>JOIN, LEFT JOIN y autocombinaciones</b><span>combining tables and finding what is missing.</span></a></li>
+<li><a href="nulls.html"><b>NULL y los valores ausentes</b><span>three-valued logic, COUNT, COALESCE and the NOT IN trap.</span></a></li>
+<li><a href="../case-when.html"><b>CASE WHEN</b><span>labels, buckets and conditional counts.</span></a></li>
+<li><a href="../subqueries.html"><b>Subqueries</b><span>scalar, IN, EXISTS, correlated and derived tables.</span></a></li>
+<li><a href="../set-operations.html"><b>UNION, INTERSECT and EXCEPT</b><span>stacking two results, the rows they share, the rows one lacks.</span></a></li>
+<li><a href="../window-functions.html"><b>Window functions: RANK and LAG</b><span>ranking rows and comparing with the previous one.</span></a></li>
+<li><a href="../ctes.html"><b>CTEs and WITH RECURSIVE</b><span>named steps and following chains.</span></a></li>
+</ol>
+<!-- /toc -->
+<h2 class="toc-head">Práctica y consulta</h2>
+<div class="toc-pair">
+<a class="toc-card" href="exercises.html"><b>Ejercicios de SQL con soluciones</b><span>Veintitrés preguntas graduadas en tres niveles, desde un primer SELECT hasta una cadena recursiva: ejecuta tu consulta en el terminal de la página y se comprueba con la pregunta. Las soluciones quedan ocultas hasta que las abres.</span></a>
+<a class="toc-card" href="grammar.html"><b>La gramática de SQL</b><span>Las reglas que sigue el terminal del juego: agrupación, comillas, tipos y condiciones, bien escritos, cada regla con un enlace a la lección que la explica.</span></a>
+<a class="toc-card" href="glossary.html"><b>Glosario de SQL</b><span>Cada palabra clave y cada función en una o dos líneas, con un ejemplo corto y un enlace a su lección. Empieza por aquí si SQL es nuevo para ti.</span></a>
+<a class="toc-card" href="postgresql-vs-sqlite.html"><b>PostgreSQL frente a SQLite</b><span>Un servidor frente a un solo archivo, cuándo conviene cada uno y las diferencias que encuentras en una consulta, desde LIKE y las fechas hasta GROUP BY, con una tabla resumen.</span></a>
+</div>
+</div><!-- /toc-groups -->
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><span></span><a class="next" href="database.html">Next: La base de la panadería</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>
