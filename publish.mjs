@@ -20,15 +20,28 @@ export const ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub
 // alephb.uk serves its own robots.txt and ads.txt at its root (site/robots.txt holds the lines its robots.txt needs).
 const SKIP = new Set(["robots.txt", "ads.txt", ".gitkeep", ".DS_Store"]);
 
-// One published file's text. The two folders sit side by side: the game's learn/ links become ../learn/, the
-// handbook's ../ links and imports ../ritz-affair/. Versioned after, so a module has one URL from either side.
+// One published file's text (f: its path in the alephb-site tree). One rule for any folder depth: each relative
+// src/href and module import is resolved against the file's place in site/, mapped (learn/* stays learn/*, the rest
+// goes under ritz-affair/) and made relative again from f's folder; a link that still lands where it did is left as
+// written. So the game's learn/ links become ../learn/, the handbook's ../ links ../ritz-affair/, and a page in
+// site/fr/ or site/learn/fr/ works the same. Versioned after, so a module has one URL from either side.
+const outPath = (s) => (s === "learn" || s.startsWith("learn/") ? s : "ritz-affair/" + s).replace(/\/$/, "");
+export function relink(f, u) {
+  const m = u.match(/^([^?#]*)(.*)$/), p = m[1];
+  if (!p || /^([a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(p)) return u;
+  const dir = path.posix.dirname(f), src = f.startsWith("learn/") ? dir : dir.replace(/^ritz-affair\/?/, "");
+  const s = path.posix.normalize(path.posix.join(src || ".", p));
+  if (s.startsWith("..")) return u;
+  const to = outPath(s === "." ? "" : s), slash = p.endsWith("/") ? "/" : "";
+  if (path.posix.normalize(path.posix.join(dir, p)).replace(/\/$/, "") === to) return u;
+  return (path.posix.relative(dir, to) || ".") + slash + m[2];
+}
 export function publishText(f, text) {
-  const learn = f.startsWith("learn/");
-  if (f.endsWith(".js")) return learn ? text.replace(/(\bfrom\s*|\bimport\s*\(?\s*)"\.\.\//g, '$1"../ritz-affair/') : text;
+  if (f.endsWith(".js")) return text.replace(/(\bfrom\s*|\bimport\s*\(?\s*)"(\.\.?\/[^"]*)"/g, (_, a, u) => `${a}"${relink(f, u)}"`);
   if (!f.endsWith(".html")) return text;
   return text
     .replace('<meta charset="utf-8">', (m) => (text.includes(ADSENSE_META) ? m : m + "\n" + ADSENSE_META))
-    .replace(learn ? /\b(src|href)="\.\.\//g : /\b(src|href)="learn\//g, learn ? '$1="../ritz-affair/' : '$1="../learn/');
+    .replace(/\b(src|href)="([^"]*)"/g, (_, a, u) => `${a}="${relink(f, u)}"`);
 }
 
 // The alephb-site tree: { "ritz-affair/x" | "learn/x": text or Buffer }, unversioned.
@@ -96,7 +109,7 @@ export function bridgeFiles(site) {
   const out = { "index.html": bridgeHtml(), "robots.txt": "User-agent: *\nAllow: /\n" };
   for (const f of fs.readdirSync(site, { recursive: true })) {
     const rel = f.split(path.sep).join("/");
-    if (!rel.endsWith(".html") || rel === "index.html") continue;
+    if (!rel.endsWith(".html") || rel === "index.html" || /^(learn\/)?(fr|es)\//.test(rel)) continue;   // the language folders came after the move
     const to = rel.startsWith("learn/") ? HANDBOOK + (rel === "learn/index.html" ? "" : rel.slice(6)) : GAME_URL + rel;
     out[rel] = stubHtml(to);
   }

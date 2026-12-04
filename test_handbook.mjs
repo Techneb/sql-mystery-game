@@ -494,7 +494,7 @@ test("bridge: index.html carries the ritz.* keys in the fragment only, the query
   new Function("localStorage", "location", js)({ get length() { throw new Error("blocked"); } }, { search: "?a=1", replace: (x) => { went = x; } });
   assert.equal(went, GAME_URL + "?a=1", "blocked storage: a plain redirect");
   const bridge = bridgeFiles("site");
-  const pages = fs.readdirSync("site", { recursive: true }).filter((f) => f.endsWith(".html")).sort();
+  const pages = fs.readdirSync("site", { recursive: true }).filter((f) => f.endsWith(".html") && !/^(learn\/)?(fr|es)\//.test(f)).sort();
   assert.deepEqual(Object.keys(bridge).filter((f) => f.endsWith(".html")).sort(), pages, "every old page is served");
   for (const f of pages) {
     if (f === "index.html") continue;
@@ -586,6 +586,43 @@ test("bridge import: taken only from the bridge's origin, and never the desk's b
   assert.equal(bridgeImport("#x", OLD), null);
   assert.doesNotMatch(bridgeHtml(), /referrer/i, "the bridge sets no referrer policy, so location.replace sends its origin");
   assert.match(fs.readFileSync("site/app.js", "utf8"), /bridgeImport\(location\.hash, document\.referrer\)/);
+});
+
+test("publish: one resolve-and-relativise rule relinks pages and modules at any depth (language folders)", async () => {
+  const os = (await import("node:os")).default;
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "relink-"));
+  try {
+    fs.cpSync("site", dir, { recursive: true, filter: (f) => !/\.(sqlite|mp4|webm|jpg|png|webp)$/.test(f) });
+    const page = (links) => '<!doctype html>\n<html><head><meta charset="utf-8">\n' + links.map((u) => `<a href="${u}">x</a>`).join("\n") + "\n</head></html>\n";
+    fs.mkdirSync(path.join(dir, "fr"));
+    fs.writeFileSync(path.join(dir, "fr/index.html"), page(["../style.css", "../learn/like.html#x", "../learn/", "../i18n.js", "privacy.html?q=1", "../", "./", "#top", "https://alephb.uk/"]));
+    fs.writeFileSync(path.join(dir, "fr/privacy.html"), page(["index.html"]));
+    fs.mkdirSync(path.join(dir, "learn/fr"));
+    fs.writeFileSync(path.join(dir, "learn/fr/x.html"), page(["../../style.css", "../learn.css", "../../fr/", "../../index.html", "../like.html", "./", "../"]));
+    fs.writeFileSync(path.join(dir, "learn/fr/x.js"), 'import { t } from "../../i18n.js";\nimport { a } from "../bakery.js";\nconst f = () => import("../../fr/y.js");\n');
+    fs.writeFileSync(path.join(dir, "fr/y.js"), 'import { t } from "../i18n.js";\n');
+    const out = publishFiles(dir);
+    const has = (f) => Object.hasOwn(out, f) || Object.keys(out).some((k) => k.startsWith(f + "/"));
+    for (const f of ["ritz-affair/fr/index.html", "ritz-affair/fr/privacy.html", "learn/fr/x.html", "learn/fr/x.js", "ritz-affair/fr/y.js"]) {
+      const t = out[f], d = path.posix.dirname(f);
+      const urls = f.endsWith(".js") ? [...t.matchAll(/(?:from\s*|import\s*\(?\s*)"([^"]+)"/g)].map((m) => m[1]) : [...t.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+      assert.ok(urls.length, f);
+      for (const u of urls) {
+        const p = u.split(/[?#]/)[0];
+        if (!p || /^([a-z]+:|\/\/)/i.test(u)) continue;
+        const to = path.posix.normalize(d + "/" + p).replace(/\/$/, "");
+        assert.ok(has(to), f + " links a missing file: " + u + " -> " + to);
+      }
+    }
+    assert.match(out["ritz-affair/fr/index.html"], /href="\.\.\/\.\.\/learn\/like\.html#x"/);
+    assert.match(out["ritz-affair/fr/index.html"], /href="\.\.\/style\.css"/, "a link inside ritz-affair/ stays as written");
+    assert.match(out["learn/fr/x.html"], /href="\.\.\/\.\.\/ritz-affair\/style\.css"/);
+    assert.match(out["learn/fr/x.html"], /href="\.\.\/\.\.\/ritz-affair\/fr\/"/);
+    assert.match(out["learn/fr/x.js"], /from "\.\.\/\.\.\/ritz-affair\/i18n\.js"/);
+    assert.match(out["learn/fr/x.js"], /from "\.\.\/bakery\.js"/);
+    const bridge = bridgeFiles(dir);
+    assert.ok(!Object.keys(bridge).some((f) => /^(learn\/)?fr\//.test(f)), "the bridge has no stub for the language folders");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("publish: publish.mjs runs as a CLI from a path with spaces", async () => {
