@@ -631,6 +631,51 @@ test("bridge import: taken only from the bridge's origin, and never the desk's b
   assert.match(fs.readFileSync("site/app.js", "utf8"), /bridgeImport\(location\.hash, document\.referrer\)/);
 });
 
+// --- Parity: a French or Spanish page is its English source translated, nothing else (plan 2026-12-04-french-spanish) ---
+// Compared: element ids (h2 ids among them), scripts and stylesheets with every leading ../ dropped, every data-*
+// attribute, the number of code blocks, each block's SQL with comments dropped and string literals blanked (owner,
+// 2026-12-04: a language's bakery words, so a pattern like LIKE 'B%' may change), and each result table's row count
+// and numbers (text cells are translated).
+const sqlShape = (inner) => plainSql(inner).replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
+const tableShape = (t) => { const cells = [...t.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1].trim());
+  return (t.match(/<tr\b/g) || []).length + " rows; " + cells.filter((c) => /^-?\d+(\.\d+)?$/.test(c)).join(" "); };
+function parityProblems(en, other) {
+  const pick = (h) => ({
+    ids: [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
+    assets: [...h.matchAll(/<script[^>]*\bsrc="([^"]+)"|<link rel="stylesheet" href="([^"]+)"/g)].map((m) => (m[1] || m[2]).replace(/^(\.\.\/)+/, "")),
+    data: [...h.matchAll(/\b(data-[\w-]+)="([^"]*)"/g)].map((m) => m[1] + "=" + m[2]),
+    blocks: (h.match(/<pre\b/g) || []).length,
+    sql: [...h.matchAll(/<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => sqlShape(m[1])),
+    tables: [...h.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => tableShape(m[0])),
+  });
+  const a = pick(en), b = pick(other);
+  return Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+}
+
+test("parity: every French or Spanish page keeps its English source's ids, assets, data-*, SQL and result shapes", () => {
+  const pairs = [];
+  for (const l of ["fr", "es"]) {
+    for (const f of ["index.html", "privacy.html"]) if (fs.existsSync(`site/${l}/${f}`)) pairs.push([`site/${f}`, `site/${l}/${f}`]);
+    if (fs.existsSync(`site/learn/${l}`)) for (const f of fs.readdirSync(`site/learn/${l}`).filter((f) => f.endsWith(".html"))) pairs.push([`site/learn/${f}`, `site/learn/${l}/${f}`]);
+  }
+  for (const [e, o] of pairs) {
+    assert.ok(fs.existsSync(e), o + " has no English source");
+    assert.deepEqual(parityProblems(fs.readFileSync(e, "utf8"), fs.readFileSync(o, "utf8")), [], o + " differs from " + e);
+  }
+  // the check itself, on two small pages: translated text and literals pass, a lost id, script, attribute or row fails
+  const en = '<link rel="stylesheet" href="../style.css"><script type="module" src="handbook.js"></script>\n<h2 id="wildcards">Wildcards</h2>\n' +
+    '<div class="task" data-ordered="1"><pre><code>SELECT name -- the names\nFROM product WHERE name LIKE \'B%\';</code></pre></div>\n' +
+    "<table><tr><th>name</th><th>price</th></tr><tr><td>Bread</td><td>2.5</td></tr></table>";
+  const fr = '<link rel="stylesheet" href="../../style.css"><script type="module" src="../handbook.js"></script>\n<h2 id="wildcards">Jokers</h2>\n' +
+    '<div class="task" data-ordered="1"><pre><code>SELECT name -- les noms\nFROM product WHERE name LIKE \'P%\';</code></pre></div>\n' +
+    "<table><tr><th>name</th><th>price</th></tr><tr><td>Pain</td><td>2.5</td></tr></table>";
+  assert.deepEqual(parityProblems(en, fr), []);
+  assert.deepEqual(parityProblems(en, fr.replace(' id="wildcards"', "").replace(' data-ordered="1"', "").replace("2.5", "3").replace("SELECT name", "SELECT price")),
+    ["ids", "data", "sql", "tables"]);
+  assert.deepEqual(parityProblems(en, fr.replace("../handbook.js", "../tasks.js").replace("</table>", "<tr><td>x</td><td>1</td></tr></table>")), ["assets", "tables"]);
+  assert.deepEqual(parityProblems(en, fr.replace("</div>", "<pre><code>SELECT 1;</code></pre></div>")), ["blocks", "sql"]);
+});
+
 test("publish: one resolve-and-relativise rule relinks pages and modules at any depth (language folders)", async () => {
   const os = (await import("node:os")).default;
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "relink-"));
