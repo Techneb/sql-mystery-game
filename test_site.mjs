@@ -1759,7 +1759,7 @@ test("accounts: off while GOOGLE_CLIENT_ID is empty, no sign-in UI and no Google
   assert.match(acc.accountButton(true).html, /class="btn-text">Saved<\/span>$/);
   assert.match(src0, /corners\.append\(corner\)/, "last in the corners box: right to left Sign in, Day/Night, Feedback");
   assert.match(fs.readFileSync("site/learn/handbook.js", "utf8"), /wireAccount\(/, "the handbook pages carry it too");
-  const files = execFileSync("git", ["ls-files", "site"], { encoding: "utf8" }).split("\n").filter(f => /\.(html|js)$/.test(f) && !["site/account.js", "site/privacy.html"].includes(f));   // the notice describes it
+  const files = execFileSync("git", ["ls-files", "site"], { encoding: "utf8" }).split("\n").filter(f => /\.(html|js)$/.test(f) && !["site/account.js", "site/privacy.html"].includes(f) && !f.startsWith("site/i18n/"));   // the notice describes it; the translation tables carry account.js's strings
   for (const f of files) assert.ok(!/accounts\.google\.com\/gsi|Sign in with Google/.test(fs.readFileSync(f, "utf8")), f + ": the sign-in lives in account.js only");
   const src = fs.readFileSync("site/account.js", "utf8");
   assert.equal(src.match(/loadGis\(\)/g).length, 2, "Google's script is loaded in one place: the sign-in button's press");
