@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { strictCheck, STRICT_SECTIONS } from "./site/strict.js";
 import { strictHtml } from "./site/terminal.js";
 import { themeButtonHtml, erdButtonHtml, feedbackButtonHtml } from "./site/ui.js";
-import { colourBlock, colourPage, bakerySchema, plainSql, sideMenuPage, buildPages, sitemapXml, READING, CHAPTERS } from "./colour_learn.mjs";
+import { colourBlock, colourPage, bakerySchema, plainSql, sideMenuPage, buildPages, buildAll, sitemapXml, READING, CHAPTERS } from "./colour_learn.mjs";
 import { execFileSync } from "node:child_process";
 import { tablesNamed, startLevel, levelPick } from "./site/learn/exercises.js";
 import { sameResult, sameValue, checkOptions, SQL_JS, SQL_JS_SRI } from "./site/learn/bakery.js";
@@ -42,6 +42,49 @@ test("handbook: the generated blocks are fresh (node colour_learn.mjs changes no
   assert.equal(sitemapXml(xml, "today"), xml, "learn/sitemap.xml: run node colour_learn.mjs");
   const dropped = xml.replace(/ {2}<url><loc>[^<]*\/learn\/like\.html<[^\n]*\n/, "");
   assert.ok(sitemapXml(dropped, "2099-01-01").includes("learn/like.html</loc><lastmod>2099-01-01<"), "a new page gets today's date");
+});
+
+test("handbook languages: every language folder's generated blocks and the sitemap are fresh (node colour_learn.mjs changes nothing)", async () => {
+  for (const [f, out] of Object.entries(await buildAll("site/learn/", "today"))) assert.equal(out, fs.readFileSync(f, "utf8"), f + ": run node colour_learn.mjs");
+});
+
+test("handbook languages: a page in two languages gets reciprocal hreflang alternates and a switcher, a page in English alone neither; labels go through t()", async () => {
+  const os = (await import("node:os")).default;
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "langs-"));
+  try {
+    const root = dir + "/site/learn/";
+    fs.cpSync("site/learn", root, { recursive: true, filter: (f) => !/\.(webp|jpg)$/.test(f) });
+    fs.mkdirSync(root + "fr");
+    for (const f of ["index.html", "like.html"]) fs.copyFileSync(root + f, root + "fr/" + f);
+    fs.mkdirSync(dir + "/site/i18n");   // the pseudo-language: every label bracketed
+    fs.writeFileSync(dir + "/site/i18n/fr.js", 'export default new Proxy({}, { get: (o, k) => (typeof k === "string" ? "[" + k + "]" : undefined) });\n');
+    const out = await buildAll(root, "today");
+    const en = out[root + "like.html"], fr = out[root + "fr/like.html"];
+    const alts = (h) => [...h.matchAll(/<link rel="alternate" hreflang="([\w-]+)" href="([^"]+)">/g)].map((m) => m[1] + " " + m[2]);
+    const want = ["en " + HANDBOOK + "like.html", "fr " + HANDBOOK + "fr/like.html", "x-default " + HANDBOOK + "like.html"];
+    assert.deepEqual(alts(en), want);
+    assert.deepEqual(alts(fr), want, "reciprocal");
+    assert.deepEqual(alts(out[root + "fr/index.html"]), ["en " + HANDBOOK, "fr " + HANDBOOK + "fr/", "x-default " + HANDBOOK]);
+    assert.match(en, /<nav class="languages" aria-label="Languages"><span class="current" lang="en" aria-current="page">English<\/span> &middot; <a href="fr\/like\.html" hreflang="fr" lang="fr">Fran&ccedil;ais<\/a><\/nav>/);
+    assert.match(fr, /<nav class="languages" aria-label="\[Languages\]"><a href="\.\.\/like\.html" hreflang="en" lang="en">English<\/a> &middot; <span class="current" lang="fr"/);
+    assert.match(out[root + "fr/index.html"], /<a href="\.\.\/" hreflang="en"/);
+    for (const f of ["select-where.html", "grammar.html"]) assert.equal(out[root + f], learnHtml[f], f + ": English alone, unchanged");
+    assert.doesNotMatch(out[root + "select-where.html"], /alternates|languages:/);
+    assert.match(fr, /<a href="\.\.\/select-where\.html">3\. \[SELECT\]<\/a>/, "a page the folder lacks is linked in English; labels through t()");
+    assert.match(fr, /<span aria-current="page">5\. \[LIKE\]<\/span>/);
+    assert.match(fr, /\[Previous: [^\]]+\]/);
+    assert.match(out[root + "fr/index.html"], /<a href="like\.html"><b>/, "a page the folder holds is linked beside it");
+    assert.doesNotMatch(en, /\[Index\]/, "English labels stay English");
+    const sm = out[root + "sitemap.xml"];
+    assert.ok(sm.includes(`<loc>${HANDBOOK}fr/like.html</loc>`) && sm.includes(`<loc>${HANDBOOK}fr/</loc>`) && !sm.includes(`${HANDBOOK}fr/joins.html`));
+    assert.ok(sm.indexOf(`${HANDBOOK}postgresql-vs-sqlite.html`) < sm.indexOf(`${HANDBOOK}fr/`), "English first");
+    // rebuilt from its own output: the same bytes
+    for (const [f, h] of Object.entries(out)) fs.writeFileSync(f, h);
+    for (const [f, h] of Object.entries(await buildAll(root, "today"))) assert.equal(h, out[f], f + " idempotent");
+    // the translation removed: the English page loses both blocks
+    fs.rmSync(root + "fr", { recursive: true });
+    assert.equal((await buildAll(root, "today"))[root + "like.html"], learnHtml["like.html"]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 const one = (html, re, what) => { const m = html.match(re); assert.ok(m, what); return m[1]; };
 // the header nav's two items, a link or the current section's span, and the current one alone
