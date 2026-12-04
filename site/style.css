@@ -74,6 +74,7 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 #masthead-chapter { color: var(--rel); font-weight: 700; }   /* the chapter line in the section's red, its numeral bigger */
 #masthead-chapter b { font-size: 1.4em; line-height: 1; }   /* the game page: section nav with the chapter line next to The Ritz Affair */
 /* About this game: crawlable prose for readers without JavaScript, closed so the card looks the same */
+.landing-intro { margin: 14px 0 0; font-size: 17px; line-height: 1.45; text-align: left; }   /* open prose a reviewer reads without opening ABOUT THIS GAME (2026-12-04, AdSense plan) */
 .landing-about { margin: 16px 0 0; border-top: 1px solid var(--rule); padding-top: 8px; }
 .landing-about summary { cursor: pointer; }
 .landing-about p { text-align: justify; hyphens: none; font-size: 17px; line-height: 1.5; margin: 10px auto 0; max-width: 34em; }
