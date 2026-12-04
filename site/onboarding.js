@@ -2,7 +2,7 @@
 // prologue on a tiny book built in the browser) and chapter I's callouts. state.onboarding walks "prologue" -> "tour"
 // -> "done"; only New investigation (freshState) offers them again. Side-effect free at import.
 import { normalise } from "./shared.js";
-import { runSql, runHtml, runInfo, wireEditor, terminalDb, columns, EMPTY_RUN } from "./terminal.js";
+import { runSql, runHtml, runInfo, wireEditor, terminalDb, columns, emptyRun } from "./terminal.js";
 import { esc, PHONE } from "./ui.js";
 import { t } from "./i18n.js";
 
@@ -55,7 +55,7 @@ export function showPrologue(SQL, done) {
   };
   const run = () => {
     const sql = ta.value.trim();
-    if (!sql) { $("prologue-results").innerHTML = EMPTY_RUN; return; }
+    if (!sql) { $("prologue-results").innerHTML = emptyRun(); return; }
     const r = runSql(pdb, sql, PROLOGUE_SCHEMA, cols);
     $("prologue-results").innerHTML = runHtml(r);
     $("prologue-info").textContent = runInfo(r);

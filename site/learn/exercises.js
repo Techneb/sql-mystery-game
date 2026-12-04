@@ -2,7 +2,7 @@
 // browser with sql.js, the game's terminal (terminal.js: the same run pipeline and editor as the game), and a check
 // of the last result against the chosen question's solution, run on the same database. It never loads the game.
 // The page itself stays complete without this script: every question, row count and solution is in the HTML.
-import { wireEditor, runSql, runHtml, runInfo, pushHistory, EMPTY_RUN } from "../terminal.js";
+import { wireEditor, runSql, runHtml, runInfo, pushHistory, emptyRun } from "../terminal.js";
 import { toSqlite } from "../strict.js";
 import { openBakery, sameResult, checkOptions } from "./bakery.js";
 import { btnLike, erdButtonHtml, setIconButton, showCallouts, NARROW } from "../ui.js";
@@ -135,7 +135,7 @@ async function boot() {
   function run() {
     const sql = ta.value.trim();
     if (!db) return;
-    if (!sql) { $("ex-results").innerHTML = EMPTY_RUN; $("ex-info").textContent = ""; return; }   // not a run
+    if (!sql) { $("ex-results").innerHTML = emptyRun(); $("ex-info").textContent = ""; return; }   // not a run
     const r = runSql(db, sql, schema, cols, "tables"), { res, error } = r;
     $("ex-results").innerHTML = runHtml(r, "");
     $("ex-info").textContent = runInfo(r);

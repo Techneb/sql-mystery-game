@@ -3,7 +3,7 @@
 // practises on never loads sql.js. Each task gets the game's terminal under its question (terminal.js runSql and
 // wireEditor), on the bakery database (bakery.js, shared with the exercises page), and a run whose result matches
 // the solution's (sameResult) shows the exercises page's green Solved. Nothing is stored.
-import { wireEditor, runSql, runHtml, runInfo, EMPTY_RUN } from "../terminal.js";
+import { wireEditor, runSql, runHtml, runInfo, emptyRun } from "../terminal.js";
 import { toSqlite } from "../strict.js";
 import { openBakery, sameResult, checkOptions } from "./bakery.js";
 
@@ -27,7 +27,7 @@ export async function openTask(task, n) {
     const q = ta.value.trim();
     if (!bake) return;
     out.hidden = false;
-    if (!q) { out.innerHTML = EMPTY_RUN; info.textContent = ""; return; }
+    if (!q) { out.innerHTML = emptyRun(); info.textContent = ""; return; }
     const r = runSql(bake.db, q, bake.schema, bake.cols, "tables");
     out.innerHTML = runHtml(r, "");
     if (r.error) { info.textContent = runInfo(r); return; }

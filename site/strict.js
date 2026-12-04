@@ -1,5 +1,6 @@
 // site/strict.js -- the strict terminal's checker (strictCheck) and the rewrites SQLite needs (toSqlite). No DOM and
-// no import, side-effect free: terminal.js runs it on every query; generate_db.sqlite_sql mirrors toSqlite.
+// one import (i18n.js, for the why lines), side-effect free: terminal.js runs it on every query; generate_db.sqlite_sql mirrors toSqlite.
+import { t as tr } from "./i18n.js";   // tr: the checker's own locals are often called t
 // --- Strict terminal: PostgreSQL is the yardstick (learn/grammar.html, the hub of the rules) --------------------------------------
 // strictCheck parses a query with the schema in hand and refuses what PostgreSQL would reject but SQLite runs
 // anyway: ungrouped columns, aliases in WHERE, "text" in double quotes, ==, mixed types, a WHERE that is not a
@@ -38,6 +39,8 @@ function declType(t) {
 class Refusal { constructor(error, why, anchor) { this.out = { error, why, anchor }; } }
 const UNSUPPORTED = { unsupported: true };   // thrown when the parser meets syntax it does not know: no refusal
 const refuse = (error, why, anchor) => { throw new Refusal(error, why, anchor); };
+// f() is SQLite's: its standard SQL replacement (SQLITE_FUNCS, an English key: some read as prose).
+const sqliteOnly = f => tr("{f}() is not standard SQL: use {fix} instead.", { f, fix: tr(SQLITE_FUNCS[f]) });
 
 function sqlTokens(src) {
   const re = /(\s+|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^']|'')*')|("(?:[^"]|"")*")|(`[^`]*`|\[[^\]]*\])|((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])/g;
@@ -62,8 +65,8 @@ function parseSql(src, toks) {
   const nameAhead = (k = 0) => peek(k).t === "qid" || (peek(k).t === "word" && !RESERVED.has(peek(k).lv));
   function ident(anyWord) {
     const x = peek();
-    if (x.t === "bq") refuse('syntax error at or near "' + x.v[0] + '"', "SQL quotes a name with double quotes, not backticks or square brackets: write " +
-      '"' + x.v.slice(1, -1) + '", or the bare name.', "double-quotes");
+    if (x.t === "bq") refuse('syntax error at or near "' + x.v[0] + '"', tr("SQL quotes a name with double quotes, not backticks or square brackets: write {quoted}, or the bare name.",
+      { quoted: '"' + x.v.slice(1, -1) + '"' }), "double-quotes");
     if (x.t === "qid") { i++; return { name: x.v.slice(1, -1).replace(/""/g, '"'), q: true, raw: x.v }; }
     if (x.t === "word" && (anyWord || !RESERVED.has(x.lv))) { i++; return { name: x.lv, q: false, raw: x.v }; }
     throw UNSUPPORTED;
@@ -96,8 +99,8 @@ function parseSql(src, toks) {
       const a = expr();
       if (eat(",")) {
         const b = expr();
-        refuse("LIMIT #,# syntax is not supported", "LIMIT " + a.text + ", " + b.text + " is not standard SQL: write LIMIT " + b.text +
-          " OFFSET " + a.text + " (the row count first, then how many rows to skip).", "limit-offset");
+        refuse("LIMIT #,# syntax is not supported", tr("{bad} is not standard SQL: write {good} (the row count first, then how many rows to skip).",
+          { bad: "LIMIT " + a.text + ", " + b.text, good: "LIMIT " + b.text + " OFFSET " + a.text }), "limit-offset");
       }
       q.limit = a;
       if (eat("offset")) q.offset = expr();
@@ -129,8 +132,8 @@ function parseSql(src, toks) {
   }
   function stringAlias() {
     const x = peek();
-    if (x.t === "str") refuse('syntax error at or near "' + x.v + '"', "A column alias is a name, not a text value: write AS " + x.v.slice(1, -1).replace(/\W+/g, "_") +
-      ", or AS \"" + x.v.slice(1, -1) + "\" in double quotes to keep spaces or capitals.", "double-quotes");
+    if (x.t === "str") refuse('syntax error at or near "' + x.v + '"', tr("A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or capitals.",
+      { bare: "AS " + x.v.slice(1, -1).replace(/\W+/g, "_"), quoted: "AS \"" + x.v.slice(1, -1) + "\"" }), "double-quotes");
   }
   function resultCol() {
     if (eat("*")) return { star: true };
@@ -204,8 +207,8 @@ function parseSql(src, toks) {
         if (eat("null") || eat("true") || eat("false") || eat("unknown")) { l = mk(s, { k: "is", l }); continue; }
         if (eat("distinct")) { need("from"); l = mk(s, { k: "cmp", op: "IS DISTINCT FROM", l, r: otherExpr() }); continue; }
         const v = peek().v;
-        refuse('syntax error at or near "' + v + '"', "IS only goes with NULL, TRUE or FALSE: write = " + v + " to compare with " + v +
-          ", or IS NOT DISTINCT FROM " + v + " if NULLs must match too.", "coalesce");
+        refuse('syntax error at or near "' + v + '"', tr("IS only goes with NULL, TRUE or FALSE: write {eq} to compare with {v}, or {nd} if NULLs must match too.",
+          { eq: "= " + v, v, nd: "IS NOT DISTINCT FROM " + v }), "coalesce");
       }
       if (eat("isnull") || eat("notnull")) { l = mk(s, { k: "is", l }); continue; }
       const save = i; eat("not");
@@ -217,8 +220,8 @@ function parseSql(src, toks) {
       }
       if (["like", "ilike", "glob", "regexp", "match"].includes(peek().lv) && peek().t === "word") {
         const op = next().v;
-        if (!/^i?like$/i.test(op)) refuse('syntax error at or near "' + op + '"', op.toUpperCase() + " is not standard SQL: match patterns with LIKE " +
-          "(case-sensitive, % for any run of characters, _ for one) or ILIKE (the same, ignoring case).", "like-ilike");
+        if (!/^i?like$/i.test(op)) refuse('syntax error at or near "' + op + '"', tr("{op} is not standard SQL: match patterns with LIKE (case-sensitive, % for any run of characters, _ for one) or ILIKE (the same, ignoring case).",
+          { op: op.toUpperCase() }), "like-ilike");
         const r = otherExpr(); let esc = null;
         if (eat("escape")) esc = otherExpr();
         l = mk(s, { k: "like", op: op.toUpperCase(), l, r, esc }); continue;
@@ -238,9 +241,10 @@ function parseSql(src, toks) {
     while (eat("collate")) {
       const c = ident(true);
       if (!c.q && ["nocase", "rtrim", "binary"].includes(c.name)) refuse('collation "' + c.name + '" for encoding "UTF8" does not exist',
-        "COLLATE " + c.raw + " is not standard SQL: " + (c.name === "nocase" ? "to ignore case, compare lower(" + src.slice(e.from, e.to) + ") with a lower-case value, or use ILIKE." :
-          c.name === "rtrim" ? "to ignore trailing spaces, use rtrim(" + src.slice(e.from, e.to) + ") instead." :
-          "text already compares exactly as written, so drop COLLATE " + c.raw + "."), "like-ilike");
+        tr(c.name === "nocase" ? "{collate} is not standard SQL: to ignore case, compare {lower} with a lower-case value, or use ILIKE." :
+          c.name === "rtrim" ? "{collate} is not standard SQL: to ignore trailing spaces, use {rtrim} instead." :
+          "{collate} is not standard SQL: text already compares exactly as written, so drop {collate}.",
+          { collate: "COLLATE " + c.raw, lower: "lower(" + src.slice(e.from, e.to) + ")", rtrim: "rtrim(" + src.slice(e.from, e.to) + ")" }), "like-ilike");
       e = mk(s, { k: "collate", e });
     }
     while (eat("::")) { const type = castType(toks, i, t => { i = t; }); if (!type) throw UNSUPPORTED; e = mk(s, { k: "cast", e, type }); }
@@ -351,43 +355,46 @@ function analyse(stmts, schema, src) {
         if (r && !r.unknown && !r.loose) return r.type;
         if (r && r.unknown) return null;
         const quoted = n.c.q || (n.t && n.t.q);
-        if (r && r.loose) refuse('column "' + n.c.name + '" does not exist', "Names in double quotes keep their exact case, and " + text(n) +
-          " matches nothing written that way: drop the quotes, or write the name in lower case.", "double-quotes");
+        if (r && r.loose) refuse('column "' + n.c.name + '" does not exist', tr("Names in double quotes keep their exact case, and {name} matches nothing written that way: drop the quotes, or write the name in lower case.",
+          { name: text(n) }), "double-quotes");
         const alias = !n.t && cx.aliases && cx.aliases.get(n.c.name);
-        if (alias) refuse('column "' + n.c.name + '" does not exist', text(n) + " is a name given in SELECT" + (
-          cx.clause === "SELECT" ? ", and one SELECT item cannot use another item's alias" :
-          cx.clause === "ORDER BY" || cx.clause === "GROUP BY" ? ", and " + cx.clause + " accepts an alias only on its own, not inside an expression" :
-          ", and " + cx.clause + " is worked out before SELECT, so the name does not exist there yet") + ": repeat the expression itself, " + text(alias.e) + ".", "aliases");
-        if (quoted && !n.t) refuse('column "' + n.c.name + '" does not exist', '"' + n.c.name + '" in double quotes is the name of a column, and there is none: ' +
-          "a text value takes single quotes, '" + n.c.name.replace(/'/g, "''") + "'.", "double-quotes");
+        if (alias) refuse('column "' + n.c.name + '" does not exist', tr(
+          cx.clause === "SELECT" ? "{name} is a name given in SELECT, and one SELECT item cannot use another item's alias: repeat the expression itself, {expr}." :
+          cx.clause === "ORDER BY" || cx.clause === "GROUP BY" ? "{name} is a name given in SELECT, and {clause} accepts an alias only on its own, not inside an expression: repeat the expression itself, {expr}." :
+          "{name} is a name given in SELECT, and {clause} is worked out before SELECT, so the name does not exist there yet: repeat the expression itself, {expr}.",
+          { name: text(n), clause: cx.clause, expr: text(alias.e) }), "aliases");
+        if (quoted && !n.t) refuse('column "' + n.c.name + '" does not exist', tr("{quoted} in double quotes is the name of a column, and there is none: a text value takes single quotes, {single}.",
+          { quoted: '"' + n.c.name + '"', single: "'" + n.c.name.replace(/'/g, "''") + "'" }), "double-quotes");
         return null;
       }
       case "neg": {
         const t = T(n.e, cx);
-        if (t === "text" || t === "bool") refuse("operator does not exist: " + n.op + " " + pgT(t), text(n.e) + " is " + pgT(t) + ", and only numbers take a " + (n.op === "+" ? "plus" : "minus") + " sign.", "types");
+        if (t === "text" || t === "bool") refuse("operator does not exist: " + n.op + " " + pgT(t), tr(n.op === "+" ? "{x} is {type}, and only numbers take a plus sign." : "{x} is {type}, and only numbers take a minus sign.", { x: text(n.e), type: pgT(t) }), "types");
         return t === "str" ? null : t;
       }
       case "arith": {
         const a = T(n.l, cx), b = T(n.r, cx);
         if (a === "text" || b === "text" || a === "bool" || b === "bool") {
           const [bad, t] = a === "text" || a === "bool" ? [n.l, a] : [n.r, b];
-          refuse("operator does not exist: " + pgT(a) + " " + n.op + " " + pgT(b), text(bad) + " is " + pgT(t) + ", and " + n.op + " works on numbers only: " + (t === "bool" ?
-            "a boolean is not a number in standard SQL, so turn it into one with CASE WHEN " + text(bad) + " THEN 1 ELSE 0 END." :
-            "compare text as text, or convert it with CAST(" + text(bad) + " AS INTEGER) when it holds digits."), "types");
+          refuse("operator does not exist: " + pgT(a) + " " + n.op + " " + pgT(b), tr(t === "bool" ?
+            "{x} is {type}, and {op} works on numbers only: a boolean is not a number in standard SQL, so turn it into one with {fix}." :
+            "{x} is {type}, and {op} works on numbers only: compare text as text, or convert it with {fix} when it holds digits.",
+            { x: text(bad), type: pgT(t), op: n.op, fix: t === "bool" ? "CASE WHEN " + text(bad) + " THEN 1 ELSE 0 END" : "CAST(" + text(bad) + " AS INTEGER)" }), "types");
         }
         return a === "num" || b === "num" ? "num" : a === "int" || b === "int" ? "int" : null;
       }
       case "concat": {
         const a = T(n.l, cx), b = T(n.r, cx);
         if ((isNum(a) || a === "bool") && (isNum(b) || b === "bool")) refuse("operator does not exist: " + pgT(a) + " || " + pgT(b),
-          "|| joins text, and " + (isNum(a) && isNum(b) ? text(n.l) + " and " + text(n.r) + " are both numbers: add them with +, or" :
-            text(n.l) + " is " + pgT(a) + " and " + text(n.r) + " is " + pgT(b) + ":") + " make one of them text first, as in CAST(" + text(n.l) + " AS TEXT) || ...", "types");
+          tr(isNum(a) && isNum(b) ? "|| joins text, and {l} and {r} are both numbers: add them with +, or make one of them text first, as in {fix}" :
+            "|| joins text, and {l} is {a} and {r} is {b}: make one of them text first, as in {fix}",
+            { l: text(n.l), r: text(n.r), a: pgT(a), b: pgT(b), fix: "CAST(" + text(n.l) + " AS TEXT) || ..." }), "types");
         return "text";
       }
       case "cmp": {
         const a = T(n.l, cx), b = T(n.r, cx);
-        if (n.op === "==") refuse("operator does not exist: " + pgT(a) + " == " + pgT(b), "SQL compares with a single equals sign: write " +
-          text(n.l) + " = " + text(n.r) + ".", "double-equals");
+        if (n.op === "==") refuse("operator does not exist: " + pgT(a) + " == " + pgT(b), tr("SQL compares with a single equals sign: write {fix}.",
+          { fix: text(n.l) + " = " + text(n.r) }), "double-equals");
         clash(a, b, n.l, n.r, n.op);
         return "bool";
       }
@@ -396,7 +403,7 @@ function analyse(stmts, schema, src) {
       case "inlist": { const a = T(n.l, cx); n.list.forEach(e => clash(a, T(e, cx), n.l, e, "=")); return "bool"; }
       case "insub": {
         const a = T(n.l, cx), out = query(n.q, cx.scope, cx.ctes);
-        if (out && out.length === 1) clash(a, out[0].type, n.l, { text: "the subquery's column" }, "=");
+        if (out && out.length === 1) clash(a, out[0].type, n.l, { text: tr("the subquery's column") }, "=");
         return "bool";
       }
       case "like": {
@@ -404,7 +411,7 @@ function analyse(stmts, schema, src) {
         if (n.esc) T(n.esc, cx);
         for (const [side, t] of [[n.l, a], [n.r, b]])
           if (isNum(t) || t === "bool") refuse("operator does not exist: " + pgT(a) + (n.op === "LIKE" ? " ~~ " : " ~~* ") + (b === "str" ? "unknown" : pgT(b)),
-            n.op + " matches text, and " + text(side) + " is " + pgT(t) + ": compare numbers with =, < or BETWEEN instead.", "types");
+            tr("{op} matches text, and {x} is {type}: compare numbers with =, < or BETWEEN instead.", { op: n.op, x: text(side), type: pgT(t) }), "types");
         return "bool";
       }
       case "logic": boolean(T(n.l, cx), n.op, n.l); boolean(T(n.r, cx), n.op, n.r); return "bool";
@@ -430,17 +437,20 @@ function analyse(stmts, schema, src) {
     const msg = "operator does not exist: " + pgT(a) + " " + op + " " + pgT(b);
     if (num) {
       const v = text(str).slice(1, -1), day = ymd(v);
-      if (day) refuse(msg, text(num) + " holds dates as numbers written YYYYMMDD, and " + text(str) + " is quoted text: drop the quotes and write it as one number, as in " + text(num) + " " + op + " " + day + ".", "types");
-      refuse(msg, text(num) + " holds numbers and " + text(str) + " is quoted text: " + (/^-?\d+(\.\d+)?$/.test(v) ? "drop the quotes, as in " + text(num) + " " + op + " " + v + "." : "compare it with a number."), "types");
+      if (day) refuse(msg, tr("{num} holds dates as numbers written YYYYMMDD, and {str} is quoted text: drop the quotes and write it as one number, as in {fix}.",
+        { num: text(num), str: text(str), fix: text(num) + " " + op + " " + day }), "types");
+      refuse(msg, tr(/^-?\d+(\.\d+)?$/.test(v) ? "{num} holds numbers and {str} is quoted text: drop the quotes, as in {fix}." : "{num} holds numbers and {str} is quoted text: compare it with a number.",
+        { num: text(num), str: text(str), fix: text(num) + " " + op + " " + v }), "types");
     }
-    const [t, n] = a === "text" ? [l, r] : [r, l];
-    if ((a === "text" || b === "text") && n.k === "lit") refuse(msg, text(t) + " is a text column and " + text(n) + " is a number: write the value as text in single quotes, in the column's own format.", "types");
-    refuse(msg, text(l) + " is " + pgT(a) + " and " + text(r) + " is " + pgT(b) + ": compare values of the same type, or convert one with CAST(... AS ...).", "types");
+    const [c, n] = a === "text" ? [l, r] : [r, l];
+    if ((a === "text" || b === "text") && n.k === "lit") refuse(msg, tr("{col} is a text column and {value} is a number: write the value as text in single quotes, in the column's own format.", { col: text(c), value: text(n) }), "types");
+    refuse(msg, tr("{l} is {a} and {r} is {b}: compare values of the same type, or convert one with CAST(... AS ...).", { l: text(l), a: pgT(a), r: text(r), b: pgT(b) }), "types");
   }
   function boolean(t, what, n) {
     if (isNum(t) || t === "text") refuse("argument of " + what + " must be type boolean, not type " + pgT(t),
-      what + " needs a condition that is true or false, and " + text(n) + " is " + (t === "text" ? "text" : "a number") + ": compare it with something, as in " +
-      text(n) + " = ... or " + text(n) + " IS NOT NULL.", "boolean");
+      tr(t === "text" ? "{what} needs a condition that is true or false, and {x} is text: compare it with something, as in {eq} or {nn}." :
+        "{what} needs a condition that is true or false, and {x} is a number: compare it with something, as in {eq} or {nn}.",
+        { what, x: text(n), eq: text(n) + " = ...", nn: text(n) + " IS NOT NULL" }), "boolean");
   }
   function callType(n, cx) {
     const a = n.args.map(e => T(e, cx));
@@ -449,15 +459,15 @@ function analyse(stmts, schema, src) {
     if (n.over) { n.over.partition.forEach(e => T(e, cx)); n.over.order.forEach(o => T(o.e, cx)); }
     // a bare string literal is "unknown" to PostgreSQL until something gives it a type
     const sig = n.name + "(" + a.map(t => t === "str" ? "unknown" : pgT(t)).join(", ") + ")";
-    if (Object.hasOwn(SQLITE_FUNCS, n.name)) refuse("function " + sig + " does not exist", n.name + "() is not standard SQL: use " + SQLITE_FUNCS[n.name] + " instead.", FUNC_ANCHOR[n.name] || "sqlite-only");
+    if (Object.hasOwn(SQLITE_FUNCS, n.name)) refuse("function " + sig + " does not exist", sqliteOnly(n.name), FUNC_ANCHOR[n.name] || "sqlite-only");
     if ((n.name === "date" || n.name === "time") && n.args.length > 1) refuse("function " + sig + " does not exist",
-      n.name + "() with a modifier is not standard SQL: use " + DATE_TEXT + " instead.", "date-functions");
+      tr("{f}() with a modifier is not standard SQL: use {fix} instead.", { f: n.name, fix: tr(DATE_TEXT) }), "date-functions");
     if ((n.name === "min" || n.name === "max") && n.args.length > 1) refuse("function " + sig + " does not exist",
-      "With several arguments " + n.name + "() is not standard SQL: write " + (n.args.length === 2 ? "CASE WHEN " + text(n.args[0]) +
-      (n.name === "max" ? " > " : " < ") + text(n.args[1]) + " THEN " + text(n.args[0]) + " ELSE " + text(n.args[1]) + " END" : "CASE WHEN ... THEN ... ELSE ... END") + ".", "iif");
+      tr("With several arguments {f}() is not standard SQL: write {fix}.", { f: n.name, fix: n.args.length === 2 ? "CASE WHEN " + text(n.args[0]) +
+      (n.name === "max" ? " > " : " < ") + text(n.args[1]) + " THEN " + text(n.args[0]) + " ELSE " + text(n.args[1]) + " END" : "CASE WHEN ... THEN ... ELSE ... END" }), "iif");
     if ((n.name === "sum" || n.name === "avg") && (a[0] === "text" || a[0] === "bool")) refuse("function " + sig + " does not exist", a[0] === "bool"
-      ? text(n.args[0]) + " is a condition (true or false), not a number: count where it holds with SUM(CASE WHEN " + text(n.args[0]) + " THEN 1 ELSE 0 END)."
-      : n.name.toUpperCase() + " works on numbers, and " + text(n.args[0]) + " is text: use COUNT, MIN or MAX on text, or convert digits with CAST(... AS INTEGER).", "types");
+      ? tr("{x} is a condition (true or false), not a number: count where it holds with {fix}.", { x: text(n.args[0]), fix: "SUM(CASE WHEN " + text(n.args[0]) + " THEN 1 ELSE 0 END)" })
+      : tr("{f} works on numbers, and {x} is text: use COUNT, MIN or MAX on text, or convert digits with CAST(... AS INTEGER).", { f: n.name.toUpperCase(), x: text(n.args[0]) }), "types");
     const first = a[0] === "str" ? "text" : a[0];
     switch (n.name) {
       case "count": case "length": case "row_number": case "rank": case "dense_rank": case "ntile": return "int";
@@ -485,7 +495,7 @@ function analyse(stmts, schema, src) {
         if (ctes.has(nm)) cols = ctes.get(nm);
         else if (tables.has(nm) && (!f.name.q || nm === nm.toLowerCase())) { cols = tables.get(nm); base = true; }
         else if (f.name.q && (tables.has(nm.toLowerCase()) || ctes.has(nm.toLowerCase()))) refuse('relation "' + nm + '" does not exist',
-          "Names in double quotes keep their exact case: write " + nm.toLowerCase() + " without quotes.", "double-quotes");
+          tr("Names in double quotes keep their exact case: write {name} without quotes.", { name: nm.toLowerCase() }), "double-quotes");
       }
       if (cols && f.cols) cols = f.cols.map((a, j) => ({ name: a.name, type: cols[j] ? cols[j].type : null, pk: false }));
       scope.rvs.push({ id: ++ids, name: f.alias ? f.alias.name : f.k === "table" ? f.name.name : "", cols: colMap(cols), base,
@@ -528,21 +538,21 @@ function analyse(stmts, schema, src) {
       };
       const say = (rvName, col, where) => {
         const name = (rvName ? rvName + "." : "") + col, error = 'column "' + name + '" must appear in the GROUP BY clause or be used in an aggregate function';
-        if (!c.group.length && c.having) refuse(error, "HAVING without GROUP BY makes the whole table one group, so " + name + " can only appear inside an aggregate: " +
-          "add GROUP BY " + name + ", or move a row condition to WHERE.", "having");
-        if (!c.group.length) refuse(error, text(agg) + " turns all the rows into one, so " + name + " has no single value to show: add GROUP BY " + name +
-          " for one row per " + col + ", or leave " + name + " out.", "group-by");
-        if (where === "ORDER BY") refuse(error, "After GROUP BY each row is a group, so ORDER BY can only use grouped columns, aggregates or SELECT aliases: sort by MAX(" +
-          name + "), or add " + name + " to GROUP BY.", "order-by-grouped");
-        refuse(error, "Each row of the result is one group, and " + name + " can hold several values inside a group: add " + name +
-          " to GROUP BY, or wrap it in an aggregate such as MAX(" + name + ").", "group-by");
+        if (!c.group.length && c.having) refuse(error, tr("HAVING without GROUP BY makes the whole table one group, so {name} can only appear inside an aggregate: add {fix}, or move a row condition to WHERE.",
+          { name, fix: "GROUP BY " + name }), "having");
+        if (!c.group.length) refuse(error, tr("{agg} turns all the rows into one, so {name} has no single value to show: add {fix} for one row per {col}, or leave {name} out.",
+          { agg: text(agg), name, fix: "GROUP BY " + name, col }), "group-by");
+        if (where === "ORDER BY") refuse(error, tr("After GROUP BY each row is a group, so ORDER BY can only use grouped columns, aggregates or SELECT aliases: sort by {max}, or add {name} to GROUP BY.",
+          { max: "MAX(" + name + ")", name }), "order-by-grouped");
+        refuse(error, tr("Each row of the result is one group, and {name} can hold several values inside a group: add {name} to GROUP BY, or wrap it in an aggregate such as {max}.",
+          { name, max: "MAX(" + name + ")" }), "group-by");
       };
       for (const r of c.cols) {
         if (r.star) {
           for (const rv of scope.rvs.filter(rv => r.star === true || rv.name === r.star.name))
             for (const col of rv.cols ? rv.cols.keys() : []) if (!gcols.has(rv.id + "." + col) && !whole.has(rv.id))
               refuse('column "' + rv.name + "." + col + '" must appear in the GROUP BY clause or be used in an aggregate function',
-                "SELECT * lists every column, but after GROUP BY only the grouped columns and aggregates have one value per group: list those instead of *.", "group-by");
+                tr("SELECT * lists every column, but after GROUP BY only the grouped columns and aggregates have one value per group: list those instead of *."), "group-by");
           continue;
         }
         const s = stray(r.e); if (s) say(s.res.rv.name, s.res.col, "SELECT");
@@ -556,8 +566,8 @@ function analyse(stmts, schema, src) {
       for (const o of orderItems) {
         let v = o.e; while (v.k === "paren") v = v.e;
         if (selected.has(exprKey(v)) || (v.k === "col" && (!v.res || !v.res.rv || starred.has(v.res.rv.id)))) continue;
-        refuse("for SELECT DISTINCT, ORDER BY expressions must appear in select list", "DISTINCT removes repeated rows before sorting, so " + text(o.e) +
-          " is gone by then: sort by a column you selected, or use GROUP BY and sort by an aggregate such as MIN(" + text(o.e) + ").", "distinct-order");
+        refuse("for SELECT DISTINCT, ORDER BY expressions must appear in select list", tr("DISTINCT removes repeated rows before sorting, so {x} is gone by then: sort by a column you selected, or use GROUP BY and sort by an aggregate such as {min}.",
+          { x: text(o.e), min: "MIN(" + text(o.e) + ")" }), "distinct-order");
       }
     }
     if (c.cols.some(r => r.star && !scope.rvs.filter(rv => r.star === true || rv.name === r.star.name).every(rv => rv.cols))) return null;
@@ -580,9 +590,11 @@ function analyse(stmts, schema, src) {
       if (out && more) out.forEach((a, j) => {
         const b = more[j], txt = x => x.type === "text" && !x.str;
         if (b && ((txt(a) && isNum(b.type)) || (isNum(a.type) && txt(b)))) {
-          const col = (x, which) => "column " + (j + 1) + " of the " + which + " SELECT" + (x.name ? " (" + x.name + ")" : "") + " is " + pgT(x.type);
-          refuse(q.body.ops[k] + " types " + pgT(a.type) + " and " + pgT(b.type) + " cannot be matched", col(a, "first").replace(/^c/, "C") + " but " +
-            col(b, ["second", "third", "fourth", "fifth"][k] || k + 2 + "th") + ": each column must hold the same type in every SELECT, so line the columns up, or convert one with CAST(... AS ...).", "types");
+          const col = (x, which) => tr(x.name ? "column {n} of the {which} SELECT ({name}) is {type}" : "column {n} of the {which} SELECT is {type}",
+            { n: j + 1, which, name: x.name, type: pgT(x.type) });
+          const first = col(a, tr("first"));
+          refuse(q.body.ops[k] + " types " + pgT(a.type) + " and " + pgT(b.type) + " cannot be matched", tr("{a} but {b}: each column must hold the same type in every SELECT, so line the columns up, or convert one with CAST(... AS ...).",
+            { a: first[0].toUpperCase() + first.slice(1), b: col(b, [tr("second"), tr("third"), tr("fourth"), tr("fifth")][k] || tr("{n}th", { n: k + 2 })) }), "types");
         }
       });
     });
@@ -596,12 +608,12 @@ function analyse(stmts, schema, src) {
 function strictScan(toks, src) {
   for (let i = 0; i < toks.length; i++) {
     const x = toks[i], nx = toks[i + 1] || {};
-    if (x.v === "==") refuse("operator does not exist: ==", "SQL compares with a single equals sign: write = instead of ==.", "double-equals");
-    if (x.t === "bq") refuse('syntax error at or near "' + x.v[0] + '"', "SQL quotes a name with double quotes, not backticks or square brackets.", "double-quotes");
+    if (x.v === "==") refuse("operator does not exist: ==", tr("SQL compares with a single equals sign: write = instead of ==."), "double-equals");
+    if (x.t === "bq") refuse('syntax error at or near "' + x.v[0] + '"', tr("SQL quotes a name with double quotes, not backticks or square brackets."), "double-quotes");
     if (x.t === "word" && nx.v === "(" && Object.hasOwn(SQLITE_FUNCS, x.lv) && (toks[i - 1] || {}).v !== ".")
-      refuse("function " + x.lv + " does not exist", x.lv + "() is not standard SQL: use " + SQLITE_FUNCS[x.lv] + " instead.", FUNC_ANCHOR[x.lv] || "sqlite-only");
+      refuse("function " + x.lv + " does not exist", sqliteOnly(x.lv), FUNC_ANCHOR[x.lv] || "sqlite-only");
     if (x.t === "word" && ["glob", "regexp"].includes(x.lv)) refuse('syntax error at or near "' + x.v + '"',
-      x.v.toUpperCase() + " is not standard SQL: match patterns with LIKE or ILIKE.", "like-ilike");
+      tr("{op} is not standard SQL: match patterns with LIKE or ILIKE.", { op: x.v.toUpperCase() }), "like-ilike");
   }
   return src;
 }

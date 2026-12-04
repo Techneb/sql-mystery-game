@@ -4,6 +4,7 @@
 // Side-effect free at import; the DOM is touched only inside wireEditor.
 import { strictCheck, toSqlite, ilike, ymd, STRICT_SECTIONS } from "./strict.js";
 import { esc, PHONE } from "./ui.js";
+import { t } from "./i18n.js";
 import { HANDBOOK, HISTORY_MAX } from "./shared.js";
 
 // SQL colouring for the terminal: a <pre> under a transparent textarea (index.html .editor).
@@ -122,7 +123,7 @@ export function suggestSql(text, caret, tables) {
 // refresh() follows each edit, once the highlight holds the new text.
 function suggester(ta, hl, tables, sync) {
   const ul = document.createElement("ul");
-  ul.id = ta.id + "-suggest"; ul.className = "sql-suggest"; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", "Suggestions"); ul.hidden = true;
+  ul.id = ta.id + "-suggest"; ul.className = "sql-suggest"; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", t("Suggestions")); ul.hidden = true;
   (ta.closest("dialog") || document.body).appendChild(ul);   // inside a modal dialog, or the top layer would hide it
   ta.setAttribute("aria-autocomplete", "list"); ta.setAttribute("aria-controls", ul.id);
   let cur = null, sel = 0;
@@ -207,13 +208,13 @@ export const ROW_CAP = 200;
 // a cell longer than this (a name, a statement) wraps on phones (style.css .results td.long); ids, dates (10), times stay on one line
 export const LONG_CELL = 12;
 export function renderResults(res) {
-  if (!res) return '<p class="muted">No rows.</p>';
+  if (!res) return '<p class="muted">' + t("No rows.") + "</p>";
   const head = "<tr>" + res.columns.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
   const body = res.values.slice(0, ROW_CAP).map(r => "<tr>" + r.map(v => (String(v).length > LONG_CELL ? '<td class="long">' : "<td>") + esc(v) + "</td>").join("") + "</tr>").join("");
-  const more = res.values.length > ROW_CAP ? '<p class="muted">' + (res.values.length - ROW_CAP) + " more rows not shown.</p>" : "";
+  const more = res.values.length > ROW_CAP ? '<p class="muted">' + t("{n} more rows not shown.", { n: res.values.length - ROW_CAP }) + "</p>" : "";
   return "<table>" + head + body + "</table>" + more;
 }
-export const EMPTY_RUN = '<p class="muted">Type a query in the box, then press Run.</p>';
+export const emptyRun = () => '<p class="muted">' + t("Type a query in the box, then press Run.") + "</p>";
 
 // FROM a, b with no ON/WHERE/USING anywhere: the one query that can hang the page (sql.js runs on the main thread).
 // ponytail: a text guard, not a timeout; move sql.js to a Worker with terminate() if students still find a way.
@@ -240,7 +241,7 @@ export function readSchema(db) {
 export function strictHtml(r, base = HANDBOOK) {   // base: the handbook folder as the caller links it (learn/exercises.js: "", served from it)
   const [page, label] = STRICT_SECTIONS[r.anchor];
   return '<div class="error strict"><div class="pg-error">ERROR: ' + esc(r.error) + '</div><p class="why">' + esc(r.why) + '</p><a href="' + base + page + ".html#" + r.anchor +
-    '" target="_blank" rel="noopener">Grammar: ' + esc(label) + "</a></div>";
+    '" target="_blank" rel="noopener">' + t("Grammar: {section}", { section: esc(t(label)) }) + "</a></div>";
 }
 
 // SQLite's own errors, explained in one plain line built from the player's words and the tables on screen (the game
@@ -251,33 +252,34 @@ const HELP_STOP = new Set(["and", "or", "not", "order", "group", "by", "limit", 
 export function sqliteHelp(message, sql, tables) {
   const bare = blankLiterals(sql);
   const names = Object.keys(tables), list = a => a.join(", ");
-  const quote = (col, op, value) => "If " + value + " is a value, put it in single quotes, as in " + col + " " + op + " '" + value.replace(/'/g, "''") + "'.";
+  const quote = (col, op, value) => t("If {value} is a value, put it in single quotes, as in {example}.", { value, example: col + " " + op + " '" + value.replace(/'/g, "''") + "'" });
   const valueAfter = w => {   // col = Hotel Ritz: the words after a comparison, up to w, none of them a keyword
     const m = bare.match(new RegExp("([A-Za-z_][\\w.]*)\\s*(=|<>|!=|<=|>=|<|>|\\blike\\b|\\bilike\\b)\\s*((?:[A-Za-z_]\\w*\\s+)*?)" + reEscape(w) + "(?![\\w])", "i"));
     return m && !m[3].split(/\s+/).some(x => HELP_STOP.has(x.toLowerCase())) ? quote(m[1], m[2], (m[3] + w).trim()) : "";
   };
-  if (CURLY.test(bare)) return { type: "curly_quote", why: "Your keyboard typed curly quotes (\u2018 \u2019 or \u201C \u201D). SQL reads only the straight quote ': " +
-    "retype it with the plain ' key, or turn off smart punctuation." };
+  if (CURLY.test(bare)) return { type: "curly_quote", why: t("Your keyboard typed curly quotes ({curly}). SQL reads only the straight quote ': retype it with the plain ' key, or turn off smart punctuation.",
+    { curly: "\u2018 \u2019 " + t("or") + " \u201C \u201D" }) };
   let m;
-  if (/unrecognized token: "'/.test(message)) return { type: "unterminated", why: "A text value opens with ' and never closes: end it with a second ', as in 'Paris'." };
-  if (/incomplete input/.test(message)) return { type: "incomplete", why: "The query ends before it is finished: look for a missing closing bracket or quote, or an unfinished clause." };
+  if (/unrecognized token: "'/.test(message)) return { type: "unterminated", why: t("A text value opens with ' and never closes: end it with a second ', as in 'Paris'.") };
+  if (/incomplete input/.test(message)) return { type: "incomplete", why: t("The query ends before it is finished: look for a missing closing bracket or quote, or an unfinished clause.") };
   if ((m = message.match(/no such table: (?:main\.)?(\S+)/))) {
     const x = m[1].toLowerCase(), next = (bare.match(new RegExp("\\b" + x + "\\s+([A-Za-z_]\\w*)", "i")) || [])[1];
     const near = names.find(t => next && t === x + "_" + next.toLowerCase()) || names.find(t => t === x.replace(/e?s$/, "") || t + "s" === x || t.replace(/_/g, "") === x.replace(/_/g, ""));
-    return { type: "no_table", why: near ? "The table is called " + near + (near.includes("_") && next ? ", written with an underscore and no space." : ".") :
-      "There is no table called " + m[1] + ". The tables on the schema are: " + list(names) + "." };
+    return { type: "no_table", why: near ? t(near.includes("_") && next ? "The table is called {table}, written with an underscore and no space." : "The table is called {table}.", { table: near }) :
+      t("There is no table called {name}. The tables on the schema are: {tables}.", { name: m[1], tables: list(names) }) };
   }
   if ((m = message.match(/no such column: "?([^"\s]+)"?/))) {
     const x = m[1], q = valueAfter(x.split(".").pop());
     const from = tablesIn(sql).filter(t => tables[t]);
     const cols = from.map(t => (from.length > 1 ? t + ": " : "") + list(tables[t])).join("; ");
-    return { type: "no_column", why: (from.length ? x + " is not a column of " + list(from) + (q ? "." : ", whose columns are " + cols + ".") : x + " is not a column of any table in the query.") + (q ? " " + q : "") };
+    return { type: "no_column", why: (from.length ? t(q ? "{name} is not a column of {tables}." : "{name} is not a column of {tables}, whose columns are {columns}.", { name: x, tables: list(from), columns: cols })
+      : t("{name} is not a column of any table in the query.", { name: x })) + (q ? " " + q : "") };
   }
   if ((m = message.match(/near "([^"]*)": syntax error/))) {
     const w = m[1], va = /^\w+$/.test(w) ? valueAfter(w) : "";
-    const why = va ? va.replace(/^If /, "SQL stopped at " + w + ". If ") :
-      new RegExp(",\\s*" + reEscape(w) + "\\b", "i").test(bare) && /^[a-z]+$/i.test(w) ? "There is a comma just before " + w + ": remove it, or add what was meant to follow it." :
-      "SQL stopped reading at " + (w ? w : "the end") + ". The mistake is there or just before it: often a missing comma or quote, a misspelt keyword, or clauses in the wrong order.";
+    const why = va ? t("SQL stopped at {word}.", { word: w }) + " " + va :
+      new RegExp(",\\s*" + reEscape(w) + "\\b", "i").test(bare) && /^[a-z]+$/i.test(w) ? t("There is a comma just before {word}: remove it, or add what was meant to follow it.", { word: w }) :
+      t("SQL stopped reading at {word}. The mistake is there or just before it: often a missing comma or quote, a misspelt keyword, or clauses in the wrong order.", { word: w ? w : t("the end") });
     return { type: "syntax", why };
   }
   return { type: "other", why: "" };
@@ -292,8 +294,8 @@ export function dateArithmeticNote(sql, schema) {
   const col = m[1].split(".").pop().toLowerCase(), [y, mo, d] = [m[2], m[3], m[4]];
   const int = Object.values(schema).some(cs => cs.some(([n, t]) => n.toLowerCase() === col && /INT/i.test(t)));
   const n = int && ymd(y + "-" + mo + "-" + d);   // the YYYYMMDD number the column holds ("" for no real date)
-  return y + "-" + mo + "-" + d + " without quotes is arithmetic: " + y + " minus " + +mo + " minus " + +d + ", which is " + (y - mo - d) + "." +
-    (n ? " " + m[1] + " holds dates as numbers written YYYYMMDD, as in " + m[1] + " = " + n + "." : "");
+  return t("{date} without quotes is arithmetic: {y} minus {m} minus {d}, which is {result}.", { date: y + "-" + mo + "-" + d, y, m: +mo, d: +d, result: y - mo - d }) +
+    (n ? " " + t("{column} holds dates as numbers written YYYYMMDD, as in {example}.", { column: m[1], example: m[1] + " = " + n }) : "");
 }
 
 // One run, the same on every terminal. Returns { res, note } when it ran (res null for no rows; note the date hint
@@ -301,7 +303,7 @@ export function dateArithmeticNote(sql, schema) {
 // query_fail read: { kind: ok | refused | error, rule, type }. cols: the tables sqliteHelp may name (columns()).
 // join: what the comma-join refusal calls the tables ("ledgers" in the game).
 export function runSql(db, sql, schema, cols, join = "ledgers") {
-  if (cartesian(sql)) return { res: null, error: "Two " + join + " side by side with nothing to match them: say what joins them (ON or WHERE).",
+  if (cartesian(sql)) return { res: null, error: t("Two {tables} side by side with nothing to match them: say what joins them (ON or WHERE).", { tables: t(join) }),
     outcome: { kind: "refused", rule: "cartesian", type: "refused" } };
   const strict = strictCheck(sql, schema);
   if (strict) return { res: null, error: "ERROR: " + strict.error, strict, outcome: { kind: "refused", rule: strict.anchor, type: "refused" } };
@@ -317,7 +319,7 @@ export function runSql(db, sql, schema, cols, join = "ledgers") {
 export const runHtml = (r, base) => r.strict ? strictHtml(r.strict, base) : r.error ? errorHtml(r.error, r.help)
   : renderResults(r.res) + (r.note ? '<p class="muted">' + esc(r.note) + "</p>" : "");
 // The run line beside Run: "error", or the row count.
-export const runInfo = r => r.error ? "error" : (r.res ? r.res.values.length : 0) + " rows";
+export const runInfo = r => r.error ? t("error") : t("{n} rows", { n: r.res ? r.res.values.length : 0 });
 
 // History: most recent first, HISTORY_MAX at most, no repeat of the last one.
 export function pushHistory(state, sql) {

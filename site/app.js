@@ -7,7 +7,7 @@ import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
 import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict } from "./state.js";
-import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, EMPTY_RUN } from "./terminal.js";
+import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
 import { showExtra, showExtra2, part2Ending, certificateHtml } from "./endings.js";
@@ -213,7 +213,7 @@ const curChapter = () => state && data ? currentChapter(state, data.chapters).n 
 
 function runQuery() {
   const sql = $("sql").value.trim();
-  if (!sql) { $("results").innerHTML = EMPTY_RUN; $("run-info").textContent = ""; return; }   // not a query: not counted
+  if (!sql) { $("results").innerHTML = emptyRun(); $("run-info").textContent = ""; return; }   // not a query: not counted
   const ch = currentChapter(state, data.chapters), st = state, t0 = performance.now();
   const r = runSql(db, sql, schema, visibleColumns()), { res, error } = r;
   recordQuery(st, ch.n, sql, error);
