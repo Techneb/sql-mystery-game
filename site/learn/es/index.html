@@ -8,11 +8,15 @@
 <link rel="canonical" href="https://alephb.uk/learn/es/">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/">
 <link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="Manual de SQL gratuito para principiantes, con ejercicios -- AlephB">
 <meta property="og:description" content="Un manual de SQL gratuito para principiantes: SELECT, WHERE, ORDER BY, LIKE, fechas, GROUP BY, JOIN, NULL, CASE, subconsultas, UNION, funciones de ventana y CTE recursivas, explicado en español sencillo sobre una pequeña base de datos de ejemplo que puedes ejecutar por tu cuenta, con ejercicios graduados y soluciones.">
 <meta property="og:url" content="https://alephb.uk/learn/es/">
@@ -40,29 +44,29 @@
   <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><span class="current" aria-current="page">Index</span> &middot;
-  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
-    <li><a href="database.html">1. Database</a></li>
-    <li><a href="schema.html">2. Schema</a></li>
+<nav class="learn-menu"><span class="current" aria-current="page">Índice</span> &middot;
+  <details class="learn-chapters"><summary>Lecciones</summary><ol>
+    <li><a href="database.html">1. Base de datos</a></li>
+    <li><a href="schema.html">2. Esquema</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
     <li><a href="order-by-limit.html">4. ORDER BY</a></li>
     <li><a href="like.html">5. LIKE</a></li>
-    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="dates-times.html">6. Fechas</a></li>
     <li><a href="group-by-having.html">7. GROUP BY</a></li>
     <li><a href="joins.html">8. JOIN</a></li>
     <li><a href="nulls.html">9. NULL</a></li>
-    <li><a href="../case-when.html">10. CASE</a></li>
-    <li><a href="../subqueries.html">11. Subqueries</a></li>
-    <li><a href="../set-operations.html">12. UNION</a></li>
-    <li><a href="../window-functions.html">13. Windows</a></li>
-    <li><a href="../ctes.html">14. CTEs</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subconsultas</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Ventanas</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="../exercises.html">Exercises</a> &middot;
-  <a href="../grammar.html">Grammar</a> &middot;
-  <a href="../glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Ejercicios</a> &middot;
+  <a href="grammar.html">Gramática</a> &middot;
+  <a href="glossary.html">Glosario</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<nav class="languages" aria-label="Idiomas"><a href="../" hreflang="en" lang="en">English</a> &middot; <a href="../fr/" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
 <!-- /languages -->
 <main class="learn">
 <h1>El manual del escribano</h1>
@@ -81,20 +85,20 @@
 <p class="muted toc-what">Para leer: una pieza de SQL por página, con ejemplos sobre la base de la panadería.</p>
 <!-- toc: colour_learn.mjs -->
 <ol class="toc">
-<li><a href="database.html"><b>La base de la panadería</b><span>the example data, with a script to recreate it.</span></a></li>
-<li><a href="schema.html"><b>Tablas, claves y el esquema</b><span>keys, relationships, exploring a database.</span></a></li>
-<li><a href="select-where.html"><b>SELECT y WHERE</b><span>choosing columns and filtering rows.</span></a></li>
-<li><a href="order-by-limit.html"><b>ORDER BY y LIMIT</b><span>sorting and keeping the top rows.</span></a></li>
-<li><a href="like.html"><b>LIKE y los patrones de texto</b><span>searching text with wildcards.</span></a></li>
-<li><a href="dates-times.html"><b>Fechas y horas guardadas como texto o como números</b><span>comparing, ranges, substr and CAST, and why ISO dates sort.</span></a></li>
-<li><a href="group-by-having.html"><b>GROUP BY, funciones de agregación y HAVING</b><span>counting and summing per group.</span></a></li>
-<li><a href="joins.html"><b>JOIN, LEFT JOIN y autocombinaciones</b><span>combining tables and finding what is missing.</span></a></li>
-<li><a href="nulls.html"><b>NULL y los valores ausentes</b><span>three-valued logic, COUNT, COALESCE and the NOT IN trap.</span></a></li>
-<li><a href="../case-when.html"><b>CASE WHEN</b><span>labels, buckets and conditional counts.</span></a></li>
-<li><a href="../subqueries.html"><b>Subqueries</b><span>scalar, IN, EXISTS, correlated and derived tables.</span></a></li>
-<li><a href="../set-operations.html"><b>UNION, INTERSECT and EXCEPT</b><span>stacking two results, the rows they share, the rows one lacks.</span></a></li>
-<li><a href="../window-functions.html"><b>Window functions: RANK and LAG</b><span>ranking rows and comparing with the previous one.</span></a></li>
-<li><a href="../ctes.html"><b>CTEs and WITH RECURSIVE</b><span>named steps and following chains.</span></a></li>
+<li><a href="database.html"><b>La base de la panadería</b><span>los datos de ejemplo, con un script para recrearlos.</span></a></li>
+<li><a href="schema.html"><b>Tablas, claves y el esquema</b><span>claves, relaciones, explorar una base de datos.</span></a></li>
+<li><a href="select-where.html"><b>SELECT y WHERE</b><span>elegir columnas y filtrar filas.</span></a></li>
+<li><a href="order-by-limit.html"><b>ORDER BY y LIMIT</b><span>ordenar y quedarse con las primeras filas.</span></a></li>
+<li><a href="like.html"><b>LIKE y los patrones de texto</b><span>buscar en un texto con comodines.</span></a></li>
+<li><a href="dates-times.html"><b>Fechas y horas guardadas como texto o como números</b><span>comparaciones, intervalos, substr y CAST, y por qué las fechas ISO se ordenan bien.</span></a></li>
+<li><a href="group-by-having.html"><b>GROUP BY, funciones de agregación y HAVING</b><span>contar y sumar por grupo.</span></a></li>
+<li><a href="joins.html"><b>JOIN, LEFT JOIN y autocombinaciones</b><span>combinar tablas y encontrar lo que falta.</span></a></li>
+<li><a href="nulls.html"><b>NULL y los valores ausentes</b><span>lógica de tres valores, COUNT, COALESCE y la trampa de NOT IN.</span></a></li>
+<li><a href="case-when.html"><b>CASE WHEN</b><span>etiquetas, tramos y recuentos condicionales.</span></a></li>
+<li><a href="subqueries.html"><b>Subconsultas</b><span>escalares, IN, EXISTS, correlacionadas y tablas derivadas.</span></a></li>
+<li><a href="set-operations.html"><b>UNION, INTERSECT y EXCEPT</b><span>apilar dos resultados, las filas que comparten, las que le faltan a uno.</span></a></li>
+<li><a href="window-functions.html"><b>Funciones de ventana: RANK y LAG</b><span>clasificar filas y comparar con la anterior.</span></a></li>
+<li><a href="ctes.html"><b>CTE y WITH RECURSIVE</b><span>pasos con nombre y cadenas que seguir.</span></a></li>
 </ol>
 <!-- /toc -->
 <h2 class="toc-head">Práctica y consulta</h2>
@@ -106,7 +110,7 @@
 </div>
 </div><!-- /toc-groups -->
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><span></span><a class="next" href="database.html">Next: La base de la panadería</a></nav>
+<nav class="learn-pager"><span></span><a class="next" href="database.html">Siguiente: La base de la panadería</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>

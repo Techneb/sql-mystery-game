@@ -23,8 +23,9 @@ export function startLevel(items, solved, slug) {
   const e = items.find(x => x.slug === slug) || items.find(x => !solved.includes(x.slug)) || items[0];
   return e.level;
 }
-// GA's name for a level: its heading in lower case (warm-up, practice, challenge).
-export const levelId = level => level.toLowerCase();
+// GA's name for a level (warm-up, practice, challenge) in every language: the heading's data-level, which the French
+// and Spanish pages carry; without it the English heading in lower case.
+export const levelId = (level, id) => id || level.toLowerCase();
 
 export function levelPick(items, level, solved) {
   const list = items.filter(x => x.level === level);
@@ -54,7 +55,7 @@ async function boot() {
     const sol = p.nextElementSibling;
     let h = p.previousElementSibling;
     while (h && h.tagName !== "H2") h = h.previousElementSibling;
-    return { p, slug: p.id, level: h.textContent, title: p.querySelector("b").textContent.replace(/\.$/, ""), sol, sql: sol.querySelector("pre code").textContent, opts: checkOptions(p.dataset) };
+    return { p, slug: p.id, level: h.textContent, lid: levelId(h.textContent, h.dataset.level), title: p.querySelector("b").textContent.replace(/\.$/, ""), sol, sql: sol.querySelector("pre code").textContent, opts: checkOptions(p.dataset) };
   });
   const levels = [...new Set(items.map(e => e.level))];
   let solved = load(STORE, []).filter(s => items.some(e => e.slug === s)), cur = items[0], level = null, db = null, schema = {}, names = [], cols = {};
@@ -89,7 +90,7 @@ async function boot() {
   }
   const choose = e => { show(e); history.replaceState(null, "", "#" + e.slug); };
   pick.onchange = () => choose(items.find(e => e.slug === pick.value));
-  buttons.forEach((b, i) => { b.onclick = () => { track("exercise_level", { level: levelId(levels[i]) }); setLevel(levels[i]); choose(levelPick(items, levels[i], solved)); }; });
+  buttons.forEach((b, i) => { b.onclick = () => { track("exercise_level", { level: items.find(e => e.level === levels[i]).lid }); setLevel(levels[i]); choose(levelPick(items, levels[i], solved)); }; });
 
   // A #slug link ("Try it" on the other pages) lands on the workbench, its question chosen. The static questions
   // are hidden once the workbench is up (they stay in the HTML for readers without JavaScript), so the browser's
@@ -142,7 +143,7 @@ async function boot() {
     const r = runSql(db, sql, schema, cols, "tables"), { res, error } = r;
     $("ex-results").innerHTML = runHtml(r, "");
     $("ex-info").textContent = runInfo(r);
-    const ex = cur.slug, level = levelId(cur.level);
+    const ex = cur.slug, level = cur.lid;
     runs[ex] = (runs[ex] || 0) + 1;
     trackOnce("run:" + ex, "exercise_run", { exercise: ex, level, outcome: r.outcome.kind });
     const fail = error && queryFail(fails, ex, r.outcome);
@@ -153,7 +154,7 @@ async function boot() {
     renderHistory();
     const hits = items.filter(e => sameResult(res, solutions[e.slug], e.opts));
     hits.forEach(e => { if (!solved.includes(e.slug)) solved.push(e.slug); });
-    hits.forEach(e => trackOnce("solve:" + e.slug, "exercise_solve", { exercise: e.slug, level: levelId(e.level), runs: runs[e.slug] || 0 }));
+    hits.forEach(e => trackOnce("solve:" + e.slug, "exercise_solve", { exercise: e.slug, level: e.lid, runs: runs[e.slug] || 0 }));
     if (hits.length) { save(STORE, solved); refreshTicks(); markSolved(); schedulePush(); }
     const rows = res ? res.values.length : 0, want = solutions[cur.slug] ? solutions[cur.slug].values.length : 0;
     if (hits.includes(cur)) status("", "");

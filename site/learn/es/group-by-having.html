@@ -8,11 +8,15 @@
 <link rel="canonical" href="https://alephb.uk/learn/es/group-by-having.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/group-by-having.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/group-by-having.html">
 <link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/group-by-having.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/group-by-having.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="GROUP BY, funciones de agregación y HAVING en SQL -- AlephB">
 <meta property="og:description" content="Contar y sumar en SQL: COUNT, SUM, AVG, MIN y MAX, agrupar filas con GROUP BY y filtrar grupos con HAVING en lugar de WHERE. Una guía para principiantes con ejemplos en SQLite.">
 <meta property="og:url" content="https://alephb.uk/learn/es/group-by-having.html">
@@ -40,39 +44,39 @@
   <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="./">Index</a> &middot;
-  <details class="learn-chapters"><summary class="current">Learning chapters: 7. GROUP BY</summary><ol>
-    <li><a href="database.html">1. Database</a></li>
-    <li><a href="schema.html">2. Schema</a></li>
+<nav class="learn-menu"><a href="./">Índice</a> &middot;
+  <details class="learn-chapters"><summary class="current">Lecciones: 7. GROUP BY</summary><ol>
+    <li><a href="database.html">1. Base de datos</a></li>
+    <li><a href="schema.html">2. Esquema</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
     <li><a href="order-by-limit.html">4. ORDER BY</a></li>
     <li><a href="like.html">5. LIKE</a></li>
-    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="dates-times.html">6. Fechas</a></li>
     <li><span class="current" aria-current="page">7. GROUP BY</span></li>
     <li><a href="joins.html">8. JOIN</a></li>
     <li><a href="nulls.html">9. NULL</a></li>
-    <li><a href="../case-when.html">10. CASE</a></li>
-    <li><a href="../subqueries.html">11. Subqueries</a></li>
-    <li><a href="../set-operations.html">12. UNION</a></li>
-    <li><a href="../window-functions.html">13. Windows</a></li>
-    <li><a href="../ctes.html">14. CTEs</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subconsultas</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Ventanas</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="../exercises.html">Exercises</a> &middot;
-  <a href="../grammar.html">Grammar</a> &middot;
-  <a href="../glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Ejercicios</a> &middot;
+  <a href="grammar.html">Gramática</a> &middot;
+  <a href="glossary.html">Glosario</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../group-by-having.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<nav class="languages" aria-label="Idiomas"><a href="../group-by-having.html" hreflang="en" lang="en">English</a> &middot; <a href="../fr/group-by-having.html" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
 <!-- /languages -->
 <main class="learn with-side">
 <!-- side menu: colour_learn.mjs -->
-<nav class="side-menu" aria-label="Learning chapters"><ol>
-  <li><a href="database.html">1. Database</a></li>
-  <li><a href="schema.html">2. Schema</a></li>
+<nav class="side-menu" aria-label="Lecciones"><ol>
+  <li><a href="database.html">1. Base de datos</a></li>
+  <li><a href="schema.html">2. Esquema</a></li>
   <li><a href="select-where.html">3. SELECT</a></li>
   <li><a href="order-by-limit.html">4. ORDER BY</a></li>
   <li><a href="like.html">5. LIKE</a></li>
-  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="dates-times.html">6. Fechas</a></li>
   <li class="here"><span aria-current="page">7. GROUP BY</span>
     <ol>
       <li><a href="#aggregate-functions">Funciones de agregación</a></li>
@@ -90,11 +94,11 @@
   </li>
   <li><a href="joins.html">8. JOIN</a></li>
   <li><a href="nulls.html">9. NULL</a></li>
-  <li><a href="../case-when.html">10. CASE</a></li>
-  <li><a href="../subqueries.html">11. Subqueries</a></li>
-  <li><a href="../set-operations.html">12. UNION</a></li>
-  <li><a href="../window-functions.html">13. Windows</a></li>
-  <li><a href="../ctes.html">14. CTEs</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li><a href="subqueries.html">11. Subconsultas</a></li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li><a href="window-functions.html">13. Ventanas</a></li>
+  <li><a href="ctes.html">14. CTE</a></li>
 </ol></nav>
 <!-- /side menu -->
 <h1>GROUP BY, funciones de agregación y HAVING</h1>
@@ -302,7 +306,7 @@
 <p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#the-counter-by-category">El mostrador por categoría</a>, <a href="exercises.html#orders-by-town">Pedidos por localidad</a>, <a href="exercises.html#takings-per-day">Ingresos por día</a> y <a href="exercises.html#busy-hours">Horas punta</a>, en la página de ejercicios.</p>
 <p class="in-game"><b>En el juego:</b> en el capítulo IV, <i>La semana del taxi</i>, se practican <code>GROUP BY</code> y <code>HAVING</code>; el capítulo VI, <i>Sigue los francos</i>, añade <code>SUM</code> sobre varias tablas combinadas; el capítulo VII, <i>La hora más tranquila</i>, agrupa por una etiqueta de <code>CASE</code>.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="dates-times.html">Previous: Fechas y horas guardadas como texto o como números</a><a class="next" href="joins.html">Next: JOIN, LEFT JOIN y autocombinaciones</a></nav>
+<nav class="learn-pager"><a class="prev" href="dates-times.html">Anterior: Fechas y horas guardadas como texto o como números</a><a class="next" href="joins.html">Siguiente: JOIN, LEFT JOIN y autocombinaciones</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>

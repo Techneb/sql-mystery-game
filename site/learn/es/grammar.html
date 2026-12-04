@@ -8,11 +8,15 @@
 <link rel="canonical" href="https://alephb.uk/learn/es/grammar.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/grammar.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/grammar.html">
 <link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/grammar.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/grammar.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="La gramática de SQL: errores frecuentes y cómo corregirlos -- AlephB">
 <meta property="og:description" content="Cómo escribir SQL correctamente: el orden en que se calcula una consulta, GROUP BY y las funciones de agregación, HAVING, ORDER BY después de agrupar, las comillas, un solo signo igual, los tipos, los alias, las condiciones, la sintaxis estándar, y LIKE frente a ILIKE. Una consulta incorrecta y una correcta para cada regla, con resultados reales.">
 <meta property="og:url" content="https://alephb.uk/learn/es/grammar.html">
@@ -40,29 +44,29 @@
   <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Índice</a> &middot;
+  <details class="learn-chapters"><summary>Lecciones</summary><ol>
+    <li><a href="database.html">1. Base de datos</a></li>
+    <li><a href="schema.html">2. Esquema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Fechas</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="subqueries.html">11. Subconsultas</a></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><a href="ctes.html">14. CTEs</a></li>
+    <li><a href="window-functions.html">13. Ventanas</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="exercises.html">Exercises</a> &middot;
-  <span class="current" aria-current="page">Grammar</span> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Ejercicios</a> &middot;
+  <span class="current" aria-current="page">Gramática</span> &middot;
+  <a href="glossary.html">Glosario</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../grammar.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<nav class="languages" aria-label="Idiomas"><a href="../grammar.html" hreflang="en" lang="en">English</a> &middot; <a href="../fr/grammar.html" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
 <!-- /languages -->
 <main class="learn">
 <h1>La gramática de SQL</h1>
@@ -140,7 +144,7 @@
 
 <p class="in-game"><b>En el juego:</b> el terminal de todos los capítulos sigue estas reglas, tanto en la investigación como en las sesiones cronometradas.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="exercises.html">Previous: Ejercicios de SQL con soluciones</a><a class="next" href="glossary.html">Next: Glosario de SQL</a></nav>
+<nav class="learn-pager"><a class="prev" href="exercises.html">Anterior: Ejercicios de SQL con soluciones</a><a class="next" href="glossary.html">Siguiente: Glosario de SQL</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>

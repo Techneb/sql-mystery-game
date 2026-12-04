@@ -8,11 +8,15 @@
 <link rel="canonical" href="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/postgresql-vs-sqlite.html">
 <link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="PostgreSQL frente a SQLite: las diferencias que encuentra quien aprende SQL -- AlephB">
 <meta property="og:description" content="PostgreSQL frente a SQLite para quien aprende SQL: un servidor frente a un solo archivo, cuándo usar cada uno, y las diferencias que aparecen en la práctica (tipos, LIKE e ILIKE, fechas, GROUP BY, comillas, LIMIT, booleanos, IFNULL, IIF, ROUND), cada una con un ejemplo y una tabla resumen.">
 <meta property="og:url" content="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
@@ -40,29 +44,29 @@
   <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Índice</a> &middot;
+  <details class="learn-chapters"><summary>Lecciones</summary><ol>
+    <li><a href="database.html">1. Base de datos</a></li>
+    <li><a href="schema.html">2. Esquema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Fechas</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="subqueries.html">11. Subconsultas</a></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><a href="ctes.html">14. CTEs</a></li>
+    <li><a href="window-functions.html">13. Ventanas</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="exercises.html">Exercises</a> &middot;
-  <a href="grammar.html">Grammar</a> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Ejercicios</a> &middot;
+  <a href="grammar.html">Gramática</a> &middot;
+  <a href="glossary.html">Glosario</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../postgresql-vs-sqlite.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<nav class="languages" aria-label="Idiomas"><a href="../postgresql-vs-sqlite.html" hreflang="en" lang="en">English</a> &middot; <a href="../fr/postgresql-vs-sqlite.html" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
 <!-- /languages -->
 <main class="learn">
 <h1>PostgreSQL frente a SQLite</h1>
@@ -95,7 +99,7 @@
 <span class="sql-kw">WHERE</span> <span class="sql-id">day</span> = <span class="sql-num">20260302</span>;</code></pre>
 <div class="refusal"><code>ERROR: operator does not exist: text = integer</code> day es una columna de texto y 20260302 es un número: escribe el valor como texto entre comillas simples, con el mismo formato que usa la columna.</div>
 <p>Escribe la fecha como texto, con el formato de la propia columna: <code>day = '2026-03-02'</code>. La regla completa está en <a href="select-where.html#types">Gramática: Tipos</a>.</p>
-<p>El texto y los números también se ordenan de forma distinta. Como texto, <code>'10'</code> va antes que <code>'9'</code>, porque primero se comparan los primeros caracteres. Las fechas escritas año-mes-día se libran de esta trampa porque cada parte tiene un ancho fijo, y por eso la panadería puede guardarlas como texto: consulta <a href="dates-times.html#why-text-order-is-calendar-order">por qué el orden del texto es el orden del calendario</a>.</p>
+<p>El texto y los números también se ordenan de forma distinta. Como texto, <code>'10'</code> va antes que <code>'9'</code>, porque primero se comparan los primeros caracteres. Las fechas escritas año-mes-día se libran de esta trampa porque cada parte tiene un ancho fijo, y por eso la panadería puede guardarlas como texto: consulta <a href="dates-times.html#why-text-order-is-calendar-order">por qué el orden del texto es el del calendario</a>.</p>
 
 <h2 id="like-ilike-and-case">LIKE, ILIKE y las mayúsculas</h2>
 <p>El <code>LIKE</code> de PostgreSQL distingue mayúsculas de minúsculas: <code>'Porción de tarta de queso' LIKE '%Tarta de%'</code> es falso. Para una búsqueda que no las distinga, PostgreSQL añade <code>ILIKE</code>. El <code>LIKE</code> de SQLite no las distingue, pero solo en las 26 letras del inglés corriente: <code>'Pan' LIKE 'pan'</code> es verdadero, mientras que <code>'CAFÉ' LIKE 'café'</code> es falso. SQLite no tiene <code>ILIKE</code>.</p>
@@ -118,7 +122,7 @@
 <tr><td>Tarta de limón</td></tr>
 <tr><td>Porción de tarta de queso</td></tr>
 </table>
-<p>En SQLite a secas la primera consulta ya devolvería las dos filas, y la segunda sería un error de sintaxis. Si una consulta tiene que ignorar las mayúsculas en las dos bases de datos, pasa antes el texto a minúsculas: <code>lower(name) LIKE '%tarta de%'</code> funciona en todas partes. El <code>GLOB</code> de SQLite, una búsqueda de patrones que distingue mayúsculas y usa <code>*</code> y <code>?</code>, solo existe en SQLite. Más en <a href="like.html#case-like-and-ilike">Mayúsculas: LIKE e ILIKE</a> y en <a href="like.html#like-ilike">Gramática: LIKE e ILIKE</a>.</p>
+<p>En SQLite a secas la primera consulta ya devolvería las dos filas, y la segunda sería un error de sintaxis. Si una consulta tiene que ignorar las mayúsculas en las dos bases de datos, pasa antes el texto a minúsculas: <code>lower(name) LIKE '%tarta de%'</code> funciona en todas partes. El <code>GLOB</code> de SQLite, una búsqueda de patrones que distingue mayúsculas y usa <code>*</code> y <code>?</code>, solo existe en SQLite. Más en <a href="like.html#case-like-and-ilike">Mayúsculas y minúsculas: LIKE e ILIKE</a> y en <a href="like.html#like-ilike">Gramática: LIKE e ILIKE</a>.</p>
 
 <h2 id="dates-and-times-in-both">Fechas y horas</h2>
 <p>PostgreSQL tiene tipos de fecha y hora de verdad. Una columna <code>date</code> contiene un día del calendario, y <code>'2026-02-30'</code> se rechaza porque febrero no tiene día 30. Puedes sumar días a una fecha (<code>day + 1</code> es el día siguiente), restar dos fechas para obtener un número de días, sacar una parte con <code>EXTRACT(MONTH FROM day)</code> o <code>EXTRACT(DOW FROM day)</code> (0 es domingo), recortar una marca de tiempo a su mes con <code>date_trunc('month', ts)</code> y darle formato con <code>to_char(day, 'YYYY-MM')</code>.</p>
@@ -140,7 +144,7 @@
 <pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-fn">strftime</span>(<span class="sql-str">'%w'</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> <span class="sql-id">weekday</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>;</code></pre>
 <div class="refusal"><code>ERROR: function strftime(unknown, text) does not exist</code> strftime() no es SQL estándar. Equivalente estándar: una comparación del texto de la fecha, como d &gt;= 'AAAA-MM-DD', o substr(d, 1, 7) para obtener su año y su mes.</div>
-<p>La página de <a href="dates-times.html">fechas y horas</a> recorre todo este terreno: <a href="dates-times.html#comparing-and-filtering-ranges">comparar y filtrar rangos</a>, <a href="dates-times.html#taking-apart">descomponer una fecha</a> y <a href="dates-times.html#date-functions">Gramática: Fechas, substr y CAST</a>. Si llevas una base de datos así a PostgreSQL, declara esas columnas como <code>date</code> y <code>time</code>. Las comparaciones con una fecha entre comillas siguen funcionando, y pasas a tener disponibles las funciones de fecha de PostgreSQL.</p>
+<p>La página de <a href="dates-times.html">fechas y horas</a> recorre todo este terreno: <a href="dates-times.html#comparing-and-filtering-ranges">comparar y filtrar intervalos</a>, <a href="dates-times.html#taking-apart">desmontar una fecha</a> y <a href="dates-times.html#date-functions">Gramática: Fechas, substr y CAST</a>. Si llevas una base de datos así a PostgreSQL, declara esas columnas como <code>date</code> y <code>time</code>. Las comparaciones con una fecha entre comillas siguen funcionando, y pasas a tener disponibles las funciones de fecha de PostgreSQL.</p>
 
 <h2 id="joining-text">Unir texto con ||</h2>
 <p>Las dos bases de datos unen texto con <code>||</code>, el operador estándar. (<code>+</code> es solo para números, en las dos.)</p>
@@ -179,7 +183,7 @@
 <tr><td>pan</td><td>4.5</td></tr>
 <tr><td>pastel</td><td>4.1</td></tr>
 </table>
-<p>Para obtener también el nombre, clasifica las filas con una función de ventana, como en la <a href="#windows-and-ctes-in-both">sección de funciones de ventana</a> de más abajo. La regla se expone en <a href="group-by-having.html#group-by">Gramática: GROUP BY</a>, y el orden en que se ejecutan las cláusulas está en <a href="grammar.html#order-of-execution">la página de gramática</a>.</p>
+<p>Para obtener también el nombre, clasifica las filas con una función de ventana, como en la <a href="#windows-and-ctes-in-both">sección de funciones de ventana</a> de más abajo. La regla se expone en <a href="group-by-having.html#group-by">Gramática: agrupada o agregada</a>, y el orden en que se ejecutan las cláusulas está en <a href="grammar.html#order-of-execution">la página de gramática</a>.</p>
 
 <h2 id="single-and-double-quotes">Comillas simples y dobles</h2>
 <p>En SQL estándar, PostgreSQL incluido, las comillas simples encierran un valor (<code>'pastel'</code>) y las comillas dobles encierran un nombre, de una tabla o de una columna (<code>"category"</code>). Rara vez necesitas comillas dobles: solo para un nombre que lleva un espacio o mayúsculas, o que además es una palabra clave. PostgreSQL pasa a minúsculas los nombres sin comillas, de modo que <code>Category</code> y <code>category</code> son la misma columna, mientras que <code>"Category"</code> entre comillas nombra otra distinta.</p>
@@ -367,7 +371,7 @@
 <p>Una consulta que se ejecuta en este terminal está escrita con la gramática de PostgreSQL, así que la mayor parte del trabajo está hecha. Antes de ejecutarla en un servidor PostgreSQL, revisa tres cosas. Un <code>ROUND(x, n)</code> sobre un valor <code>real</code> necesita <code>::numeric</code>. Un <code>ORDER BY</code> sobre una columna con NULL los pone en el otro extremo a menos que digas <code>NULLS FIRST</code> o <code>NULLS LAST</code>. Y las tablas del servidor pueden declarar las fechas como <code>date</code> en lugar de texto, lo que da acceso a <code>EXTRACT</code> y a la aritmética de fechas pero impide usar <code>substr</code> con ellas.</p>
 <p>En el otro sentido, de PostgreSQL a SQLite a secas, busca <code>ILIKE</code>, la conversión <code>::</code>, <code>LEFT</code> y <code>RIGHT</code>, las funciones de fecha como <code>EXTRACT</code> y <code>date_trunc</code>, y cualquier tipo de columna que SQLite no conozca, como los arrays o los intervalos. Y recuerda que SQLite a secas ejecutará algunos errores que PostgreSQL habría detectado, que es la razón por la que este manual los comprueba por ti.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="glossary.html">Previous: Glosario de SQL</a></nav>
+<nav class="learn-pager"><a class="prev" href="glossary.html">Anterior: Glosario de SQL</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>

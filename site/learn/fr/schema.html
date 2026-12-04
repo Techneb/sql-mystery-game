@@ -9,10 +9,14 @@
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/schema.html">
 <link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/schema.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/schema.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/schema.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="Lire le schéma d'une base de données : tables et clés -- AlephB">
 <meta property="og:description" content="Comment lire le schéma d'une base de données avant de l'interroger : tables et colonnes, clés primaires, clés étrangères, relations un à plusieurs, NULL, et comment explorer une base SQLite inconnue avec sqlite_master et PRAGMA.">
 <meta property="og:url" content="https://alephb.uk/learn/fr/schema.html">
@@ -40,10 +44,10 @@
   <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="./">Index</a> &middot;
-  <details class="learn-chapters"><summary class="current">Learning chapters: 2. Schema</summary><ol>
-    <li><a href="database.html">1. Database</a></li>
-    <li><span class="current" aria-current="page">2. Schema</span></li>
+<nav class="learn-menu"><a href="./">Sommaire</a> &middot;
+  <details class="learn-chapters"><summary class="current">Leçons: 2. Schéma</summary><ol>
+    <li><a href="database.html">1. Base de données</a></li>
+    <li><span class="current" aria-current="page">2. Schéma</span></li>
     <li><a href="select-where.html">3. SELECT</a></li>
     <li><a href="order-by-limit.html">4. ORDER BY</a></li>
     <li><a href="like.html">5. LIKE</a></li>
@@ -51,24 +55,24 @@
     <li><a href="group-by-having.html">7. GROUP BY</a></li>
     <li><a href="joins.html">8. JOIN</a></li>
     <li><a href="nulls.html">9. NULL</a></li>
-    <li><a href="../case-when.html">10. CASE</a></li>
-    <li><a href="../subqueries.html">11. Subqueries</a></li>
-    <li><a href="../set-operations.html">12. UNION</a></li>
-    <li><a href="../window-functions.html">13. Windows</a></li>
-    <li><a href="../ctes.html">14. CTEs</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Sous-requêtes</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Fenêtres</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="../exercises.html">Exercises</a> &middot;
-  <a href="../grammar.html">Grammar</a> &middot;
-  <a href="../glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Exercices</a> &middot;
+  <a href="grammar.html">Grammaire</a> &middot;
+  <a href="glossary.html">Glossaire</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../schema.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<nav class="languages" aria-label="Langues"><a href="../schema.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span> &middot; <a href="../es/schema.html" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
 <!-- /languages -->
 <main class="learn with-side">
 <!-- side menu: colour_learn.mjs -->
-<nav class="side-menu" aria-label="Learning chapters"><ol>
-  <li><a href="database.html">1. Database</a></li>
-  <li class="here"><span aria-current="page">2. Schema</span>
+<nav class="side-menu" aria-label="Leçons"><ol>
+  <li><a href="database.html">1. Base de données</a></li>
+  <li class="here"><span aria-current="page">2. Schéma</span>
     <ol>
       <li><a href="#tables-rows-and-columns">Tables, lignes et colonnes</a></li>
       <li><a href="#primary-keys">Clés primaires</a></li>
@@ -86,11 +90,11 @@
   <li><a href="group-by-having.html">7. GROUP BY</a></li>
   <li><a href="joins.html">8. JOIN</a></li>
   <li><a href="nulls.html">9. NULL</a></li>
-  <li><a href="../case-when.html">10. CASE</a></li>
-  <li><a href="../subqueries.html">11. Subqueries</a></li>
-  <li><a href="../set-operations.html">12. UNION</a></li>
-  <li><a href="../window-functions.html">13. Windows</a></li>
-  <li><a href="../ctes.html">14. CTEs</a></li>
+  <li><a href="case-when.html">10. CASE</a></li>
+  <li><a href="subqueries.html">11. Sous-requêtes</a></li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li><a href="window-functions.html">13. Fenêtres</a></li>
+  <li><a href="ctes.html">14. CTE</a></li>
 </ol></nav>
 <!-- /side menu -->
 <h1>Tables, clés et schéma</h1>
@@ -179,7 +183,7 @@
 
 <p class="in-game"><b>Dans le jeu :</b> le schéma à côté du terminal s'agrandit à mesure que les chapitres révèlent de nouvelles tables, avec les clés et les traits de relation dessinés comme ici ; chaque chapitre commence par sa lecture.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="database.html">Previous: La base de la boulangerie</a><a class="next" href="select-where.html">Next: SELECT et WHERE</a></nav>
+<nav class="learn-pager"><a class="prev" href="database.html">Précédent : La base de la boulangerie</a><a class="next" href="select-where.html">Suivant : SELECT et WHERE</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>

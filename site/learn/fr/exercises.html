@@ -9,10 +9,14 @@
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/exercises.html">
 <link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/exercises.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/exercises.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/exercises.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="Vingt-trois exercices SQL avec solutions -- AlephB">
 <meta property="og:description" content="Vingt-trois exercices de SQL gradués sur une petite base de boulangerie, de SELECT et WHERE aux jointures, sous-requêtes, opérations ensemblistes, fonctions de fenêtrage et CTE récursives, chacun avec une solution expliquée, masquée, et son vrai résultat.">
 <meta property="og:url" content="https://alephb.uk/learn/fr/exercises.html">
@@ -41,29 +45,29 @@
   <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Sommaire</a> &middot;
+  <details class="learn-chapters"><summary>Leçons</summary><ol>
+    <li><a href="database.html">1. Base de données</a></li>
+    <li><a href="schema.html">2. Schéma</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="subqueries.html">11. Sous-requêtes</a></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><a href="ctes.html">14. CTEs</a></li>
+    <li><a href="window-functions.html">13. Fenêtres</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <span class="current" aria-current="page">Exercises</span> &middot;
-  <a href="grammar.html">Grammar</a> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <span class="current" aria-current="page">Exercices</span> &middot;
+  <a href="grammar.html">Grammaire</a> &middot;
+  <a href="glossary.html">Glossaire</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../exercises.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<nav class="languages" aria-label="Langues"><a href="../exercises.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span> &middot; <a href="../es/exercises.html" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
 <!-- /languages -->
 <main class="learn">
 <h1>Exercices SQL avec solutions</h1>
@@ -217,7 +221,7 @@
 </section>
 
 <div id="ex-static">
-<h2>Échauffement</h2>
+<h2 data-level="warm-up">Échauffement</h2>
 <p class="exercise" id="meet-the-staff"><b>1. Faites connaissance avec l'équipe.</b> Affichez tout ce que la boulangerie conserve sur son personnel : toutes les colonnes de la table <code>staff</code>. (<a href="select-where.html#reading-a-table">SELECT</a>) &middot; Attendu : 6 lignes.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> *
@@ -355,7 +359,7 @@
 <p>Demander le <i>nom</i> du produit le plus cher est une question différente et plus difficile : <code>name</code> n'est ni regroupé ni agrégé, et ne peut donc pas simplement s'ajouter à ce <code>SELECT</code>. L'exercice 20 montre le motif, avec une fonction de fenêtrage.</p>
 </details>
 
-<h2>Entraînement</h2>
+<h2 data-level="practice">Entraînement</h2>
 <p class="exercise" id="orders-by-town" data-ordered><b>9. Commandes par ville.</b> Combien de commandes les clients de chaque ville ont-ils passées ? N'affichez que les villes qui ont au moins une commande, la plus active d'abord. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Attendu : 3 lignes.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
@@ -526,7 +530,7 @@
 <p>Tous les produits, moins ceux qui ont été vendus ce week-end-là. La première moitié lit <code>product</code> seule, si bien que le financier à la pistache, que personne n'a acheté de tout le mois, figure aussi dans la réponse ; une jointure seule ne pourrait jamais le montrer. Les deux jours sont nommés : <code>o.day &gt;= '2026-03-21'</code> prendrait aussi le dernier week-end, et la religieuse au café, vendue à ce moment-là, sortirait de la réponse. Comparer les noms fonctionne parce que deux produits n'ont jamais le même ; avec une colonne dont les valeurs peuvent se répéter, comparez les ids. L'exercice 18 pose le même genre de question avec <code>NOT EXISTS</code>.</p>
 </details>
 
-<h2>Défi</h2>
+<h2 data-level="challenge">Défi</h2>
 <p class="exercise" id="no-bread-thank-you"><b>18. Pas de pain, merci.</b> Quels clients n'ont jamais acheté de pain ? Incluez ceux qui n'ont jamais rien acheté. (<a href="subqueries.html">Sous-requêtes</a>) &middot; Attendu : 5 lignes.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
@@ -693,7 +697,7 @@
 </div>
 
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="ctes.html">Previous: Les CTE et WITH RECURSIVE</a><a class="next" href="grammar.html">Next: La grammaire de SQL</a></nav>
+<nav class="learn-pager"><a class="prev" href="ctes.html">Précédent : Les CTE et WITH RECURSIVE</a><a class="next" href="grammar.html">Suivant : La grammaire de SQL</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>

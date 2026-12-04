@@ -9,10 +9,14 @@
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
 <link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/postgresql-vs-sqlite.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/postgresql-vs-sqlite.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/postgresql-vs-sqlite.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="PostgreSQL et SQLite : les différences que rencontre qui apprend SQL -- AlephB">
 <meta property="og:description" content="PostgreSQL et SQLite pour qui apprend SQL : un serveur face à un simple fichier, quand utiliser lequel, et les différences rencontrées en pratique (types, LIKE et ILIKE, dates, GROUP BY, guillemets, LIMIT, booléens, IFNULL, IIF, ROUND), chacune avec un exemple, et un tableau récapitulatif.">
 <meta property="og:url" content="https://alephb.uk/learn/fr/postgresql-vs-sqlite.html">
@@ -40,29 +44,29 @@
   <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Sommaire</a> &middot;
+  <details class="learn-chapters"><summary>Leçons</summary><ol>
+    <li><a href="database.html">1. Base de données</a></li>
+    <li><a href="schema.html">2. Schéma</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="subqueries.html">11. Sous-requêtes</a></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><a href="ctes.html">14. CTEs</a></li>
+    <li><a href="window-functions.html">13. Fenêtres</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="exercises.html">Exercises</a> &middot;
-  <a href="grammar.html">Grammar</a> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Exercices</a> &middot;
+  <a href="grammar.html">Grammaire</a> &middot;
+  <a href="glossary.html">Glossaire</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../postgresql-vs-sqlite.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<nav class="languages" aria-label="Langues"><a href="../postgresql-vs-sqlite.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span> &middot; <a href="../es/postgresql-vs-sqlite.html" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
 <!-- /languages -->
 <main class="learn">
 <h1>PostgreSQL et SQLite</h1>
@@ -95,7 +99,7 @@
 <span class="sql-kw">WHERE</span> <span class="sql-id">day</span> = <span class="sql-num">20260302</span>;</code></pre>
 <div class="refusal"><code>ERROR: operator does not exist: text = integer</code> day est une colonne de texte et 20260302 est un nombre : écrivez la valeur comme un texte, entre guillemets simples, au format de la colonne.</div>
 <p>Écrivez la date comme du texte, dans le format de la colonne : <code>day = '2026-03-02'</code>. La règle complète est dans <a href="select-where.html#types">Grammaire : types</a>.</p>
-<p>Le texte et les nombres se trient aussi différemment. Comme texte, <code>'10'</code> vient avant <code>'9'</code>, parce que les premiers caractères sont comparés d'abord. Les dates écrites année-mois-jour échappent à ce piège parce que chaque partie a une largeur fixe, et c'est pourquoi la boulangerie peut les garder sous forme de texte : voir <a href="dates-times.html#why-text-order-is-calendar-order">pourquoi l'ordre du texte est l'ordre du calendrier</a>.</p>
+<p>Le texte et les nombres se trient aussi différemment. Comme texte, <code>'10'</code> vient avant <code>'9'</code>, parce que les premiers caractères sont comparés d'abord. Les dates écrites année-mois-jour échappent à ce piège parce que chaque partie a une largeur fixe, et c'est pourquoi la boulangerie peut les garder sous forme de texte : voir <a href="dates-times.html#why-text-order-is-calendar-order">pourquoi l'ordre du texte est celui du calendrier</a>.</p>
 
 <h2 id="like-ilike-and-case">LIKE, ILIKE et la casse des lettres</h2>
 <p>Le <code>LIKE</code> de PostgreSQL distingue majuscules et minuscules : <code>'Petite brioche de Pâques' LIKE '%Brioche%'</code> est faux. Pour une recherche qui ignore la casse, PostgreSQL ajoute <code>ILIKE</code>. Le <code>LIKE</code> de SQLite ignore la casse, mais seulement pour les 26 lettres sans accent : <code>'Pain' LIKE 'pain'</code> est vrai, alors que <code>'CAF&Eacute;' LIKE 'caf&eacute;'</code> est faux. SQLite n'a pas de <code>ILIKE</code>.</p>
@@ -368,7 +372,7 @@
 <p>Dans l'autre sens, de PostgreSQL vers SQLite seul, cherchez <code>ILIKE</code>, la conversion <code>::</code>, <code>LEFT</code> et <code>RIGHT</code>, les fonctions de date comme <code>EXTRACT</code> et <code>date_trunc</code>, et tout type de colonne que SQLite ne connaît pas, comme les tableaux ou les intervalles. Rappelez-vous ensuite que SQLite seul exécutera certaines erreurs que PostgreSQL aurait repérées, et c'est la raison pour laquelle ce manuel les vérifie pour vous.</p>
 
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="glossary.html">Previous: Glossaire SQL</a></nav>
+<nav class="learn-pager"><a class="prev" href="glossary.html">Précédent : Glossaire SQL</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>

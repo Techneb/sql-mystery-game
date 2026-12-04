@@ -9,10 +9,14 @@
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/ctes.html">
 <link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/ctes.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/ctes.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/ctes.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="Les CTE et WITH RECURSIVE en SQL, avec des exemples -- AlephB">
 <meta property="og:description" content="Les expressions de table communes en SQL : nommer une étape avec WITH, enchaîner plusieurs étapes, joindre une CTE, et suivre des chaînes ou produire des lignes avec WITH RECURSIVE. Un guide pour débutants, avec des exemples SQLite.">
 <meta property="og:url" content="https://alephb.uk/learn/fr/ctes.html">
@@ -40,47 +44,47 @@
   <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary class="current">Learning chapters: 14. CTEs</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Sommaire</a> &middot;
+  <details class="learn-chapters"><summary class="current">Leçons: 14. CTE</summary><ol>
+    <li><a href="database.html">1. Base de données</a></li>
+    <li><a href="schema.html">2. Schéma</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="subqueries.html">11. Sous-requêtes</a></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><span class="current" aria-current="page">14. CTEs</span></li>
+    <li><a href="window-functions.html">13. Fenêtres</a></li>
+    <li><span class="current" aria-current="page">14. CTE</span></li>
   </ol></details> &middot;
-  <a href="exercises.html">Exercises</a> &middot;
-  <a href="grammar.html">Grammar</a> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Exercices</a> &middot;
+  <a href="grammar.html">Grammaire</a> &middot;
+  <a href="glossary.html">Glossaire</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../ctes.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<nav class="languages" aria-label="Langues"><a href="../ctes.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span> &middot; <a href="../es/ctes.html" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
 <!-- /languages -->
 <main class="learn with-side">
 <!-- side menu: colour_learn.mjs -->
-<nav class="side-menu" aria-label="Learning chapters"><ol>
-  <li><a href="../database.html">1. Database</a></li>
-  <li><a href="../schema.html">2. Schema</a></li>
-  <li><a href="../select-where.html">3. SELECT</a></li>
-  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-  <li><a href="../like.html">5. LIKE</a></li>
-  <li><a href="../dates-times.html">6. Dates</a></li>
-  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-  <li><a href="../joins.html">8. JOIN</a></li>
-  <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="side-menu" aria-label="Leçons"><ol>
+  <li><a href="database.html">1. Base de données</a></li>
+  <li><a href="schema.html">2. Schéma</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
   <li><a href="case-when.html">10. CASE</a></li>
-  <li><a href="subqueries.html">11. Subqueries</a></li>
+  <li><a href="subqueries.html">11. Sous-requêtes</a></li>
   <li><a href="set-operations.html">12. UNION</a></li>
-  <li><a href="window-functions.html">13. Windows</a></li>
-  <li class="here"><span aria-current="page">14. CTEs</span>
+  <li><a href="window-functions.html">13. Fenêtres</a></li>
+  <li class="here"><span aria-current="page">14. CTE</span>
     <ol>
       <li><a href="#with-naming-a-result">WITH : nommer un résultat</a></li>
       <li><a href="#several-steps-and-joining-a-cte">Plusieurs étapes, et joindre une CTE</a></li>
@@ -229,7 +233,7 @@
 <p class="try-it"><b>Essayez :</b> <a href="exercises.html#above-their-category">Au-dessus de leur catégorie</a>, <a href="exercises.html#word-of-mouth">Le bouche-à-oreille</a>, <a href="exercises.html#money-back">Argent rendu</a> et <a href="exercises.html#shutters-down">Rideau baissé</a>, sur la page d'exercices.</p>
 <p class="in-game"><b>Dans le jeu :</b> le chapitre VIII, <i>La première commande avant l'aube</i>, et le chapitre IX, <i>La malle</i>, utilisent une CTE ; le chapitre XII, <i>Suivez l'argent</i>, fait pratiquer <code>WITH RECURSIVE</code>.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="window-functions.html">Previous: Les fonctions de fenêtrage : RANK et LAG</a><a class="next" href="exercises.html">Next: Exercices SQL avec solutions</a></nav>
+<nav class="learn-pager"><a class="prev" href="window-functions.html">Précédent : Les fonctions de fenêtrage : RANK et LAG</a><a class="next" href="exercises.html">Suivant : Exercices SQL avec solutions</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>

@@ -6,7 +6,7 @@ import { strictHtml } from "./site/terminal.js";
 import { themeButtonHtml, erdButtonHtml, feedbackButtonHtml } from "./site/ui.js";
 import { colourBlock, colourPage, bakerySchema, plainSql, sideMenuPage, buildPages, buildAll, sitemapXml, READING, CHAPTERS } from "./colour_learn.mjs";
 import { execFileSync } from "node:child_process";
-import { tablesNamed, startLevel, levelPick } from "./site/learn/exercises.js";
+import { tablesNamed, startLevel, levelPick, levelId } from "./site/learn/exercises.js";
 import { sameResult, sameValue, checkOptions, SQL_JS, SQL_JS_SRI } from "./site/learn/bakery.js";
 import path from "node:path";
 import { publishFiles, bridgeFiles, bridgeTarget, bridgeHtml, ADSENSE_META } from "./publish.mjs";
@@ -20,6 +20,13 @@ const data = JSON.parse(fs.readFileSync("site/chapters.json", "utf8"));
 const LEARN = "site/learn/";
 const learnPages = fs.readdirSync(LEARN).filter((f) => f.endsWith(".html")).sort();
 const learnHtml = Object.fromEntries(learnPages.map((f) => [f, fs.readFileSync(LEARN + f, "utf8")]));
+// The language folders (French and Spanish, plan 2026-12-04-french-spanish): { lang: { file: html } }, and the
+// languages holding a page. noLang: a page without its hreflang alternates and switcher, as an English-only page is.
+const LANG_DIRS = ["fr", "es"].filter((l) => fs.existsSync(LEARN + l));
+const langHtml = Object.fromEntries(LANG_DIRS.map((l) => [l, Object.fromEntries(fs.readdirSync(LEARN + l).filter((f) => f.endsWith(".html")).sort().map((f) => [f, fs.readFileSync(LEARN + l + "/" + f, "utf8")]))]));
+const langsOf = (f) => ["en", ...LANG_DIRS.filter((l) => f in langHtml[l])];
+const heldPages = Object.fromEntries(LANG_DIRS.map((l) => [l, Object.keys(langHtml[l])]));
+const noLang = (h) => h.replace(/<!-- (alternates|languages): colour_learn\.mjs -->\n[\s\S]*?<!-- \/\1 -->\n/g, "");
 // the index lists its pages in groups (chapters, then the exercises, grammar and glossary cards), in reading order
 // Reading order (the pagers): the chapters list, then the exercises card, then grammar, then the glossary; checked against colour_learn.mjs READING.
 const tocGroups = learnHtml["index.html"].match(/<div class="toc-groups">([\s\S]*?)<\/div><!-- \/toc-groups -->/)[1];
@@ -30,16 +37,16 @@ const readingOrder = ["index.html", ...chapterLinks, ...tocLinks(tocGroups).filt
 test("handbook: the generated blocks are fresh (node colour_learn.mjs changes nothing) and follow CHAPTERS", () => {
   assert.deepEqual(readingOrder, READING, "the index's table of contents is CHAPTERS, then exercises, grammar and glossary");
   assert.deepEqual(chapterLinks, CHAPTERS.map((c) => c[0]));
-  const built = buildPages(learnHtml);
+  const built = buildPages(learnHtml, { langsOf });
   for (const f of learnPages) assert.equal(built[f], learnHtml[f], f + ": run node colour_learn.mjs");
   // the blocks really are generated: a page whose menu, pager and side menu were emptied is rebuilt to the same bytes
   const blank = learnHtml["like.html"].replace(/(<!-- (menu|pager): colour_learn\.mjs -->\n)[\s\S]*?(<!-- \/\2 -->\n)/g, "$1$3")
     .replace(/<!-- side menu: colour_learn.mjs -->\n[\s\S]*?<!-- \/side menu -->\n/, "").replace('<main class="learn with-side">', '<main class="learn">');
   assert.notEqual(blank, learnHtml["like.html"]);
-  assert.equal(buildPages({ ...learnHtml, "like.html": blank })["like.html"], learnHtml["like.html"]);
+  assert.equal(buildPages({ ...learnHtml, "like.html": blank }, { langsOf })["like.html"], learnHtml["like.html"]);
   assert.throws(() => buildPages({ ...learnHtml, "new.html": "" }), /CHAPTERS and site\/learn\/ disagree/);
   const xml = fs.readFileSync("site/learn/sitemap.xml", "utf8");
-  assert.equal(sitemapXml(xml, "today"), xml, "learn/sitemap.xml: run node colour_learn.mjs");
+  assert.equal(sitemapXml(xml, "today", heldPages), xml, "learn/sitemap.xml: run node colour_learn.mjs");
   const dropped = xml.replace(/ {2}<url><loc>[^<]*\/learn\/like\.html<[^\n]*\n/, "");
   assert.ok(sitemapXml(dropped, "2099-01-01").includes("learn/like.html</loc><lastmod>2099-01-01<"), "a new page gets today's date");
 });
@@ -53,7 +60,7 @@ test("handbook languages: a page in two languages gets reciprocal hreflang alter
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "langs-"));
   try {
     const root = dir + "/site/learn/";
-    fs.cpSync("site/learn", root, { recursive: true, filter: (f) => !/\.(webp|jpg)$/.test(f) });
+    fs.cpSync("site/learn", root, { recursive: true, filter: (f) => !/\.(webp|jpg)$/.test(f) && !/site\/learn\/(fr|es)$/.test(f) });   // English alone
     fs.mkdirSync(root + "fr");
     for (const f of ["index.html", "like.html"]) fs.copyFileSync(root + f, root + "fr/" + f);
     fs.mkdirSync(dir + "/site/i18n");   // the pseudo-language: every label bracketed
@@ -68,7 +75,7 @@ test("handbook languages: a page in two languages gets reciprocal hreflang alter
     assert.match(en, /<nav class="languages" aria-label="Languages"><span class="current" lang="en" aria-current="page">English<\/span> &middot; <a href="fr\/like\.html" hreflang="fr" lang="fr">Fran&ccedil;ais<\/a><\/nav>/);
     assert.match(fr, /<nav class="languages" aria-label="\[Languages\]"><a href="\.\.\/like\.html" hreflang="en" lang="en">English<\/a> &middot; <span class="current" lang="fr"/);
     assert.match(out[root + "fr/index.html"], /<a href="\.\.\/" hreflang="en"/);
-    for (const f of ["select-where.html", "grammar.html"]) assert.equal(out[root + f], learnHtml[f], f + ": English alone, unchanged");
+    for (const f of ["select-where.html", "grammar.html"]) assert.equal(out[root + f], noLang(learnHtml[f]), f + ": English alone, neither block");
     assert.doesNotMatch(out[root + "select-where.html"], /alternates|languages:/);
     assert.match(fr, /<a href="\.\.\/select-where\.html">3\. \[SELECT\]<\/a>/, "a page the folder lacks is linked in English; labels through t()");
     assert.match(fr, /<span aria-current="page">5\. \[LIKE\]<\/span>/);
@@ -83,7 +90,7 @@ test("handbook languages: a page in two languages gets reciprocal hreflang alter
     for (const [f, h] of Object.entries(await buildAll(root, "today"))) assert.equal(h, out[f], f + " idempotent");
     // the translation removed: the English page loses both blocks
     fs.rmSync(root + "fr", { recursive: true });
-    assert.equal((await buildAll(root, "today"))[root + "like.html"], learnHtml["like.html"]);
+    assert.equal((await buildAll(root, "today"))[root + "like.html"], noLang(learnHtml["like.html"]));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 const one = (html, re, what) => { const m = html.match(re); assert.ok(m, what); return m[1]; };
@@ -226,7 +233,8 @@ const indexed = () => SITEMAPS.flatMap(([sm, host, dir]) => {
 test("handbook: the sitemaps list the landing page and privacy, and every learn page on alephb.uk, and nothing missing", () => {
   const files = indexed().map((e) => e.f);
   for (const f of files) assert.ok(fs.existsSync(f), "sitemap entry exists: " + f);
-  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/privacy.html", ...learnPages.map((f) => "site/learn/" + f)].sort());
+  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/privacy.html", ...learnPages.map((f) => "site/learn/" + f),
+    ...LANG_DIRS.flatMap((l) => heldPages[l].map((f) => `site/learn/${l}/${f}`))].sort(), "French and Spanish handbook pages are indexed (owner, 2026-12-04)");
   assert.equal(files.length, new Set(files).size, "each page once");
 });
 
@@ -335,14 +343,16 @@ const exercises = [...learnHtml["exercises.html"].matchAll(EX_RE)].map(([, slug,
   return { slug, opts: checkOptions(dataset), rows: Number(rows), sql: plainSql(code),
     page: { columns: cells("th", trs[0]), values: trs.slice(1).map((tr) => cells("td", tr).map((v) => (v === "NULL" ? null : v))) } };
 });
-const exRun = JSON.parse(execFileSync("python3", ["-c", `
+// Queries run on the bakery of one learn folder (its database.html's script), English by default.
+const runOnBakery = (sqls, dir = "site/learn") => JSON.parse(execFileSync("python3", ["-c", `
 import sys, json, erd, generate_db as g
-conn = g.strict_conn(erd.bakery_conn(open("site/learn/database.html").read()))
+conn = g.strict_conn(erd.bakery_conn(open(sys.argv[1] + "/database.html", encoding="utf-8").read()))
 out = []
 for q in json.load(sys.stdin):
     cur = conn.execute(g.sqlite_sql(q))
     out.append({"columns": [d[0] for d in cur.description], "values": [list(r) for r in cur.fetchall()]})
-print(json.dumps(out))`], { input: JSON.stringify(exercises.map((e) => e.sql)), encoding: "utf8" }));
+print(json.dumps(out))`, dir], { input: JSON.stringify(sqls), encoding: "utf8" }));
+const exRun = runOnBakery(exercises.map((e) => e.sql));
 
 test("exercises: each solution's result marks its own question solved, and no other one", () => {
   assert.equal(exercises.length, 23);
@@ -358,6 +368,56 @@ test("exercises: each solution's result marks its own question solved, and no ot
     const wider = { columns: ["x", ...res.columns].reverse(), values: res.values.map((r) => ["junk", ...r].reverse()) };
     assert.ok(sameResult(wider, res, e.opts), e.slug + ": extra columns, other order, other names");
   });
+});
+
+// French and Spanish (plan 2026-12-04-french-spanish, P2): what the English tests above pin, on each language folder.
+test("handbook languages: each folder's chrome is one, its tags name its language, every link and Try it name resolves, every exercise solves itself alone", () => {
+  assert.deepEqual(LANG_DIRS, ["fr", "es"]);
+  const LOCALE = { en: "en_GB", fr: "fr_FR", es: "es_ES" };
+  const seo = (l, f, h) => {
+    assert.match(h, new RegExp(`^<!DOCTYPE html>\\n<html lang="${l}"`), f + " lang");
+    assert.ok(h.includes(`<meta property="og:locale" content="${LOCALE[l]}">`), f + " og:locale");
+    assert.deepEqual([...h.matchAll(/<meta property="og:locale:alternate" content="(\w+)">/g)].map((m) => m[1]).sort(), Object.values(LOCALE).filter((v) => v !== LOCALE[l]).sort(), f + " og:locale:alternate");
+    assert.equal(JSON.parse(one(h, /<script type="application\/ld\+json">([^<]+)<\/script>/, f + " JSON-LD")).inLanguage, l, f + " inLanguage");
+  };
+  for (const f of learnPages) seo("en", f, learnHtml[f]);
+  for (const l of LANG_DIRS) {
+    const pages = langHtml[l], at = (f) => `learn/${l}/${f}`;
+    assert.deepEqual(Object.keys(pages), learnPages, l + " holds every page");
+    const chrome = (h) => [/<div class="corners">[\s\S]*?<\/div>/, /<header[\s\S]*?<\/header>/, /<footer[\s\S]*?<\/footer>/, /<div id="consent"[\s\S]*?<\/div>/].map((re) => one(h, new RegExp("(" + re.source + ")"), "chrome"));
+    const first = chrome(pages["index.html"]);
+    assert.notDeepEqual(first, chrome(learnHtml["index.html"]), l + ": translated");
+    const ids = Object.fromEntries(Object.entries(pages).map(([f, h]) => [f, new Set([...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))]));
+    const names = Object.fromEntries([...pages["exercises.html"].matchAll(/<p class="exercise" id="([^"]+)"[^>]*><b>(?:\d+\. )?([^<]*?)\.?<\/b>/g)].map((m) => [m[1], m[2]]));
+    assert.equal(Object.keys(names).length, 23, l + " exercises");
+    for (const [f, h] of Object.entries(pages)) {
+      seo(l, at(f), h);
+      assert.deepEqual(chrome(h), first, at(f) + ": the same corner buttons, masthead nav, footer and consent banner as the index");
+      assert.doesNotMatch(h, /\u00a0|&nbsp;(?=[:;?!])/, at(f) + ": a plain space before : ; ? !");
+      assert.equal(h, h.normalize("NFC"), at(f) + " is NFC");
+      for (const [, href, text] of h.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+        if (/^([a-z]+:|\.\.\/)/i.test(href)) continue;   // other sites, and the English folders above (the game, its privacy notice)
+        const [pg, anchor] = href.split("#"), to = pg === "" ? f : pg === "./" ? "index.html" : pg;
+        assert.ok(to in pages, at(f) + " links a page the folder lacks: " + href);
+        if (anchor) assert.ok(ids[to].has(anchor), at(f) + " links a missing anchor: " + href);
+        if (to === "exercises.html" && anchor in names && f !== "index.html")   // the index card is a call to warm up, not the exercise by name
+          assert.equal(text.replace(/<[^>]+>/g, ""), names[anchor], at(f) + ": the link names the exercise as exercises.html does");
+      }
+      // every stated row count is the pasted result's
+      for (const [, n, table] of h.matchAll(/(\d+) [^\s<.]+\.<\/p>\n<details class="solution"><summary>[^<]*<\/summary>\n<pre><code>[\s\S]*?<\/code><\/pre>\n<table class="result">([\s\S]*?)<\/table>/g))
+        assert.equal((table.match(/<tr>/g) || []).length - 1, Number(n), at(f) + ": the expected row count is the result's");
+    }
+    // the exercises, as the page checks them: each solution marks its own question solved and no other
+    const exs = [...pages["exercises.html"].matchAll(/<p class="exercise" id="([^"]+)"([^>]*)>[\s\S]*?<details class="solution"><summary>[^<]*<\/summary>\n<pre><code>([\s\S]*?)<\/code><\/pre>/g)].map(([, slug, attrs, code]) =>
+      ({ slug, sql: plainSql(code), opts: checkOptions(Object.fromEntries([...attrs.matchAll(/data-(\w+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? ""]))) }));
+    assert.deepEqual(exs.map((e) => e.slug), exercises.map((e) => e.slug), l + ": the English exercises, in order");
+    assert.deepEqual(exs.map((e) => e.opts), exercises.map((e) => e.opts), l + ": the same checks");
+    const run = runOnBakery(exs.map((e) => e.sql), LEARN + l);
+    exs.forEach((e, i) => {
+      assert.equal(run[i].values.length, exercises[i].rows, at("exercises.html") + " " + e.slug + ": the English row count");
+      exs.forEach((o, j) => assert.equal(sameResult(run[i], run[j], o.opts), i === j, `${l}: ${e.slug} result against ${o.slug}`));
+    });
+  }
 });
 
 test("exercises: the order rule, the needed columns, the number tolerance", () => {
@@ -436,9 +496,19 @@ test("exercises: the level shown first and the question each level button select
   assert.equal(levelPick(items, "Challenge", ["d"]).slug, "e", "its first unsolved question");
   assert.equal(levelPick(items, "Warm-up", ["a", "b"]).slug, "a", "all solved: its first question");
   const page = learnHtml["exercises.html"];
-  const levels = [...page.matchAll(/<h2>([^<]*)<\/h2>\n<p class="exercise"/g)].map((m) => m[1]);
-  assert.deepEqual(levels, ["Warm-up", "Practice", "Challenge"], "each level heading opens its questions");
-  assert.match(page, /<div id="ex-static">\n<h2>Warm-up<\/h2>/, "the static questions, hidden by the script only");
+  const levelHeads = (h) => [...h.matchAll(/<h2 data-level="([\w-]+)">([^<]*)<\/h2>\n<p class="exercise"/g)].map((m) => m.slice(1));
+  assert.deepEqual(levelHeads(page), [["warm-up", "Warm-up"], ["practice", "Practice"], ["challenge", "Challenge"]], "each level heading opens its questions");
+  // GA's level is the heading's data-level, never its translated text
+  for (const l of LANG_DIRS) if (langHtml[l]["exercises.html"]) {
+    const heads = levelHeads(langHtml[l]["exercises.html"]);
+    assert.deepEqual(heads.map((x) => x[0]), ["warm-up", "practice", "challenge"], l + ": GA's level names stay English");
+    for (const [id, text] of heads) assert.equal(levelId(text, id), id);
+  }
+  assert.equal(levelId("Warm-up"), "warm-up", "without the attribute, the English heading");
+  const exJs = fs.readFileSync(LEARN + "exercises.js", "utf8");
+  assert.match(exJs, /lid: levelId\(h\.textContent, h\.dataset\.level\)/);
+  assert.equal((exJs.match(/level: [^,}]*lid\b|level = cur\.lid/g) || []).length, 3, "every GA level reads the id");
+  assert.match(page, /<div id="ex-static">\n<h2 data-level="warm-up">Warm-up<\/h2>/, "the static questions, hidden by the script only");
   assert.match(page, /<details class="howto"><summary class="label">HOW TO USE THIS PAGE<\/summary>/, "closed by default, titled like HISTORY");
   assert.ok(page.indexOf('class="howto"') < page.indexOf('id="workbench"'), "above the workbench in the HTML, read without JavaScript");
   const js = fs.readFileSync(LEARN + "exercises.js", "utf8");
@@ -502,7 +572,7 @@ test("publish: alephb-site gets every file of site/, every local URL and import 
   assert.match(out["ritz-affair/admin.html"], /src="\.\.\/learn\/theme\.js\?v=abc1234"/);
   assert.match(out["ritz-affair/index.html"], /<link rel="canonical" href="https:\/\/alephb\.uk\/ritz-affair\/">/);
   assert.match(out["learn/like.html"], /<link rel="canonical" href="https:\/\/alephb\.uk\/learn\/like\.html">/);
-  assert.equal([...out["learn/sitemap.xml"].matchAll(/<loc>https:\/\/alephb\.uk\/learn\//g)].length, learnPages.length, "the /learn/ sitemap lists every page");
+  assert.equal([...out["learn/sitemap.xml"].matchAll(/<loc>https:\/\/alephb\.uk\/learn\//g)].length, learnPages.length + LANG_DIRS.reduce((n, l) => n + heldPages[l].length, 0), "the /learn/ sitemap lists every page, each language's too");
   assert.doesNotMatch(out["ritz-affair/sitemap.xml"], /\/learn\//, "the game's sitemap lists its own pages only");
   assert.equal(GAME_URL, "https://alephb.uk/ritz-affair/");
   assert.equal(HANDBOOK, "https://alephb.uk/learn/");
@@ -636,9 +706,11 @@ test("bridge import: taken only from the bridge's origin, and never the desk's b
 // attribute, the number of code blocks, each block's SQL with comments dropped and string literals blanked (owner,
 // 2026-12-04: a language's bakery words, so a pattern like LIKE 'B%' may change), and each result table's row count
 // and numbers (text cells are translated).
-const sqlShape = (inner) => plainSql(inner).replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
-const tableShape = (t) => { const cells = [...t.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1].trim());
-  return (t.match(/<tr\b/g) || []).length + " rows; " + cells.filter((c) => /^-?\d+(\.\d+)?$/.test(c)).join(" "); };
+// Result tables are compared by shape only, rows and columns (integrator, 2026-12-04): rows sort by the translated
+// words and an adapted LIKE example returns other products, so the cells differ by design; HandbookResults reruns
+// every block of every language against its own bakery, which is the check on the values.
+const sqlShape = (inner) => plainSql(inner).replace(/--[^\n]*/g, "").replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""').replace(/\s+/g, " ").trim();
+const tableShape = (t) => (t.match(/<tr\b/g) || []).length + " rows x " + ((t.match(/<tr\b[\s\S]*?<\/tr>/) || [""])[0].match(/<t[dh]\b/g) || []).length + " columns";
 function parityProblems(en, other) {
   const pick = (h) => ({
     ids: [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
@@ -671,7 +743,9 @@ test("parity: every French or Spanish page keeps its English source's ids, asset
     "<table><tr><th>name</th><th>price</th></tr><tr><td>Pain</td><td>2.5</td></tr></table>";
   assert.deepEqual(parityProblems(en, fr), []);
   assert.deepEqual(parityProblems(en, fr.replace(' id="wildcards"', "").replace(' data-ordered="1"', "").replace("2.5", "3").replace("SELECT name", "SELECT price")),
-    ["ids", "data", "sql", "tables"]);
+    ["ids", "data", "sql"], "a cell's value may differ");
+  assert.deepEqual(parityProblems(en, fr.replace("<th>price</th>", "")), ["tables"], "a lost column");
+  assert.deepEqual(parityProblems(en.replace("'B%'", '"B%"'), fr.replace("'P%'", '"P%"')), [], "double-quoted literals are blanked too");
   assert.deepEqual(parityProblems(en, fr.replace("../handbook.js", "../tasks.js").replace("</table>", "<tr><td>x</td><td>1</td></tr></table>")), ["assets", "tables"]);
   assert.deepEqual(parityProblems(en, fr.replace("</div>", "<pre><code>SELECT 1;</code></pre></div>")), ["blocks", "sql"]);
 });
@@ -682,10 +756,10 @@ test("publish: one resolve-and-relativise rule relinks pages and modules at any 
   try {
     fs.cpSync("site", dir, { recursive: true, filter: (f) => !/\.(sqlite|mp4|webm|jpg|png|webp)$/.test(f) });
     const page = (links) => '<!doctype html>\n<html><head><meta charset="utf-8">\n' + links.map((u) => `<a href="${u}">x</a>`).join("\n") + "\n</head></html>\n";
-    fs.mkdirSync(path.join(dir, "fr"));
+    fs.mkdirSync(path.join(dir, "fr"), { recursive: true });
     fs.writeFileSync(path.join(dir, "fr/index.html"), page(["../style.css", "../learn/like.html#x", "../learn/", "../i18n.js", "privacy.html?q=1", "../", "./", "#top", "https://alephb.uk/"]));
     fs.writeFileSync(path.join(dir, "fr/privacy.html"), page(["index.html"]));
-    fs.mkdirSync(path.join(dir, "learn/fr"));
+    fs.mkdirSync(path.join(dir, "learn/fr"), { recursive: true });
     fs.writeFileSync(path.join(dir, "learn/fr/x.html"), page(["../../style.css", "../learn.css", "../../fr/", "../../index.html", "../like.html", "./", "../"]));
     fs.writeFileSync(path.join(dir, "learn/fr/x.js"), 'import { t } from "../../i18n.js";\nimport { a } from "../bakery.js";\nconst f = () => import("../../fr/y.js");\n');
     fs.writeFileSync(path.join(dir, "fr/y.js"), 'import { t } from "../i18n.js";\n');

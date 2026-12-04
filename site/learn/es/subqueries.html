@@ -8,11 +8,15 @@
 <link rel="canonical" href="https://alephb.uk/learn/es/subqueries.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/subqueries.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/subqueries.html">
 <link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/subqueries.html">
 <link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/subqueries.html">
 <!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="Subconsultas en SQL: IN, EXISTS y tablas derivadas -- AlephB">
 <meta property="og:description" content="Las subconsultas de SQL explicadas: subconsultas escalares, IN, EXISTS y NOT EXISTS, subconsultas correlacionadas y tablas derivadas en FROM, y cuándo se lee mejor un JOIN o una CTE. Una guía para principiantes con ejemplos en SQLite.">
 <meta property="og:url" content="https://alephb.uk/learn/es/subqueries.html">
@@ -40,44 +44,44 @@
   <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
 </header>
 <!-- menu: colour_learn.mjs -->
-<nav class="learn-menu"><a href="../">Index</a> &middot;
-  <details class="learn-chapters"><summary class="current">Learning chapters: 11. Subqueries</summary><ol>
-    <li><a href="../database.html">1. Database</a></li>
-    <li><a href="../schema.html">2. Schema</a></li>
-    <li><a href="../select-where.html">3. SELECT</a></li>
-    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-    <li><a href="../like.html">5. LIKE</a></li>
-    <li><a href="../dates-times.html">6. Dates</a></li>
-    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-    <li><a href="../joins.html">8. JOIN</a></li>
-    <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="learn-menu"><a href="./">Índice</a> &middot;
+  <details class="learn-chapters"><summary class="current">Lecciones: 11. Subconsultas</summary><ol>
+    <li><a href="database.html">1. Base de datos</a></li>
+    <li><a href="schema.html">2. Esquema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Fechas</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
     <li><a href="case-when.html">10. CASE</a></li>
-    <li><span class="current" aria-current="page">11. Subqueries</span></li>
+    <li><span class="current" aria-current="page">11. Subconsultas</span></li>
     <li><a href="set-operations.html">12. UNION</a></li>
-    <li><a href="window-functions.html">13. Windows</a></li>
-    <li><a href="ctes.html">14. CTEs</a></li>
+    <li><a href="window-functions.html">13. Ventanas</a></li>
+    <li><a href="ctes.html">14. CTE</a></li>
   </ol></details> &middot;
-  <a href="exercises.html">Exercises</a> &middot;
-  <a href="grammar.html">Grammar</a> &middot;
-  <a href="glossary.html">Glossary</a></nav>
+  <a href="exercises.html">Ejercicios</a> &middot;
+  <a href="grammar.html">Gramática</a> &middot;
+  <a href="glossary.html">Glosario</a></nav>
 <!-- /menu -->
 <!-- languages: colour_learn.mjs -->
-<nav class="languages" aria-label="Languages"><a href="../subqueries.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<nav class="languages" aria-label="Idiomas"><a href="../subqueries.html" hreflang="en" lang="en">English</a> &middot; <a href="../fr/subqueries.html" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
 <!-- /languages -->
 <main class="learn with-side">
 <!-- side menu: colour_learn.mjs -->
-<nav class="side-menu" aria-label="Learning chapters"><ol>
-  <li><a href="../database.html">1. Database</a></li>
-  <li><a href="../schema.html">2. Schema</a></li>
-  <li><a href="../select-where.html">3. SELECT</a></li>
-  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
-  <li><a href="../like.html">5. LIKE</a></li>
-  <li><a href="../dates-times.html">6. Dates</a></li>
-  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
-  <li><a href="../joins.html">8. JOIN</a></li>
-  <li><a href="../nulls.html">9. NULL</a></li>
+<nav class="side-menu" aria-label="Lecciones"><ol>
+  <li><a href="database.html">1. Base de datos</a></li>
+  <li><a href="schema.html">2. Esquema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Fechas</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
   <li><a href="case-when.html">10. CASE</a></li>
-  <li class="here"><span aria-current="page">11. Subqueries</span>
+  <li class="here"><span aria-current="page">11. Subconsultas</span>
     <ol>
       <li><a href="#a-query-in-brackets">Una consulta entre paréntesis</a></li>
       <li><a href="#one-value-the-scalar-subquery">Un valor: la subconsulta escalar</a></li>
@@ -90,8 +94,8 @@
     </ol>
   </li>
   <li><a href="set-operations.html">12. UNION</a></li>
-  <li><a href="window-functions.html">13. Windows</a></li>
-  <li><a href="ctes.html">14. CTEs</a></li>
+  <li><a href="window-functions.html">13. Ventanas</a></li>
+  <li><a href="ctes.html">14. CTE</a></li>
 </ol></nav>
 <!-- /side menu -->
 <h1>Subconsultas</h1>
@@ -287,7 +291,7 @@
 <p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#above-their-category">Por encima de su categoría</a>, <a href="exercises.html#no-bread-thank-you">Sin pan, gracias</a> y <a href="exercises.html#shutters-down">Persianas bajadas</a>, en la página de ejercicios.</p>
 <p class="in-game"><b>En el juego:</b> en el capítulo VII, <i>La hora más tranquila</i>, y en el capítulo VIII, <i>El primer pedido antes del alba</i>, una subconsulta, o la CTE en que puede convertirse, se gana su sitio.</p>
 <!-- pager: colour_learn.mjs -->
-<nav class="learn-pager"><a class="prev" href="case-when.html">Previous: CASE WHEN</a><a class="next" href="set-operations.html">Next: UNION, INTERSECT y EXCEPT</a></nav>
+<nav class="learn-pager"><a class="prev" href="case-when.html">Anterior: CASE WHEN</a><a class="next" href="set-operations.html">Siguiente: UNION, INTERSECT y EXCEPT</a></nav>
 <!-- /pager -->
 </main>
 <footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>

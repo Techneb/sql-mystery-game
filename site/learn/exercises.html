@@ -6,8 +6,17 @@
 <title>Twenty-three SQL exercises with solutions -- AlephB</title>
 <meta name="description" content="Twenty-three graded SQL exercises on one small bakery database, from SELECT and WHERE to joins, subqueries, set operations, window functions and recursive CTEs, each with a hidden worked solution and its real result.">
 <link rel="canonical" href="https://alephb.uk/learn/exercises.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/exercises.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/exercises.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/exercises.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/exercises.html">
+<!-- /alternates -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Ritz Affair">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="Twenty-three SQL exercises with solutions -- AlephB">
 <meta property="og:description" content="Twenty-three graded SQL exercises on one small bakery database, from SELECT and WHERE to joins, subqueries, set operations, window functions and recursive CTEs, each with a hidden worked solution and its real result.">
 <meta property="og:url" content="https://alephb.uk/learn/exercises.html">
@@ -57,6 +66,9 @@
   <a href="grammar.html">Grammar</a> &middot;
   <a href="glossary.html">Glossary</a></nav>
 <!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><span class="current" lang="en" aria-current="page">English</span> &middot; <a href="fr/exercises.html" hreflang="fr" lang="fr">Fran&ccedil;ais</a> &middot; <a href="es/exercises.html" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
+<!-- /languages -->
 <main class="learn">
 <h1>SQL exercises with solutions</h1>
 
@@ -209,7 +221,7 @@
 </section>
 
 <div id="ex-static">
-<h2>Warm-up</h2>
+<h2 data-level="warm-up">Warm-up</h2>
 <p class="exercise" id="meet-the-staff"><b>1. Meet the staff.</b> Show everything the bakery keeps about its staff: every column of the <code>staff</code> table. (<a href="select-where.html#reading-a-table">SELECT</a>) &middot; Expected: 6 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> *
@@ -347,7 +359,7 @@
 <p>Asking for the <i>name</i> of the dearest product is a different and harder question: <code>name</code> is neither grouped nor aggregated, so it cannot simply be added to this <code>SELECT</code>. Exercise 20 shows the pattern, with a window function.</p>
 </details>
 
-<h2>Practice</h2>
+<h2 data-level="practice">Practice</h2>
 <p class="exercise" id="orders-by-town" data-ordered><b>9. Orders by town.</b> How many orders did the customers of each town place? List only the towns with at least one order, busiest town first. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Expected: 3 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
@@ -518,7 +530,7 @@
 <p>Every product, minus the ones sold that weekend. The first half reads <code>product</code> alone, so the pistachio financier, which nobody bought all month, is in the answer too; a join on its own could never show it. Both days are named: <code>o.day &gt;= '2026-03-21'</code> would also take in the last weekend, and the coffee eclair, sold then, would drop out. Comparing names works because no two products share one; with a column that can repeat, compare the ids. Exercise 18 asks the same kind of question with <code>NOT EXISTS</code>.</p>
 </details>
 
-<h2>Challenge</h2>
+<h2 data-level="challenge">Challenge</h2>
 <p class="exercise" id="no-bread-thank-you"><b>18. No bread, thank you.</b> Which customers have never bought any bread? Include anyone who has never bought anything. (<a href="subqueries.html">Subqueries</a>) &middot; Expected: 5 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
