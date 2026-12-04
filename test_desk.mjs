@@ -727,6 +727,8 @@ test("monitor views: every panel request is one ?report= accepts, the exercises 
     assert.ok(monitor.DESK_PATHS.includes("/" + f) && monitor.DESK_PATHS.includes("/ritz-affair/" + f), f + ": before and after the move");
   }
   assert.ok(["/", "/index.html", "/ritz-affair/", "/ritz-affair/index.html"].every(p => monitor.GAME_PATHS.includes(p)));
+  assert.ok(["/ritz-affair/fr/", "/ritz-affair/es/index.html", "/fr/", "/es/index.html"].every(p => monitor.GAME_PATHS.includes(p)), "the language landings count as the game");
+  assert.ok(monitor.LEARN.beginsWith.every(b => "/learn/fr/like.html".startsWith(b)), "the handbook scope covers its language folders");
   assert.doesNotMatch(fs.readFileSync("site/sitemap.xml", "utf8"), /monitor-/);
 });
 
@@ -858,7 +860,8 @@ test("monitor charts for the new events: GA's numbers only, empty frames and zer
   assert.ok(!("topPagesHtml" in monitor) && !("topPages" in monitor.PANELS.global), "the top pages table is gone");
   // the views' users per day are scoped to their pages
   assert.deepEqual(monitor.breakdownRequest(7, "pagePath", "visitors", monitor.SCOPES.handbook).filters, { pagePath: { beginsWith: ["/learn/"] } });
-  assert.deepEqual(monitor.breakdownRequest(7, "deviceCategory", "solved", monitor.SCOPES.game).filters, { eventName: ["chapter_solve"], pagePath: ["/", "/ritz-affair/", "/index.html", "/ritz-affair/index.html"] });
+  assert.deepEqual(monitor.breakdownRequest(7, "deviceCategory", "solved", monitor.SCOPES.game).filters, { eventName: ["chapter_solve"], pagePath: monitor.GAME_PATHS });
+  assert.deepEqual(monitor.GAME_PATHS.slice(0, 4), ["/", "/ritz-affair/", "/index.html", "/ritz-affair/index.html"]);
   for (const v of ["game", "handbook"]) for (const k of monitor.VIEW_COUNTS[v]) assert.ok(monitor.metricOf(k).label, v + " " + k);
   assert.ok(monitor.panel("X", { error: "<q>" }, () => "").includes("&#60;q&#62;") && monitor.panel("X", null, () => "").includes("Reading..."));
   // the compared groups print GA's total over each group when the reply has one
@@ -998,6 +1001,12 @@ test("monitor: pages group by pagePath, each path named by its page, and paths o
   same(["/", "/index.html", "/ritz-affair/", "/ritz-affair/index.html", "/ritz-affair", "/?season=3"], "The game");
   same(["/monitor.html", "/ritz-affair/monitor.html", "/ritz-affair/monitor"], "Desk: Global");
   same(["/privacy.html", "/ritz-affair/privacy.html"], "Privacy notice");
+  same(["/learn/fr/like.html", "/learn/fr/like"], "LIKE and text patterns (FR)");
+  same(["/learn/es/", "/learn/es", "/learn/es/index.html"], "The Clerk's Handbook (ES)");
+  same(["/ritz-affair/fr/", "/ritz-affair/fr", "/ritz-affair/fr/index.html", "/fr/", "/fr/index.html?season=2"], "The game (FR)");
+  same(["/ritz-affair/es/privacy.html", "/es/privacy.html"], "Privacy notice (ES)");
+  assert.equal(monitor.pageLabel("/learn/fr/nope.html"), "/learn/fr/nope.html", "an unknown path shows itself");
+  assert.equal(monitor.pageLabel("/learn/french.html"), "/learn/french.html", "fr only as a folder");
   assert.equal(monitor.pageLabel("/learn/nope.html"), "/learn/nope.html", "an unknown path shows itself");
   assert.equal(monitor.pageLabel(null), "(empty)");
   // every handbook page and every desk page has its name; LEARN_PAGES is each page's <h1>
