@@ -13,13 +13,19 @@ export const HISTORY_MAX = 20;
 
 export const STOP_WORDS = new Set(["the", "a", "suite", "no", "trunk", "mr", "mrs", "esq", "lord", "senor",
   "senora", "comtesse", "de", "rue", "report", "telegram", "account", "plate",
-  "m", "monsieur", "madame", "mme", "miss", "sir", "lady", "countess", "room", "id", "wire", "paris"]);
+  "m", "monsieur", "madame", "mme", "miss", "sir", "lady", "countess", "room", "id", "wire", "paris",
+  // French and Spanish labels and articles, accents folded (plan 2026-12-04-french-spanish)
+  "le", "la", "les", "el", "los", "las", "du", "del", "sr", "sra", "srta", "don", "dona", "condesa",
+  "chambre", "habitacion", "malle", "baul", "plaque", "matricula", "compte", "cuenta", "rapport", "informe",
+  "telegramme", "telegrama", "depeche", "cable", "numero"]);
 
 export function normalise(s) {
   // Same rules as normalise() in generate_db.py. Keep both in sync (fixture in chapters.json).
   // A lone letter glues to the digits after it ("A-7", "A 7", "A7" -> "a7") before stop words go, so "a" is not eaten;
   // a trailing STOP is telegram punctuation; an all-digit answer drops leading zeros ("0214" -> "214").
-  const raw = String(s).toLowerCase().match(/[a-z0-9]+/g) || [];
+  // Accents fold first (NFKD, marks dropped, the oe and ae ligatures spelled out): "Opera" = "Op\u00e9ra".
+  const raw = String(s).toLowerCase().replace(/\u0153/g, "oe").replace(/\u00e6/g, "ae").normalize("NFKD")
+    .replace(/\p{M}/gu, "").match(/[a-z0-9]+/g) || [];
   const glued = [];
   for (let i = 0; i < raw.length; i++) {
     if (/^[a-z]$/.test(raw[i]) && i + 1 < raw.length && /^[0-9]+$/.test(raw[i + 1])) glued.push(raw[i] + raw[++i]);

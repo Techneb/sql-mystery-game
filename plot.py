@@ -2,7 +2,11 @@
 
 STOP_WORDS = {"the", "a", "suite", "no", "trunk", "mr", "mrs", "esq", "lord", "senor",
               "senora", "comtesse", "de", "rue", "report", "telegram", "account", "plate",
-              "m", "monsieur", "madame", "mme", "miss", "sir", "lady", "countess", "room", "id", "wire", "paris"}
+              "m", "monsieur", "madame", "mme", "miss", "sir", "lady", "countess", "room", "id", "wire", "paris",
+              # French and Spanish labels and articles, accents folded (plan 2026-12-04-french-spanish)
+              "le", "la", "les", "el", "los", "las", "du", "del", "sr", "sra", "srta", "don", "dona", "condesa",
+              "chambre", "habitacion", "malle", "baul", "plaque", "matricula", "compte", "cuenta", "rapport", "informe",
+              "telegramme", "telegrama", "depeche", "cable", "numero"}
 
 # Season-varying but noise-safe: these full names cannot be produced by generate_db.py's FIRST x LAST pool
 # (none of these surnames appear in LAST), so a person.name filter on one is always unambiguous.
@@ -516,3 +520,71 @@ CHAPTERS[0]["step1"] = dict(
   wrong=["19120517", "1912-05-17", "17/05/1912", "17 May 1912", "Friday 17 May 1912", "the night of the 17th", "17th of May"])
 assert all(t.startswith(("SELECT date ", "SELECT pr.date ")) for t in CHAPTERS[0]["step1"]["traps"]), \
     "a step 1 trap must read the date (a chapter I trap spelled otherwise stayed an id query)"
+
+
+# French and Spanish (plan docs/superpowers/plans/2026-12-04-french-spanish.md, section 2): an overlay per language
+# (plot_fr.py, plot_es.py, UTF-8 NFC, outside the ASCII rule) keyed like this file. localised() merges it over deep
+# copies of the English; structure, ids, answers, meet/cleared and the SQL's shape come from this file alone.
+OVERLAY_KEYS = {"TEXT", "WHERE", "HOWTO", "CAST", "WRONG_SUSPECTS", "WRONG_DEFAULT", "ENDINGS", "STEP1", "DISCOVERY",
+                "BOARD", "EXPLAIN", "SQL_LABELS", "LIKE"}
+LEARN_TEXT = ["title", "story", "objective", "answer_form", "telegram"]   # each chapter's TEXT an overlay must translate
+
+
+def _sql_literals(sql, f):
+    """sql with every quoted literal's inner text replaced by f(text); identifiers and {placeholders} untouched."""
+    import re
+    return re.sub(r"'((?:[^']|'')*)'", lambda m: "'" + f(m.group(1).replace("''", "'")).replace("'", "''") + "'", sql)
+
+
+def overlay_missing(ov):
+    """What a language overlay (a dict) lacks, as readable paths: drift when the English changes fails the build."""
+    get = lambda k: ov.get(k) or {}
+    out = ["%s[%d]" % (k, ch["n"]) for k in ["WHERE", "HOWTO", "BOARD"] for ch in CHAPTERS if ch["n"] not in get(k)]
+    out += ["TEXT[%d].%s" % (ch["n"], f) for ch in CHAPTERS for f in LEARN_TEXT if f not in get("TEXT").get(ch["n"], {})]
+    out += ["EXPLAIN[%d]" % ch["n"] for ch in CHAPTERS if ch.get("explain") and ch["n"] not in get("EXPLAIN")]
+    out += ["STEP1.%s" % f for f in ["objective", "answer_form", "board", "where"] if f not in get("STEP1")]
+    out += ["CAST[%s]" % c["name"] for c in CAST if c["name"] not in get("CAST")]
+    out += ["ENDINGS.%s" % k for k in ENDINGS if k not in get("ENDINGS")]
+    out += [k for k in ["WRONG_SUSPECTS", "WRONG_DEFAULT"] if not get(k)]
+    return out
+
+
+def localised(lang="en", overlay=None, cells=None):
+    """The learn plot in one language: a namespace with CHAPTERS, CAST, WRONG_SUSPECTS, WRONG_DEFAULT, ENDINGS.
+    overlay: a module or dict with any of OVERLAY_KEYS; None is the English as it is (any other language must cover
+    every text, overlay_missing). cells: {english: translated} for the database's categorical values, which rewrites
+    the plot SQL's plain literals (SQL_LABELS first, for CASE labels); a literal holding % is a LIKE pattern and goes
+    through the overlay's LIKE map. Anything unmapped (names, places, plates) stays."""
+    import copy, types
+    ov = overlay if isinstance(overlay, dict) else {k: getattr(overlay, k) for k in OVERLAY_KEYS if hasattr(overlay, k)}
+    assert set(ov) <= OVERLAY_KEYS, "unknown overlay keys %s" % (set(ov) - OVERLAY_KEYS)
+    if lang != "en":
+        missing = overlay_missing(ov)
+        assert not missing, "%s overlay lacks %s" % (lang, ", ".join(missing[:20]))
+    chapters = copy.deepcopy(CHAPTERS)   # one deepcopy: step 1 keeps sharing chapter I's discovery list
+    cells, labels, like = cells or {}, ov.get("SQL_LABELS", {}), ov.get("LIKE", {})
+    sqlx = lambda sql: _sql_literals(sql, lambda s: like.get(s, s) if "%" in s else labels.get(s, cells.get(s, s)))
+    for ch in chapters:
+        n = ch["n"]
+        ch.update(ov.get("TEXT", {}).get(n, {}))
+        for k, key in [("WHERE", "where"), ("HOWTO", "howto"), ("BOARD", "board"), ("EXPLAIN", "explain")]:
+            if n in ov.get(k, {}):
+                ch[key] = ov[k][n]
+        for d, tr in zip(ch.get("discovery", []), ov.get("DISCOVERY", {}).get(n, [])):
+            d.update(tr)
+        if "step1" in ch:
+            ch["step1"].update(ov.get("STEP1", {}))
+        for q in [ch] + ([ch["step1"]] if "step1" in ch else []):
+            for k in ["solution", "naive"]:
+                q[k] = sqlx(q[k])
+            if "traps" in q:
+                q["traps"] = [sqlx(t) for t in q["traps"]]
+        for d in ch.get("discovery", []):   # shared with step 1: rewritten once
+            d["query"] = sqlx(d["query"])
+    cast = copy.deepcopy(CAST)
+    for c in cast:
+        c.update(ov.get("CAST", {}).get(c["name"], {}))
+    return types.SimpleNamespace(lang=lang, CHAPTERS=chapters, CAST=cast,
+                                 WRONG_SUSPECTS=dict(ov.get("WRONG_SUSPECTS") or WRONG_SUSPECTS),
+                                 WRONG_DEFAULT=list(ov.get("WRONG_DEFAULT") or WRONG_DEFAULT),
+                                 ENDINGS={**ENDINGS, **ov.get("ENDINGS", {})})

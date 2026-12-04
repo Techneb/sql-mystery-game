@@ -703,7 +703,7 @@ class HowItsDone(unittest.TestCase):
         js = g.chapters_json(V)
         raw = json.dumps(js)
         for ch, c in zip(plot.CHAPTERS, js["chapters"]):
-            forms = g.answer_forms(V[ch["answer_key"]], ch["answer_form"])
+            forms = g.answer_forms(V[ch["answer_key"]], g.is_name(ch))
             self.assertEqual([g.sha(f) for f in forms], c["answer_sha256"])   # same forms, same order as the hashes
             payload = g.howto_payload(V, ch)
             for i, f in enumerate(forms):
@@ -715,7 +715,7 @@ class HowItsDone(unittest.TestCase):
 
     def test_steps_keep_the_story_rules(self):
         V = built(1912)[1]
-        answers = [f for ch in plot.CHAPTERS for f in g.answer_forms(V[ch["answer_key"]], ch["answer_form"])]
+        answers = [f for ch in plot.CHAPTERS for f in g.answer_forms(V[ch["answer_key"]], g.is_name(ch))]
         planted = {str(x) for v in V.values() for x in (v if isinstance(v, (list, tuple)) else [v]) if len(str(x)) >= 3}
         for ch in plot.CHAPTERS:
             self.assertTrue(3 <= len(ch["howto"]) <= 6, ch["n"])
@@ -773,6 +773,134 @@ class SolutionSql(unittest.TestCase):
             for key in ("discovery", "discovery_compete"):
                 queries = [d["query"] for d in ch.get(key, [])]
                 self.assertEqual(len(queries), len(set(queries)), "chapter %d %s" % (ch["n"], key))
+
+
+def english_overlay():
+    """plot.py's own text as an overlay (the identity check of the French and Spanish machinery)."""
+    chs = plot.CHAPTERS
+    return dict(TEXT={c["n"]: {f: c[f] for f in plot.LEARN_TEXT} for c in chs},
+                WHERE={c["n"]: c["where"] for c in chs}, HOWTO={c["n"]: c["howto"] for c in chs},
+                BOARD={c["n"]: c["board"] for c in chs}, EXPLAIN={c["n"]: c["explain"] for c in chs if c.get("explain")},
+                STEP1={k: chs[0]["step1"][k] for k in ["objective", "answer_form", "board", "where"]},
+                DISCOVERY={c["n"]: [{k: d[k] for k in ["must_contain", "note"] if k in d} for d in c.get("discovery", [])] for c in chs},
+                CAST={c["name"]: {"bio": c["bio"], "notes": c["notes"]} for c in plot.CAST},
+                WRONG_SUSPECTS=plot.WRONG_SUSPECTS, WRONG_DEFAULT=plot.WRONG_DEFAULT, ENDINGS=plot.ENDINGS,
+                SQL_LABELS={}, LIKE={})
+
+
+def english_dbmap(conn):
+    cols = [("police_report", "type"), ("cab_ride", "currency"), ("room_service", "item"), ("person", "occupation"),
+            ("interview", "transcript"), ("police_report", "description")]
+    cells = {}
+    for t, c in cols:
+        cells.setdefault(t, {})[c] = {v: v for (v,) in conn.execute("SELECT DISTINCT %s FROM %s WHERE %s IS NOT NULL" % (c, t, c))}
+    return dict(CELLS=cells, TELEGRAM=[("STOP", "STOP")])
+
+
+class Languages(unittest.TestCase):
+    """French and Spanish machinery (plan 2026-12-04-french-spanish, P1): overlays, database pass, checks."""
+    def test_english_to_english_overlay_builds_identical_outputs(self):
+        conn, V = built(1912)
+        lconn, P, out = g.build_lang(conn, V, "en", english_overlay(), english_dbmap(conn))
+        self.assertEqual(list(lconn.iterdump()), list(conn.iterdump()))
+        self.assertEqual(json.dumps(out), json.dumps(g.chapters_json(V)))
+
+    def test_a_language_overlay_must_cover_every_text(self):
+        ov = english_overlay()
+        plot.localised("fr", ov)   # complete: builds
+        del ov["TEXT"][3]["story"], ov["HOWTO"][7]
+        with self.assertRaisesRegex(AssertionError, r"HOWTO\[7\].*TEXT\[3\]\.story"):
+            plot.localised("fr", ov)
+
+    def test_plot_sql_literals_follow_the_cell_and_like_maps(self):
+        P = plot.localised("en", {"LIKE": {"%sapphire%": "%saphir%"}, "SQL_LABELS": {}}, {"theft": "vol", "Hotel Ritz": "Hotel Ritz"})
+        ch = P.CHAPTERS[0]
+        self.assertIn("type = 'vol'", ch["solution"])
+        self.assertIn("LIKE '%saphir%'", " ".join(ch["traps"]))
+        self.assertIn("type = 'vol'", ch["step1"]["naive"])
+        self.assertIn("type = 'theft'", plot.CHAPTERS[0]["solution"])   # plot.py untouched
+
+    def test_a_missing_cell_or_word_fails_the_build(self):
+        conn = g.strict_conn(__import__("sqlite3").connect(":memory:"))
+        built(1912)[0].backup(conn)
+        with self.assertRaisesRegex(AssertionError, "lacks"):
+            g.translate_db(conn, {"CELLS": {"police_report": {"type": {"theft": "vol"}}}})
+        with self.assertRaisesRegex(AssertionError, "untranslated"):
+            g.translate_telegram("PAYMENT RECEIVED STOP", {"TELEGRAM": [("PAYMENT", "PAIEMENT")], "VOCAB": {"PAIEMENT", "STOP"}})
+        self.assertEqual(g.translate_telegram("PAYMENT RECEIVED STOP", {"TELEGRAM": [("PAYMENT RECEIVED", "PAIEMENT RECU")]}),
+                         "PAIEMENT RECU STOP")
+
+    def test_data_rules(self):
+        import sqlite3
+        for bad in ["d’un", "a b", "é"]:   # curly quote, non-breaking space, not NFC
+            c = sqlite3.connect(":memory:")
+            c.execute("CREATE TABLE person (name TEXT)")
+            c.execute("INSERT INTO person VALUES (?)", (bad,))
+            with self.assertRaises(AssertionError):
+                g.check_data(c, "fr")
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE telegram (text TEXT)")
+        c.execute("INSERT INTO telegram VALUES ('Paiement recu')")
+        with self.assertRaisesRegex(AssertionError, "upper-case"):
+            g.check_data(c, "fr")
+        c.execute("UPDATE telegram SET text = 'PAIEMENT REÇU'")
+        with self.assertRaisesRegex(AssertionError, "upper-case"):
+            g.check_data(c, "fr")
+
+    def test_a_like_trap_that_matches_nothing_fails(self):
+        conn, V = built(1912)
+        P = plot.localised("en", {"LIKE": {"%sapphire%": "%saphir%"}})
+        with self.assertRaisesRegex(AssertionError, "matches nothing"):
+            g.check_like_traps(conn, V, P)
+
+    def test_like_sweep_finds_a_lone_answer_row(self):
+        conn, V = built(1912)
+        P = plot.localised()
+        P.CHAPTERS[0]["story"] += " Marcel."
+        with self.assertRaisesRegex(AssertionError, "marcel"):
+            g.check_like_sweep(conn, V, P)
+        g.check_like_sweep(conn, V, P, g.SWEEP_KNOWN)
+
+    def test_names_keep_the_surname_rule_and_walkthroughs_salt_by_language(self):
+        V = built(1912)[1]
+        ch = [c for c in plot.CHAPTERS if "name" in c["answer_form"] and " " in g.normalise(str(V[c["answer_key"]]))][0]
+        P = plot.localised("en", {"TEXT": {ch["n"]: {"answer_form": "le nom de la personne"}}})
+        js = g.chapters_json(V, "learn", P)["chapters"][ch["n"] - 1]
+        self.assertEqual(len(js["answer_sha256"]), 2)   # the surname alone, though the form is French
+        box_en = g.howto_box({"x": 1}, ["a"], 1912, 3)
+        self.assertEqual(box_en, g.howto_box({"x": 1}, ["a"], 1912, 3, "en"))
+        self.assertNotEqual(box_en["salts"], g.howto_box({"x": 1}, ["a"], 1912, 3, "fr")["salts"])
+
+    def test_part2_accepts_the_english_code_on_every_language(self):
+        V = built(1912)[1]
+        out = g.chapters_json(V, "learn", plot.localised("en"), "STOP OUBLIEZ LE BRUIT")
+        en = g.chapters_json(V)["part2_code_sha256"]
+        self.assertEqual(out["part2_code_sha256"][:2], en)
+        self.assertIn(g.sha("oubliez le bruit"), out["part2_code_sha256"])
+
+    def test_stop_words_are_the_same_in_both_normalisers(self):
+        js = open("site/shared.js").read()
+        body = js[js.index("STOP_WORDS = new Set(["):js.index("]);", js.index("STOP_WORDS = new Set(["))]
+        self.assertEqual(set(re.findall(r'"([a-z]+)"', body)), plot.STOP_WORDS)
+
+    def test_dates_in_three_languages_and_never_the_eve(self):
+        V = built(1912)[1]
+        ok = set(g.date_forms(V["theft_date"]))
+        for w in ["samedi 18 mai 1912", "la nuit du 18", "Sábado 18 de mayo de 1912", "el 18 de mayo", "18 de mayo de 1912"]:
+            self.assertIn(g.normalise(w), ok, w)
+        for w in ["vendredi 17 mai", "la nuit du 17", "viernes 17 de mayo", "la noche del 17"]:
+            self.assertNotIn(g.normalise(w), ok, w)
+
+    def test_bakery_words_keep_rows_and_numbers(self):
+        import bakery
+        self.assertEqual(bakery.values("en"), {})
+        en, xx = bakery.conn(), bakery.conn({"pastry": "patisserie", "bread": "pain"})
+        for t in ["customer", "product", "staff", "orders", "order_item", "refund"]:
+            a, b = en.execute("SELECT * FROM %s ORDER BY 1" % t).fetchall(), xx.execute("SELECT * FROM %s ORDER BY 1" % t).fetchall()
+            self.assertEqual(len(a), len(b))
+            self.assertEqual([[v for v in r if not isinstance(v, str)] for r in a], [[v for v in r if not isinstance(v, str)] for r in b])
+        self.assertEqual(xx.execute("SELECT COUNT(*) FROM product WHERE category = 'patisserie'").fetchone(),
+                         en.execute("SELECT COUNT(*) FROM product WHERE category = 'pastry'").fetchone())
 
 
 if __name__ == "__main__":

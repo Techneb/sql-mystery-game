@@ -10,6 +10,7 @@ import os
 import random
 import re
 import sqlite3
+import unicodedata
 
 import bakery
 import erd
@@ -23,9 +24,11 @@ SEASONS = 5   # compete databases the deploy builds (site/season-1..5.*); a seas
 def normalise(s):
     """Same rules as normalise() in site/shared.js. Keep both in sync (fixture in chapters.json).
     Lowercase word/digit tokens; a lone letter glues to the digits after it (A-7, A 7, A7 -> a7) before stop words
-    go; a trailing STOP (telegram punctuation) goes when other tokens remain; all-digit answers drop leading zeros."""
+    go (accents fold first: NFKD, marks dropped, oe/ae ligatures spelled out); a trailing STOP (telegram punctuation) goes when other tokens remain; all-digit answers drop leading zeros."""
+    s = unicodedata.normalize("NFKD", s.lower().replace("\u0153", "oe").replace("\u00e6", "ae"))
+    s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))   # accents fold: "Opera" = "Op\u00e9ra"
     tokens = []
-    for t in re.findall(r"[a-z0-9]+", s.lower()):
+    for t in re.findall(r"[a-z0-9]+", s):
         if tokens and len(tokens[-1]) == 1 and tokens[-1].isalpha() and t.isdigit():
             tokens[-1] += t
         else:
@@ -1231,19 +1234,29 @@ def sha(s):
     return hashlib.sha256(normalise(str(s)).encode()).hexdigest()
 
 
-def hashes(answer, form):
+# Whether a chapter's answer is a person's name, read from the English answer_form (plot.py) whatever the language:
+# a translated form ("le nom...") must never drop the surname-alone spelling.
+EN_NAME = {(c["n"], suf): "name" in c["answer_form" + suf] for c in plot.CHAPTERS for suf in ["", "_compete"] if "answer_form" + suf in c}
+
+
+def is_name(ch, suf=""):
+    return EN_NAME[(ch["n"], suf)]
+
+
+def hashes(answer, name):
     """The accepted spellings: the normalised answer, plus the surname alone when the answer is a person's name."""
-    n = normalise(str(answer))
-    return [sha(n)] + [sha(n.split()[-1])] * ("name" in form and " " in n)
+    return [sha(f) for f in answer_forms(answer, name)]
 
 
 # shipped in chapters.json for the page's ?selftest: uses no planted value
 FIXTURE = [("  Phileas Fogg, Esq. ", "phileas fogg"), ("phileas   fogg", "phileas fogg"),
            ("Lord Eddard Stark", "eddard stark"), ("STARK", "stark"), ("75-9999", "759999"), ("75 9999", "759999"),
-           ("12 rue de la Paix", "12 la paix"), ("Suite 305", "305"), ("room 305", "305"), ("0305", "305"),
+           ("12 rue de la Paix", "12 paix"), ("Suite 305", "305"), ("room 305", "305"), ("0305", "305"),
            ("Mr. Waldo", "waldo"), ("M. Dupont", "dupont"), ("Countess Smith", "smith"), ("Comtesse de Segur", "segur"),
            ("Trunk no B-3", "b3"), ("B 3", "b3"), ("B3", "b3"), ("WIRE 12 STOP", "12"),
-           ("stop at the door stop", "stop at door"), ("STOP", "stop")]
+           ("stop at the door stop", "stop at door"), ("STOP", "stop"),
+           ("Se\u00f1ora Ib\u00e1\u00f1ez", "ibanez"), ("Ch\u00e2teau d'If", "chateau d if"), ("\u0152uvre n\u00b0 5", "oeuvre n5"),
+           ("le rapport 12", "12"), ("la habitaci\u00f3n 305", "305")]
 
 # "How it's done" (learn only): each chapter's walkthrough ships encrypted under its own answer, stdlib on this side,
 # WebCrypto in site/howto.js. Per accepted form i (hashes' order): K_i = PBKDF2-HMAC-SHA256(form, salt_i, HOWTO_ITER);
@@ -1268,9 +1281,10 @@ def _pbkdf2(form, salt):
     return hashlib.pbkdf2_hmac("sha256", form.encode(), salt, HOWTO_ITER, 32)
 
 
-def howto_box(payload, forms, seed, n):
-    """payload (JSON-able) encrypted for every accepted normalised form; base64 fields for chapters.json."""
-    r = random.Random("howto|%d|%d" % (seed, n))
+def howto_box(payload, forms, seed, n, lang="en"):
+    """payload (JSON-able) encrypted for every accepted normalised form; base64 fields for chapters.json. The language
+    is in the salt (English unchanged), so two languages' walkthroughs never share a keystream."""
+    r = random.Random("howto|%d|%d" % (seed, n) + ("" if lang == "en" else "|" + lang))
     salts = [bytes(r.getrandbits(8) for _ in range(16)) for _ in forms]
     keys = [_pbkdf2(f, s) for f, s in zip(forms, salts)]
     ck = _hm(keys[0], "content")
@@ -1278,7 +1292,7 @@ def howto_box(payload, forms, seed, n):
     for k in keys:
         w = bytes(a ^ b for a, b in zip(ck, _hm(k, "wrap")))
         wraps.append(w + _hm(_hm(k, "wrap-mac"), w)[:16])
-    ct = _stream(ck, json.dumps(payload, ensure_ascii=True).encode())
+    ct = _stream(ck, json.dumps(payload, ensure_ascii=lang == "en").encode())
     b64 = lambda b: base64.b64encode(b).decode()
     return {"iter": HOWTO_ITER, "salts": [b64(s) for s in salts], "wraps": [b64(w) for w in wraps],
             "ct": b64(ct), "tag": b64(_hm(_hm(ck, "mac"), ct))}
@@ -1300,16 +1314,20 @@ def howto_open(box, form, i):
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
 
 
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 
 def date_forms(d):
     """The normalised spellings a date answer accepts (chapter I's step 1): 1912-05-18, 18/05/1912, 05/18/1912, 18/5,
-    18 May 1912, May 18th, the 18th, the night of the 18th, Saturday the 18th of May 1912, samedi 18 mai..., with or
-    without the weekday, the month or the year. Each is written as a player would and goes through normalise."""
+    18 May 1912, May 18th, the 18th, the night of the 18th, Saturday the 18th of May 1912, samedi 18 mai, la nuit du 18,
+    sabado 18 de mayo de 1912..., with or without the weekday, the month or the year. English, French and Spanish
+    (every page accepts any language's date, owner 2026-12-04; normalise folds the accents). Each is written as a
+    player would and goes through normalise."""
     y, m, day = d // 10000, d // 100 % 100, d % 100
     wd = datetime.date(y, m, day).weekday()
     nth = "%d%s" % (day, "th" if 10 <= day <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th"))
@@ -1318,21 +1336,23 @@ def date_forms(d):
         for f in ["%d/%d", "%02d/%02d"]:
             raw |= {f % (a, b), f % (a, b) + "/%d" % y}
     raw |= {"%d-%d-%d" % (y, m, day), "%d-%02d-%02d" % (y, m, day)}
-    for w in ["", WEEKDAYS[wd], JOURS[wd]]:
-        for night in ["", "the night of"]:
+    for w in ["", WEEKDAYS[wd], JOURS[wd], DIAS[wd]]:
+        for night in ["", "the night of", "la nuit du", "la noche del"]:
             raw.add(" ".join(x for x in [night, w, "the", nth] if x))
+            if night:   # "la nuit du 18", "la noche del 18"
+                raw.add(" ".join(x for x in [night, w, str(day)] if x))
             for dd in [str(day), nth]:
-                for mo in [MONTHS[m - 1], MOIS[m - 1]]:
-                    for shape in ["{d} {m}", "{d} of {m}", "{m} {d}"]:
-                        for yr in ["", " %d" % y]:
+                for mo in [MONTHS[m - 1], MOIS[m - 1], MESES[m - 1]]:
+                    for shape in ["{d} {m}", "{d} of {m}", "{m} {d}", "{d} de {m}"]:
+                        for yr in ["", " %d" % y, " de %d" % y]:
                             raw.add(" ".join(x for x in [night, w, shape.format(d=dd, m=mo) + yr] if x))
     return sorted({normalise(f) for f in raw})
 
 
-def answer_forms(answer, form):
-    """The normalised spellings hashes() accepts, in the same order."""
+def answer_forms(answer, name):
+    """The normalised spellings hashes() accepts, in the same order (name: is_name of the chapter)."""
     n = normalise(str(answer))
-    return [n] + [n.split()[-1]] * ("name" in form and " " in n)
+    return [n] + [n.split()[-1]] * (name and " " in n)
 
 
 def howto_payload(V, ch):
@@ -1342,9 +1362,12 @@ def howto_payload(V, ch):
     return {"steps": ch["howto"], "sql": sql}
 
 
-def chapters_json(V, mode="learn"):
-    chapters = []
-    src = plot.CHAPTERS if mode == "learn" else plot.CHAPTERS[:8]
+def chapters_json(V, mode="learn", P=None, code=None):
+    """P: plot.localised(lang, ...) for a language build (learn only), None for the English. code: that language's
+    Part II code (its 9001 wire), accepted beside the English one."""
+    P = P or plot.localised()
+    lang, chapters = P.lang, []
+    src = P.CHAPTERS if mode == "learn" else P.CHAPTERS[:8]
     suf = "" if mode == "learn" else "_compete"
     for ch in src:
         d = {"title": ch.get("title" + suf, ch["title"]).format(**V), "story": ch.get("story" + suf, ch["story"]).format(**V)}   # compete: its own Part I stories
@@ -1353,7 +1376,7 @@ def chapters_json(V, mode="learn"):
         d["telegram"] = ch.get("telegram" + suf, ch["telegram"]).format(**V)
         d["board"] = ch.get("board" + suf, ch["board"])   # what the answer is, on its case-board card
         d.update(n=ch["n"], tables=ch["tables"], construct=ch.get("construct" + suf, ch["construct"]))
-        d["answer_sha256"] = hashes(V[ch["answer_key" + suf]], ch["answer_form" + suf])   # checked in the browser
+        d["answer_sha256"] = hashes(V[ch["answer_key" + suf]], is_name(ch, suf))   # checked in the browser
         if mode == "learn":
             d["where"] = ch["where"]   # the Hint's "Where to look" line, learn only
             for step, st in questions(ch):
@@ -1361,14 +1384,18 @@ def chapters_json(V, mode="learn"):
                     d["step1"] = dict(objective=st["objective"], answer_form=st["answer_form"], board=st["board"], where=st["where"],
                                       answer_sha256=[sha(f) for f in date_forms(V[st["answer_key"]])],
                                       eve_sha256=sorted(sha(f) for f in set(date_forms(V["eve_date"]) + [normalise(w) for w in st["wrong"]])))   # the eve's spellings, hashed: its own reply and the "Filed Under the 17th" badge
-            d["howto"] = howto_box(howto_payload(V, ch), answer_forms(V[ch["answer_key"]], ch["answer_form"]), V["seed"], ch["n"])
+            d["howto"] = howto_box(howto_payload(V, ch), answer_forms(V[ch["answer_key"]], is_name(ch)), V["seed"], ch["n"], lang)
         chapters.append(d)
     out = dict(mode=mode, normalise_fixture=FIXTURE,
-               cast=plot.CAST, wrong_suspects=plot.WRONG_SUSPECTS, wrong_default=plot.WRONG_DEFAULT,
+               cast=P.CAST, wrong_suspects=P.WRONG_SUSPECTS, wrong_default=P.WRONG_DEFAULT,
                chapters=chapters, decoys={"1": V["decoy_report_id"]} if mode == "learn" else {})
     if mode == "learn":
-        out["endings"] = {k: v.format(**V) for k, v in plot.ENDINGS.items()}
-        out["part2_code_sha256"] = [sha(V["part2_code"]), sha(V["part2_code"].split(" ", 1)[1])]   # with or without its STOP
+        out["endings"] = {k: v.format(**V) for k, v in P.ENDINGS.items()}
+        codes = [V["part2_code"]] + [code] * bool(code and code != V["part2_code"])   # every page accepts the English code
+        out["part2_code_sha256"] = [sha(f) for c in codes for f in [c, c.split(" ", 1)[1]]]   # with or without its STOP
+    if lang != "en":
+        out["lang"] = lang
+        out["films_dir"] = "video/" if os.path.isdir(os.path.join("site", lang, "video")) else "../video/"
     return out
 
 
@@ -1488,23 +1515,178 @@ def write_outputs(conn, V, site_dir="site", mode="learn"):
         erd.write_bakery(os.path.join(site_dir, "learn"))   # the handbook's own schema, inlined in its pages
 
 
-def self_check(conn, V, mode="learn"):
-    """The plot's test: every solution yields its answer, every trap bites, everything is ASCII."""
-    for step, ch in [q for c in plot.CHAPTERS for q in questions(c)]:
+def text_cells(conn):
+    """Every text cell of the database as (table, column, value)."""
+    for t in [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]:
+        cols = [c[1] for c in conn.execute("PRAGMA table_info(%s)" % t)]
+        for row in conn.execute("SELECT * FROM %s" % t):
+            for c, v in zip(cols, row):
+                if isinstance(v, str):
+                    yield t, c, v
+
+
+CURLY = "\u2018\u2019\u201c\u201d"
+
+
+def check_data(conn, lang="en"):
+    """The data any language ships: English pure ASCII; every language NFC, no non-breaking space, no curly quote
+    (students type straight ones), telegrams upper-case ASCII (1912 cable, as the English)."""
+    for t, c, v in text_cells(conn):
+        if lang == "en":
+            v.encode("ascii")
+        assert unicodedata.is_normalized("NFC", v), "%s.%s not NFC: %r" % (t, c, v)
+        assert "\u00a0" not in v and not set(CURLY) & set(v), "%s.%s holds a non-breaking space or a curly quote: %r" % (t, c, v)
+        if t == "telegram" and c == "text":
+            assert v == v.upper() and v.isascii(), "telegram not upper-case ASCII: %r" % v
+
+
+def check_like_traps(conn, V, P):
+    """A LIKE trap that matches nothing guards nothing (a translated clue word that missed the data): every LIKE trap,
+    and its ILIKE twin, returns rows."""
+    for step, ch in [q for c in P.CHAPTERS for q in questions(c)]:
+        for trap in [v for t in ch.get("traps", []) if re.search(r"\bLIKE\b", t) for v in like_variants(t.format(**V))]:
+            assert conn.execute(sqlite_sql(trap)).fetchone(), "chapter %d: LIKE trap matches nothing: %r" % (ch["n"], trap)
+
+
+def story_words(ch, prev_telegram, V):
+    """The content words a student could LIKE: 5+ letters of the chapter's story, objective and the telegram before it."""
+    text = " ".join([ch.get("story", ""), ch.get("objective", ""), prev_telegram]).format(**V)
+    return sorted({w.lower() for w in re.findall(r"[^\W\d_]{5,}", text)})
+
+
+def check_like_sweep(conn, V, P, known=()):
+    """The Shortcut check's LIKE step, automated: LIKE '%w%' on any text column, for each word the chapter offers,
+    never leaves one row holding the answer. Case-insensitive (the ILIKE twin is the stricter). known: (chapter, word)
+    pairs the English accepted before this check existed, listed in SWEEP_KNOWN with their reason."""
+    cols = {}
+    for t, c, v in text_cells(conn):
+        cols.setdefault((t, c), []).append(v.lower())
+    rows = {t: conn.execute("SELECT * FROM %s" % t).fetchall() for (t, _) in cols}
+    colidx = {(t, c): [r[1] for r in conn.execute("PRAGMA table_info(%s)" % t)].index(c) for (t, c) in cols}
+    prev, bad = "", []
+    for ch in P.CHAPTERS:
+        want = normalise(str(V[ch["answer_key"]]))
+        for w in story_words(ch, prev, V):
+            for (t, c), vals in cols.items():
+                joined = "\x00".join(vals)
+                if joined.count(w) == 0 or joined.count(w) > 3:
+                    continue
+                hits = [r for r in rows[t] if isinstance(r[colidx[(t, c)]], str) and w in r[colidx[(t, c)]].lower()]
+                if len(hits) == 1 and any(normalise(str(x)) == want for x in hits[0] if x is not None) and (ch["n"], w) not in known:
+                    bad.append("chapter %d: LIKE '%%%s%%' on %s.%s leaves one row with the answer" % (ch["n"], w, t, c))
+        prev = ch["telegram"]
+    assert not bad, "; ".join(bad)
+
+
+def self_check(conn, V, mode="learn", P=None):
+    """The plot's test: every solution yields its answer, every trap bites, the data is clean (check_data). P: a
+    language's plot (plot.localised); learn builds also check that LIKE traps match and the LIKE sweep."""
+    P = P or plot.localised()
+    for step, ch in [q for c in P.CHAPTERS for q in questions(c)]:
         check_chapter(conn, V, ch)
         if step:   # chapter I's step 1 (learn): no spelling of the eve accepted
             ok = set(date_forms(V[ch["answer_key"]]))
             for w in ch["wrong"] + date_forms(V["eve_date"]):
                 assert normalise(w) not in ok, "chapter 1 step 1 accepts %r" % w
     if mode == "compete":
-        for ch in plot.CHAPTERS[:8]:
+        for ch in P.CHAPTERS[:8]:
             check_chapter(conn, V, ch, compete=True)
-    for t in [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]:
-        for row in conn.execute("SELECT * FROM %s" % t):
-            for v in row:
-                if isinstance(v, str):
-                    v.encode("ascii")
-    json.dumps(chapters_json(V, mode)).encode("ascii")
+    else:
+        check_like_traps(conn, V, P)
+        check_like_sweep(conn, V, P, SWEEP_KNOWN if P.lang == "en" else ())
+    check_data(conn, P.lang)
+    json.dumps(chapters_json(V, mode, P))   # serialises (written with ensure_ascii for English, as UTF-8 otherwise)
+
+
+# English shortcuts the sweep found when it was added (2026-12-04, P1 of the French and Spanish plan, which keeps the
+# English data byte-identical): open, for the owner to close with a decoy and a trap; delete the line once closed.
+SWEEP_KNOWN = {(1, "marcel")}   # the Ritz report alone names the porter's first name; the decoys say Duroc only
+
+
+# French and Spanish database text (plan section 2): a pass after the English build, learn seed 1912 only. A db map
+# (db_fr.py, db_es.py) holds CELLS {table: {column: {english: translated}}} (whole cells; every distinct value of a
+# listed column must be there), TELEGRAM [(english phrase, translated)] applied in order to telegram.text, optional
+# VOCAB (the only words a translated telegram may hold, beside names and numbers) and FILM_LINES (the eggs' lines).
+def translate_db(conn, dbmap):
+    missing = []
+    for t, by_col in dbmap.get("CELLS", {}).items():
+        for c, m in by_col.items():
+            upd = []
+            for rowid, v in conn.execute("SELECT rowid, %s FROM %s" % (c, t)).fetchall():
+                if v is None:
+                    continue
+                if v not in m:
+                    missing.append("%s.%s %r" % (t, c, v))
+                elif m[v] != v:
+                    upd.append((m[v], rowid))
+            conn.executemany("UPDATE %s SET %s = ? WHERE rowid = ?" % (t, c), upd)
+    assert not missing, "db map lacks %d cells: %s" % (len(missing), "; ".join(sorted(set(missing))[:10]))
+    if dbmap.get("TELEGRAM"):
+        upd = [(translate_telegram(v, dbmap), rowid) for rowid, v in conn.execute("SELECT rowid, text FROM telegram")]
+        conn.executemany("UPDATE telegram SET text = ? WHERE rowid = ?", upd)
+    conn.commit()
+
+
+def translate_telegram(text, dbmap):
+    for en, tr in dbmap.get("TELEGRAM", []):
+        text = text.replace(en, tr)
+    vocab = dbmap.get("VOCAB")
+    if vocab is not None:
+        odd = [w for w in re.findall(r"[A-Z]+", text) if w not in vocab]
+        assert not odd, "telegram %r keeps untranslated words %s" % (text, odd)
+    return text
+
+
+def cell_map(dbmap):
+    """{english: translated} over every column of the db map, for the plot SQL's literals; one meaning per word."""
+    out = {}
+    for by_col in dbmap.get("CELLS", {}).values():
+        for m in by_col.values():
+            for en, tr in m.items():
+                assert out.get(en, tr) == tr, "%r translates two ways" % en
+                out[en] = tr
+    return out
+
+
+LANGS = ["en", "fr", "es"]
+
+
+def language(lang):
+    """A language's (plot overlay, db map) from plot_<lang>.py and db_<lang>.py, or None when not written yet."""
+    import importlib
+    try:
+        ov, db = importlib.import_module("plot_" + lang), importlib.import_module("db_" + lang)
+    except ModuleNotFoundError:
+        return None
+    return ov, {k: getattr(db, k) for k in ["CELLS", "TELEGRAM", "VOCAB", "FILM_LINES"] if hasattr(db, k)}
+
+
+def build_lang(conn_en, V, lang, overlay, dbmap):
+    """A language's learn database and plot over the built English one (left untouched): (conn, P, chapters.json)."""
+    conn = sqlite3.connect(":memory:")
+    conn_en.backup(conn)
+    strict_conn(conn)
+    translate_db(conn, dbmap)
+    P = plot.localised(lang, overlay, cell_map(dbmap))
+    code = translate_telegram(V["part2_code"], dbmap)
+    self_check(conn, V, "learn", P)
+    out = chapters_json(V, "learn", P, code)
+    if "FILM_LINES" in dbmap:
+        out["film_lines"] = dbmap["FILM_LINES"]
+    return conn, P, out
+
+
+def write_lang(conn, out, lang, site_dir="site"):
+    d = os.path.join(site_dir, lang)
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, "mystery.sqlite")
+    if os.path.exists(path):
+        os.remove(path)
+    disk = sqlite3.connect(path)
+    conn.backup(disk)
+    disk.close()
+    with open(os.path.join(d, "chapters.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
 
 
 def main(argv=None):
@@ -1513,6 +1695,7 @@ def main(argv=None):
     ap.add_argument("--season", type=int, help="build season-N.* for compete mode (re-draws the planted values)")
     ap.add_argument("--seasons", action="store_true", help="build every compete season, 1 to SEASONS (the deploy)")
     ap.add_argument("--queries", action="store_true", help="print every plot query and the schema as JSON (test_site.mjs)")
+    ap.add_argument("--lang", choices=LANGS[1:], help="build only this language's learn files (site/<lang>/), from plot_<lang>.py and db_<lang>.py")
     a = ap.parse_args(argv)
     if a.queries:
         print(json.dumps(plot_queries()))
@@ -1523,9 +1706,19 @@ def main(argv=None):
         return
     seed, mode = (a.season, "compete") if a.season else (a.seed, "learn")
     conn, V = build_db(seed)
-    self_check(conn, V, mode)
-    write_outputs(conn, V, mode=mode)
-    print("ok: seed %d, %d chapters" % (seed, len(plot.CHAPTERS) if mode == "learn" else 8))
+    if a.lang:
+        assert language(a.lang), "no plot_%s.py and db_%s.py yet" % (a.lang, a.lang)
+    else:
+        self_check(conn, V, mode)
+        write_outputs(conn, V, mode=mode)
+        print("ok: seed %d, %d chapters" % (seed, len(plot.CHAPTERS) if mode == "learn" else 8))
+    if mode == "learn" and seed == 1912:   # French and Spanish: learn seed 1912 only, once their files exist
+        for lang in [a.lang] if a.lang else LANGS[1:]:
+            if language(lang):
+                lconn, _, out = build_lang(conn, V, lang, *language(lang))
+                write_lang(lconn, out, lang)
+                bakery.write(os.path.join("site", "learn", lang), lang)
+                print("ok: %s" % lang)
 
 
 if __name__ == "__main__":
