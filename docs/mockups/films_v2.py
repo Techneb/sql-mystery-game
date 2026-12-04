@@ -34,10 +34,11 @@ PART1 = dict(
              subs=[(0.0, 4.16, "'Mr. Blakeney. You are under arrest.'"), (4.16, 5.6, "'Delighted, Inspector.'")]),
         dict(clip="s5", pieces=[(0, 6, 0.6)], vol=0.35,
              nar=[("nar2", 4.55, 5.80, 3.3, "The case was empty.")]),
-        dict(clip="s6", pieces=[(0, 4, 2.6)], vol=0.35, vf="delogo=x=6:y=668:w=135:h=48",
-             nar=[("nar3", 0.0, 2.79, 0.3, "The Blue Star had a train to catch."),
-                  ("nar3", 2.80, 5.70, 3.6, "Lupin was taken. The stone was not.")]),
-        ("card", 5.0, "", "The Blue Star was already in England. It crossed the day before, in a trunk."),
+        dict(clip="s6", pieces=[(0, 4, 0.4)], vol=0.35, vf="delogo=x=6:y=668:w=135:h=48",
+             nar=[("nar3", 2.80, 5.70, 0.5, "Lupin was taken. The stone was not.")]),
+        # paid 2026-12-04: the boat train leaves (Veo 3.1, 4 s) under the corrected narrator line (nar4)
+        dict(clip="s7", pieces=[(0, 4, 1.6)], vol=0.3,
+             nar=[("nar4", 0.0, 3.85, 0.6, "The Blue Star had left the day before, in a trunk.")]),
     ])
 
 PART2 = dict(
@@ -49,9 +50,11 @@ PART2 = dict(
         ("card", 6.5, "", "The Blue Star was worth 40,000 francs and insured for 300,000. The Comtesse paid Lupin to steal it."),
         dict(clip="s2", pieces=[(0, 1.3, 0.6), (1.3, 6, 0)], vol=1.0, name=(0.1, 4.5, "The Comtesse and Inspector Ganimard"),
              subs=[(0.0, 1.3, "'Tea, Inspector?'"), (1.3, 3.9, "'No, thank you, Madame.'")]),
-        dict(clip="s3", pieces=[(0, 3.37, 1.0), (3.37, 4.95, 0.9), (4.95, 8, 0.6)], vol=1.0,
-             subs=[(0.0, 3.37, "'Sold for forty thousand. Insured for three hundred thousand.'"),
-                   (3.37, 4.95, "'Arithmetic, Inspector.'"),
+        # paid 2026-12-04: Ganimard's line re-voiced with "three hundred thousand" (s3b), then the old shot from "Arithmetic"
+        dict(clip="s3b", pieces=[(0, 3.85, 0.8)], vol=1.0, cut_out=True,
+             subs=[(0.0, 3.85, "'Sold for forty thousand. Insured for three hundred thousand.'")]),
+        dict(clip="s3", pieces=[(3.37, 4.95, 0.9), (4.95, 8, 0.6)], vol=1.0, cut_in=True,
+             subs=[(3.37, 4.95, "'Arithmetic, Inspector.'"),
                    (4.95, 8.0, "'Madame la Comtesse, you are under arrest.'")]),
         dict(clip="s4", pieces=[(0, 3.15, 0.8), (3.15, 6, 0.6)], vol=1.0,
              subs=[(0.0, 3.15, "'I do hope your prison is warm, Inspector.'"), (3.15, 6.0, "'Case closed. Twice.'")]),
@@ -130,8 +133,8 @@ def build(part, clips, out):
             vf = NORM + ("," + shot["vf"] if shot.get("vf") else "")
             vf = vf.replace(NORM + ",crop", "crop") + ("," + NORM if "crop" in vf else "")
             vf += f",tpad=stop_mode=clone:stop_duration={hold}"
-            if i == 0: vf += f",fade=in:d={DIP}"
-            if i == n - 1: vf += f",fade=out:st={dur-DIP}:d={DIP}"
+            if i == 0 and not shot.get("cut_in"): vf += f",fade=in:d={DIP}"
+            if i == n - 1 and not shot.get("cut_out"): vf += f",fade=out:st={dur-DIP}:d={DIP}"
             af = (f"aresample=48000,aformat=channel_layouts=stereo,volume={shot['vol']},afade=t=in:d=0.04,"
                   f"afade=t=out:st={b-a-0.08}:d=0.08,apad=whole_dur={dur}")
             p = f"{w}/p{k:02d}.mkv"
