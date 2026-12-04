@@ -57,12 +57,13 @@ export function bridgeTarget(search, saved) {
   return to + importFragment(Object.fromEntries(keep));
 }
 
-// The bridge's landing page: no GA, no ads, nothing but the redirect (meta refresh without JavaScript).
+// The bridge's landing page: no GA, no ads, nothing but the redirect (meta refresh without JavaScript). noindex
+// (2026-12-04, AdSense plan): a 16-word moved page is thin content; robots.txt still allows it so the tag is read.
 export function bridgeHtml() {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>The Ritz Affair has moved</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="${GAME_URL}">
+<meta name="robots" content="noindex">
 <script>
 var GAME_URL = ${JSON.stringify(GAME_URL)}, MOVED = ${JSON.stringify(MOVED)};
 ${importFragment.toString()}

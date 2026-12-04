@@ -19,7 +19,9 @@ export const GA_ID = "G-QG0K0D1NQZ";
 // when its CMP is live, and the banner stands in while it is not.
 // ?ads=1 previews the ads-on path on localhost (Google serves no ad and no message there: the banner asks after 3 s).
 export const ADS_CLIENT = "ca-pub-9765732642926043";
-export const AD_SLOT = "1774964634";   // "Ritz Affair - under the schema", responsive display unit (2026-10-19)
+// Paused 2026-12-04 (owner, after the fifth low-value refusal): no ad units before approval. On approval paste back
+// "1774964634" ("Ritz Affair - under the schema", responsive display unit, 2026-10-19) and restore privacy.html's ad text.
+export const AD_SLOT = "";
 export const ADS_ON = AD_SLOT !== "";
 const CONSENT_KEY = "ritz.consent";   // "yes" | "no"; absent = not answered, the banner shows (unless Google's message governs)
 let statsRefused = false;             // ads on: Google's message reports analytics_storage DENIED
@@ -228,7 +230,7 @@ function initGoogleConsent(id) {
 }
 
 // The ad box under the schema (a native <details>: its summary is the toggle), here and on learn/exercises.html only.
-// Open on every visit; closing it lasts until the next page load (owner, 2026-10-19). Hidden unless adsOn().
+// Open on every visit; closing it lasts until the next page load (owner, 2026-10-19). With ads off it shows the house ad alone.
 export function adSlotHtml(client, slot) {
   return '<ins class="adsbygoogle" style="display:block" data-ad-client="' + client + '" data-ad-slot="' + slot +
     '" data-ad-format="auto" data-full-width-responsive="true"></ins>';

@@ -485,6 +485,7 @@ test("bridge: index.html carries the ritz.* keys in the fragment only, the query
   // the page runs that same function on this origin's localStorage, with no GA or ad tag
   const html = bridgeHtml(), js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotMatch(html, /googletagmanager|adsbygoogle|gtag|\.js/);
+  assert.ok(html.includes('<meta name="robots" content="noindex">'), "the bridge page is noindex (thin moved page)");
   let went = "";
   const store = new Map(saved);
   const ls = { get length() { return store.size; }, key: (i) => [...store.keys()][i], getItem: (k) => store.get(k) ?? null };
