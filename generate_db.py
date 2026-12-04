@@ -1486,10 +1486,6 @@ def write_outputs(conn, V, site_dir="site", mode="learn"):
             f.write(erd.svg(conn, chapters=[ch["tables"] for ch in plot.CHAPTERS]))
         bakery.write(os.path.join(site_dir, "learn"))      # the handbook's database script and counts (self-checked)
         erd.write_bakery(os.path.join(site_dir, "learn"))   # the handbook's own schema, inlined in its pages
-        corr = os.path.join("..", "SQL", "3-Corrections", "8. Correction SQL Mystery Game.sql")
-        if os.path.isdir(os.path.dirname(corr)):
-            with open(corr, "w") as f:
-                f.write(solution_sql(V))
 
 
 def self_check(conn, V, mode="learn"):
