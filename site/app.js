@@ -6,7 +6,7 @@ import { normalise, sha256, ADMIN_PASS_SHA256, fmtTime, resultsLink, askDialog }
 import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
-import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict } from "./state.js";
+import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
@@ -14,12 +14,15 @@ import { showExtra, showExtra2, part2Ending, certificateHtml } from "./endings.j
 import { prologueOn, tourOn, showPrologue, tourSteps } from "./onboarding.js";
 import { openHowto, howtoHtml } from "./howto.js";
 import { ROMAN, mastheadChapterHtml, crackedHtml, objectiveHtml, stepDoneHtml, currentObjectiveHtml, whereOpened, boardCardsHtml } from "./board.js";
-import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone } from "./ui.js";
+import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset } from "./ui.js";
+import { t, lang, useLang } from "./i18n.js";
 
+// Interface text goes through t() (i18n.js), except what only compete shows: compete is English only, and a French or
+// Spanish page sends a season link to the English game (seasonRedirect).
 const NAMES_ASK = "Names for the certificate (both of you):";   // #names' label, and prompt()'s where <dialog> cannot open
 export function resetMessage(mode) {   // the New investigation question (#reset, or confirm() as the fallback)
   return mode === "compete" ? "Abandon the season? The clock, notes and badges are erased; rows already on the leaderboard stay."
-                            : "Start a new investigation? Progress, notes and badges are erased.";
+                            : t("Start a new investigation? Progress, notes and badges are erased.");
 }
 let key = storageKey("learn");
 function loadFrom(k) { try { return migrateSave(JSON.parse(localStorage.getItem(k) || "{}")); } catch { return freshState(); } }
@@ -28,7 +31,7 @@ let saveWarned = false;
 export function save(state) {
   if (noPersist) return;
   try { localStorage.setItem(key, JSON.stringify(state)); }
-  catch { if (!saveWarned && typeof document !== "undefined") { saveWarned = true; toast("Progress is not being saved in this browser.", "Not saved"); } }
+  catch { if (!saveWarned && typeof document !== "undefined") { saveWarned = true; toast(t("Progress is not being saved in this browser."), t("Not saved")); } }
 }
 
 // --- compete mode: season, team, clock, events -------------------------------------------------
@@ -118,15 +121,17 @@ function renderChapter() {
   const pendingHere = nextPending && reviewing === nextPending;
   $("btn-back").hidden = reviewing == null || pendingHere;
   $("btn-next").hidden = !pendingHere;
-  if (pendingHere) $("btn-next").textContent = "Next chapter: " + ROMAN[currentChapter(state, data.chapters).n] + " \u2192";
+  if (pendingHere) $("btn-next").textContent = t("Next chapter: {n}", { n: ROMAN[currentChapter(state, data.chapters).n] }) + " \u2192";
   if (reviewing != null) {
     const ch = data.chapters.find(c => c.n === reviewing);
     $("masthead-chapter").innerHTML = mastheadChapterHtml(ch.n, total, true);
     $("chapter-icon").src = iconSrc(ch.n);
     $("chapter-title").textContent = ch.title;
     $("story").innerHTML = richText(ch.story);
-    $("objective").innerHTML = objectiveHtml(ch.objective, "Your answer:", state.answers[ch.n], ch, stepDoneHtml(ch, state)) + crackedHtml(state.cracked[ch.n]);
-    $("howto-now").innerHTML = howtoHtml(state.howto[ch.n]);   // under the answer row, just solved or reviewed
+    $("objective").innerHTML = objectiveHtml(ch.objective, t("Your answer:"), state.answers[ch.n], ch, stepDoneHtml(ch, state)) + crackedHtml(state.cracked[ch.n]);
+    const h = howtoIn(state, ch.n, lang());
+    $("howto-now").innerHTML = howtoHtml(h);   // under the answer row, just solved or reviewed
+    if (!h) reopenHowto(ch);
     showTelegram(ch.telegram);
     return;
   }
@@ -141,13 +146,13 @@ function renderChapter() {
   if (last) showTelegram(last.telegram);
   if (awaitingCode(state)) {
     $("story").innerHTML = '<img class="portrait" src="' + portraitSrc("Rupert Blakeney") + '" alt="">' + richText(data.endings.part1);   // the unmasking: his face, only now
-    $("objective").textContent = "Part I is closed. Lupin mentioned a Chapter IX. Somewhere in the archives a telegram is addressed to a curious clerk; its code, typed in the answer box...";
+    $("objective").textContent = t("Part I is closed. Lupin mentioned a Chapter IX. Somewhere in the archives a telegram is addressed to a curious clerk; its code, typed in the answer box...");
     $("btn-print").hidden = false;
   }
   // The ending stays in the story column after the Part II extra edition (showExtra2, which also has the film) is closed.
   if (state.solved.includes(12)) {
     $("story").innerHTML = part2Ending(data);
-    $("objective").textContent = "Case closed. Twice.";
+    $("objective").textContent = t("Case closed. Twice.");
   }
   if (competeDone(state)) {
     $("story").textContent = "Case closed. Lupin is in irons, Ganimard is taking the credit, and the clock has stopped. " +
@@ -232,7 +237,7 @@ function runQuery() {
   revealOnPhone($("results"));
   renderHistory();
   const text = eggText(res);
-  st.film = seenFilms(text, st.film);
+  st.film = seenFilms(text, st.film, data.film_lines);
   const faces = suspectsOn(st) ? foundSuspects(data.cast, res, st.suspects) : [];
   if (faces.length) { st.suspects.push(...faces); markSuspects(); }
   award(detectBadges(ctx({ sql, text, rows: error ? -1 : (res ? res.values.length : 0), cols: res ? res.columns.length : 0, error: !!error }), st.badges));
@@ -276,15 +281,15 @@ function showTelegram(text) {
   $("telegram").textContent = text || "";
 }
 function toast(text, title) {
-  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = "<b>" + esc(title) + "</b><br>" + esc(text);
-  $("toasts").appendChild(t); setTimeout(() => t.remove(), 5000);
+  const el = document.createElement("div"); el.className = "toast"; el.innerHTML = "<b>" + esc(title) + "</b><br>" + esc(text);
+  $("toasts").appendChild(el); setTimeout(() => el.remove(), 5000);
 }
 
 function award(list) {
   list.forEach((b, i) => {
     state.badges.push(b.name); track("badge", { name: b.name });
-    const t = document.createElement("div"); t.className = "toast"; t.innerHTML = "<b>Badge: " + esc(b.name) + "</b><br>" + esc(b.text);
-    $("toasts").appendChild(t); setTimeout(() => t.remove(), 5000 + i * 400);   // stagger so a badge burst doesn't vanish as one block
+    const el = document.createElement("div"); el.className = "toast"; el.innerHTML = "<b>" + t("Badge: {name}", { name: esc(t(b.name)) }) + "</b><br>" + esc(t(b.text));
+    $("toasts").appendChild(el); setTimeout(() => el.remove(), 5000 + i * 400);   // stagger so a badge burst doesn't vanish as one block
   });
   if (list.length) { save(state); markBadges(); schedulePush(); }
 }
@@ -313,9 +318,9 @@ function renderStrip() {
   if (!el) return;
   const list = suspectsOn(state) ? boardSuspects(data.cast, state, data.chapters) : [];
   el.hidden = !list.length;
-  el.title = "Suspects";
-  el.innerHTML = list.map(s => { const t = esc(s.name + (s.cleared ? ", cleared" : ""));
-    return '<span class="strip-face' + (s.cleared ? " cleared" : "") + '"><img src="' + portraitSrc(s.name) + '" alt="' + t + '" title="' + t + '"></span>'; }).join("");
+  el.title = t("Suspects");
+  el.innerHTML = list.map(s => { const a = esc(s.cleared ? t("{name}, cleared", { name: s.name }) : s.name);
+    return '<span class="strip-face' + (s.cleared ? " cleared" : "") + '"><img src="' + portraitSrc(s.name) + '" alt="' + a + '" title="' + a + '"></span>'; }).join("");
   btnLike(el, openSuspects);
 }
 
@@ -348,8 +353,8 @@ async function askReset() {
 }
 function renderSuspects() {
   const el = $("suspects"), met = metSuspects(data.cast, state, data.chapters);
-  el.innerHTML = '<button class="quiet suspects-close">Close</button>' + (met.length ? met.map(s => suspectCard(s, s.notes)).join("")
-    : '<p class="muted">Nobody yet. Ganimard suspects everyone, which is the same thing.</p>');
+  el.innerHTML = '<button class="quiet suspects-close">' + t("Close") + "</button>" + (met.length ? met.map(s => suspectCard(s, s.notes)).join("")
+    : '<p class="muted">' + t("Nobody yet. Ganimard suspects everyone, which is the same thing.") + "</p>");
   el.querySelector(".suspects-close").onclick = () => el.hidden = true;
   state.suspectsSeen = met.reduce((k, s) => k + 1 + s.notes.length, 0); save(state);
   markSuspects();
@@ -372,7 +377,7 @@ function introduceSuspects(met) {
   const dlg = $("newsuspects");
   if (!fresh.length || reviewing != null || dlg.open || $("part2").open || !$("extra").hidden) return;
   state.introduced.push(...fresh.map(s => s.name)); save(state);
-  dlg.querySelector(".label").textContent = fresh.length > 1 ? "NEW SUSPECTS" : "A NEW SUSPECT";
+  dlg.querySelector(".label").textContent = fresh.length > 1 ? t("NEW SUSPECTS") : t("A NEW SUSPECT");
   dlg.querySelector(".cards").innerHTML = fresh.map(s => suspectCard(s)).join("");
   dlg.showModal();
 }
@@ -380,10 +385,10 @@ function introduceSuspects(met) {
 // Every badge is listed; a locked one shows no name and no text at all, so the DOM gives nothing away.
 function renderBadges() {
   const el = $("badges");
-  el.innerHTML = '<button class="quiet suspects-close">Close</button><h2 class="badges-title">Badges: ' +
-    state.badges.length + " of " + BADGES.length + "</h2>" + BADGES.map(([name, text]) => state.badges.includes(name)
-      ? '<div class="badge"><b>' + esc(name) + "</b><p>" + esc(text) + "</p></div>"
-      : '<div class="badge locked"><b>???</b><p>Not yet earned.</p></div>').join("");
+  el.innerHTML = '<button class="quiet suspects-close">' + t("Close") + '</button><h2 class="badges-title">' + t("Badges: {n} of {all}", { n: state.badges.length, all: BADGES.length }) +
+    "</h2>" + BADGES.map(([name, text]) => state.badges.includes(name)
+      ? '<div class="badge"><b>' + esc(t(name)) + "</b><p>" + esc(t(text)) + "</p></div>"
+      : '<div class="badge locked"><b>???</b><p>' + t("Not yet earned.") + "</p></div>").join("");
   el.querySelector(".suspects-close").onclick = () => el.hidden = true;
   state.badgesSeen = state.badges.length; save(state);
   markBadges();
@@ -392,7 +397,7 @@ function renderBadges() {
 function markBadges() {
   const n = unseenBadges(state), b = $("btn-badges");
   b.dataset.unseen = n || "";
-  b.setAttribute("aria-label", n ? "Badges, " + n + " new" : "Badges");
+  b.setAttribute("aria-label", n ? t("Badges, {n} new", { n }) : t("Badges"));
 }
 
 let visBefore = new Set();
@@ -406,8 +411,8 @@ async function submitAnswer() {
   const hash = await sha256(norm);
   const ch = currentChapter(state, data.chapters);
   if (awaitingCode(state)) {
-    if (data.part2_code_sha256.includes(hash)) { state.part2 = true; applyMood(); $("reply").textContent = "The code is accepted. Ganimard has gone home. You have not."; afterSolve(null, "code"); }
-    else { $("reply").textContent = "That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read."; }
+    if (data.part2_code_sha256.includes(hash)) { state.part2 = true; applyMood(); $("reply").textContent = t("The code is accepted. Ganimard has gone home. You have not."); afterSolve(null, "code"); }
+    else { $("reply").textContent = t("That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read."); }
     $("answer").value = ""; save(state); return;
   }
   const verdict = answerVerdict(hash, ch, state);
@@ -415,19 +420,19 @@ async function submitAnswer() {
     case "step":   // chapter I's step 1, the date: the report is asked next
       state.step1 = raw.trim(); state.wrongStreak = 0; $("taunt").textContent = "";
       track("step_solve", { ...solveParams(ch), step: 1 });
-      $("reply").textContent = "Correct. Ganimard writes the date on the folder. Now find its report.";
+      $("reply").textContent = t("Correct. Ganimard writes the date on the folder. Now find its report.");
       $("answer").value = ""; save(state); schedulePush(); renderBoard(); renderChapter(); revealOnPhone($("objective")); return;
     case "early":
-      $("reply").textContent = "That is the report, clerk, and a good one. First the date it is filed under.";
+      $("reply").textContent = t("That is the report, clerk, and a good one. First the date it is filed under.");
       $("answer").value = ""; return;
     case "solve": {
       await scanning;   // the last run's scan is in
       const run = state.runs[ch.n];
       state.cracked[ch.n] = winningQuery(run); delete state.runs[ch.n];
-      if (ch.howto) state.howto[ch.n] = await openHowto(ch.howto, norm, ch.answer_sha256.indexOf(hash)).catch(() => null);   // learn only
+      if (ch.howto) state.howto[ch.n] = { ...state.howto[ch.n], [lang()]: await openHowto(ch.howto, norm, ch.answer_sha256.indexOf(hash)).catch(() => null) };   // learn only, per language
       state.solved.push(ch.n); state.answers[ch.n] = raw.trim(); state.wrongStreak = 0; $("taunt").textContent = "";
       track("chapter_solve", { ...solveParams(ch), route: solveRoute(run) });
-      $("reply").textContent = "Correct. Ganimard grunts, which is praise.";
+      $("reply").textContent = t("Correct. Ganimard grunts, which is praise.");
       typeTelegram(ch.telegram);
       afterSolve(ch, "solve");
       break;
@@ -435,8 +440,8 @@ async function submitAnswer() {
     default:   // "eve" or "wrong"
       state.wrong[ch.n] = (state.wrong[ch.n] || 0) + 1; state.wrongStreak++;
       if ([1, 3].includes(state.wrong[ch.n])) track("answer_wrong", { chapter: ch.n, mode: state.mode, n: state.wrong[ch.n] });
-      $("reply").textContent = verdict === "eve" ? EVE_REPLY : judgeWrong(norm, data, state, metSuspects(data.cast, state, data.chapters).map(s => normalise(s.name)));
-      if (state.wrongStreak % 3 === 0) typeTelegram(TAUNTS[(state.wrongStreak / 3 - 1) % TAUNTS.length], "taunt");
+      $("reply").textContent = verdict === "eve" ? t(EVE_REPLY) : judgeWrong(norm, data, state, metSuspects(data.cast, state, data.chapters).map(s => normalise(s.name)));
+      if (state.wrongStreak % 3 === 0) typeTelegram(t(TAUNTS[(state.wrongStreak / 3 - 1) % TAUNTS.length]), "taunt");
       award(detectBadges(ctx({ event: "answer", norm, verdict }), state.badges));
   }
   $("answer").value = ""; save(state);
@@ -444,7 +449,7 @@ async function submitAnswer() {
 
 let erdLoaded = false;
 async function renderErd(newTables = []) {
-  if (!erdLoaded) { $("erd").innerHTML = await (await fetch("schema.svg" + VERSION)).text(); erdLoaded = true; }
+  if (!erdLoaded) { $("erd").innerHTML = await (await fetch(asset("schema.svg") + VERSION)).text(); erdLoaded = true; }
   const vis = visibleTables(data.chapters, state);
   const cur = awaitingCode(state) || competeDone(state) || state.solved.includes(12) ? [] : currentChapter(state, data.chapters).tables;   // R2: marked until solved
   for (const g of $("erd").querySelectorAll("g.table")) {
@@ -462,7 +467,7 @@ async function renderErd(newTables = []) {
   showCurrentTables();
   if (newTables.length) {
     $("erd").querySelectorAll(".stamp").forEach(s => s.remove());   // two reveals within 2.5 s must not overlap
-    const s = document.createElement("div"); s.className = "stamp"; s.textContent = "NEW EVIDENCE";
+    const s = document.createElement("div"); s.className = "stamp"; s.textContent = t("NEW EVIDENCE");
     $("erd").appendChild(s); setTimeout(() => s.remove(), 2500);
   }
 }
@@ -531,14 +536,14 @@ function afterSolve(ch, event) {
   if (event === "solve" && !ending) { reviewing = nextPending = ch.n; pendingReveal = newTables; }
   else renderErd(newTables);
   renderBoard(); renderChapter();
-  if (nextPending) { $("reply").textContent += " Press Next chapter below to go on."; $("btn-next").scrollIntoView({ block: "nearest" }); }
+  if (nextPending) { $("reply").textContent += " " + t("Press Next chapter below to go on."); $("btn-next").scrollIntoView({ block: "nearest" }); }
   if (event === "solve") {
     award(detectBadges(ctx({ event: "solve", chapter: ch.n }), state.badges));
     if (ch.n === 8 || ch.n === 12) track("game_finish", { part: ch.n === 8 ? 1 : 2, mode: state.mode });
     if (ch.n === 8) {
       award(detectBadges(ctx({ event: "part1", chapter: ch.n }), state.badges));
       const p1 = partStats(state, 1, 8);
-      $("reply").textContent += " Rank: " + rank(p1.queries);
+      $("reply").textContent += " " + t("Rank: {rank}", { rank: t(rank(p1.queries)) });
       if (state.mode !== "compete") showExtra(state, data, hooks());
     }
     if (state.mode === "compete") {
@@ -767,7 +772,7 @@ const setErdButton = large => setIconButton($("btn-erd"), erdButtonHtml(large));
 function applyMood() {
   const mood = chosenTheme() || (state && state.part2 ? "night" : "day");
   document.documentElement.dataset.mood = mood;
-  setIconButton($("btn-theme"), { html: themeButtonHtml(mood), label: mood === "night" ? "Day edition" : "Night edition" });
+  setIconButton($("btn-theme"), { html: themeButtonHtml(mood), label: mood === "night" ? t("Day edition") : t("Night edition") });
 }
 function toggleTheme() {
   try { localStorage.setItem(THEME_KEY, document.documentElement.dataset.mood === "night" ? "day" : "night"); } catch {}
@@ -845,8 +850,23 @@ function importSaves() {
   history.replaceState(null, "", location.pathname + location.search);
 }
 
+// A solved chapter's walkthrough in this page's language, when the save has only another's (or an older save's): opened
+// again from the answer it keeps, then shown if that chapter is still on screen.
+async function reopenHowto(ch) {
+  const raw = state.answers[ch.n], st = state;
+  if (!ch.howto || !raw) return;
+  const norm = normalise(raw), i = ch.answer_sha256.indexOf(await sha256(norm));
+  const h = i < 0 ? null : await openHowto(ch.howto, norm, i).catch(() => null);
+  if (!h || st !== state) return;
+  state.howto[ch.n] = { ...state.howto[ch.n], [lang()]: h }; save(state);
+  if (reviewing === ch.n) $("howto-now").innerHTML = howtoHtml(h);
+}
+
 async function boot() {
   importSaves();
+  await useLang(document.documentElement.lang);   // English needs no table
+  const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only
+  if (away) return location.replace(away);
   await startSync();   // signed in (account.js): the saved copy merged in first, 2 s at most; nothing while accounts are off
   // The query box; it completes only the tables the schema shows (learn or compete): never one the evidence has not reached.
   syncSql = wireEditor($("sql"), $("sql-hl"), { run: () => db && state && runQuery(), cols: visibleColumns, minHeight: matchMedia(NARROW).matches ? 64 : 160 });
@@ -899,8 +919,8 @@ async function boot() {
     await loadDb("mystery");
   }
   $("status").textContent = badBoard ? "The archives are open. The leaderboard link in this address is broken, so nothing is recorded."
-    : resuming && metaUnreachable ? UNREACHABLE : "The archives are open.";
-  $("status").classList.toggle("idle", $("status").textContent === "The archives are open.");   // nothing to say: phones hide it
+    : resuming && metaUnreachable ? UNREACHABLE : t("The archives are open.");
+  $("status").classList.toggle("idle", $("status").textContent === t("The archives are open."));   // nothing to say: phones hide it
 
   $("btn-investigate").disabled = false;
   $("btn-investigate").onclick = () => { track("landing_begin", { mode: state.mode }); enterGame(); };
@@ -985,7 +1005,7 @@ async function boot() {
     if (!state.names) {
       const d = $("names"), input = d.querySelector("input");
       input.value = "";
-      const v = await askDialog(d, null, () => prompt(NAMES_ASK) || "");
+      const v = await askDialog(d, null, () => prompt(t(NAMES_ASK)) || "");
       state.names = d.showModal ? (v === "ok" ? input.value.trim() : "") : v;
       save(state);
     }

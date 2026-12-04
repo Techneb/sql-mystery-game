@@ -54,7 +54,8 @@ export const EGG_ROWS = 10;
 export function eggText(res) {
   return res && res.values.length <= EGG_ROWS ? res.values.map(r => r.join(" ")).join(" ").toLowerCase() : "";
 }
-export function seenFilms(text, have) { return have.concat(FILM_LINES.filter(m => text.includes(m) && !have.includes(m))); }
+// lines: chapters.json's film_lines (a translated database quotes the films in its own words), else FILM_LINES.
+export function seenFilms(text, have, lines = FILM_LINES) { return have.concat(lines.filter(m => text.includes(m) && !have.includes(m))); }
 
 export function detectBadges(ctx, have) {
   return BADGES.filter(([name, , pred]) => !have.includes(name) && pred(ctx)).map(([name, text]) => ({ name, text }));
