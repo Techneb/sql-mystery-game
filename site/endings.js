@@ -4,7 +4,8 @@
 import { BADGES, rank } from "./badges.js";
 import { part1Done, partStats } from "./state.js";
 import { portraitSrc } from "./suspects.js";
-import { esc, richText, ICON_ATTRS } from "./ui.js";
+import { esc, richText, ICON_ATTRS, asset } from "./ui.js";
+import { t, lang } from "./i18n.js";
 import { useFeature } from "./stats.js";
 import { GAME_URL } from "./shared.js";
 
@@ -12,10 +13,12 @@ const $ = id => document.getElementById(id);
 
 // A closing film (site/video/<name>.*) waits on its poster: browsers only allow sound after a click, so the student
 // starts it with Play; then the browser's own controls (play/pause, timeline, sound, full screen) take over.
-function filmHtml(name) {
-  return '<div class="film-wrap"><video class="film" playsinline preload="metadata" poster="video/' + name + '.jpg">' +
-    '<source src="video/' + name + '.webm" type="video/webm"><source src="video/' + name + '.mp4" type="video/mp4"></video>' +
-    '<button class="film-play">&#9654; Play</button></div>';
+// dir: chapters.json's films_dir ("video/" in English; a language without its own films reads "../video/"). A
+// French or Spanish film is MP4 only (owner, 2026-12-04), so the webm source is English's alone.
+function filmHtml(name, dir = "video/") {
+  return '<div class="film-wrap"><video class="film" playsinline preload="metadata" poster="' + dir + name + '.jpg">' +
+    (lang() === "en" || dir !== "video/" ? '<source src="' + dir + name + '.webm" type="video/webm">' : "") + '<source src="' + dir + name + '.mp4" type="video/mp4"></video>' +
+    '<button class="film-play">&#9654; ' + t("Play") + '</button></div>';
 }
 function wireFilm(root, part, chapter) {
   const film = root.querySelector(".film"), btn = root.querySelector(".film-play");
@@ -31,13 +34,13 @@ export function showExtra(state, data, { save, chapter }) {
   const el = $("extra"), p1 = partStats(state, 1, 8);
   const badge = BADGES.find(([name]) => name === "Gare du Nord");
   el.innerHTML = '<div class="extra-card">' +
-    '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">EXTRA EDITION &mdash; PARIS &mdash; 20 MAY 1912</div>' +
-    filmHtml("part1") +
-    "<h1>LUPIN TAKEN AT THE GARE DU NORD</h1>" +
+    '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">' + t("EXTRA EDITION &mdash; PARIS &mdash; 20 MAY 1912") + '</div>' +
+    filmHtml("part1", data.films_dir) +
+    "<h1>" + t("LUPIN TAKEN AT THE GARE DU NORD") + "</h1>" +
     '<img class="portrait" src="' + portraitSrc("Rupert Blakeney") + '" alt="">' + '<div class="story">' + richText(data.endings.part1) + "</div>" +
-    '<div class="extra-badge"><div class="label">BADGE</div><b>' + esc(badge[0]) + "</b> " + esc(badge[1]) +
-    '<div class="muted">Part I in ' + p1.queries + " queries. Rank: " + esc(rank(p1.queries)) + "</div></div>" +
-    '<button id="btn-extra">Continue</button></div>';
+    '<div class="extra-badge"><div class="label">' + t("BADGE") + '</div><b>' + esc(t(badge[0])) + "</b> " + esc(t(badge[1])) +
+    '<div class="muted">' + t("Part I in {n} queries. Rank: {rank}", { n: p1.queries, rank: esc(t(rank(p1.queries))) }) + "</div></div>" +
+    '<button id="btn-extra">' + t("Continue") + '</button></div>';
   el.hidden = false;
   const film = wireFilm(el, 1, chapter);
   // Continue closes the edition and announces Part II in a modal (#part2, a native <dialog>: Escape closes it too).
@@ -46,8 +49,8 @@ export function showExtra(state, data, { save, chapter }) {
 
 // The Blue Star is never recovered: Lupin's telegram from London comes with a photograph of it, re-set as a ring.
 export const part2Ending = data => '<img class="portrait" src="' + portraitSrc("Comtesse de Cagliostro") + '" alt="">' + richText(data.endings.part2) +
-  '<figure class="ending-photo"><img src="blue-star.jpg" alt="The Blue Star, re-set as a ring, on dark velvet by a window over London">' +
-  "<figcaption>Enclosed with the telegram, a photograph. No message. The jeweller has been busy.</figcaption></figure>";
+  '<figure class="ending-photo"><img src="' + asset("blue-star.jpg") + '" alt="' + t("The Blue Star, re-set as a ring, on dark velvet by a window over London") + '">' +
+  "<figcaption>" + t("Enclosed with the telegram, a photograph. No message. The jeweller has been busy.") + "</figcaption></figure>";
 
 // Chapter XII solved (learn mode): the Part II extra edition, Part I's in the night palette: the film, the arrest,
 // the Ganimard badge, then an invitation to replay while badges are missing (reset: New investigation's question).
@@ -57,18 +60,18 @@ export function showExtra2(state, data, { save, chapter, reset }) {
   const badge = BADGES.find(([name]) => name === "Ganimard");
   const got = BADGES.filter(([name]) => state.badges.includes(name)).length, left = BADGES.length - got;
   el.innerHTML = '<div class="extra-card">' +
-    '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">EXTRA EDITION &mdash; PARIS &mdash; JUNE 1912</div>' +
-    filmHtml("part2") +
-    "<h1>THE COMTESSE ARRESTED AT THE RITZ</h1>" +
+    '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">' + t("EXTRA EDITION &mdash; PARIS &mdash; JUNE 1912") + '</div>' +
+    filmHtml("part2", data.films_dir) +
+    "<h1>" + t("THE COMTESSE ARRESTED AT THE RITZ") + "</h1>" +
     '<div class="story">' + part2Ending(data) + "</div>" +
-    '<div class="extra-badge"><div class="label">BADGE</div><b>' + esc(badge[0]) + "</b> " + esc(badge[1]) +
-    '<div class="muted">Part II in ' + p2.queries + " queries.</div></div>" +
-    '<div class="extra-badge"><div class="label">BADGES</div>' + (left
-      ? "You found " + got + " of " + BADGES.length + " badges. " + left + (left > 1 ? " are" : " is") +
-        " still hidden in the archives: start a new investigation to hunt for the rest."
-      : "You found all " + BADGES.length + " badges. Ganimard has nothing left to teach you.") + "</div>" +
-    shareHtml(shareText(rank(partStats(state, 1, 8).queries), partStats(state, 1, 12).queries)) +
-    (left ? '<button id="btn-replay">New investigation</button> ' : "") + '<button id="btn-extra2">Close</button></div>';
+    '<div class="extra-badge"><div class="label">' + t("BADGE") + '</div><b>' + esc(t(badge[0])) + "</b> " + esc(t(badge[1])) +
+    '<div class="muted">' + t("Part II in {n} queries.", { n: p2.queries }) + "</div></div>" +
+    '<div class="extra-badge"><div class="label">' + t("BADGES") + '</div>' + (left
+      ? t(left > 1 ? "You found {got} of {all} badges. {left} are still hidden in the archives: start a new investigation to hunt for the rest."
+        : "You found {got} of {all} badges. {left} is still hidden in the archives: start a new investigation to hunt for the rest.", { got, all: BADGES.length, left })
+      : t("You found all {all} badges. Ganimard has nothing left to teach you.", { all: BADGES.length })) + "</div>" +
+    shareHtml(shareText(t(rank(partStats(state, 1, 8).queries)), partStats(state, 1, 12).queries)) +
+    (left ? '<button id="btn-replay">' + t("New investigation") + '</button> ' : "") + '<button id="btn-extra2">' + t("Close") + '</button></div>';
   el.hidden = false;
   const film = wireFilm(el, 2, chapter);
   wireShare(el, chapter);
@@ -80,21 +83,21 @@ export function showExtra2(state, data, { save, chapter, reset }) {
 // The printed certificate (#certificate, Print).
 export function certificateHtml(state) {
   const p1 = partStats(state, 1, 8), p2 = partStats(state, 9, 12);
-  const r1 = part1Done(state) ? rank(p1.queries) : "";
-  return '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">PARIS &mdash; ' + new Date().toLocaleDateString("en-GB") + "</div>" +
-    "<h1>CASE CLOSED" + (state.solved.includes(12) ? ", TWICE" : "") + "</h1>" +
-    "<p>The Prefecture of Police certifies that <b>" + esc(state.names || "the clerk") + "</b> unmasked Arsene Lupin in " + state.solved.filter(n => n <= 8).length + " chapters, " +
-    p1.queries + " queries, and is hereby ranked <b>" + esc(r1) + "</b>." +
-    (state.part2 ? " Part II: " + state.solved.filter(n => n > 8).length + " of 4 chapters, " + p2.queries + " queries.</p>" : "</p>") +
-    '<p class="label">BADGES</p><ul class="badges">' + state.badges.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
-    (state.notes ? '<p class="label">NOTES</p><pre>' + esc(state.notes) + "</pre>" : "") +
-    "<p class=\"muted\">Ganimard's signature is illegible, as always.</p>";
+  const r1 = part1Done(state) ? t(rank(p1.queries)) : "";
+  return '<div class="mast-title">LE PETIT JOURNAL</div><div class="mast-sub">PARIS &mdash; ' + new Date().toLocaleDateString(lang() === "en" ? "en-GB" : lang()) + "</div>" +
+    "<h1>" + t(state.solved.includes(12) ? "CASE CLOSED, TWICE" : "CASE CLOSED") + "</h1>" +
+    "<p>" + t("The Prefecture of Police certifies that <b>{names}</b> unmasked Arsene Lupin in {chapters} chapters, {queries} queries, and is hereby ranked <b>{rank}</b>.",
+      { names: esc(state.names || t("the clerk")), chapters: state.solved.filter(n => n <= 8).length, queries: p1.queries, rank: esc(r1) }) +
+    (state.part2 ? t(" Part II: {chapters} of 4 chapters, {queries} queries.", { chapters: state.solved.filter(n => n > 8).length, queries: p2.queries }) + "</p>" : "</p>") +
+    '<p class="label">' + t("BADGES") + '</p><ul class="badges">' + state.badges.map(b => "<li>" + esc(t(b)) + "</li>").join("") + "</ul>" +
+    (state.notes ? '<p class="label">' + t("NOTES") + '</p><pre>' + esc(state.notes) + "</pre>" : "") +
+    '<p class="muted">' + t("Ganimard's signature is illegible, as always.") + "</p>";
 }
 
 // --- Share, at the end of the game only (owner, 2026-10-25): never a clue or an answer, only the rank and the count.
 // The rank is Part I's (RANKS are tuned on it, as on the certificate); the count is the whole game's.
 export const SHARE_URL = GAME_URL;
-export const shareText = (rankName, queries) => "I solved The Ritz Affair, a free SQL detective game, as " + rankName + " in " + queries + " queries.";
+export const shareText = (rankName, queries) => t("I solved The Ritz Affair, a free SQL detective game, as {rank} in {queries} queries.", { rank: rankName, queries });
 export function shareLinks(text, url = SHARE_URL) {
   return { x: "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url),
            linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url) };
@@ -108,11 +111,12 @@ const LINK_ICON = `<svg class="icon" ${ICON_ATTRS}><path d="M6.5 9.5a3 3 0 0 0 4
 const SHARE_ICON = `<svg class="icon" ${ICON_ATTRS}><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></svg>`;
 export function shareHtml(text) {
   const l = shareLinks(text);
-  return '<div class="extra-badge share"><div class="label">SHARE</div><p class="share-text">' + esc(text) + "</p>" +
-    '<div class="share-row"><button class="quiet" data-net="native" hidden>' + SHARE_ICON + ' Share</button>' +
-    '<a class="btn quiet logo-btn" data-net="x" href="' + l.x.replace(/&/g, "&amp;") + '" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X">' + X_LOGO + "</a>" +
-    '<a class="btn quiet logo-btn" data-net="linkedin" href="' + l.linkedin + '" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn">' + LINKEDIN_LOGO + "</a>" +
-    '<button class="quiet" data-net="copy">' + LINK_ICON + ' Copy link</button> <span class="muted share-done" aria-live="polite"></span></div></div>';
+  const onX = t("Share on X"), onIn = t("Share on LinkedIn");
+  return '<div class="extra-badge share"><div class="label">' + t("SHARE") + '</div><p class="share-text">' + esc(text) + "</p>" +
+    '<div class="share-row"><button class="quiet" data-net="native" hidden>' + SHARE_ICON + " " + t("Share") + "</button>" +
+    '<a class="btn quiet logo-btn" data-net="x" href="' + l.x.replace(/&/g, "&amp;") + '" target="_blank" rel="noopener" title="' + onX + '" aria-label="' + onX + '">' + X_LOGO + "</a>" +
+    '<a class="btn quiet logo-btn" data-net="linkedin" href="' + l.linkedin + '" target="_blank" rel="noopener" title="' + onIn + '" aria-label="' + onIn + '">' + LINKEDIN_LOGO + "</a>" +
+    '<button class="quiet" data-net="copy">' + LINK_ICON + " " + t("Copy link") + '</button> <span class="muted share-done" aria-live="polite"></span></div></div>';
 }
 function wireShare(root, chapter) {
   const box = root.querySelector(".share"); if (!box) return;
@@ -123,6 +127,6 @@ function wireShare(root, chapter) {
     useFeature("share", { chapter: chapter(), network: net }, "share_" + net);
     if (net === "native") navigator.share({ title: "The Ritz Affair", text, url: SHARE_URL }).catch(() => {});
     if (net === "copy") (navigator.clipboard ? navigator.clipboard.writeText(SHARE_URL) : Promise.reject())
-      .then(() => { done.textContent = "Link copied."; }, () => { done.textContent = SHARE_URL; });
+      .then(() => { done.textContent = t("Link copied."); }, () => { done.textContent = SHARE_URL; });
   }));
 }

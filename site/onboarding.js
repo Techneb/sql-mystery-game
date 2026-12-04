@@ -4,6 +4,7 @@
 import { normalise } from "./shared.js";
 import { runSql, runHtml, runInfo, wireEditor, terminalDb, columns, EMPTY_RUN } from "./terminal.js";
 import { esc, PHONE } from "./ui.js";
+import { t } from "./i18n.js";
 
 const $ = id => document.getElementById(id);
 
@@ -42,7 +43,7 @@ export function showPrologue(SQL, done) {
   let step = 0;
   const show = () => {
     const el = $("prologue-step");   // a numbered, flashed box: a new step must not pass unnoticed (owner, 2026-10-25)
-    el.innerHTML = '<span class="step-no">' + (step < 3 ? "Step " + (step + 1) + " of 3" : "Done") + "</span> " + esc(PROLOGUE_STEPS[step]);
+    el.innerHTML = '<span class="step-no">' + (step < 3 ? t("Step {n} of 3", { n: step + 1 }) : t("Done")) + "</span> " + esc(t(PROLOGUE_STEPS[step]));
     el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh");
     if (step) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
     $("prologue-type").hidden = step !== 1 || !matchMedia(PHONE).matches;   // phones: no keyboard for step 2 (2026-11-09)
@@ -68,7 +69,7 @@ export function showPrologue(SQL, done) {
   $("prologue-type").onclick = () => { ta.value = PROLOGUE_QUERY + " " + PROLOGUE_WHERE; sync(); };   // then Run, as the step says
   const answer = () => {
     if (prologueAnswer($("prologue-input").value)) { step = 3; $("prologue-reply").textContent = ""; show(); }
-    else $("prologue-reply").textContent = "Not quite. Look at the item column of the row you found.";
+    else $("prologue-reply").textContent = t("Not quite. Look at the item column of the row you found.");
   };
   $("prologue-submit").onclick = answer;
   $("prologue-input").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); answer(); } };
@@ -80,7 +81,7 @@ export function showPrologue(SQL, done) {
   if (!matchMedia("(pointer: coarse)").matches) ta.focus();   // on a touch screen the keyboard (and iOS's zoom) waits for a tap; Run has autofocus
 }
 
-// Chapter I's callouts, shown once after the prologue or its skip (ui.js showCallouts). They point at the parts of
+// Chapter I's callouts, shown once after the prologue or its skip (ui.js showCallouts, which translates them). They point at the parts of
 // the page, never at a table or anything that hints at the answer.
 export const CALLOUTS = [
   ["#erd", "The schema lists the tables you can query and their columns. More appear as the case goes on."],

@@ -2,6 +2,7 @@
 // easter eggs read from narrow results, and the ranks. Pure, side-effect free; docs/badges.md lists every badge.
 import { ROW_CAP, tablesIn } from "./terminal.js";
 
+// name and text are English: the name is what saves keep; app.js and endings.js translate both at display (t()).
 export const BADGES = [
   ["Tourist", "SELECT * over seven columns or more. Ganimard sighs.", c => c.event === "query" && /select\s+\*/i.test(c.sql) && c.cols >= 7],
   ["Needle", "A query that returned exactly one row.", c => c.event === "query" && c.rows === 1],
