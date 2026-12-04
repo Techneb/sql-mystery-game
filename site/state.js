@@ -11,7 +11,8 @@ export function freshState() {
 }
 // queries/wrong are keyed by chapter number: { "1": 3, "2": 7 }; runs[n] tracks the open chapter's successful runs
 // (scanRun) and cracked[n] keeps the query shown on its case-board card once solved (winningQuery);
-// howto[n] the decrypted "How it's done" of a solved learn chapter (howto.js openHowto), opened by the typed answer
+// howto[n] the decrypted "How it's done" of a solved learn chapter per language, { en: ..., fr: ... } (howto.js
+// openHowto), opened by the typed answer; a language missing is opened again from answers[n] (app.js reopenHowto)
 // mode is "learn" (the 12-chapter investigation) or "compete" (Part I only, against the clock, season-<db>.*);
 // in compete, season is the season record's id, db its database, startedAt its openedAt (the teacher's Open),
 // token what "join" returned; outbox holds events not yet accepted by the Apps Script, so a lost connection
@@ -30,8 +31,13 @@ export function migrateSave(saved) {
     s.onboarding = s.tour ? "done" : s.prologue ? "tour" : (s.solved || []).length || s.totalQueries ? "done" : "prologue";
   delete s.prologue; delete s.tour;
   if (!("badgesSeen" in s)) s.badgesSeen = (s.badges || []).length;   // an older save: its badges count as seen
+  if (s.howto) s.howto = Object.fromEntries(Object.entries(s.howto).map(([n, h]) => [n, h && h.steps ? { en: h } : h]));   // before 2026-12-04: English only
   return { ...freshState(), ...s };
 }
+// A solved chapter's walkthrough in language code, or null.
+export const howtoIn = (state, n, code) => (state.howto[n] || {})[code] || null;
+// A season link on a French or Spanish page: the English game's address (one folder up), query and hash kept; "" to stay.
+export const seasonRedirect = (code, search, hash = "") => code !== "en" && new URLSearchParams(search).has("season") ? "../" + search + hash : "";
 
 // Badges earned since the player last opened the Badges panel (the count on its button).
 export const unseenBadges = state => Math.max(0, state.badges.length - (state.badgesSeen || 0));

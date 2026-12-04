@@ -1,6 +1,7 @@
 // site/stats.js -- usage statistics (GA4) and advertising (AdSense) under Consent Mode v2, shared by the game
 // (app.js), the exercises page (learn/exercises.js) and every handbook page (learn/handbook.js): one consent answer
 // site-wide. Kept apart from the game so a handbook page loads this (about 6 KB gzipped) and nothing else of it.
+import { t } from "./i18n.js";
 const $ = id => document.getElementById(id);
 let quiet = false;   // the game's ?chapter=N and admin jumps: no statistics
 export function quietStats() { quiet = true; }
@@ -178,7 +179,7 @@ function initGoogleConsent(id) {
   window.googlefc = window.googlefc || {};
   window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
   // Google asks for a revocation link titled "Privacy and cookie settings" at the bottom of the site.
-  $("btn-stats").textContent = "Privacy and cookie settings";
+  $("btn-stats").textContent = t("Privacy and cookie settings");
   $("btn-stats").onclick = e => {
     e.preventDefault();
     // Google's message governs statistics only once it has answered on them (Europe). Elsewhere (a US state message

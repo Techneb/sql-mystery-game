@@ -2,13 +2,14 @@
 // browser with sql.js, the game's terminal (terminal.js: the same run pipeline and editor as the game), and a check
 // of the last result against the chosen question's solution, run on the same database. It never loads the game.
 // The page itself stays complete without this script: every question, row count and solution is in the HTML.
-import { wireEditor, runSql, runHtml, runInfo, pushHistory, EMPTY_RUN } from "../terminal.js";
+import { wireEditor, runSql, runHtml, runInfo, pushHistory, emptyRun } from "../terminal.js";
 import { toSqlite } from "../strict.js";
 import { openBakery, sameResult, checkOptions } from "./bakery.js";
 import { btnLike, erdButtonHtml, setIconButton, showCallouts, NARROW } from "../ui.js";
 import { initAds, track, trackOnce, useFeature, queryFail } from "../stats.js";
 import { escapeHtml } from "../shared.js";
 import { startSync, schedulePush } from "../account.js";
+import { t, useLang } from "../i18n.js";
 
 const STORE = "ritz.exercises";                  // the questions solved
 const HISTORY_STORE = "ritz.exercises.history";   // the queries run (the game keeps its own in ritz.learn)
@@ -31,7 +32,8 @@ export function levelPick(items, level, solved) {
 }
 
 // The workbench's callouts (owner, 2026-10-25), the game's chapter I tour (ui.js showCallouts) on this page's parts.
-// Shown once, when the workbench is up and the database ready; remembered in TOUR_STORE. Never a solution.
+// Shown once, when the workbench is up and the database ready; remembered in TOUR_STORE. Never a solution. The texts
+// are English keys: showCallouts translates them.
 export const TOUR_STORE = "ritz.exercises.tour";
 export const EX_CALLOUTS = [
   [".wb-schema", "The schema shows the bakery's tables, their columns and the lines that link them. Enlarge opens it full size."],
@@ -44,6 +46,7 @@ function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window: kept this visit only */ } }
 
 async function boot() {
+  await useLang(document.documentElement.lang);   // English needs no table
   await startSync();   // signed in on the game (account.js): the solved list and history follow, silently
   const $ = id => document.getElementById(id);
   const bench = $("workbench");
@@ -78,9 +81,9 @@ async function boot() {
     q.removeAttribute("id");
     const sol = e.sol.cloneNode(true);
     sol.open = false;
-    sol.querySelector("summary").textContent = "Show solution";
+    sol.querySelector("summary").textContent = t("Show solution");
     $("ex-question").replaceChildren(q, sol);
-    $("ex-tables").textContent = names.length ? "Tables: " + tablesNamed(e.sql, names).join(", ") : "";
+    $("ex-tables").textContent = names.length ? t("Tables: {tables}", { tables: tablesNamed(e.sql, names).join(", ") }) : "";
     markSolved();
     status("", "");   // the solved mark next to QUESTION says the rest
   }
@@ -135,7 +138,7 @@ async function boot() {
   function run() {
     const sql = ta.value.trim();
     if (!db) return;
-    if (!sql) { $("ex-results").innerHTML = EMPTY_RUN; $("ex-info").textContent = ""; return; }   // not a run
+    if (!sql) { $("ex-results").innerHTML = emptyRun(); $("ex-info").textContent = ""; return; }   // not a run
     const r = runSql(db, sql, schema, cols, "tables"), { res, error } = r;
     $("ex-results").innerHTML = runHtml(r, "");
     $("ex-info").textContent = runInfo(r);
@@ -144,7 +147,7 @@ async function boot() {
     trackOnce("run:" + ex, "exercise_run", { exercise: ex, level, outcome: r.outcome.kind });
     const fail = error && queryFail(fails, ex, r.outcome);
     if (fail) track("query_fail", { exercise: ex, ...fail });
-    if (error) return status("wrong", "Fix the error first, then run it again.");
+    if (error) return status("wrong", t("Fix the error first, then run it again."));
     pushHistory(hist, sql);
     save(HISTORY_STORE, hist.history);
     renderHistory();
@@ -154,15 +157,16 @@ async function boot() {
     if (hits.length) { save(STORE, solved); refreshTicks(); markSolved(); schedulePush(); }
     const rows = res ? res.values.length : 0, want = solutions[cur.slug] ? solutions[cur.slug].values.length : 0;
     if (hits.includes(cur)) status("", "");
-    else if (hits.length) status("other", "Not this one, but that result answers " + hits.map(e => e.title).join(", ") + ".");
-    else status("wrong", rows !== want ? "Not yet: " + rows + " rows, the question expects " + want + "." : "Not yet: the right number of rows, but not the same values" + (cur.opts.ordered ? " or not in the order asked." : "."));
+    else if (hits.length) status("other", t("Not this one, but that result answers {titles}.", { titles: hits.map(e => e.title).join(", ") }));
+    else status("wrong", rows !== want ? t("Not yet: {rows} rows, the question expects {want}.", { rows, want })
+      : cur.opts.ordered ? t("Not yet: the right number of rows, but not the same values or not in the order asked.") : t("Not yet: the right number of rows, but not the same values."));
   }
 
   try {
     ({ db, schema, cols } = await openBakery());
     names = Object.keys(schema);
     for (const e of items) { const all = db.exec(toSqlite(e.sql)); solutions[e.slug] = all[all.length - 1] || null; }
-    $("ex-info").textContent = "Bakery database ready.";
+    $("ex-info").textContent = t("Bakery database ready.");
     show(cur);
     if (linked) land();
     if (!load(TOUR_STORE, false)) {   // blocked storage: once per page load
@@ -170,7 +174,7 @@ async function boot() {
       showCallouts(EX_CALLOUTS, how => useFeature(how === "done" ? "tour_done" : "tour_skip"));
     }
   } catch (e) {
-    $("ex-info").textContent = "The SQL engine did not load (" + e.message + "): the questions and solutions are still here.";
+    $("ex-info").textContent = t("The SQL engine did not load ({error}): the questions and solutions are still here.", { error: e.message });
     $("ex-static").hidden = false;
   }
 }

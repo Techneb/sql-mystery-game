@@ -1832,3 +1832,143 @@ test("accounts: the news opt-in is unticked, separate from signing in, and kept 
   assert.ok(!/type="checkbox"[^>]*checked/.test(src), "never ticked by default");
   assert.match(src, /updates: \$\("#acct-news"\)\.checked/, "registration sends the box as it is");
 });
+
+// --- i18n (plan 2026-12-04-french-spanish, P1): t() at display, English unchanged ---------------------------------
+const i18n = await import("./site/i18n.js");
+const SITE_JS = () => [...fs.readdirSync("site").filter(f => f.endsWith(".js")).map(f => "site/" + f),
+  ...fs.readdirSync("site/learn").filter(f => f.endsWith(".js")).map(f => "site/learn/" + f)];
+// The string literals of a call's first argument (its key, or a ternary of keys), for every t( and strict.js's tr(.
+function literalKeys(src) {
+  const keys = new Set();
+  for (const m of src.matchAll(/(?<![\w.$])tr?\(/g)) {
+    let i = m.index + m[0].length, depth = 0;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (c === '"' || c === "'") {
+        let j = i + 1, s = "";
+        for (; src[j] !== c; j++) s += src[j] === "\\" ? src[j] + src[++j] : src[j];
+        if (depth === 0) keys.add(eval(c + s + c));   // the literal's value, escapes and all
+        i = j;
+      } else if (c === "(" || c === "[" || c === "{") depth++;
+      else if (c === ")" || c === "]" || c === "}") { if (depth-- === 0) break; }
+      else if (c === "," && depth === 0) break;
+    }
+  }
+  return keys;
+}
+// Every key a translation table needs: the literals inside t(), plus the English constants translated where shown.
+async function i18nKeys() {
+  const keys = new Set();
+  for (const f of SITE_JS()) for (const k of literalKeys(fs.readFileSync(f, "utf8"))) keys.add(k);
+  const add = (...a) => a.flat(Infinity).forEach(k => typeof k === "string" && keys.add(k));
+  const strict = await import("./site/strict.js"), acc = await import("./site/account.js"), ex = await import("./site/learn/exercises.js");
+  const app = await import("./site/app.js");
+  add(BADGES.map(([n, x]) => [n, x]), [...Array(200).keys()].map(rank), onb.CALLOUTS.map(c => c[1]), onb.PROLOGUE_STEPS,
+    [false, true].map(n => onb.tourSteps(n, true).map(s => s.slice(1))), ex.EX_CALLOUTS.map(c => c[1]), app.TAUNTS, app.EVE_REPLY,
+    Object.values(strict.SQLITE_FUNCS), Object.values(strict.STRICT_SECTIONS).map(s => s[1]), acc.UPDATES_LABEL, Object.values(acc.EMAIL_ERRORS),
+    "ledgers", "tables");
+  for (const [f, names] of [["site/app.js", ["NAMES_ASK"]], ["site/account.js", ["ACCOUNT_MSG", "DELETE_ASK", "SIGNIN_MSG"]], ["site/strict.js", ["DATE_TEXT"]]])
+    for (const n of names) add(fs.readFileSync(f, "utf8").match(new RegExp("const " + n + ' = "([^"]*)"'))[1]);
+  return keys;
+}
+
+test("i18n: English needs no table; an unknown language falls back to English; {vars} fill in", async () => {
+  assert.equal(await i18n.useLang("en"), "en");
+  assert.equal(await i18n.useLang("tlh"), "en", "no loader: English");
+  assert.equal(await i18n.useLang(""), "en");
+  assert.equal(i18n.t("Chapter {n} of {total}", { n: "I", total: "VIII" }), "Chapter I of VIII");
+  assert.equal(i18n.t("{a} and {missing}", { a: 1 }), "1 and {missing}", "an unknown var stays visible");
+  i18n.setStrings("fr", { "Day edition": "Edition du jour {x}" });
+  assert.equal(i18n.lang(), "fr");
+  assert.equal(i18n.t("Day edition", { x: 1 }), "Edition du jour 1");
+  assert.equal(i18n.t("Night edition"), "Night edition", "a missing key reads English");
+  i18n.setStrings("en", {});
+});
+
+test("i18n: a season link on a French or Spanish page goes to the English game; walkthroughs are kept per language", async () => {
+  const { seasonRedirect, howtoIn } = await import("./site/state.js");
+  assert.equal(seasonRedirect("fr", "?season=abc&board=x", "#h"), "../?season=abc&board=x#h");
+  assert.equal(seasonRedirect("es", "?season=abc", ""), "../?season=abc");
+  assert.equal(seasonRedirect("en", "?season=abc", ""), "", "English stays");
+  assert.equal(seasonRedirect("fr", "?chapter=3", ""), "", "only a season link leaves");
+  const old = migrateSave({ solved: [1], howto: { 1: { steps: ["a"], sql: [] }, 2: null } });
+  assert.deepEqual(old.howto, { 1: { en: { steps: ["a"], sql: [] } }, 2: null }, "an older save's walkthrough is English's");
+  assert.deepEqual(howtoIn(old, 1, "en"), { steps: ["a"], sql: [] });
+  assert.equal(howtoIn(old, 1, "fr"), null, "French opens it again from the answer");
+  assert.equal(howtoIn(old, 3, "en"), null);
+  assert.deepEqual(migrateSave(old).howto, old.howto, "migrating twice changes nothing");
+});
+
+test("i18n: pseudo-language xx, every visible string of the game and handbook builders goes through t()", async () => {
+  const term = await import("./site/terminal.js"), fb = await import("./site/feedback.js"), acc = await import("./site/account.js");
+  const tasks = await import("./site/learn/tasks.js"), endings = await import("./site/endings.js"), board = await import("./site/board.js");
+  i18n.setStrings("xx", new Proxy({}, { get: (o, k) => typeof k === "string" ? "[" + k + "]" : undefined }));
+  try {
+    // Data the builders show as is (chapters.json, the player's words, SQL, numerals, the paper's name) is given
+    // bracketed or removed; what is left with a letter in it was written in a module without t().
+    const left = html => {
+      let s = html.replace(/<pre[\s\S]*?<\/pre>/g, " ").replace(/<div class="pg-error">[\s\S]*?<\/div>/g, " ")
+        .replace(/<code>[\s\S]*?<\/code>/g, " ").replace(/<[^>]*>/g, " ").replace(/&[a-z]+;|&#x?[0-9a-f]+;/gi, " ")
+        .replace(/LE PETIT JOURNAL|PARIS|\?\?\?/g, " ");
+      for (let prev; prev !== s;) { prev = s; s = s.replace(/\[[^[\]]*\]/g, " "); }
+      return s.replace(/\b[IVX]+\b/g, " ").replace(/[^A-Za-z]/g, "");
+    };
+    const shown = [];
+    const ch = { n: 2, objective: "[objective]", answer_form: "[form]", construct: "[construct]", tables: ["guest"], where: "[where `guest`]", board: "[board]" };
+    const st = { ...freshState(), solved: [2], answers: { 2: "[answer]" }, badges: ["Needle"], cracked: { 2: "SELECT 1" }, part2: true, names: "[names]", notes: "[notes]" };
+    shown.push(board.mastheadChapterHtml(2, 8, false), board.mastheadChapterHtml(2, 12, true), board.crackedHtml("SELECT 1"),
+      board.currentObjectiveHtml(ch, st), board.boardCardsHtml(st, [ch]), howtoHtml({ steps: ["[step]"], sql: [["[note]", "SELECT 1"], ["[last]", "SELECT 2"]] }),
+      themeButtonHtml("day"), themeButtonHtml("night"), erdButtonHtml(true).label, erdButtonHtml(false).label,
+      term.renderResults(null), term.renderResults({ columns: ["c"], values: Array.from({ length: ROW_CAP + 1 }, () => ["v"]) }).replace(/<table>[\s\S]*<\/table>/, ""),
+      term.emptyRun(), term.runInfo({ error: "e" }), term.runInfo({ res: { values: [1] } }),
+      endings.shareHtml(endings.shareText("[rank]", 5)), endings.certificateHtml(st), endings.part2Ending({ endings: { part2: "[ending]" } }),
+      fb.dialogHtml(), ...["", "m".repeat(3000)].map(m => fb.feedbackPayload(m, "", "/").error), fb.feedbackPayload("m", "bad", "/").error,
+      acc.accountButton(true).html, acc.accountButton(true).title, acc.accountButton(false).html, acc.accountButton(false).title, acc.signinButtonHtml(),
+      acc.emailError(""), acc.emailError("bad"), acc.passwordError("pw"), tasks.notYet(1, 2), tasks.notYet(2, 2), resetMessage("learn"));
+    const schema = { t: [["id", "INTEGER", 1], ["x", "TEXT", 0], ["y", "INTEGER", 0]] };
+    for (const q of ["SELECT x, COUNT(*) FROM t", "SELECT x FROM t WHERE y = '3'", "SELECT ifnull(x, 1) FROM t", "SELECT x FROM t LIMIT 1, 2",
+      "SELECT x AS 'a b' FROM t", "SELECT `x` FROM t", "SELECT x FROM t WHERE x == 1", "SELECT x FROM t WHERE y", "SELECT x FROM t WHERE y + x > 1",
+      "SELECT DISTINCT x FROM t ORDER BY y", "SELECT x FROM t WHERE x GLOB 'a'", "SELECT max(y, 1) FROM t", "SELECT SUM(x) FROM t", "SELECT x FROM t UNION SELECT y FROM t"]) {
+      const r = strictCheck(q, schema);
+      assert.ok(r, q + " is refused");
+      shown.push(term.strictHtml(r).replace(/<p class="why">[\s\S]*?<\/p>/, m => m.replace(/\b(?:t|x|y|a|b|ifnull|max|SUM|COUNT|GLOB|LIMIT|AS|UNION)\b/g, " ")));
+    }
+    const tables = { guest: ["id", "name"] };
+    for (const [m, s] of [["near \"Ritz\": syntax error", "SELECT * FROM guest WHERE name = Hotel Ritz"], ["near \"FROM\": syntax error", "SELECT a, FROM guest"],
+      ["near \"y\": syntax error", "SELECT x y y FROM guest"], ["incomplete input", "SELECT (x FROM guest"], ["unrecognized token: \"'a\"", "SELECT 'a FROM guest"],
+      ["no such table: guests", "SELECT * FROM guests"], ["no such table: zzz", "SELECT * FROM zzz"], ["no such column: x", "SELECT x FROM guest"],
+      ["no such column: x", "SELECT x"], ["x", "SELECT \u2018a\u2019 FROM guest"]])
+      shown.push(term.errorHtml(m, term.sqliteHelp(m, s, tables)));
+    shown.push(term.dateArithmeticNote("SELECT * FROM t WHERE y = 1912-05-18", schema), term.runSql(null, "SELECT * FROM t, t", schema, {}).error);
+    for (const h of shown) assert.equal(left(String(h)), "", "outside t(): " + h);
+  } finally { i18n.setStrings("en", {}); }
+});
+
+test("i18n: every translation table under site/i18n/ covers every key, with the same {vars} and tags, and no stale key", async () => {
+  const keys = await i18nKeys();
+  assert.ok(keys.size > 250, "the key collector finds the strings (" + keys.size + ")");
+  for (const k of ["Day edition", "Needle", "Ganimard himself", "Grammar: {section}", "Types", "{f}() is not standard SQL: use {fix} instead.",
+    "Reviewing chapter <b>{n}</b> of {total}", "Show solution", "Try it here", "Sign in with Google", "The archives are open.", "nothing like it"])
+    assert.ok(keys.has(k), k);
+  const vars = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(",");
+  const tags = s => [...s.matchAll(/<\/?([a-z]+)/g)].map(m => m[0]).sort().join(",");
+  const dir = "site/i18n";
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".js")) : []) {
+    const table = (await import("./" + dir + "/" + f)).default;
+    for (const k of keys) {
+      assert.ok(typeof table[k] === "string" && table[k], f + " lacks " + JSON.stringify(k));
+      assert.equal(vars(table[k]), vars(k), f + ": the {vars} of " + k);
+      assert.equal(tags(table[k]), tags(k), f + ": the tags of " + k);
+    }
+    for (const k of Object.keys(table)) assert.ok(keys.has(k), f + ": stale key " + JSON.stringify(k));
+    const code = f.replace(".js", "");
+    assert.ok(fs.readFileSync("site/i18n.js", "utf8").includes(code + ': () => import("./i18n/' + f + '")'), f + " has its literal loader");
+  }
+});
+
+test("i18n: t() is called only at display, never while a module loads (modules stay side-effect free)", () => {
+  for (const f of SITE_JS()) {
+    for (const line of fs.readFileSync(f, "utf8").split("\n"))
+      if (/^(export )?const [A-Z_]+ = /.test(line)) assert.ok(!/(?<![\w.$])tr?\(/.test(line.replace(/\/\/.*$/, "")), f + ": " + line.slice(0, 80));
+  }
+});

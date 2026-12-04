@@ -4,15 +4,16 @@ import { esc } from "./ui.js";
 import { stepOn } from "./state.js";
 import { cardPicture } from "./suspects.js";
 import { highlightSql } from "./terminal.js";
+import { t } from "./i18n.js";
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 // Masthead "CHAPTER I OF VIII": the current chapter's numeral in bold, the rest plain.
 export function mastheadChapterHtml(n, total, reviewing) {
-  return (reviewing ? "Reviewing chapter <b>" : "Chapter <b>") + ROMAN[n] + "</b> of " + ROMAN[total];
+  return t(reviewing ? "Reviewing chapter <b>{n}</b> of {total}" : "Chapter <b>{n}</b> of {total}", { n: ROMAN[n], total: ROMAN[total] });
 }
 // A solved chapter's review: the query that cracked it (app.js winningQuery), coloured.
-export const crackedHtml = sql => sql ? '<div class="cracked"><b>The query that cracked it:</b><pre class="sql-view">' + highlightSql(sql) + "</pre></div>" : "";
+export const crackedHtml = sql => sql ? '<div class="cracked"><b>' + t("The query that cracked it:") + '</b><pre class="sql-view">' + highlightSql(sql) + "</pre></div>" : "";
 
 // A table name in the Hint: a button that scrolls to the schema and flashes that table (app.js showTable).
 const tableLink = t => '<button type="button" class="table-link" data-table="' + esc(t) + '"><code>' + esc(t) + "</code></button>";
@@ -21,10 +22,10 @@ export const whereHtml = s => esc(s).replace(/`([a-z_]+)`/g, (_, t) => tableLink
 export const objectiveHtml = (text, label, value, ch, found = "") => esc(text) + '<div class="answer-form"><b>' + label + "</b> " + esc(value) + "</div>" + found +
   // the chapter's SQL tool and new tables sit under a closed Hint toggle (a native <details>), so the
   // student tries first and opens it when stuck; a nested closed "Where to look" holds the chapter's line
-  (ch && (ch.construct || (ch.tables || []).length || ch.where) ? '<details class="muted chapter-tools"><summary>Hint</summary>' +
-    (ch.construct ? "<div><b>This chapter's tool:</b> " + esc(ch.construct) + "</div>" : "") +
-    ((ch.tables || []).length ? "<div><b>New evidence:</b> " + ch.tables.map(tableLink).join(", ") + "</div>" : "") +
-    (ch.where ? '<details class="hint-where"><summary>Where to look</summary><div>' + whereHtml(ch.where) + "</div></details>" : "") +
+  (ch && (ch.construct || (ch.tables || []).length || ch.where) ? '<details class="muted chapter-tools"><summary>' + t("Hint") + '</summary>' +
+    (ch.construct ? "<div><b>" + t("This chapter's tool:") + "</b> " + esc(ch.construct) + "</div>" : "") +
+    ((ch.tables || []).length ? "<div><b>" + t("New evidence:") + "</b> " + ch.tables.map(tableLink).join(", ") + "</div>" : "") +
+    (ch.where ? '<details class="hint-where"><summary>' + t("Where to look") + '</summary><div>' + whereHtml(ch.where) + "</div></details>" : "") +
     "</details>" : "");
 
 // Chapter I's step 1 once answered: its label and the date as typed, under the answer line (step 2 and the review).
@@ -32,8 +33,8 @@ export const stepDoneHtml = (ch, state) => ch.step1 && state.step1 ? '<div class
 // The objective of the question asked now: step 1 (its own objective and Where to look) or the chapter's.
 export function currentObjectiveHtml(ch, state) {
   const step = stepOn(state, ch);
-  return step ? objectiveHtml(step.objective, "Answer:", step.answer_form, { ...ch, where: step.where })
-    : objectiveHtml(ch.objective, "Answer:", ch.answer_form, ch, stepDoneHtml(ch, state));
+  return step ? objectiveHtml(step.objective, t("Answer:"), step.answer_form, { ...ch, where: step.where })
+    : objectiveHtml(ch.objective, t("Answer:"), ch.answer_form, ch, stepDoneHtml(ch, state));
 }
 // The Where to look opened on chapter n, as [its key in state.hintsWhere, hint_where's params]: chapter I's two steps
 // count apart (keys 1 and "1b", param step 1 or 2), every other chapter by its number alone.

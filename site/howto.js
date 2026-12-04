@@ -2,6 +2,7 @@
 // (generate_db.howto_box, which documents the construction). Side-effect free: imported by app.js and the node tests.
 import { esc } from "./ui.js";
 import { highlightSql } from "./terminal.js";
+import { t } from "./i18n.js";
 
 const enc = new TextEncoder();
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -35,8 +36,8 @@ export async function openHowto(box, form, i) {
 
 // Under the "Correct" reply as soon as the chapter is solved, and in its board review, always open (owner,
 // 2026-10-28); "" without a walkthrough (older saves).
-export const howtoHtml = h => h && h.steps ? '<div class="howto-done"><div class="label">HOW IT\'S DONE</div><ol>' +
+export const howtoHtml = h => h && h.steps ? '<div class="howto-done"><div class="label">' + t("HOW IT'S DONE") + '</div><ol>' +
   h.steps.map(s => "<li>" + esc(s).replace(/`([^`]+)`/g, "<code>$1</code>") + "</li>").join("") + "</ol>" +
-  '<div class="label">REFERENCE SQL</div>' +
-  h.sql.map(([note, sql], i) => (i === h.sql.length - 1 ? '<p class="muted"><b>The answer:</b> ' + esc(note) + "</p>" : note ? '<p class="muted">' + esc(note) + "</p>" : "") + '<pre class="sql-view">' + highlightSql(sql) + "</pre>").join("") +
+  '<div class="label">' + t("REFERENCE SQL") + '</div>' +
+  h.sql.map(([note, sql], i) => (i === h.sql.length - 1 ? '<p class="muted"><b>' + t("The answer:") + '</b> ' + esc(note) + "</p>" : note ? '<p class="muted">' + esc(note) + "</p>" : "") + '<pre class="sql-view">' + highlightSql(sql) + "</pre>").join("") +
   "</div>" : "";

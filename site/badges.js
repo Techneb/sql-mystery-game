@@ -2,6 +2,7 @@
 // easter eggs read from narrow results, and the ranks. Pure, side-effect free; docs/badges.md lists every badge.
 import { ROW_CAP, tablesIn } from "./terminal.js";
 
+// name and text are English: the name is what saves keep; app.js and endings.js translate both at display (t()).
 export const BADGES = [
   ["Tourist", "SELECT * over seven columns or more. Ganimard sighs.", c => c.event === "query" && /select\s+\*/i.test(c.sql) && c.cols >= 7],
   ["Needle", "A query that returned exactly one row.", c => c.event === "query" && c.rows === 1],
@@ -53,7 +54,8 @@ export const EGG_ROWS = 10;
 export function eggText(res) {
   return res && res.values.length <= EGG_ROWS ? res.values.map(r => r.join(" ")).join(" ").toLowerCase() : "";
 }
-export function seenFilms(text, have) { return have.concat(FILM_LINES.filter(m => text.includes(m) && !have.includes(m))); }
+// lines: chapters.json's film_lines (a translated database quotes the films in its own words), else FILM_LINES.
+export function seenFilms(text, have, lines = FILM_LINES) { return have.concat(lines.filter(m => text.includes(m) && !have.includes(m))); }
 
 export function detectBadges(ctx, have) {
   return BADGES.filter(([name, , pred]) => !have.includes(name) && pred(ctx)).map(([name, text]) => ({ name, text }));
