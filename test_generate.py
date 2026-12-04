@@ -2,6 +2,7 @@ import functools
 import glob
 import html
 import json
+import os
 import re
 import random
 import unittest
@@ -596,52 +597,77 @@ class HandbookResults(unittest.TestCase):
     # TODO Task 1.2: the reviewers' findings ("the same 2.84", database.html's counts) go here.
     QUOTED = []
 
-    def blocks(self):
-        for f in sorted(glob.glob("site/learn/*.html")):   # any page: examples move between pages
-            with open(f) as fh:
+    # English, then each language folder that exists: its pages rerun on its own bakery (its database.html's script).
+    DIRS = ["site/learn"] + [d for d in ("site/learn/fr", "site/learn/es") if os.path.isdir(d)]
+
+    def blocks(self, d="site/learn"):
+        for f in sorted(glob.glob(d + "/*.html")):   # any page: examples move between pages
+            with open(f, encoding="utf-8") as fh:
                 text = fh.read()
             for m in self.PAIR.finditer(text):
                 rows = [[html.unescape(c) for c in re.findall(r"<t[hd]>([^<]*)</t[hd]>", tr)]
                         for tr in re.findall(r"<tr>([\s\S]*?)</tr>", m.group(2))]
                 yield f, html.unescape(re.sub(r"</?span[^>]*>", "", m.group(1))), rows
 
-    def conn(self, reverse=0):
+    def conn(self, reverse=0, d="site/learn"):
         import erd
-        with open("site/learn/database.html") as f:
+        with open(d + "/database.html", encoding="utf-8") as f:
             conn = g.strict_conn(erd.bakery_conn(f.read()))
         conn.execute("PRAGMA reverse_unordered_selects = %d" % reverse)
         return conn
 
-    def run_all(self, reverse):
-        conn = self.conn(reverse)
-        for f, sql, rows in self.blocks():
+    def run_all(self, reverse, d="site/learn"):
+        conn = self.conn(reverse, d)
+        for f, sql, rows in self.blocks(d):
             cur = conn.execute(g.sqlite_sql(sql))
-            got = [[d[0] for d in cur.description]] + [["NULL" if v is None else str(v) for v in r] for r in cur.fetchall()]
+            got = [[c[0] for c in cur.description]] + [["NULL" if v is None else str(v) for v in r] for r in cur.fetchall()]
             yield f, sql, rows, got
 
+    def paste_hint(self, f):
+        lang = f.split("/")[-2]
+        return "python3 bakery.py %s--paste %s" % ("" if lang == "learn" else "--lang %s " % lang, f.split("/")[-1])
+
     def test_every_pasted_result_is_the_real_one(self):
-        n = 0
-        for f, sql, rows, got in self.run_all(0):
-            n += 1
-            with self.subTest(f):   # every stale page listed, not just the first
-                self.assertEqual(got, rows, f + ": run python3 bakery.py --paste " + f.split("/")[-1] + ": " + sql)
-        self.assertEqual(n, 143)   # bump when an example is added: a block the regex misses is a block unchecked
+        self.assertEqual(len(self.DIRS), 3, "the French and Spanish handbooks are checked too")
+        for d in self.DIRS:
+            n = 0
+            for f, sql, rows, got in self.run_all(0, d):
+                n += 1
+                with self.subTest(f):   # every stale page listed, not just the first
+                    self.assertEqual(got, rows, f + ": run " + self.paste_hint(f) + ": " + sql)
+            self.assertEqual(n, 143, d)   # bump when an example is added: a block the regex misses is a block unchecked
+
+    def test_each_language_runs_on_its_own_bakery(self):
+        """The same rows, ids and numbers in every language; only words differ, and they do differ."""
+        en = self.conn()
+        for d in self.DIRS[1:]:
+            other = self.conn(d=d)
+            for (t,) in en.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").fetchall():
+                a, b = (c.execute("SELECT * FROM %s ORDER BY rowid" % t).fetchall() for c in (en, other))
+                self.assertEqual(len(a), len(b), d + ": " + t)
+                num = lambda rows: [[v for v in r if not isinstance(v, str)] for r in rows]
+                self.assertEqual(num(a), num(b), d + ": the numbers of " + t)
+            names = lambda c: c.execute("SELECT name FROM product ORDER BY id").fetchall()
+            self.assertNotEqual(names(en), names(other), d + ": translated product names")
 
     def test_printed_order_does_not_depend_on_scan_order(self):
-        for f, sql, rows, got in self.run_all(1):
-            with self.subTest(f):
-                self.assertEqual(got, rows, f + " (reversed scans): add a tie-breaker to ORDER BY: " + sql)
+        for d in self.DIRS:
+            for f, sql, rows, got in self.run_all(1, d):
+                with self.subTest(f):
+                    self.assertEqual(got, rows, f + " (reversed scans): add a tie-breaker to ORDER BY: " + sql)
 
     def test_multi_row_examples_say_their_order(self):
-        for f, sql, rows in self.blocks():
-            if len(rows) > 2:
-                self.assertRegex(sql, r"(?i)\bORDER BY\b", f + ": " + sql)
+        for d in self.DIRS:
+            for f, sql, rows in self.blocks(d):
+                if len(rows) > 2:
+                    self.assertRegex(sql, r"(?i)\bORDER BY\b", f + ": " + sql)
 
     def test_examples_stay_short(self):
-        for f, sql, rows in self.blocks():
-            if not f.endswith("exercises.html"):   # exercises are held to 10 rows by review, not here
-                with self.subTest(f):
-                    self.assertLessEqual(len(rows) - 1, 12, f + ": " + sql)
+        for d in self.DIRS:
+            for f, sql, rows in self.blocks(d):
+                if not f.endswith("exercises.html"):   # exercises are held to 10 rows by review, not here
+                    with self.subTest(f):
+                        self.assertLessEqual(len(rows) - 1, 12, f + ": " + sql)
 
     def test_numbers_quoted_in_prose(self):
         conn = self.conn()

@@ -1715,10 +1715,13 @@ def main(argv=None):
         print("ok: seed %d, %d chapters" % (seed, len(plot.CHAPTERS) if mode == "learn" else 8))
     if mode == "learn" and seed == 1912:   # French and Spanish: learn seed 1912 only, once their files exist
         for lang in [a.lang] if a.lang else LANGS[1:]:
+            learn_dir = os.path.join("site", "learn", lang)
+            if os.path.isdir(learn_dir):   # the handbook's folder: its bakery script and schema, whether or not the game is translated yet
+                bakery.write(learn_dir, lang)
+                erd.write_bakery(learn_dir)
             if language(lang):
                 lconn, _, out = build_lang(conn, V, lang, *language(lang))
                 write_lang(lconn, out, lang)
-                bakery.write(os.path.join("site", "learn", lang), lang)
                 print("ok: %s" % lang)
 
 

@@ -295,7 +295,7 @@ def bakery_conn(database_html):
 
 
 def bakery_svg(learn_dir):
-    with open(os.path.join(learn_dir, "database.html")) as f:
+    with open(os.path.join(learn_dir, "database.html"), encoding="utf-8") as f:
         return svg(bakery_conn(f.read()), chapters=BAKERY_ROWS)
 
 
@@ -303,9 +303,11 @@ def write_bakery(learn_dir):
     s = bakery_svg(learn_dir)
     for page in BAKERY_PAGES:
         path = os.path.join(learn_dir, page)
-        with open(path) as f:
+        if not os.path.exists(path):   # a language folder may be partial
+            continue
+        with open(path, encoding="utf-8") as f:
             text = f.read()
         new = BAKERY_MARK.sub(lambda m: m.group(1) + s + m.group(2), text)
         if new != text:
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 f.write(new)
