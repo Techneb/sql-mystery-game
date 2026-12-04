@@ -4,6 +4,9 @@
 import { initConsent, useFeature } from "../stats.js";
 import { wireFeedback } from "../feedback.js";
 import { startSync, wireAccount } from "../account.js";
+import { t, useLang } from "../i18n.js";
+
+if (typeof document !== "undefined") await useLang(document.documentElement.lang);   // English needs no table
 
 if (typeof document !== "undefined") {
   initConsent(!!document.getElementById("press-box"));
@@ -33,12 +36,12 @@ if (typeof document !== "undefined") {
 if (typeof document !== "undefined") {
   document.querySelectorAll("div.task").forEach((task, n) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "task-try"; b.textContent = "Try it here";
+    b.type = "button"; b.className = "task-try"; b.textContent = t("Try it here");
     task.querySelector(".task-q").after(b);
     b.onclick = () => {
       useFeature("try_here");
       b.disabled = true;
-      import("./tasks.js").then(m => m.openTask(task, n), () => { b.disabled = false; b.textContent = "Could not load: try again"; });
+      import("./tasks.js").then(m => m.openTask(task, n), () => { b.disabled = false; b.textContent = t("Could not load: try again"); });
     };
   });
 }

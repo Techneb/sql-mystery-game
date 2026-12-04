@@ -6,19 +6,20 @@
 import { wireEditor, runSql, runHtml, runInfo, emptyRun } from "../terminal.js";
 import { toSqlite } from "../strict.js";
 import { openBakery, sameResult, checkOptions } from "./bakery.js";
+import { t } from "../i18n.js";
 
 const PLAY = '<svg class="icon play" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L13 8L4.5 13.5Z"/></svg>';
 
 // The task's rows as the solution counts them: "Not yet" says how far a result is.
-export const notYet = (rows, want) => rows !== want ? "Not yet: " + rows + " rows, the task expects " + want + "."
-  : "Not yet: the right number of rows, but not the same values.";
+export const notYet = (rows, want) => rows !== want ? t("Not yet: {rows} rows, the task expects {want}.", { rows, want })
+  : t("Not yet: the right number of rows, but not the same values.");
 
 export async function openTask(task, n) {
   const sql = task.querySelector("details.solution pre code").textContent, opts = checkOptions(task.dataset);
   const bench = document.createElement("div");
   bench.className = "task-bench";
-  bench.innerHTML = '<div class="editor"><pre class="sql-hl" aria-hidden="true"></pre><textarea id="task-sql-' + n + '" class="task-sql" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Your SQL query for this task"></textarea></div>'
-    + '<div class="row"><button type="button">' + PLAY + '<span class="btn-text">Run</span></button><span class="ex-solved" hidden>&#x2713; Solved</span><span class="muted" aria-live="polite">Loading the SQL engine...</span></div>'
+  bench.innerHTML = '<div class="editor"><pre class="sql-hl" aria-hidden="true"></pre><textarea id="task-sql-' + n + '" class="task-sql" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="' + t("Your SQL query for this task") + '"></textarea></div>'
+    + '<div class="row"><button type="button">' + PLAY + '<span class="btn-text">' + t("Run") + '</span></button><span class="ex-solved" hidden>&#x2713; ' + t("Solved") + '</span><span class="muted" aria-live="polite">' + t("Loading the SQL engine...") + "</span></div>"
     + '<div class="results" aria-live="polite" hidden></div>';
   task.querySelector(".task-try").replaceWith(bench);
   const ta = bench.querySelector("textarea"), out = bench.querySelector(".results"), [runBtn, solved, info] = bench.querySelector(".row").children;
@@ -42,8 +43,8 @@ export async function openTask(task, n) {
     bake = await openBakery();
     const all = bake.db.exec(toSqlite(sql));
     sol = all[all.length - 1] || null;
-    info.textContent = "Ready: write your query, then press Run.";
+    info.textContent = t("Ready: write your query, then press Run.");
   } catch (e) {
-    info.textContent = "The SQL engine did not load (" + e.message + "). The solution is still under the task.";
+    info.textContent = t("The SQL engine did not load ({error}). The solution is still under the task.", { error: e.message });
   }
 }
