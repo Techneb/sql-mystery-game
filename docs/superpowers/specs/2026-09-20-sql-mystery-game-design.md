@@ -360,6 +360,16 @@ split: a real compete season.
   (`docs/research/2026-11-23-adsense-forum-research.md`) suggested the ad box off the game and exercises until approval,
   a stronger home page and noindex on mystery.alephb.uk: the owner skipped all three for now. The owner kept the ad box
   off the lesson pages.
+- **AdSense sixth review** (2026-12-04, after the fifth "low-value content" refusal of 2026-12-03; plan
+  `docs/superpowers/plans/2026-12-04-adsense-sixth-review.md`): this time restructure, not add. Live 2026-12-04: ads
+  paused (`AD_SLOT` empty, no adsbygoogle.js, the box shows the house ad; privacy.html describes the ads-off state),
+  mystery.alephb.uk's bridge noindex, an open landing paragraph above ABOUT THIS GAME (12999fd); the Supermain's home
+  page with a top nav and real prose (alephb-site 499b6f9) and alephb.uk/privacy.html as a short site-wide notice
+  linking the game's (d3a8012). Indexing requested for the home page and 11 pages on 2026-12-04, the last two on 12-05.
+  Next: request the sixth review about 2026-12-22 to 12-29, once Search Console shows the home page recrawled; never
+  remove and re-add the site. On approval: paste `1774964634` back, restore privacy.html's ads text (git fd050fb^),
+  retire the bridge, the other 23 creator emails, the LinkedIn post. The owner also applied to Carbon Ads on 2026-12-04
+  (it wants to be the only network: choose before wiring either).
 - ~~AdSense audit before the fourth review~~ Done 2026-11-12/14 (owner: "Double check everything, I want this Adsense review to pass"). Crawl of alephb.uk clean (37 pages 200, no broken asset, desk noindex, 390 px without overflow); an Opus read of the 28 public pages (findings in the gitignored `docs/audits/2026-11-12-adsense-content-audit.md`, on the Mac only). Fixed in 0d44b6a: the game asked Google for the ad while the opaque landing card covered it (a hidden ad), now `initAds({ slot: false })` at boot (script and consent path) and `showAd()` in `enterGame`; the article's 0.1 + 0.2 claim (true in PostgreSQL); ILIKE and string_agg named PostgreSQL's, not standard; the static masthead's "of VIII"; privacy.html lists step_solve, hint_where and try_here; index, database and grammar slips. 5177b50: the article's queries one clause per line (15 of 22 blocks were cut at 390 px). Root pages fixed by the Supermain (661736a, owner's push). Leftovers done 2026-11-14 (owner): a string literal reads `unknown` in the function error lines, as in PostgreSQL; the date refusal suggests `d >= 'YYYY-MM-DD'`; the footer link reads "The Clerk's Desk (teachers)". Search Console 2026-11-14: the article indexed, admin.html "Excluded by noindex". The article's indexing was requested in Search Console on 2026-11-12.
 - ~~Handbook article: PostgreSQL vs SQLite~~ Done 2026-11-12 (09aa9f9; owner, after the third AdSense refusal for low-value content): `learn/postgresql-vs-sqlite.html`, about 3,400 words, a server against a file,
   when to use which, why the handbook writes PostgreSQL's SQL, and the differences a learner meets (types, LIKE/ILIKE,
