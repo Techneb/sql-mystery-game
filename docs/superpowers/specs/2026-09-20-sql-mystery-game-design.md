@@ -29,13 +29,13 @@ Decided 2026-09-20 with the course owner. Supersedes `SQL/BACKLOG - SQL Mystery 
 | Topic | Decision |
 |---|---|
 | Universe | Arsene Lupin (Maurice Leblanc, public domain in the EU since 2012). No Netflix material. |
-| Language | English only. French jokes allowed. All data pure ASCII (students type it). |
+| Language | English game; the handbook also in French and Spanish since 2026-12-04 (`/learn/fr/`, `/learn/es/`; the game's learn mode follows, plan `docs/superpowers/plans/2026-12-04-french-spanish.md`). English data pure ASCII (students type it). |
 | Hosting | Public GitHub repo `Techneb/sql-mystery-game`, GitHub Pages serving `site/` from `main`. Static site, no build step. |
 | Database | SQLite in the browser via `sql.js` (pinned cdnjs URL, SQLite >= 3.39 asserted at load). Built by `generate_db.py`, stdlib only, fixed seed. |
 | Cheating | Answers are SHA-256 hashes in `chapters.json`; the generator source on GitHub reveals the plot and that is accepted. |
 | Play setting | In class, in pairs, chapter N the week construct N is taught; 10-15 min per chapter. No completion tracking in learning mode. |
 | Modes | **Investigate** (learning, chapters 1-12, no clock) and **Compete** (season database, Part I only, server-timed leaderboard via Google Sheet). |
-| Not built | accounts, per-student culprit, French version, CodeMirror, frameworks, backend beyond the Apps Script. |
+| Not built | accounts, per-student culprit, the game in French and Spanish (planned, P3-P5), CodeMirror, frameworks, backend beyond the Apps Script. |
 
 ## 2. Story
 

@@ -129,7 +129,7 @@ visible string goes through `t()`. Writers: A `generate_db.py`, `plot.py`, `test
 B `site/*.js` but shared.js, `site/learn/*.js`, `test_site.mjs`; C `publish.mjs`, `colour_learn.mjs`,
 `test_handbook.mjs`, `monitor.js`, `test_desk.mjs`.
 
-**P2. Handbook FR + ES.** 19 pages per language (SQL, results, `data-*` untouched, reader comments translated);
+**P2. Handbook FR + ES.** Done, live 2026-12-04 (owner reviewed FR; ES review applied, notes in `docs/i18n/es-review.md`). 19 pages per language (SQL, results, `data-*` untouched, reader comments translated);
 `i18n/<lang>.js` for terminal, strict, exercises, tasks, handbook, consent, feedback, account; English pages gain
 alternates and switcher; FR/ES footers link English privacy until P5. Two translators per language by page list, one
 string-table owner per language, one integrator (colour_learn, generate_db, tests). Owner reviews FR; a Fable
