@@ -856,10 +856,10 @@ class Languages(unittest.TestCase):
     def test_like_sweep_finds_a_lone_answer_row(self):
         conn, V = built(1912)
         P = plot.localised()
-        P.CHAPTERS[0]["story"] += " Marcel."
-        with self.assertRaisesRegex(AssertionError, "marcel"):
+        P.CHAPTERS[0]["story"] += " Neighbouring."   # only the Ritz report says it
+        with self.assertRaisesRegex(AssertionError, "neighbouring"):
             g.check_like_sweep(conn, V, P)
-        g.check_like_sweep(conn, V, P, g.SWEEP_KNOWN)
+        g.check_like_sweep(conn, V, P, {(1, "neighbouring")})
 
     def test_names_keep_the_surname_rule_and_walkthroughs_salt_by_language(self):
         V = built(1912)[1]

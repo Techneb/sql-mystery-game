@@ -669,8 +669,8 @@ def plant_part1(conn, V, r):
             (3730, 19120601, "Hotel Meurice", "fraud", "A man sells the Blue Star at a tenth of its price. He has sold it three times this week."),
             (3740, 19120509, "Grand Hotel", "disturbance", "A racehorse named Blue Star was led through the lobby. The owner insists it had a reservation."),
             (3750, 19120527, "Hotel Ritz", "lost property", "The Comtesse de Cagliostro reports a lost fan. Found in her own suite, under a calling card."),
-            # and so do the report's own words (balcony, porter, lift, A. L., Duroc), so LIKE on them is no shortcut either
-            (3760, 19120517, "Hotel Ritz", "theft", "The night porter reports a ham taken from a second-floor balcony. A cat is suspected."),
+            # and so do the report's own words (balcony, porter, lift, A. L., Duroc, Marcel), so LIKE on them is no shortcut either
+            (3760, 19120517, "Hotel Ritz", "theft", "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. A cat is suspected."),
             (3770, 19120516, "Hotel Ritz", "theft", "A silk glove taken from the lift at ten past two. Marked A. L. in red thread."),
             (3780, 19120519, "Hotel Ritz", "theft", "Mme Duroc, laundress, reports a pillowcase taken from her cart. A calling card was left in its place."),
             (3790, 19120517, "Hotel Ritz", "theft", "A card case taken from the cloakroom. The calling cards inside were signed A. L. and are worthless."),
@@ -1599,8 +1599,9 @@ def self_check(conn, V, mode="learn", P=None):
 
 
 # English shortcuts the sweep found when it was added (2026-12-04, P1 of the French and Spanish plan, which keeps the
-# English data byte-identical): open, for the owner to close with a decoy and a trap; delete the line once closed.
-SWEEP_KNOWN = {(1, "marcel")}   # the Ritz report alone names the porter's first name; the decoys say Duroc only
+# English data byte-identical): open, for the owner to close with a decoy and a trap. Empty since 2026-12-04 (Marcel
+# closed by the ham report of the 17th naming the porter).
+SWEEP_KNOWN = set()
 
 
 # French and Spanish database text (plan section 2): a pass after the English build, learn seed 1912 only. A db map

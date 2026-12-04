@@ -63,7 +63,7 @@ Python side (build time) -> static files -> browser side (runtime, no server):
 
 Each shortcut found becomes a decoy in the data and a query in the chapter's `traps`, so the build keeps it closed (a trap with LIKE is also run as ILIKE, `like_variants`: the terminal offers both). Pinned so far:
 - ch1 step 1 (the date): the same report searches reading `date` (each also hits a Ritz report of the 17th or 19th), the Ritz thefts of 16-19 May, the latest Ritz report; any spelling of the 17th is refused;
-- ch1 keyword LIKEs (Comtesse, sapphire, Blue Star, balcony, A. L., porter, lift, Duroc, pillow, calling card), each also with Ritz + theft, all answered only by the date;
+- ch1 keyword LIKEs (Comtesse, sapphire, Blue Star, balcony, A. L., porter, lift, Duroc, Marcel (the night porter's ham report of the 17th names him), pillow, calling card), each also with Ritz + theft, all answered only by the date;
 - ch2 ORDER BY price without the date;
 - ch3 pound fares without or on the wrong date, the Place Vendome pickup Ashcombe's valet names (with or without `time >= '02:10'`: a second 75-2 plate leaves there at 02:30 in francs) and the Opera pickup (75-2107 at 01:40);
 - ch6 SUM without the count, ownerless accounts, PAYMENT wires;
