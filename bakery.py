@@ -205,12 +205,23 @@ def value(v):
     return str(v)
 
 
-def script():
+def values(lang='en'):
+    """A language's bakery words (owner, 2026-12-04: the same rows, ids and numbers, only text values translated):
+    VALUES {english: translated} from bakery_<lang>.py; {} for English. Values it does not list (names) stay."""
+    if lang == 'en':
+        return {}
+    import importlib
+    return importlib.import_module('bakery_' + lang).VALUES
+
+
+def script(words=None):
+    """The bakery's SQLite script; words: {english: translated} for a language's copy (values())."""
+    words = words or {}
     out = list(SCHEMA)
     data = tables()
     for create in SCHEMA:
         t = create.split()[2]
-        rows = ['(' + ','.join(value(v) for v in r) + ')' for r in data[t]]
+        rows = ['(' + ','.join(value(words.get(v, v) if isinstance(v, str) else v) for v in r) + ')' for r in data[t]]
         k = PER_LINE.get(t, 1)
         chunks = [','.join(rows[i:i + k]) for i in range(0, len(rows), k)]
         out.append('INSERT INTO %s VALUES' % t)
@@ -218,9 +229,9 @@ def script():
     return '\n'.join(out)
 
 
-def conn():
+def conn(words=None):
     c = sqlite3.connect(':memory:')
-    c.executescript(script())
+    c.executescript(script(words))
     return c
 
 
@@ -341,17 +352,24 @@ SCRIPT_MARK = re.compile(r'(<!-- bakery script: bakery.py -->\n<pre class="scrip
 COUNTS_MARK = re.compile(r'(<!-- bakery counts: bakery.py -->)[\s\S]*?(<!-- /bakery counts -->)')
 
 
-def write(learn_dir):
-    """database.html: the script (plain, not coloured: the page is long enough) and the counts sentence."""
+def write(learn_dir, lang='en'):
+    """database.html: the script (plain, not coloured: the page is long enough) and the counts sentence. A language's
+    folder (site/learn/<lang>/) gets its own words (values) and keeps its own counts sentence: the numbers are the same."""
     check()
+    words = values(lang)
+    if words:   # the same rows in another language: a translated value never empties or merges a column's values
+        assert len(set(words.values())) == len(words), 'two bakery words translate the same way'
     path = os.path.join(learn_dir, 'database.html')
-    with open(path) as f:
+    if lang != 'en' and not os.path.exists(path):
+        return
+    with open(path, encoding='utf-8') as f:
         text = f.read()
-    new = SCRIPT_MARK.sub(lambda m: m.group(1) + html.escape(script(), quote=False) + m.group(2), text)
-    new = COUNTS_MARK.sub(lambda m: m.group(1) + counts() + m.group(2), new)
+    new = SCRIPT_MARK.sub(lambda m: m.group(1) + html.escape(script(words), quote=False) + m.group(2), text)
+    if lang == 'en':
+        new = COUNTS_MARK.sub(lambda m: m.group(1) + counts() + m.group(2), new)
     assert SCRIPT_MARK.search(new) and COUNTS_MARK.search(new), path + ': the bakery markers are missing'
     if new != text:
-        with open(path, 'w') as f:
+        with open(path, 'w', encoding='utf-8') as f:
             f.write(new)
 
 
@@ -369,11 +387,11 @@ def result_html(cur):
 def paste(pages, learn_dir='site/learn'):
     import erd
     import generate_db
-    with open(os.path.join(learn_dir, 'database.html')) as f:
+    with open(os.path.join(learn_dir, 'database.html'), encoding='utf-8') as f:
         db = generate_db.strict_conn(erd.bakery_conn(f.read()))
     changed = []
     for path in pages:
-        with open(path) as f:
+        with open(path, encoding='utf-8') as f:
             text = f.read()
         run = lambda m: m.group(0)[:m.start(2) - m.start(0)] + result_html(db.execute(generate_db.sqlite_sql(
             html.unescape(re.sub(r'</?span[^>]*>', '', m.group(1)))))) + '</table>'
@@ -386,10 +404,13 @@ def paste(pages, learn_dir='site/learn'):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--paste']:
-        names = sys.argv[2:]
-        pages = [os.path.join('site/learn', os.path.basename(p)) for p in names] or sorted(glob.glob('site/learn/*.html'))
-        for p in paste(pages):
+    args, learn_dir = sys.argv[1:], 'site/learn'
+    if args[:1] == ['--lang']:   # --lang fr --paste ...: the pages of site/learn/fr/, on its own database.html
+        learn_dir, args = os.path.join(learn_dir, args[1]), args[2:]
+    if args[:1] == ['--paste']:
+        names = args[1:]
+        pages = [os.path.join(learn_dir, os.path.basename(p)) for p in names] or sorted(glob.glob(os.path.join(learn_dir, '*.html')))
+        for p in paste(pages, learn_dir):
             print('pasted ' + p)
     else:
-        sys.exit('usage: python3 bakery.py --paste [page.html ...]   (python3 generate_db.py writes the script)')
+        sys.exit('usage: python3 bakery.py [--lang fr|es] --paste [page.html ...]   (python3 generate_db.py writes the script)')
