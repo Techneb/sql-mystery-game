@@ -1937,7 +1937,7 @@ test("i18n: pseudo-language xx, every visible string of the game and handbook bu
     for (const [m, s] of [["near \"Ritz\": syntax error", "SELECT * FROM guest WHERE name = Hotel Ritz"], ["near \"FROM\": syntax error", "SELECT a, FROM guest"],
       ["near \"y\": syntax error", "SELECT x y y FROM guest"], ["incomplete input", "SELECT (x FROM guest"], ["unrecognized token: \"'a\"", "SELECT 'a FROM guest"],
       ["no such table: guests", "SELECT * FROM guests"], ["no such table: zzz", "SELECT * FROM zzz"], ["no such column: x", "SELECT x FROM guest"],
-      ["no such column: x", "SELECT x"], ["x", "SELECT ‘a’ FROM guest"]])
+      ["no such column: x", "SELECT x"], ["x", "SELECT \u2018a\u2019 FROM guest"]])
       shown.push(term.errorHtml(m, term.sqliteHelp(m, s, tables)));
     shown.push(term.dateArithmeticNote("SELECT * FROM t WHERE y = 1912-05-18", schema), term.runSql(null, "SELECT * FROM t, t", schema, {}).error);
     for (const h of shown) assert.equal(left(String(h)), "", "outside t(): " + h);
