@@ -56,6 +56,21 @@ the cut at 0). Credits this day, beyond the first six clips: about 5,000, of whi
 narration and 600 on an old refused request OpenGen re-ran by itself once credits were added (delete a
 "CREDIT BALANCE TOO LOW" card you do not want re-run before topping up).
 
+**Version 2 (2026-12-04, live after the owner's "Ship them").** The owner found both films hard to follow:
+thin italic subtitles that vanished on light shots (about 13 px on a phone), lines over cross-fades, Part II's
+dialogue too fast, nobody named, Part I implying the stone was on this train, Part II's "three hundred"
+heard as 300 francs. Both films are now built by `films_v2.py` (replacing `assemble-video*.sh`; the local
+ffmpeg has no drawtext, so captions are PNGs drawn by headless Chrome): title cards, a Part II card stating the
+fraud, name captions at first appearance, speaker names on off-screen lines, pauses frozen between lip-synced
+lines, dips to black instead of dissolves, bold subtitles on a dark band, -16 LUFS. Three paid Veo 3.1 clips
+(4 s, 720p, now 384 credits each; 1,152 in all, no retries), start frames cut from the old clips, sources in
+`assets-source/films-v2/`: the boat train leaving (Part I), the narrator saying "The Blue Star had left the day
+before, in a trunk." (replaces "had a train to catch"), and Ganimard saying "Insured for three hundred
+thousand." (Part II, cut into the old ledger shot at "Arithmetic"). Part I 44.4 s, Part II 65.8 s, about 5 MB
+each in MP4 and WebM; posters unchanged. To rebuild: link the clips as s1..sN / nar* (see the clip names in
+`films_v2.py`), then `python3 docs/mockups/films_v2.py part1|part2 CLIPDIR OUTDIR`, then re-encode at CRF 28
+(MP4) and VP9 CRF 38 (WebM). OpenGen's 2026-12 UI is French; the video page keeps Veo 3.1 once picked.
+
 Lessons from these takes (read before generating):
 - **Check every send.** After clicking send, read the newest card's prompt in the library before preparing
   the next one: once the page re-sent the previous prompt even though the textarea held the new one (800
