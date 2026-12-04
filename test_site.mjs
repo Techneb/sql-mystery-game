@@ -1575,7 +1575,7 @@ test("exercises tour: the game's callouts on the workbench, no solution, its GA 
 test("landing warm-up line links the handbook's first warm-up exercise; terminal hints mention Tab", () => {
   const html = fs.readFileSync("site/index.html", "utf8"), ex = fs.readFileSync("site/learn/exercises.html", "utf8");
   const slug = html.match(/class="landing-warmup"><strong>New to SQL\?<\/strong> <a href="learn\/exercises\.html#([\w-]+)"/)[1];
-  const first = ex.slice(ex.indexOf("<h2>Warm-up</h2>")).match(/class="exercise" id="([\w-]+)"/)[1];
+  const first = ex.split('<h2 data-level="warm-up">Warm-up</h2>')[1].match(/class="exercise" id="([\w-]+)"/)[1];
   assert.equal(slug, first);
   assert.match(html, /<kbd>Ctrl<\/kbd><span class="plus">\+<\/span><kbd>Enter<\/kbd> run<\/span><span class="kgrp"><kbd>Tab<\/kbd> complete/);
   assert.match(ex, /<kbd>Ctrl<\/kbd><span class="plus">\+<\/span><kbd>Enter<\/kbd> run<\/span><span class="kgrp"><kbd>Tab<\/kbd> complete/);
@@ -1867,6 +1867,9 @@ async function i18nKeys() {
     [false, true].map(n => onb.tourSteps(n, true).map(s => s.slice(1))), ex.EX_CALLOUTS.map(c => c[1]), app.TAUNTS, app.EVE_REPLY,
     Object.values(strict.SQLITE_FUNCS), Object.values(strict.STRICT_SECTIONS).map(s => s[1]), acc.UPDATES_LABEL, Object.values(acc.EMAIL_ERRORS),
     "ledgers", "tables");
+  // the handbook's builder: its t() literals (menu row, pagers, switcher) and the table of contents' labels and blurbs
+  for (const k of literalKeys(fs.readFileSync("colour_learn.mjs", "utf8"))) keys.add(k);
+  add((await import("./colour_learn.mjs")).CHAPTERS.map(c => c.slice(1)));
   for (const [f, names] of [["site/app.js", ["NAMES_ASK"]], ["site/account.js", ["ACCOUNT_MSG", "DELETE_ASK", "SIGNIN_MSG"]], ["site/strict.js", ["DATE_TEXT"]]])
     for (const n of names) add(fs.readFileSync(f, "utf8").match(new RegExp("const " + n + ' = "([^"]*)"'))[1]);
   return keys;
