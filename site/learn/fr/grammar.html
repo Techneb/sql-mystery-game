@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La grammaire de SQL : erreurs fréquentes et corrections -- AlephB</title>
+<meta name="description" content="Comment écrire du SQL correct : l'ordre dans lequel une requête est calculée, GROUP BY et les agrégats, HAVING, ORDER BY après un regroupement, les guillemets, le signe égal unique, les types, les alias, les conditions, la syntaxe standard, et LIKE face à ILIKE. Une requête fausse et une requête juste pour chaque règle, avec de vrais résultats.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/grammar.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/grammar.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/grammar.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/grammar.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="La grammaire de SQL : erreurs fréquentes et corrections -- AlephB">
+<meta property="og:description" content="Comment écrire du SQL correct : l'ordre dans lequel une requête est calculée, GROUP BY et les agrégats, HAVING, ORDER BY après un regroupement, les guillemets, le signe égal unique, les types, les alias, les conditions, la syntaxe standard, et LIKE face à ILIKE. Une requête fausse et une requête juste pour chaque règle, avec de vrais résultats.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/grammar.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"La grammaire de SQL","description":"Comment écrire du SQL correct : l'ordre dans lequel une requête est calculée, GROUP BY et les agrégats, HAVING, ORDER BY après un regroupement, les guillemets, le signe égal unique, les types, les alias, les conditions, la syntaxe standard, et LIKE face à ILIKE. Une requête fausse et une requête juste pour chaque règle, avec de vrais résultats.","url":"https://alephb.uk/learn/fr/grammar.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <span class="current" aria-current="page">Grammar</span> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../grammar.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn">
+<h1>La grammaire de SQL</h1>
+<p class="game-label">Jeu : le terminal de chaque <a href="../../">chapitre</a></p>
+<p class="lede">Une poignée de règles que suit toute requête correcte : ce qu'une requête regroupée peut afficher, comment le texte et les noms se mettent entre guillemets, comment se comparent des valeurs de types différents, ce qui fait une condition.</p>
+<p>Le terminal du jeu suit les règles de PostgreSQL, plus une règle à lui sur les types (voir <a href="select-where.html#types">Types</a>). Une requête qui enfreint une règle <b>ne s'exécute pas</b>, et le terminal répond par une ligne d'erreur dans les termes de PostgreSQL et par une phrase qui dit comment la corriger. La requête compte quand même, mais elle n'est pas gardée dans l'historique. Cette page donne l'ordre dans lequel une requête est calculée, dont découlent la plupart des règles, puis énumère chaque règle avec un lien vers la page qui l'explique, exemples sur la <a href="database.html">base de la boulangerie</a> à l'appui. Pourquoi le terminal suit PostgreSQL alors qu'il exécute SQLite, et en quoi les deux bases diffèrent, c'est sur la page <a href="postgresql-vs-sqlite.html">PostgreSQL et SQLite</a>.</p>
+
+<h2 id="order-of-execution">Ordre d'exécution</h2>
+<p>Une requête s'écrit en commençant par <code>SELECT</code>, mais elle n'est pas calculée dans cet ordre. En logique, la base prend les clauses dans l'ordre suivant, et chaque étape ne voit que ce que l'étape précédente a produit :</p>
+<ol class="steps">
+<li><b><code>FROM</code> et <code>JOIN</code></b><span>rassemble les lignes des tables et les apparie</span></li>
+<li><b><code>WHERE</code></b><span>garde les lignes dont la condition est vraie</span></li>
+<li><b><code>GROUP BY</code></b><span>réunit en groupes les lignes qui restent</span></li>
+<li><b><code>HAVING</code></b><span>garde les groupes dont la condition est vraie</span></li>
+<li><b><code>SELECT</code></b><span>calcule les colonnes du résultat, fonctions de fenêtrage comprises, et les nomme</span></li>
+<li><b><code>DISTINCT</code></b><span>retire du résultat les lignes qui se répètent</span></li>
+<li><b><code>ORDER BY</code></b><span>trie le résultat</span></li>
+<li><b><code>LIMIT</code> et <code>OFFSET</code></b><span>garde une tranche des lignes triées</span></li>
+</ol>
+<p>La plupart des règles de cette page découlent de cet ordre. Un alias est un nom donné à l'étape 5 : <code>WHERE</code> et <code>HAVING</code>, aux étapes 2 et 4, s'exécutent avant qu'il existe et ne peuvent pas l'utiliser (voir <a href="select-where.html#aliases">Alias dans WHERE et HAVING</a>), alors que <code>ORDER BY</code>, à l'étape 7, le peut (PostgreSQL laisse aussi <code>GROUP BY</code> nommer un alias, une exception à cet ordre). Une fonction de fenêtrage est calculée elle aussi à l'étape 5, et c'est pourquoi on ne peut pas la filtrer dans <code>WHERE</code> : calculez-la dans une <a href="ctes.html">CTE</a> et filtrez à l'extérieur. Après l'étape 3, chaque ligne est un groupe : les étapes 4 à 7 ne peuvent donc utiliser que des colonnes regroupées et des agrégats, plus, dans <code>ORDER BY</code>, les noms de colonnes du résultat lui-même. Et <code>LIMIT</code> vient en dernier : il garde les premières lignes du résultat trié, jamais un échantillon pris avant le tri. Avec <a href="set-operations.html">UNION, INTERSECT ou EXCEPT</a>, chaque moitié parcourt seule les étapes 1 à 6, les deux résultats sont combinés, et l'unique <code>ORDER BY</code> et l'unique <code>LIMIT</code> s'appliquent à la combinaison. La base peut prendre des raccourcis quand elle exécute réellement une requête, mais le résultat est toujours celui que donne cet ordre.</p>
+
+<h2 id="the-rules">Les règles, et où chacune est expliquée</h2>
+<p>Chaque règle se trouve sur la page de la construction à laquelle elle appartient, avec une requête qui l'enfreint, la réponse du terminal et la version correcte. Les messages d'erreur du terminal renvoient aux mêmes sections.</p>
+<div class="rule-groups">
+<section><h3><a href="select-where.html">SELECT et WHERE</a></h3>
+<ul class="rules">
+<li><a href="select-where.html#double-quotes">Guillemets doubles</a><span><code>'texte'</code> est une valeur, <code>"nom"</code> un nom, et un nom entre guillemets garde sa casse.</span></li>
+<li><a href="select-where.html#double-equals">Un seul signe égal</a><span>SQL compare avec <code>=</code>, jamais avec <code>==</code>.</span></li>
+<li><a href="select-where.html#types">Types</a><span>Un nombre avec un nombre, du texte avec du texte, <code>||</code> sur du texte.</span></li>
+<li><a href="select-where.html#aliases">Alias dans WHERE et HAVING</a><span>Un nom donné dans <code>SELECT</code> n'y existe pas encore.</span></li>
+<li><a href="select-where.html#boolean">Conditions</a><span><code>WHERE</code>, <code>HAVING</code>, <code>ON</code> et <code>WHEN</code> veulent quelque chose de vrai ou de faux.</span></li>
+</ul></section>
+<section><h3><a href="order-by-limit.html">ORDER BY et LIMIT</a></h3>
+<ul class="rules">
+<li><a href="order-by-limit.html#distinct-order">DISTINCT et ORDER BY</a><span>Triez par ce qui a été sélectionné.</span></li>
+<li><a href="order-by-limit.html#limit-offset">LIMIT et OFFSET</a><span><code>LIMIT 3 OFFSET 2</code>, pas <code>LIMIT 2, 3</code>.</span></li>
+</ul></section>
+<section><h3><a href="like.html">LIKE et les motifs de texte</a></h3>
+<ul class="rules">
+<li><a href="like.html#like-ilike">LIKE et ILIKE</a><span>Les recherches de motif que le terminal accepte, sensibles à la casse ou non.</span></li>
+</ul></section>
+<section><h3><a href="dates-times.html">Dates et heures</a></h3>
+<ul class="rules">
+<li><a href="dates-times.html#date-functions">Dates, substr et CAST</a><span>Des comparaisons, <code>substr</code> et <code>CAST</code>, pas <code>strftime</code> ni <code>date(d, '+1 day')</code>.</span></li>
+</ul></section>
+<section><h3><a href="group-by-having.html">GROUP BY, fonctions d'agrégation et HAVING</a></h3>
+<ul class="rules">
+<li><a href="group-by-having.html#group-by">GROUP BY</a><span>Chaque colonne regroupée ou agrégée.</span></li>
+<li><a href="group-by-having.html#having">HAVING sans GROUP BY</a><span>Des agrégats seulement.</span></li>
+<li><a href="group-by-having.html#order-by-grouped">ORDER BY après GROUP BY</a><span>Colonnes regroupées, agrégats ou alias.</span></li>
+<li><a href="group-by-having.html#group-concat">string_agg et SUM</a><span>Pas <code>GROUP_CONCAT</code> ni <code>TOTAL</code>.</span></li>
+</ul></section>
+<section><h3><a href="nulls.html">NULL et les valeurs manquantes</a></h3>
+<ul class="rules">
+<li><a href="nulls.html#coalesce">COALESCE et IS</a><span>Pas <code>IFNULL</code> ; <code>IS</code> seulement avec <code>NULL</code>, <code>TRUE</code> ou <code>FALSE</code>.</span></li>
+</ul></section>
+<section><h3><a href="case-when.html">CASE WHEN</a></h3>
+<ul class="rules">
+<li><a href="case-when.html#iif">CASE, pas IIF</a><span>Pas de <code>IIF</code>, et pas de <code>MAX</code> ni de <code>MIN</code> de deux valeurs.</span></li>
+</ul></section>
+<section><h3>Sur cette page</h3>
+<ul class="rules">
+<li><a href="#sqlite-only">Autres raccourcis</a><span><code>printf</code>, <code>randomblob</code>, <code>likely</code> : quoi écrire à la place.</span></li>
+</ul></section>
+</div>
+
+<h2 id="sqlite-only">Autres raccourcis</h2>
+<p>Quelques autres fonctions ne sont pas non plus du SQL standard. Écrivez plutôt ceci :</p>
+<table class="result shorthands">
+<tr><th>Au lieu de</th><th>Écrivez</th></tr>
+<tr><td><code>printf(...)</code></td><td><code>format(...)</code></td></tr>
+<tr><td><code>randomblob(n)</code></td><td><code>random()</code></td></tr>
+<tr><td><code>likely(c)</code>, <code>unlikely(c)</code></td><td>la condition <code>c</code> seule</td></tr>
+</table>
+
+<p class="in-game"><b>Dans le jeu :</b> le terminal de chaque chapitre suit ces règles, dans l'enquête comme dans les sessions chronométrées.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="exercises.html">Previous: Exercices SQL avec solutions</a><a class="next" href="glossary.html">Next: Glossaire SQL</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>
