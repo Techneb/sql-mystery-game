@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GROUP BY, fonctions d'agrégation et HAVING en SQL -- AlephB</title>
+<meta name="description" content="Compter et additionner en SQL : COUNT, SUM, AVG, MIN et MAX, regrouper des lignes avec GROUP BY, et filtrer des groupes avec HAVING plutôt que WHERE. Un guide pour débutants avec des exemples SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/group-by-having.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/group-by-having.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/group-by-having.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/group-by-having.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="GROUP BY, fonctions d'agrégation et HAVING en SQL -- AlephB">
+<meta property="og:description" content="Compter et additionner en SQL : COUNT, SUM, AVG, MIN et MAX, regrouper des lignes avec GROUP BY, et filtrer des groupes avec HAVING plutôt que WHERE. Un guide pour débutants avec des exemples SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/group-by-having.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GROUP BY, fonctions d'agrégation et HAVING","description":"Compter et additionner en SQL : COUNT, SUM, AVG, MIN et MAX, regrouper des lignes avec GROUP BY, et filtrer des groupes avec HAVING plutôt que WHERE. Un guide pour débutants avec des exemples SQLite.","url":"https://alephb.uk/learn/fr/group-by-having.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 7. GROUP BY</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><span class="current" aria-current="page">7. GROUP BY</span></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../group-by-having.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li class="here"><span aria-current="page">7. GROUP BY</span>
+    <ol>
+      <li><a href="#aggregate-functions">Fonctions d'agrégation</a></li>
+      <li><a href="#one-row-per-group-group-by">Une ligne par groupe : GROUP BY</a></li>
+      <li><a href="#group-by">Grammaire : regroupé ou agrégé</a></li>
+      <li><a href="#grouping-by-more-than-one-column">Regrouper selon plusieurs colonnes</a></li>
+      <li><a href="#filtering-groups-having">Filtrer des groupes : HAVING</a></li>
+      <li><a href="#having">Grammaire : HAVING sans GROUP BY</a></li>
+      <li><a href="#adding-up-quantities">Additionner des quantités</a></li>
+      <li><a href="#order-by-grouped">Grammaire : ORDER BY après GROUP BY</a></li>
+      <li><a href="#group-concat">Grammaire : string_agg et SUM</a></li>
+      <li><a href="#the-order-in-which-a-query-runs">L'ordre dans lequel une requête s'exécute</a></li>
+      <li><a href="#group-by-having-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>GROUP BY, fonctions d'agrégation et HAVING</h1>
+<p class="game-label">Jeu : chapitres <a href="../../">IV</a>, <a href="../../">VI</a> et <a href="../../">VII</a></p>
+<p class="lede">Jusqu'ici, chaque requête renvoyait des lignes de la table. Une <b>fonction d'agrégation</b> prend plusieurs lignes et rend un seul chiffre à leur sujet : combien, quel total, la plus grande, la moyenne.</p>
+
+<h2 id="aggregate-functions">Fonctions d'agrégation</h2>
+<p>Cinq fonctions font l'essentiel du travail : <code>COUNT</code> (combien), <code>SUM</code> (le total), <code>AVG</code> (la moyenne), <code>MIN</code> et <code>MAX</code> (la plus petite et la plus grande). Employée seule, chacune ramène tout le résultat à une seule ligne. <code>COUNT(*)</code> compte les lignes ; <code>COUNT(colonne)</code> compte les lignes où cette colonne n'est pas NULL ; <code>COUNT(DISTINCT colonne)</code> compte les valeurs différentes. Les exemples s'exécutent sur la base présentée sur la <a href="database.html">page de la base de la boulangerie</a>.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>,
+       <span class="sql-fn">MIN</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">cheapest</span>,
+       <span class="sql-fn">MAX</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">dearest</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(<span class="sql-id">price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">average</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<table class="result">
+<tr><th>products</th><th>cheapest</th><th>dearest</th><th>average</th></tr>
+<tr><td>20</td><td>1.2</td><td>4.5</td><td>2.87</td></tr>
+</table>
+
+<h2 id="one-row-per-group-group-by">Une ligne par groupe : GROUP BY</h2>
+<p><code>GROUP BY</code> réunit les lignes qui ont la même valeur dans une ou plusieurs colonnes. Chacun de ces ensembles de lignes est un <b>groupe</b> : tous les pains, toutes les pâtisseries. La fonction d'agrégation est alors calculée une fois par groupe, et le résultat a une ligne par groupe. Imaginez la base qui trie les lignes en piles, une pile par catégorie, puis compte ou additionne chaque pile séparément.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(<span class="sql-id">price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">average_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>products</th><th>average_price</th></tr>
+<tr><td>pain</td><td>6</td><td>3.52</td></tr>
+<tr><td>pâtisserie</td><td>7</td><td>3.29</td></tr>
+<tr><td>viennoiserie</td><td>7</td><td>1.9</td></tr>
+</table>
+<p>La règle à retenir : chaque colonne de <code>SELECT</code> doit soit figurer dans <code>GROUP BY</code>, soit se trouver dans une fonction d'agrégation. Ici <code>category</code> est la colonne de regroupement et les deux autres sont des agrégats. Si vous ajoutez <code>name</code> à la liste, la question n'a plus de sens (quel nom, parmi six pains ?), et la requête est refusée : la section suivante montre comment.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Combien de clients habitent dans chaque ville ? Affichez une ligne par ville : la ville et son nombre de clients. &middot; Attendu : 3 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">town</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">customers</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">town</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">town</span>;</code></pre>
+<table class="result">
+<tr><th>town</th><th>customers</th></tr>
+<tr><td>Hauteville</td><td>12</td></tr>
+<tr><td>Le Vieux Bourg</td><td>15</td></tr>
+<tr><td>Rivebelle</td><td>13</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="group-by" class="rule">Grammaire : regroupé ou agrégé</h2>
+<p>Une colonne de <code>SELECT</code> qui n'est ni regroupée ni placée dans une fonction d'agrégation a plusieurs valeurs dans un même groupe, et aucune à montrer plutôt qu'une autre : la requête est donc refusée.</p>
+<p>Une requête bordée de rouge est une requête que le terminal du jeu refuse : la réponse placée dessous est celle du terminal, et la requête qui suit est la version correcte.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-fn">COUNT</span>(*)
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "product.name" must appear in the GROUP BY clause or be used in an aggregate function</code> Chaque ligne du résultat est un groupe, et product.name peut prendre plusieurs valeurs dans un même groupe : ajoutez product.name à GROUP BY, ou placez-le dans une fonction d'agrégation comme MAX(product.name).</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>, <span class="sql-fn">MIN</span>(<span class="sql-id">name</span>) <span class="sql-kw">AS</span> <span class="sql-id">first_alphabetically</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>products</th><th>first_alphabetically</th></tr>
+<tr><td>pain</td><td>6</td><td>Baguette</td></tr>
+<tr><td>pâtisserie</td><td>7</td><td>Financier à la pistache</td></tr>
+<tr><td>viennoiserie</td><td>7</td><td>Brioche</td></tr>
+</table>
+<p>La même règle vaut sans <code>GROUP BY</code> : une fonction d'agrégation ramène toute la table à une ligne, si bien que <code>SELECT category, COUNT(*) FROM product</code> est faux aussi, tout comme <code>SELECT *</code> avec <code>GROUP BY</code>, sauf si vous regroupez par la clé primaire. C'est la seule exception : quand vous regroupez par la <b>clé primaire</b> d'une table, la colonne dont la valeur désigne une ligne et aucune autre (l'<code>id</code>), toutes les autres colonnes de cette table ont une seule valeur par groupe, et vous pouvez les sélectionner. Ici la requête compte les commandes de chaque client ; <code>LIMIT 5</code> garde les cinq plus fidèles, et la coupure est nette : le cinquième a 17 commandes, le sixième 16. S'ils avaient été <b>à égalité</b> (avec le même nombre), <code>c.id</code> en aurait choisi un et écarté l'autre sans rien dire.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">orders</span> <span class="sql-kw">DESC</span>, <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">5</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>name</th><th>orders</th></tr>
+<tr><td>1</td><td>Alice Turner</td><td>20</td></tr>
+<tr><td>11</td><td>Quentin Schmidt</td><td>20</td></tr>
+<tr><td>28</td><td>Vera Bianchi</td><td>20</td></tr>
+<tr><td>36</td><td>Iris Olsen</td><td>19</td></tr>
+<tr><td>5</td><td>Emma Novak</td><td>17</td></tr>
+</table>
+
+<h2 id="grouping-by-more-than-one-column">Regrouper selon plusieurs colonnes</h2>
+<p>Regrouper selon deux colonnes fait un groupe par combinaison qui existe réellement. Compter les commandes par client et par jour, par exemple, donne une ligne pour chaque client et chaque jour où il est venu. Un jour où un client n'est pas venu ne produit aucune ligne : les groupes se construisent à partir des lignes qui existent, jamais de celles qui auraient pu exister.</p>
+
+<h2 id="filtering-groups-having">Filtrer des groupes : HAVING</h2>
+<p><code>WHERE</code> filtre les lignes avant leur regroupement. <code>HAVING</code> filtre les groupes une fois comptés : c'est donc là que vont les conditions sur un agrégat, comme « les clients qui ont au moins quinze commandes ». Vous ne pouvez pas écrire <code>WHERE COUNT(*) &gt;= 15</code>, parce qu'au moment où <code>WHERE</code> s'exécute, le comptage n'a pas encore eu lieu.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">customer_id</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt;= <span class="sql-num">15</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">orders</span> <span class="sql-kw">DESC</span>, <span class="sql-id">customer_id</span>;</code></pre>
+<table class="result">
+<tr><th>customer_id</th><th>orders</th></tr>
+<tr><td>1</td><td>20</td></tr>
+<tr><td>11</td><td>20</td></tr>
+<tr><td>28</td><td>20</td></tr>
+<tr><td>36</td><td>19</td></tr>
+<tr><td>5</td><td>17</td></tr>
+<tr><td>4</td><td>16</td></tr>
+<tr><td>9</td><td>16</td></tr>
+</table>
+<p>Les deux clauses peuvent figurer dans la même requête, chacune dans son rôle. L'exemple suivant ne garde que les commandes prises avant neuf heures (un filtre sur les lignes, donc <code>WHERE</code>), les regroupe par jour, et garde les jours qui comptent au moins cinq de ces commandes matinales (un filtre sur les groupes, donc <code>HAVING</code>) : six des vingt-quatre jours d'ouverture.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">early_orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'09:00'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt;= <span class="sql-num">5</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>early_orders</th></tr>
+<tr><td>2026-03-09</td><td>5</td></tr>
+<tr><td>2026-03-11</td><td>6</td></tr>
+<tr><td>2026-03-16</td><td>5</td></tr>
+<tr><td>2026-03-17</td><td>6</td></tr>
+<tr><td>2026-03-21</td><td>6</td></tr>
+<tr><td>2026-03-26</td><td>5</td></tr>
+</table>
+
+<h2 id="having" class="rule">Grammaire : HAVING sans GROUP BY</h2>
+<p><code>HAVING</code> filtre des groupes. Sans <code>GROUP BY</code>, la table entière forme un seul groupe : seules les fonctions d'agrégation y ont un sens, une colonne ordinaire n'a pas une valeur unique.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt; <span class="sql-num">6</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "product.category" must appear in the GROUP BY clause or be used in an aggregate function</code> HAVING sans GROUP BY fait de toute la table un seul groupe, donc product.category ne peut apparaître que dans une fonction d'agrégation : ajoutez GROUP BY product.category, ou déplacez dans WHERE une condition qui porte sur les lignes.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt; <span class="sql-num">6</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th></tr>
+<tr><td>pâtisserie</td></tr>
+<tr><td>viennoiserie</td></tr>
+</table>
+<p>Le pain, avec ses six produits, est laissé de côté. Une requête qui ne sélectionne que des agrégats peut garder son <code>HAVING</code> sans <code>GROUP BY</code> : elle renvoie l'unique ligne de la table entière, ou rien.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt; <span class="sql-num">3</span>;</code></pre>
+<table class="result">
+<tr><th>products</th></tr>
+<tr><td>20</td></tr>
+</table>
+
+<h2 id="adding-up-quantities">Additionner des quantités</h2>
+<p><code>SUM</code> additionne les valeurs d'une colonne dans chaque groupe. Dans la boulangerie, la table <code>order_item</code> dit combien d'unités de chaque produit figurent dans chaque commande : additionner <code>quantity</code> par produit donne donc le nombre de pièces vendues sur les quatre semaines. Trier selon la somme montre d'abord les meilleures ventes ; <code>HAVING</code> ne garde que les produits vendus à 58 pièces au moins, et <code>lines</code> compte les lignes de commande derrière chaque total. Quatre produits sont à égalité à 58 (ils ont le même total), dont le Croissant et le Roulé à la cannelle, et <code>product_id</code>, en deuxième clé de tri, les départage : l'ordre est donc fixé. Pour passer des quantités à l'argent, multipliez chaque ligne par son <code>unit_price</code>, le prix payé sur cette ligne : <code>SUM(quantity * unit_price)</code>. Le <code>product.price</code> du catalogue est le prix d'aujourd'hui, et trois produits coûtaient moins cher avant le lundi 16 mars : il gonflerait donc les recettes du début ; la page <a href="joins.html">JOIN</a> fait venir les noms et les deux prix.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">product_id</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">quantity</span>) <span class="sql-kw">AS</span> <span class="sql-id">pieces</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">lines</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">product_id</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(<span class="sql-id">quantity</span>) &gt;= <span class="sql-num">58</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">pieces</span> <span class="sql-kw">DESC</span>, <span class="sql-id">product_id</span>;</code></pre>
+<table class="result">
+<tr><th>product_id</th><th>pieces</th><th>lines</th></tr>
+<tr><td>1</td><td>87</td><td>61</td></tr>
+<tr><td>2</td><td>67</td><td>45</td></tr>
+<tr><td>3</td><td>61</td><td>43</td></tr>
+<tr><td>12</td><td>59</td><td>44</td></tr>
+<tr><td>4</td><td>58</td><td>33</td></tr>
+<tr><td>7</td><td>58</td><td>32</td></tr>
+<tr><td>10</td><td>58</td><td>40</td></tr>
+<tr><td>13</td><td>58</td><td>39</td></tr>
+</table>
+
+<h2 id="order-by-grouped" class="rule">Grammaire : ORDER BY après GROUP BY</h2>
+<p>Le tri a lieu après le regroupement : <code>ORDER BY</code> suit donc la même règle que <code>SELECT</code>, à savoir une colonne regroupée, un agrégat, ou un <b>alias</b> (un nom donné avec <code>AS</code>) de la liste de <code>SELECT</code>.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "product.price" must appear in the GROUP BY clause or be used in an aggregate function</code> Après GROUP BY, chaque ligne est un groupe, donc ORDER BY n'accepte que les colonnes groupées, les agrégats ou les alias du SELECT : triez par MAX(product.price), ou ajoutez product.price à GROUP BY.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">MAX</span>(<span class="sql-id">price</span>) <span class="sql-kw">DESC</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>products</th></tr>
+<tr><td>pain</td><td>6</td></tr>
+<tr><td>pâtisserie</td><td>7</td></tr>
+<tr><td>viennoiserie</td><td>7</td></tr>
+</table>
+<p>Dites de quel prix vous parlez : le plus cher de chaque catégorie ici, ou <code>MIN(price)</code>, ou <code>AVG(price)</code>.</p>
+
+<h2 id="group-concat" class="rule">Grammaire : string_agg et SUM</h2>
+<p>Pour réunir les textes d'un groupe en un seul, PostgreSQL écrit <code>string_agg(colonne, ', ')</code>, avec un <code>ORDER BY</code> entre les parenthèses pour fixer l'ordre des morceaux. <code>GROUP_CONCAT</code> n'est pas du SQL standard, et <code>TOTAL(x)</code> non plus : écrivez <code>SUM(x)</code>, ou <code>COALESCE(SUM(x), 0)</code> quand un groupe vide doit afficher 0.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">GROUP_CONCAT</span>(<span class="sql-id">name</span>)
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<div class="refusal"><code>ERROR: function group_concat(text) does not exist</code> group_concat() n'est pas du SQL standard : utilisez plutôt string_agg(x, ', ').</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">string_agg</span>(<span class="sql-id">name</span>, <span class="sql-str">', '</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>) <span class="sql-kw">AS</span> <span class="sql-id">products</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>products</th></tr>
+<tr><td>pain</td><td>Baguette, Fougasse, Pain au levain, Pain aux noix, Pain de seigle, Petits pains aux graines</td></tr>
+<tr><td>pâtisserie</td><td>Financier à la pistache, Flan pâtissier, Gâteau aux carottes, Religieuse au café, Religieuse au chocolat, Tarte au citron, Tarte aux framboises</td></tr>
+<tr><td>viennoiserie</td><td>Brioche, Chausson aux pommes, Croissant, Croissant aux amandes, Pain au chocolat, Petite brioche de Pâques, Roulé à la cannelle</td></tr>
+</table>
+
+<h2 id="the-order-in-which-a-query-runs">L'ordre dans lequel une requête s'exécute</h2>
+<p>Il est utile de connaître l'ordre dans lequel la base parcourt les clauses (les parties de la requête), quel que soit l'ordre dans lequel vous les écrivez : <code>FROM</code>, puis <code>WHERE</code>, puis <code>GROUP BY</code>, puis <code>HAVING</code>, puis <code>SELECT</code>, puis <code>ORDER BY</code>, puis <code>LIMIT</code>. Chaque étape ne voit que ce que la précédente a produit. Cet ordre explique la plupart des règles de cette page ; <a href="grammar.html#order-of-execution">Ordre d'exécution</a> le détaille étape par étape.</p>
+
+<h2 id="group-by-having-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Mettre une condition sur un agrégat dans <code>WHERE</code> au lieu de <code>HAVING</code>. Mettre une simple condition sur les lignes dans <code>HAVING</code> : cela peut fonctionner, mais le filtre arrive tard et se lit mal. Sélectionner une colonne qui n'est ni regroupée ni agrégée, et qui n'a donc pas une valeur unique à montrer (voir <a href="#group-by">Grammaire : regroupé ou agrégé</a>). Employer <code>COUNT(colonne)</code> à la place de <code>COUNT(*)</code> et perdre les lignes où la colonne est NULL. Attendre un groupe pour quelque chose qui n'a aucune ligne : un produit jamais commandé, comme le Financier à la pistache, n'apparaît tout simplement pas quand on regroupe <code>order_item</code>.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#the-counter-by-category">Le comptoir par catégorie</a>, <a href="exercises.html#orders-by-town">Commandes par ville</a>, <a href="exercises.html#takings-per-day">Recettes par jour</a> et <a href="exercises.html#busy-hours">Heures de pointe</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> le chapitre IV, <i>La semaine du taxi</i>, fait pratiquer <code>GROUP BY</code> et <code>HAVING</code> ; le chapitre VI, <i>Suivez les francs</i>, ajoute <code>SUM</code> sur plusieurs tables jointes ; le chapitre VII, <i>L'heure la plus calme</i>, regroupe selon une étiquette de <code>CASE</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="dates-times.html">Previous: Dates et heures enregistrées en texte ou en nombres</a><a class="next" href="joins.html">Next: JOIN, LEFT JOIN et auto-jointures</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

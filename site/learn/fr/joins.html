@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOIN, LEFT JOIN et auto-jointures en SQL -- AlephB</title>
+<meta name="description" content="Combiner des tables en SQL : la jointure interne sur une clé étrangère, l'enchaînement de plusieurs jointures, LEFT JOIN pour garder les lignes sans correspondance et trouver ce qui manque, et la jointure d'une table avec elle-même. Des exemples pour débutants sur SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/joins.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/joins.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/joins.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/joins.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="JOIN, LEFT JOIN et auto-jointures en SQL -- AlephB">
+<meta property="og:description" content="Combiner des tables en SQL : la jointure interne sur une clé étrangère, l'enchaînement de plusieurs jointures, LEFT JOIN pour garder les lignes sans correspondance et trouver ce qui manque, et la jointure d'une table avec elle-même. Des exemples pour débutants sur SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/joins.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JOIN, LEFT JOIN et auto-jointures","description":"Combiner des tables en SQL : la jointure interne sur une clé étrangère, l'enchaînement de plusieurs jointures, LEFT JOIN pour garder les lignes sans correspondance et trouver ce qui manque, et la jointure d'une table avec elle-même. Des exemples pour débutants sur SQLite.","url":"https://alephb.uk/learn/fr/joins.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 8. JOIN</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><span class="current" aria-current="page">8. JOIN</span></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../joins.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li class="here"><span aria-current="page">8. JOIN</span>
+    <ol>
+      <li><a href="#keys-how-tables-point-at-each-other">Les clés : comment les tables renvoient l'une à l'autre</a></li>
+      <li><a href="#the-inner-join">La jointure interne : JOIN</a></li>
+      <li><a href="#several-joins-in-a-row">Plusieurs jointures à la suite</a></li>
+      <li><a href="#left-join">Garder les lignes sans correspondance : LEFT JOIN</a></li>
+      <li><a href="#a-table-joined-to-itself">Une table jointe à elle-même</a></li>
+      <li><a href="#joins-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>JOIN, LEFT JOIN et auto-jointures</h1>
+<p class="game-label">Jeu : chapitres <a href="../../">V</a>, <a href="../../">VI</a>, <a href="../../">IX</a> et <a href="../../">X</a></p>
+<p class="lede">Une bonne base de données range chaque fait à un seul endroit : la plupart des vraies questions demandent donc deux tables ou plus à la fois. Une <b>jointure</b> lit deux tables ensemble, en associant chaque ligne de l'une aux lignes de l'autre qui lui appartiennent.</p>
+
+<h2 id="keys-how-tables-point-at-each-other">Les clés : comment les tables renvoient l'une à l'autre</h2>
+<p>Dans la base de la boulangerie (voir la <a href="database.html">page de la base de la boulangerie</a>), une commande ne répète pas le nom et la ville du client. Elle enregistre <code>customer_id</code>, l'id d'une ligne de <code>customer</code>. Une colonne comme <code>customer.id</code>, qui identifie chaque ligne, est une <b>clé primaire</b> ; une colonne comme <code>orders.customer_id</code>, qui contient la clé primaire d'une autre table, est une <b>clé étrangère</b>. Une jointure suit ce renvoi.</p>
+
+<h2 id="the-inner-join">La jointure interne : JOIN</h2>
+<p><code>FROM a JOIN b ON condition</code> apparie chaque ligne de <code>a</code> avec chaque ligne de <code>b</code> pour laquelle la condition est vraie. La condition est presque toujours « cette clé étrangère est égale à cette clé primaire ». Donnez à chaque table un <b>alias</b> court, un surnom écrit juste après son nom dans <code>FROM</code> (<code>o</code> pour <code>orders</code>, <code>c</code> pour <code>customer</code>), et placez-le devant chaque colonne avec un point, <code>c.name</code>, pour que la base et vous sachiez de quel <code>id</code> il s'agit.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">id</span>, <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>, <span class="sql-id">c</span>.<span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> = <span class="sql-str">'2026-03-02'</span> <span class="sql-kw">AND</span> <span class="sql-id">o</span>.<span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>day</th><th>name</th><th>town</th></tr>
+<tr><td>1</td><td>2026-03-02</td><td>Alice Turner</td><td>Rivebelle</td></tr>
+<tr><td>2</td><td>2026-03-02</td><td>Daniel Moreno</td><td>Hauteville</td></tr>
+<tr><td>3</td><td>2026-03-02</td><td>Ben Okafor</td><td>Hauteville</td></tr>
+<tr><td>4</td><td>2026-03-02</td><td>Emma Novak</td><td>Hauteville</td></tr>
+<tr><td>5</td><td>2026-03-02</td><td>Stefan Lambert</td><td>Le Vieux Bourg</td></tr>
+<tr><td>6</td><td>2026-03-02</td><td>Farid Haddad</td><td>Le Vieux Bourg</td></tr>
+</table>
+<p>Un simple <code>JOIN</code> est une <b>jointure interne</b> : il ne garde que les paires qui correspondent. Une commande dont le client manquerait disparaîtrait du résultat, et un client qui n'a jamais commandé aussi.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Pour chaque remboursement, affichez le montant rendu et le jour où sa commande a été passée. Le jour de la commande est dans <code>orders</code>, et <code>refund.order_id</code> y renvoie. &middot; Attendu : 8 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">r</span>.<span class="sql-id">amount</span>, <span class="sql-id">o</span>.<span class="sql-id">day</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refund</span> <span class="sql-id">r</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">id</span> = <span class="sql-id">r</span>.<span class="sql-id">order_id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">r</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>amount</th><th>day</th></tr>
+<tr><td>3.2</td><td>2026-03-11</td></tr>
+<tr><td>2.2</td><td>2026-03-15</td></tr>
+<tr><td>1.2</td><td>2026-03-17</td></tr>
+<tr><td>3.6</td><td>2026-03-16</td></tr>
+<tr><td>3.9</td><td>2026-03-17</td></tr>
+<tr><td>1.9</td><td>2026-03-18</td></tr>
+<tr><td>3.9</td><td>2026-03-23</td></tr>
+<tr><td>1.2</td><td>2026-03-23</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="several-joins-in-a-row">Plusieurs jointures à la suite</h2>
+<p>Les jointures s'enchaînent. Chaque nouveau <code>JOIN</code> ajoute une table et une condition qui la relie à une table déjà présente dans la requête. Pour savoir combien chaque client de Hauteville a dépensé, allez du client à ses commandes, des commandes à leurs lignes, et des lignes aux produits : trois jointures, puis un <a href="group-by-having.html">GROUP BY</a> avec <code>SUM</code> pour additionner les lignes de chaque client ; <code>HAVING</code>, le filtre sur les groupes, garde les clients qui ont dépensé plus de 40. Ce qu'ils ont payé, c'est le <code>unit_price</code> de chaque ligne, le prix du jour ; la dernière colonne évalue les mêmes pièces au <code>product.price</code> d'aujourd'hui, et le total est plus élevé pour la plupart d'entre eux, parce que trois produits ont augmenté le lundi 16 mars.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">spent</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">p</span>.<span class="sql-id">price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">at_todays_prices</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>      <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>     <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Hauteville'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>) &gt; <span class="sql-num">40</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">spent</span> <span class="sql-kw">DESC</span>, <span class="sql-id">c</span>.<span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>spent</th><th>at_todays_prices</th></tr>
+<tr><td>Daniel Moreno</td><td>179.4</td><td>180.1</td></tr>
+<tr><td>Emma Novak</td><td>144.0</td><td>146.0</td></tr>
+<tr><td>Ben Okafor</td><td>120.8</td><td>121.2</td></tr>
+<tr><td>Jonas Eriksen</td><td>90.4</td><td>90.6</td></tr>
+<tr><td>Lena Dubois</td><td>47.5</td><td>47.5</td></tr>
+</table>
+<p>Quatre clients de Hauteville ont dépensé moins et sont écartés par <code>HAVING</code>. Hugo Silva, Greta Rossi et Marco Costa, qui n'ont jamais commandé, manquent pour une autre raison : une jointure interne ne garde que les lignes qui correspondent, et ils n'arrivent donc jamais jusqu'au regroupement (voir <a href="#left-join">LEFT JOIN</a> plus bas).</p>
+<p>Quand vous construisez une requête de ce genre, ajoutez une jointure à la fois et regardez les lignes avant de les regrouper. Si le nombre de lignes bondit sans raison, une condition manque ou est fausse, et toutes les sommes qui suivent seront gonflées.</p>
+
+<h2 id="left-join">Garder les lignes sans correspondance : LEFT JOIN</h2>
+<p><code>LEFT JOIN</code> garde toutes les lignes de la table placée à sa gauche (celle qui est nommée avant le mot-clé <code>JOIN</code>), même quand rien ne correspond à droite. Pour ces lignes, les colonnes de la table de droite sont remplies de NULL, la marque d'une valeur manquante. C'est donc l'outil des questions sur l'absence : quels clients n'ont jamais commandé, quels produits personne n'a achetés. Joignez, puis gardez les lignes où le côté droit est NULL. Il trouve ici le seul produit du catalogue qui n'a jamais été vendu.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> = <span class="sql-id">p</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th></tr>
+<tr><td>Financier à la pistache</td><td>pâtisserie</td></tr>
+</table>
+<p>La même méthode sur <code>staff</code> et <code>orders</code> trouve Sam Ito, le boulanger, qui n'a jamais servi au comptoir. Avec une jointure gauche, l'endroit où vous écrivez une condition compte. Une condition sur la table de droite placée dans <code>ON</code> limite ce qui peut correspondre, et garde quand même toutes les lignes de gauche. La même condition placée dans <code>WHERE</code> s'exécute après la jointure et écarte les lignes dont le côté droit est NULL, ce qui refait de la jointure gauche une jointure interne.</p>
+
+<h2 id="a-table-joined-to-itself">Une table jointe à elle-même</h2>
+<p>Parfois le renvoi ramène à la même table. Dans la boulangerie, <code>customer.referred_by</code> contient l'id du client qui a recommandé la boutique. Pour afficher chaque client à côté de celui qui l'a parrainé, joignez <code>customer</code> à elle-même, une <b>auto-jointure</b>, sous deux alias différents, l'un dans le rôle du nouveau venu et l'autre dans celui du parrain. Une jointure gauche garde les clients venus d'eux-mêmes. Les huit premiers clients suffisent pour voir les deux cas ; Alice Turner a amené Chloe Martin, qui a amené Emma Novak, qui a amené Farid Haddad, une chaîne que les <a href="ctes.html">CTE</a> suivent jusqu'au bout.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">newcomer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">customer</span>, <span class="sql-id">referrer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">referred_by</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">newcomer</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span> <span class="sql-kw">ON</span> <span class="sql-id">referrer</span>.<span class="sql-id">id</span> = <span class="sql-id">newcomer</span>.<span class="sql-id">referred_by</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">newcomer</span>.<span class="sql-id">joined</span> &lt; <span class="sql-str">'2024-08-01'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">newcomer</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>customer</th><th>referred_by</th></tr>
+<tr><td>Alice Turner</td><td>NULL</td></tr>
+<tr><td>Ben Okafor</td><td>Alice Turner</td></tr>
+<tr><td>Chloe Martin</td><td>Alice Turner</td></tr>
+<tr><td>David Chen</td><td>NULL</td></tr>
+<tr><td>Emma Novak</td><td>Chloe Martin</td></tr>
+<tr><td>Farid Haddad</td><td>Emma Novak</td></tr>
+<tr><td>Grace Lee</td><td>Ben Okafor</td></tr>
+<tr><td>Hugo Silva</td><td>NULL</td></tr>
+</table>
+<p>Les auto-jointures comparent aussi entre elles des lignes d'une même table : deux commandes du même client le même jour, ou deux clients du même nom. Ajoutez alors une condition comme <code>a.id &lt; b.id</code>, pour qu'une ligne ne soit pas appariée avec elle-même et que chaque paire apparaisse une fois et non deux.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">a</span>.<span class="sql-id">id</span>, <span class="sql-id">b</span>.<span class="sql-id">id</span> <span class="sql-kw">AS</span> <span class="sql-id">other_id</span>, <span class="sql-id">a</span>.<span class="sql-id">name</span>, <span class="sql-id">a</span>.<span class="sql-id">town</span>, <span class="sql-id">b</span>.<span class="sql-id">town</span> <span class="sql-kw">AS</span> <span class="sql-id">other_town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">a</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">b</span> <span class="sql-kw">ON</span> <span class="sql-id">b</span>.<span class="sql-id">name</span> = <span class="sql-id">a</span>.<span class="sql-id">name</span> <span class="sql-kw">AND</span> <span class="sql-id">a</span>.<span class="sql-id">id</span> &lt; <span class="sql-id">b</span>.<span class="sql-id">id</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">a</span>.<span class="sql-id">id</span>, <span class="sql-id">b</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>other_id</th><th>name</th><th>town</th><th>other_town</th></tr>
+<tr><td>14</td><td>27</td><td>Zoe Garcia</td><td>Hauteville</td><td>Rivebelle</td></tr>
+</table>
+
+<h2 id="joins-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Oublier la condition <code>ON</code>, ou écrire deux tables séparées par une virgule sans condition : chaque ligne est appariée avec toutes les autres, et quelques milliers de lignes deviennent des millions. Joindre sur les mauvaises colonnes, comme <code>o.id = c.id</code>, qui s'exécute sans erreur et renvoie n'importe quoi. Laisser un nom de colonne sans préfixe quand les deux tables l'ont. Additionner après une jointure qui a dupliqué des lignes. Filtrer la table de droite d'une jointure gauche dans <code>WHERE</code> et perdre les lignes sans correspondance que vous vouliez garder.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#orders-by-town">Commandes par ville</a>, <a href="exercises.html#takings-per-day">Recettes par jour</a>, <a href="exercises.html#referred-from-afar">Parrainés de loin</a>, <a href="exercises.html#the-price-rise">La hausse des prix</a> et <a href="exercises.html#the-staff-room">La salle du personnel</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> le chapitre V, <i>La pension de famille</i>, introduit <code>JOIN</code> ; le chapitre VI, <i>Suivez les francs</i>, en enchaîne trois ; le chapitre IX, <i>La malle</i>, fait une jointure dans une CTE ; le chapitre X, <i>Jamais vus ensemble</i>, fait pratiquer l'auto-jointure.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="group-by-having.html">Previous: GROUP BY, fonctions d'agrégation et HAVING</a><a class="next" href="nulls.html">Next: NULL et les valeurs manquantes</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

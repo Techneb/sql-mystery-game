@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELECT et WHERE en SQL pour débutants -- AlephB</title>
+<meta name="description" content="Un guide pour débuter avec SELECT et WHERE en SQL : choisir des colonnes, filtrer des lignes avec des comparaisons, AND, OR, IN, BETWEEN et IS NULL, avec des exemples à exécuter dans SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/select-where.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/select-where.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/select-where.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/select-where.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="SELECT et WHERE en SQL pour débutants -- AlephB">
+<meta property="og:description" content="Un guide pour débuter avec SELECT et WHERE en SQL : choisir des colonnes, filtrer des lignes avec des comparaisons, AND, OR, IN, BETWEEN et IS NULL, avec des exemples à exécuter dans SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/select-where.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SELECT et WHERE","description":"Un guide pour débuter avec SELECT et WHERE en SQL : choisir des colonnes, filtrer des lignes avec des comparaisons, AND, OR, IN, BETWEEN et IS NULL, avec des exemples à exécuter dans SQLite.","url":"https://alephb.uk/learn/fr/select-where.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 3. SELECT</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><span class="current" aria-current="page">3. SELECT</span></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><a href="dates-times.html">6. Dates</a></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../select-where.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li class="here"><span aria-current="page">3. SELECT</span>
+    <ol>
+      <li><a href="#reading-a-table">Lire une table</a></li>
+      <li><a href="#keeping-only-some-rows-where">Garder seulement certaines lignes : WHERE</a></li>
+      <li><a href="#combining-conditions">Combiner des conditions</a></li>
+      <li><a href="#missing-values-is-null">Valeurs manquantes : IS NULL</a></li>
+      <li><a href="#a-way-of-working">Une façon de travailler</a></li>
+      <li><a href="#double-quotes">Grammaire : guillemets doubles</a></li>
+      <li><a href="#double-equals">Grammaire : un seul signe égal</a></li>
+      <li><a href="#types">Grammaire : types</a></li>
+      <li><a href="#aliases">Grammaire : alias dans WHERE et HAVING</a></li>
+      <li><a href="#boolean">Grammaire : conditions</a></li>
+      <li><a href="#select-where-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li><a href="dates-times.html">6. Dates</a></li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>SELECT et WHERE</h1>
+<p class="game-label">Jeu : chapitre <a href="../../">I</a></p>
+<p class="lede">Toute requête SQL commence ici : dites quelles colonnes vous voulez, de quelle table, et quelles lignes garder.</p>
+
+<h2 id="reading-a-table">Lire une table</h2>
+<p>Une base de données relationnelle range ses données dans des <b>tables</b>. Une table a des <b>colonnes</b> nommées, et chaque <b>ligne</b> est un enregistrement : un client, un produit, une commande. Pour lire une table, on écrit une <b>instruction</b> <code>SELECT</code> : un ordre complet donné à la base, terminé par un point-virgule. Une instruction qui lit des données s'appelle aussi une <b>requête</b>. Les mots qui suivent <code>SELECT</code> nomment les colonnes à renvoyer, et le mot <code>FROM</code> nomme la table d'où elles viennent. L'étoile, <code>*</code>, veut dire toutes les colonnes, dans l'ordre où la table les définit. Des mots comme <code>SELECT</code> et <code>FROM</code> sont des <b>mots-clés</b> : ils appartiennent à SQL lui-même, et ce manuel les écrit en capitales pour qu'ils ressortent, même si la base les accepte dans n'importe quelle casse.</p>
+<p>Les exemples de cette page, comme ceux de tout le manuel, s'exécutent sur la petite base décrite sur la <a href="database.html">page de la base de la boulangerie</a>. Sa table <code>staff</code> donne les six personnes qui y travaillent. Chaque exemple se termine par <code>ORDER BY id</code>, qui range les lignes par id ; sans lui, la base peut les renvoyer dans n'importe quel ordre, comme l'explique la <a href="order-by-limit.html">page ORDER BY</a>.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">role</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>role</th></tr>
+<tr><td>Margaret Hale</td><td>patronne</td></tr>
+<tr><td>Tom Becker</td><td>chef boulanger</td></tr>
+<tr><td>Nina Patel</td><td>comptoir</td></tr>
+<tr><td>Omar Reyes</td><td>comptoir</td></tr>
+<tr><td>Lucy Brandt</td><td>comptoir</td></tr>
+<tr><td>Sam Ito</td><td>boulanger</td></tr>
+</table>
+<p>L'ordre des colonnes dans le résultat est celui dans lequel vous les avez écrites, pas celui de la table.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Affichez le nom et le rôle de chaque membre du personnel, et aucune autre colonne. &middot; Attendu : 6 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">role</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>role</th></tr>
+<tr><td>Margaret Hale</td><td>patronne</td></tr>
+<tr><td>Tom Becker</td><td>chef boulanger</td></tr>
+<tr><td>Nina Patel</td><td>comptoir</td></tr>
+<tr><td>Omar Reyes</td><td>comptoir</td></tr>
+<tr><td>Lucy Brandt</td><td>comptoir</td></tr>
+<tr><td>Sam Ito</td><td>boulanger</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="keeping-only-some-rows-where">Garder seulement certaines lignes : WHERE</h2>
+<p>La plupart du temps, vous ne voulez pas la table entière. La <b>clause</b> <code>WHERE</code> pose une condition, et la base ne garde que les lignes pour lesquelles cette condition est vraie. (Une clause est une partie d'une instruction, nommée d'après le mot-clé qui l'ouvre : la clause <code>SELECT</code>, la clause <code>FROM</code>, la clause <code>WHERE</code>.) Une <b>condition</b> compare une colonne à une valeur ou à une autre colonne, avec <code>=</code>, <code>&lt;&gt;</code> (différent ; <code>!=</code> fonctionne aussi), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> et <code>&gt;=</code>. Les textes se mettent entre guillemets simples ; les nombres, non.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>, <span class="sql-id">price</span> * <span class="sql-num">2</span> <span class="sql-kw">AS</span> <span class="sql-id">two_of_them</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'viennoiserie'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th><th>two_of_them</th></tr>
+<tr><td>Croissant</td><td>1.4</td><td>2.8</td></tr>
+<tr><td>Pain au chocolat</td><td>1.6</td><td>3.2</td></tr>
+<tr><td>Croissant aux amandes</td><td>2.2</td><td>4.4</td></tr>
+<tr><td>Brioche</td><td>2.1</td><td>4.2</td></tr>
+<tr><td>Roulé à la cannelle</td><td>2.6</td><td>5.2</td></tr>
+<tr><td>Chausson aux pommes</td><td>1.9</td><td>3.8</td></tr>
+<tr><td>Petite brioche de Pâques</td><td>1.5</td><td>3.0</td></tr>
+</table>
+<p>Remarquez que la base lit d'abord <code>FROM</code>, puis <code>WHERE</code>, et seulement ensuite <code>SELECT</code>. C'est pourquoi la condition peut employer n'importe quelle colonne de la table, même une colonne que vous n'affichez pas. L'exemple calcule aussi une nouvelle colonne à partir d'une <b>expression</b>, <code>price * 2</code> (une expression est un petit calcul qui donne une valeur par ligne), et la nomme avec <code>AS</code> : ce nom est un <b>alias</b>, qui sert d'en-tête à la colonne dans le résultat et ne change rien dans la table.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Quels produits sont dans la catégorie <code>pain</code> ? Affichez leur nom et leur prix. &middot; Attendu : 6 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pain'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Baguette</td><td>1.2</td></tr>
+<tr><td>Pain au levain</td><td>4.5</td></tr>
+<tr><td>Pain de seigle</td><td>3.8</td></tr>
+<tr><td>Petits pains aux graines</td><td>3.8</td></tr>
+<tr><td>Fougasse</td><td>3.6</td></tr>
+<tr><td>Pain aux noix</td><td>4.2</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="combining-conditions">Combiner des conditions</h2>
+<p>Les conditions se combinent avec <code>AND</code> (les deux doivent être vraies) et <code>OR</code> (au moins une doit être vraie), et <code>NOT</code> inverse une condition. Quand les deux apparaissent, la base calcule <code>AND</code> avant <code>OR</code>, comme la multiplication passe avant l'addition en arithmétique : si vous les mélangez, ajoutez des parenthèses pour dire ce que vous voulez. Deux raccourcis épargnent de la frappe : <code>IN (...)</code> teste une liste de valeurs, et <code>BETWEEN a AND b</code> teste un intervalle, bornes comprises.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">category</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> (<span class="sql-id">category</span> = <span class="sql-str">'pain'</span> <span class="sql-kw">OR</span> <span class="sql-id">category</span> = <span class="sql-str">'pâtisserie'</span>)
+  <span class="sql-kw">AND</span> <span class="sql-id">price</span> <span class="sql-kw">BETWEEN</span> <span class="sql-num">3.2</span> <span class="sql-kw">AND</span> <span class="sql-num">3.9</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th><th>price</th></tr>
+<tr><td>Pain de seigle</td><td>pain</td><td>3.8</td></tr>
+<tr><td>Tarte au citron</td><td>pâtisserie</td><td>3.9</td></tr>
+<tr><td>Gâteau aux carottes</td><td>pâtisserie</td><td>3.2</td></tr>
+<tr><td>Petits pains aux graines</td><td>pain</td><td>3.8</td></tr>
+<tr><td>Fougasse</td><td>pain</td><td>3.6</td></tr>
+<tr><td>Flan pâtissier</td><td>pâtisserie</td><td>3.8</td></tr>
+</table>
+<p>Le Gâteau aux carottes (3.2) et la Tarte au citron (3.9) tombent exactement sur les bornes, et les deux sont gardés.</p>
+<p>Dans SQLite, les dates sont en général enregistrées comme du texte, sous la forme <code>AAAA-MM-JJ</code>. Comme cette forme se trie dans l'ordre du calendrier, vous pouvez comparer des dates comme du texte ordinaire : <code>day &gt;= '2026-03-05'</code> garde toutes les commandes à partir du 5 mars. Il en va de même des heures écrites <code>HH:MM</code> avec un zéro initial ; la <a href="dates-times.html">page sur les dates et les heures</a> explique pourquoi. La requête ci-dessous garde les commandes du premier week-end, samedi 7 et dimanche 8 mars, prises avant neuf heures du matin.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> <span class="sql-kw">IN</span> (<span class="sql-str">'2026-03-07'</span>, <span class="sql-str">'2026-03-08'</span>)
+  <span class="sql-kw">AND</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'09:00'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>customer_id</th><th>day</th><th>time</th></tr>
+<tr><td>45</td><td>1</td><td>2026-03-07</td><td>07:10</td></tr>
+<tr><td>46</td><td>11</td><td>2026-03-07</td><td>08:10</td></tr>
+<tr><td>47</td><td>18</td><td>2026-03-07</td><td>08:20</td></tr>
+<tr><td>48</td><td>16</td><td>2026-03-07</td><td>08:50</td></tr>
+<tr><td>59</td><td>37</td><td>2026-03-08</td><td>07:45</td></tr>
+<tr><td>60</td><td>3</td><td>2026-03-08</td><td>08:05</td></tr>
+<tr><td>61</td><td>23</td><td>2026-03-08</td><td>08:30</td></tr>
+<tr><td>62</td><td>34</td><td>2026-03-08</td><td>08:40</td></tr>
+</table>
+
+<h2 id="missing-values-is-null">Valeurs manquantes : IS NULL</h2>
+<p>Une colonne peut ne contenir aucune valeur. SQL l'écrit <code>NULL</code>, ce qui veut dire « inconnu » : ce n'est ni zéro ni une chaîne vide. Rien n'est jamais égal à <code>NULL</code>, pas même un autre <code>NULL</code> : <code>email = NULL</code> ne garde donc aucune ligne. Pour trouver les valeurs manquantes, écrivez <code>IS NULL</code> ; pour les exclure, <code>IS NOT NULL</code>. Dans la boulangerie, un client qui n'a jamais donné d'e-mail n'a pas d'<code>email</code>. La <a href="nulls.html">page NULL</a> donne le reste des règles.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">email</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>town</th></tr>
+<tr><td>David Chen</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Hugo Silva</td><td>Hauteville</td></tr>
+<tr><td>Kofi Tanaka</td><td>Hauteville</td></tr>
+<tr><td>Quentin Schmidt</td><td>Rivebelle</td></tr>
+<tr><td>Wen Petrov</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Iris Costa</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Vera Bianchi</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Felix Bianchi</td><td>Le Vieux Bourg</td></tr>
+<tr><td>Iris Olsen</td><td>Rivebelle</td></tr>
+<tr><td>Vera Tanaka</td><td>Le Vieux Bourg</td></tr>
+</table>
+
+<h2 id="a-way-of-working">Une façon de travailler</h2>
+<p>Partez large, puis resserrez. Regardez d'abord quelques lignes de la table, puis ajoutez une condition à la fois en vérifiant que chacune retire ce que vous attendiez. Quand un résultat est vide, retirez la dernière condition et regardez ce qu'il y avait avant elle. Lire le résultat après chaque étape va plus vite qu'écrire une longue requête et se demander pourquoi elle ne renvoie rien.</p>
+
+<h2 id="double-quotes" class="rule">Grammaire : guillemets doubles</h2>
+<p>Une requête bordée de rouge est une requête que le terminal du jeu refuse : la réponse placée dessous est celle du terminal, et la requête qui suit est la version correcte.</p>
+<p>Les guillemets simples font une valeur de texte : <code>'pain'</code>. Les guillemets doubles font un nom, de colonne ou de table : <code>"category"</code>. Ainsi <code>"pain"</code> demande une colonne appelée pain, et il n'y en a pas. Les noms entre guillemets doubles gardent aussi leur casse exacte : <code>"Category"</code> n'est pas <code>category</code>.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">"pain"</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "pain" does not exist</code> "pain" entre guillemets doubles désigne une colonne, et aucune ne porte ce nom : un texte s'écrit entre guillemets simples, 'pain'.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pain'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Baguette</td></tr>
+<tr><td>Pain au levain</td></tr>
+<tr><td>Pain de seigle</td></tr>
+<tr><td>Petits pains aux graines</td></tr>
+<tr><td>Fougasse</td></tr>
+<tr><td>Pain aux noix</td></tr>
+</table>
+<p>Il en va de même des alias : un alias est un nom, écrivez donc <code>AS total</code>, ou <code>AS "Total"</code> pour garder une capitale ou une espace, jamais <code>AS 'total'</code>. Les noms se mettent entre guillemets doubles uniquement, pas entre accents graves ni entre crochets.</p>
+
+<h2 id="double-equals" class="rule">Grammaire : un seul signe égal</h2>
+<p>SQL compare avec un seul <code>=</code>. Le double <code>==</code> appartient aux langages de programmation, pas à SQL.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> == <span class="sql-num">4</span>;</code></pre>
+<div class="refusal"><code>ERROR: operator does not exist: integer == integer</code> SQL compare avec un seul signe égal : écrivez id = 4.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> = <span class="sql-num">4</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Croissant</td></tr>
+</table>
+<p>Différent s'écrit <code>&lt;&gt;</code> ou <code>!=</code> ; les deux sont acceptés.</p>
+
+<h2 id="types" class="rule">Grammaire : types</h2>
+<p>Chaque colonne a un <b>type</b>, la sorte de valeur qu'elle contient, écrit dans le schéma (la description des tables) : nombres entiers (<code>INTEGER</code>), décimaux (<code>REAL</code>), texte (<code>TEXT</code>). Un nombre se compare à un nombre, un texte à un texte ; comparer deux sortes différentes est une erreur. Un nombre s'écrit donc sans guillemets, un texte avec, et <code>LIKE</code> ne fonctionne que sur du texte. <code>SUM</code> et <code>AVG</code> demandent aussi des nombres.</p>
+<p>L'exemple ci-dessous est une règle propre à ce terminal, pas à PostgreSQL : PostgreSQL lirait le <code>'1'</code> entre guillemets comme le nombre 1 et exécuterait la requête. Le terminal la refuse exprès, pour qu'un nombre soit toujours écrit comme un nombre et que son type se voie dans la requête.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-str">'1'</span>;</code></pre>
+<div class="refusal"><code>ERROR: operator does not exist: integer = text</code> referred_by contient des nombres et '1' est un texte entre guillemets : retirez les guillemets, comme dans referred_by = 1.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Ben Okafor</td></tr>
+<tr><td>Chloe Martin</td></tr>
+<tr><td>Vera Bianchi</td></tr>
+</table>
+<p>Dans l'autre sens, une colonne de texte face à un nombre, comme <code>day = 20260302</code>, est tout aussi faux : <code>day</code> contient du texte, écrivez donc <code>day = '2026-03-02'</code>, dans le format de la colonne. Pour employer comme un nombre des chiffres enregistrés en texte, convertissez-les d'abord avec <code>CAST(... AS INTEGER)</code>. Et <code>||</code> assemble des textes : sur deux nombres, comme dans <code>2 || 3</code>, il est refusé ; additionnez-les avec <code>+</code>, ou changez d'abord l'un des deux en texte, <code>CAST(2 AS TEXT) || 3</code>.</p>
+
+<h2 id="aliases" class="rule">Grammaire : alias dans WHERE et HAVING</h2>
+<p>Un alias donné dans <code>SELECT</code> (<code>AS double_price</code>) nomme une colonne du résultat. <code>WHERE</code> et <code>HAVING</code> (le filtre sur les groupes, voir <a href="group-by-having.html">GROUP BY</a>) sont calculés avant que le résultat existe (voir <a href="grammar.html#order-of-execution">Ordre d'exécution</a>) et ne peuvent donc pas l'employer : répétez l'expression à la place. <code>ORDER BY</code> et <code>GROUP BY</code> peuvent employer un alias, mais seulement seul, jamais à l'intérieur d'une expression plus grande (pour <code>GROUP BY</code>, exécuté avant <code>SELECT</code>, c'est une extension de PostgreSQL à l'ordre d'exécution).</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span> * <span class="sql-num">2</span> <span class="sql-kw">AS</span> <span class="sql-id">double_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">double_price</span> &gt; <span class="sql-num">7</span>;</code></pre>
+<div class="refusal"><code>ERROR: column "double_price" does not exist</code> double_price est un nom donné dans SELECT, et WHERE est évalué avant SELECT, donc ce nom n'y existe pas encore : répétez l'expression elle-même, price * 2.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span> * <span class="sql-num">2</span> <span class="sql-kw">AS</span> <span class="sql-id">double_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> * <span class="sql-num">2</span> &gt; <span class="sql-num">7</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">double_price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>double_price</th></tr>
+<tr><td>Pain au levain</td><td>9.0</td></tr>
+<tr><td>Pain aux noix</td><td>8.4</td></tr>
+<tr><td>Tarte aux framboises</td><td>8.2</td></tr>
+<tr><td>Tarte au citron</td><td>7.8</td></tr>
+<tr><td>Pain de seigle</td><td>7.6</td></tr>
+<tr><td>Petits pains aux graines</td><td>7.6</td></tr>
+<tr><td>Flan pâtissier</td><td>7.6</td></tr>
+<tr><td>Fougasse</td><td>7.2</td></tr>
+</table>
+
+<h2 id="boolean" class="rule">Grammaire : conditions</h2>
+<p><code>WHERE</code>, <code>HAVING</code>, <code>ON</code> et chaque <code>WHEN</code> d'un <code>CASE WHEN</code> demandent une condition, quelque chose de vrai ou de faux. Une colonne seule, comme dans <code>WHERE manager_id</code>, est une valeur, pas une condition : écrivez la comparaison en entier. Il en va de même de chaque côté de <code>AND</code> et de <code>OR</code>, et de <code>NOT</code>.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">manager_id</span>;</code></pre>
+<div class="refusal"><code>ERROR: argument of WHERE must be type boolean, not type integer</code> WHERE attend une condition, vraie ou fausse, et manager_id est un nombre : comparez-le à quelque chose, comme dans manager_id = ... ou manager_id IS NOT NULL.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">manager_id</span> <span class="sql-kw">IS</span> <span class="sql-kw">NOT</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Tom Becker</td></tr>
+<tr><td>Nina Patel</td></tr>
+<tr><td>Omar Reyes</td></tr>
+<tr><td>Lucy Brandt</td></tr>
+<tr><td>Sam Ito</td></tr>
+</table>
+
+
+<h2 id="select-where-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Mettre un texte entre guillemets doubles : en SQL, <code>'pain'</code> est une valeur, alors que <code>"pain"</code> est le nom d'une colonne, si bien que <code>"pain"</code> demande une colonne appelée pain (voir <a href="#double-quotes">Grammaire : guillemets doubles</a>). Écrire <code>= NULL</code> au lieu de <code>IS NULL</code>. Oublier les parenthèses en mélangeant <code>AND</code> et <code>OR</code>, ce qui change le sens sans prévenir. Comparer un texte dans la mauvaise casse : <code>'Pain'</code> n'est pas égal à <code>'pain'</code>. Écrire une date sous une autre forme, comme <code>'5/3/2026'</code>, qui se compare comme du texte et ne correspond à rien.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#the-cheap-shelf">Le rayon des petits prix</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> le chapitre I, <i>La nuit du 17</i>, fait pratiquer <code>SELECT</code> et <code>WHERE</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="schema.html">Previous: Tables, clés et schéma</a><a class="next" href="order-by-limit.html">Next: ORDER BY et LIMIT</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

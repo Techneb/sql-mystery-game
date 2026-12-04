@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dates et heures en SQL, enregistrées en texte ou en nombres -- AlephB</title>
+<meta name="description" content="Travailler avec des dates et des heures en SQL quand elles sont enregistrées en texte ou en entiers : pourquoi les dates ISO se trient correctement comme du texte, comparer et filtrer des intervalles, BETWEEN, extraire le mois ou l'heure avec substr, convertir avec CAST, et les pièges habituels. Exemples SQLite.">
+<link rel="canonical" href="https://alephb.uk/learn/fr/dates-times.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/dates-times.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/learn/fr/dates-times.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/dates-times.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L'Affaire du Ritz">
+<meta property="og:title" content="Dates et heures en SQL, enregistrées en texte ou en nombres -- AlephB">
+<meta property="og:description" content="Travailler avec des dates et des heures en SQL quand elles sont enregistrées en texte ou en entiers : pourquoi les dates ISO se trient correctement comme du texte, comparer et filtrer des intervalles, BETWEEN, extraire le mois ou l'heure avec substr, convertir avec CAST, et les pièges habituels. Exemples SQLite.">
+<meta property="og:url" content="https://alephb.uk/learn/fr/dates-times.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Dates et heures enregistrées en texte ou en nombres","description":"Travailler avec des dates et des heures en SQL quand elles sont enregistrées en texte ou en entiers : pourquoi les dates ISO se trient correctement comme du texte, comparer et filtrer des intervalles, BETWEEN, extraire le mois ou l'heure avec substr, convertir avec CAST, et les pièges habituels. Exemples SQLite.","url":"https://alephb.uk/learn/fr/dates-times.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Donner votre avis" aria-label="Donner votre avis"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Votre avis</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Édition de nuit" aria-label="Édition de nuit"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Édition de nuit</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">LE MANUEL DU GREFFIER</div>
+  <nav class="learn-nav muted"><a href="../../" title="Le jeu">L'Affaire du Ritz</a> &middot; <span class="current" aria-current="page" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="./">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 6. Dates</summary><ol>
+    <li><a href="database.html">1. Database</a></li>
+    <li><a href="schema.html">2. Schema</a></li>
+    <li><a href="select-where.html">3. SELECT</a></li>
+    <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="like.html">5. LIKE</a></li>
+    <li><span class="current" aria-current="page">6. Dates</span></li>
+    <li><a href="group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="joins.html">8. JOIN</a></li>
+    <li><a href="nulls.html">9. NULL</a></li>
+    <li><a href="../case-when.html">10. CASE</a></li>
+    <li><a href="../subqueries.html">11. Subqueries</a></li>
+    <li><a href="../set-operations.html">12. UNION</a></li>
+    <li><a href="../window-functions.html">13. Windows</a></li>
+    <li><a href="../ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="../exercises.html">Exercises</a> &middot;
+  <a href="../grammar.html">Grammar</a> &middot;
+  <a href="../glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../dates-times.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="database.html">1. Database</a></li>
+  <li><a href="schema.html">2. Schema</a></li>
+  <li><a href="select-where.html">3. SELECT</a></li>
+  <li><a href="order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="like.html">5. LIKE</a></li>
+  <li class="here"><span aria-current="page">6. Dates</span>
+    <ol>
+      <li><a href="#three-ways-to-write-a-moment">Trois façons d'écrire un instant</a></li>
+      <li><a href="#why-text-order-is-calendar-order">Pourquoi l'ordre du texte est celui du calendrier</a></li>
+      <li><a href="#comparing-and-filtering-ranges">Comparer et filtrer des intervalles</a></li>
+      <li><a href="#taking-apart">Découper une date : substr</a></li>
+      <li><a href="#from-text-to-number-cast">Du texte au nombre : CAST</a></li>
+      <li><a href="#dates-stored-as-numbers">Dates enregistrées en nombres</a></li>
+      <li><a href="#date-functions">Grammaire : dates, substr et CAST</a></li>
+      <li><a href="#dates-times-common-mistakes">Erreurs fréquentes</a></li>
+    </ol>
+  </li>
+  <li><a href="group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="joins.html">8. JOIN</a></li>
+  <li><a href="nulls.html">9. NULL</a></li>
+  <li><a href="../case-when.html">10. CASE</a></li>
+  <li><a href="../subqueries.html">11. Subqueries</a></li>
+  <li><a href="../set-operations.html">12. UNION</a></li>
+  <li><a href="../window-functions.html">13. Windows</a></li>
+  <li><a href="../ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>Dates et heures enregistrées en texte ou en nombres</h1>
+<p class="game-label">Jeu : chapitres <a href="../../">I</a>, <a href="../../">IV</a>, <a href="../../">VI</a>, <a href="../../">VII</a> et <a href="../../">XI</a></p>
+<p class="lede">SQLite n'a pas de type date. Une date est un texte ou un nombre que l'on convient de lire comme une date, et une fois le format correct, les comparaisons ordinaires font presque tout.</p>
+
+<h2 id="three-ways-to-write-a-moment">Trois façons d'écrire un instant</h2>
+<p>Des bases comme PostgreSQL ont de vrais <b>types</b> <code>DATE</code>, <code>TIME</code> et <code>TIMESTAMP</code> (un type est la sorte de valeur que contient une colonne), avec leur propre arithmétique. SQLite n'enregistre que des nombres, du texte et des blobs (des octets bruts, une image par exemple) : les dates y arrivent donc sous l'une de quelques formes convenues :</p>
+<table class="result">
+<tr><th>Forme</th><th>Exemple</th><th>Enregistrée en</th></tr>
+<tr><td>Date ISO</td><td><code>'2026-03-05'</code></td><td>TEXT</td></tr>
+<tr><td>Heure</td><td><code>'17:45'</code></td><td>TEXT</td></tr>
+<tr><td>Date et heure</td><td><code>'2026-03-05 17:45'</code></td><td>TEXT</td></tr>
+<tr><td>Date sous forme de nombre</td><td><code>20260305</code></td><td>INTEGER</td></tr>
+</table>
+<p>La base de la boulangerie (voir la <a href="database.html">page de la base de la boulangerie</a>) emploie les deux premières : <code>orders.day</code>, <code>refund.day</code> et <code>customer.joined</code> sont des <b>dates ISO</b> (année, mois, jour, dans cet ordre, avec des tirets : la forme de la norme internationale), <code>orders.time</code> est une heure. Le schéma vous dit quelle forme emploie une colonne ; regardez aussi quelques lignes, parce que le type seul ne dit pas si une colonne de texte contient <code>'2026-03-05'</code> ou <code>'5 mars 2026'</code>.</p>
+
+<h2 id="why-text-order-is-calendar-order">Pourquoi l'ordre du texte est celui du calendrier</h2>
+<p>Un texte se compare caractère par caractère en partant de la gauche, comme un dictionnaire range les mots. Le premier caractère qui diffère décide, et les suivants ne comptent pas. Une date ISO met la plus grande unité en premier (l'année, puis le mois, puis le jour), donne à chaque unité une largeur fixe, et complète avec des zéros initiaux (mars s'écrit <code>03</code>, jamais <code>3</code>). La première différence entre deux dates se trouve donc toujours dans la plus grande unité qui diffère, et c'est exactement ainsi que fonctionne l'ordre du calendrier : <code>'2026-03-10'</code> et <code>'2026-03-09'</code> diffèrent d'abord au neuvième caractère, où <code>1</code> est plus grand que <code>0</code>, et le 10 mars vient bien après le 9.</p>
+<p>Le même raisonnement vaut pour les heures <code>HH:MM</code> sur 24 heures, et pour les horodatages <code>'AAAA-MM-JJ HH:MM'</code>. Il échoue dès que la largeur varie. Sans son zéro initial, neuf heures se range après dix heures et demie, parce que <code>9</code> est plus grand que <code>1</code> :</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'9:05'</span> &lt; <span class="sql-str">'10:30'</span> <span class="sql-kw">THEN</span> <span class="sql-str">'avant'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">'après'</span> <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">without_zero</span>,
+       <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'09:05'</span> &lt; <span class="sql-str">'10:30'</span> <span class="sql-kw">THEN</span> <span class="sql-str">'avant'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">'après'</span> <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">with_zero</span>;</code></pre>
+<table class="result">
+<tr><th>without_zero</th><th>with_zero</th></tr>
+<tr><td>après</td><td>avant</td></tr>
+</table>
+<p>Les formats qui commencent par le jour, comme <code>'05/03/2026'</code>, échouent de la même façon dès que deux dates tombent dans des mois différents : ils se trient d'abord selon le jour du mois, si bien que <code>'05/03/2026'</code> vient après <code>'04/06/2026'</code>. Si vous concevez une table, enregistrez du texte ISO ou un nombre ; si vous en héritez une dans un autre format, convertissez-le avant de comparer.</p>
+
+<h2 id="comparing-and-filtering-ranges">Comparer et filtrer des intervalles</h2>
+<p>Comme l'ordre est le bon, les opérateurs habituels fonctionnent sur le texte ISO comme sur des nombres. Comparez avec une valeur écrite sous la même forme et entre guillemets simples : <code>day &gt;= '2026-03-05'</code>. <code>BETWEEN a AND b</code> comprend les deux bornes, ce qui convient aux journées entières, et aux heures aussi : voici les commandes du 4 et du 5 prises entre neuf et dix heures.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-04'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-05'</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">time</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'09:00'</span> <span class="sql-kw">AND</span> <span class="sql-str">'10:00'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>day</th><th>time</th></tr>
+<tr><td>28</td><td>2026-03-04</td><td>09:00</td></tr>
+<tr><td>29</td><td>2026-03-04</td><td>09:10</td></tr>
+<tr><td>36</td><td>2026-03-05</td><td>09:05</td></tr>
+<tr><td>37</td><td>2026-03-05</td><td>09:40</td></tr>
+</table>
+<p>La commande prise à 09:00 précises le 4 est dans le résultat : <code>BETWEEN</code> garde sa borne basse, et garderait tout aussi bien une commande à 10:00.</p>
+<p>Un intervalle qui commence ou finit au milieu d'une journée a besoin des deux colonnes. « Toutes les commandes à partir de midi le 5 », c'est un jour plus tardif, ou le même jour à une heure plus tardive. Les parenthèses empêchent le <code>OR</code> d'avaler le reste de la condition. <code>LIMIT 8</code> garde les huit premières : l'après-midi du 5, puis le samedi 7, puisque la boutique est fermée le vendredi.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> &gt; <span class="sql-str">'2026-03-05'</span>
+   <span class="sql-kw">OR</span> (<span class="sql-id">day</span> = <span class="sql-str">'2026-03-05'</span> <span class="sql-kw">AND</span> <span class="sql-id">time</span> &gt;= <span class="sql-str">'12:00'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>
+<span class="sql-kw">LIMIT</span> <span class="sql-num">8</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>day</th><th>time</th></tr>
+<tr><td>39</td><td>2026-03-05</td><td>13:50</td></tr>
+<tr><td>40</td><td>2026-03-05</td><td>14:20</td></tr>
+<tr><td>41</td><td>2026-03-05</td><td>16:30</td></tr>
+<tr><td>42</td><td>2026-03-05</td><td>16:55</td></tr>
+<tr><td>43</td><td>2026-03-05</td><td>17:45</td></tr>
+<tr><td>44</td><td>2026-03-05</td><td>18:45</td></tr>
+<tr><td>45</td><td>2026-03-07</td><td>07:10</td></tr>
+<tr><td>46</td><td>2026-03-07</td><td>08:10</td></tr>
+</table>
+<p>Coller les deux colonnes en un seul horodatage, <code>day || ' ' || time &gt;= '2026-03-05 12:00'</code>, donne les mêmes lignes et se lit bien, mais la base ne peut plus se servir d'un index sur <code>day</code> (la liste triée qu'elle tient pour retrouver vite les lignes), ce qui compte sur de grandes tables. Quand la colonne est elle-même un horodatage complet, comme <code>'2026-03-05 17:45'</code>, préférez un <b>intervalle semi-ouvert</b>, qui comprend son début et s'arrête juste avant sa fin : <code>stamp &gt;= '2026-03-05' AND stamp &lt; '2026-03-06'</code>. <code>BETWEEN '2026-03-05' AND '2026-03-05'</code> manquerait tous les horodatages de ce jour-là, parce que même <code>'2026-03-05 00:00'</code> se range après <code>'2026-03-05'</code>.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Donnez l'id, le jour et le montant de chaque remboursement accordé du lundi 16 au dimanche 22 mars 2026, les deux jours compris. &middot; Attendu : 5 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">day</span>, <span class="sql-id">amount</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refund</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-16'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-22'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>day</th><th>amount</th></tr>
+<tr><td>2</td><td>2026-03-16</td><td>2.2</td></tr>
+<tr><td>3</td><td>2026-03-17</td><td>1.2</td></tr>
+<tr><td>4</td><td>2026-03-18</td><td>3.6</td></tr>
+<tr><td>5</td><td>2026-03-19</td><td>3.9</td></tr>
+<tr><td>6</td><td>2026-03-21</td><td>1.9</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="taking-apart">Découper une date : substr</h2>
+<p>Un format fixe veut dire que chaque partie se trouve à une position fixe : la <b>fonction</b> <code>substr(texte, début, longueur)</code> la découpe donc (les positions se comptent à partir de 1). Une fonction est une opération nommée qui prend des valeurs entre parenthèses et en rend une ; <code>substr</code> rend un morceau d'un texte. Dans une date ISO, l'année occupe les caractères 1 à 4, l'année et le mois les caractères 1 à 7, le jour les caractères 9 et 10 ; dans une heure, les heures occupent les caractères 1 et 2, les minutes 4 et 5. Ici les sept premiers caractères donnent le mois d'inscription de chaque client.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">joined</span>, <span class="sql-fn">substr</span>(<span class="sql-id">joined</span>, <span class="sql-num">1</span>, <span class="sql-num">7</span>) <span class="sql-kw">AS</span> <span class="sql-id">month</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">joined</span> &lt; <span class="sql-str">'2024-05-01'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">joined</span>, <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>joined</th><th>month</th></tr>
+<tr><td>Alice Turner</td><td>2024-01-15</td><td>2024-01</td></tr>
+<tr><td>Ben Okafor</td><td>2024-02-03</td><td>2024-02</td></tr>
+<tr><td>Chloe Martin</td><td>2024-02-20</td><td>2024-02</td></tr>
+<tr><td>David Chen</td><td>2024-03-11</td><td>2024-03</td></tr>
+<tr><td>Emma Novak</td><td>2024-04-02</td><td>2024-04</td></tr>
+</table>
+<p>Le filtre <code>joined &lt; '2024-05-01'</code> compare deux textes, et comme ce sont deux dates ISO, l'ordre du texte est l'ordre des dates : il garde tous ceux qui se sont inscrits avant le 1er mai 2024. On peut ensuite regrouper selon la colonne du mois, c'est-à-dire réunir les lignes du même mois et les compter, pour compter les nouveaux venus de chaque mois (voir <a href="group-by-having.html">GROUP BY</a>).</p>
+<p>Un préfixe peut aussi se chercher avec <a href="like.html">LIKE</a> : <code>joined LIKE '2024-02-%'</code> garde février 2024. Cela fonctionne, mais un intervalle (<code>joined &gt;= '2024-02-01' AND joined &lt; '2024-03-01'</code>) dit ce que vous voulez et laisse la base se servir d'un index. Évitez les motifs avec un caractère joker des deux côtés, comme <code>LIKE '%03%'</code> : il correspond à mars, au 3 de n'importe quel mois, et à l'année 2003.</p>
+
+<h2 id="from-text-to-number-cast">Du texte au nombre : CAST</h2>
+<p><code>substr</code> renvoie du texte. Tant que vous ne faites que comparer ou trier, cela convient, mais l'arithmétique demande des nombres : <code>CAST(texte AS INTEGER)</code> convertit les chiffres <code>'07'</code> en le nombre 7. Changer une heure en nombre de minutes depuis minuit, par exemple, permet d'additionner et de soustraire des heures : les heures multipliées par 60, plus les minutes.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">time</span>,
+       <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">time</span>, <span class="sql-num">1</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) * <span class="sql-num">60</span> + <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">time</span>, <span class="sql-num">4</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) <span class="sql-kw">AS</span> <span class="sql-id">minutes_after_midnight</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> = <span class="sql-str">'2026-03-02'</span> <span class="sql-kw">AND</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">time</span>, <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>time</th><th>minutes_after_midnight</th></tr>
+<tr><td>1</td><td>07:15</td><td>435</td></tr>
+<tr><td>2</td><td>07:55</td><td>475</td></tr>
+<tr><td>3</td><td>08:40</td><td>520</td></tr>
+<tr><td>4</td><td>09:25</td><td>565</td></tr>
+<tr><td>5</td><td>09:40</td><td>580</td></tr>
+<tr><td>6</td><td>10:50</td><td>650</td></tr>
+</table>
+<p>Les deux premières commandes de ce matin-là sont séparées de 475 - 435 = 40 minutes.</p>
+<p>L'heure seule, <code>CAST(substr(time, 1, 2) AS INTEGER)</code>, est un nombre de 0 à 23, que l'on peut comparer, ranger en tranches comme le matin et l'après-midi avec un <a href="case-when.html">CASE</a>, ou regrouper directement ; la page suivante, <a href="group-by-having.html">GROUP BY</a>, explique le regroupement employé ci-dessous.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">CAST</span>(<span class="sql-fn">substr</span>(<span class="sql-id">time</span>, <span class="sql-num">1</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">INTEGER</span>) <span class="sql-kw">AS</span> <span class="sql-id">hour</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">hour</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">hour</span>;</code></pre>
+<table class="result">
+<tr><th>hour</th><th>orders</th></tr>
+<tr><td>7</td><td>47</td></tr>
+<tr><td>8</td><td>48</td></tr>
+<tr><td>9</td><td>32</td></tr>
+<tr><td>10</td><td>28</td></tr>
+<tr><td>11</td><td>21</td></tr>
+</table>
+
+<h2 id="dates-stored-as-numbers">Dates enregistrées en nombres</h2>
+<p>Certains systèmes enregistrent une date sous la forme de l'entier <code>AAAAMMJJ</code> : le 5 mars 2026 s'écrit <code>20260305</code>. Les plus grandes unités occupent les chiffres de gauche : l'ordre numérique est donc celui du calendrier, et les comparaisons fonctionnent exactement comme avec le texte ISO, sans guillemets cette fois, car la valeur est un nombre, et un nombre se compare à un nombre (voir <a href="select-where.html#types">Types</a>). Deux opérations sur les nombres entiers le découpent. Diviser un entier par un autre, <code>/</code>, laisse tomber la partie décimale (7 / 2 donne 3), et <code>%</code> donne le reste de la division (7 % 2 donne 1). Ainsi <code>d / 10000</code> est l'année, <code>d / 100 % 100</code> le mois, <code>d % 100</code> le jour. Le calcul est appliqué ici à un nombre écrit dans la requête, pour montrer l'arithmétique ; <code>CAST(replace(day, '-', '') AS INTEGER)</code> changerait une date ISO en texte en un tel nombre.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-num">20260305</span> / <span class="sql-num">10000</span> <span class="sql-kw">AS</span> <span class="sql-id">year</span>, <span class="sql-num">20260305</span> / <span class="sql-num">100</span> % <span class="sql-num">100</span> <span class="sql-kw">AS</span> <span class="sql-id">month</span>, <span class="sql-num">20260305</span> % <span class="sql-num">100</span> <span class="sql-kw">AS</span> <span class="sql-id">day_of_month</span>;</code></pre>
+<table class="result">
+<tr><th>year</th><th>month</th><th>day_of_month</th></tr>
+<tr><td>2026</td><td>3</td><td>5</td></tr>
+</table>
+<p>Ce que le nombre ne permet pas, c'est la soustraction. Deux dates distantes d'un jour peuvent différer de 1, de 70 (du 31 mars au 1er avril) ou de 8870 (du 31 décembre au 1er janvier), parce que les chiffres sont un code, pas un nombre de jours :</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-num">20260306</span> - <span class="sql-num">20260305</span> <span class="sql-kw">AS</span> <span class="sql-id">same_month</span>, <span class="sql-num">20260401</span> - <span class="sql-num">20260331</span> <span class="sql-kw">AS</span> <span class="sql-id">across_months</span>;</code></pre>
+<table class="result">
+<tr><th>same_month</th><th>across_months</th></tr>
+<tr><td>1</td><td>70</td></tr>
+</table>
+<p>Un intervalle comme « la première semaine de mars » reste facile à écrire (<code>d BETWEEN 20260301 AND 20260307</code>) ; « sept jours après une date donnée » ne l'est pas, parce que la fin du mois s'en mêle. La vraie arithmétique des dates demande les fonctions de date de la base elle-même, et elles diffèrent d'une base à l'autre (<code>date()</code> et <code>julianday()</code> dans SQLite, le type <code>DATE</code> et les intervalles dans PostgreSQL). Pour les comparaisons, les intervalles et les découpages de cette page, les opérations ordinaires sur le texte et les entiers suffisent, et elles se comportent partout de la même façon.</p>
+
+<h2 id="date-functions" class="rule">Grammaire : dates, substr et CAST</h2>
+<p>Tout ce qui figure sur cette page se fait avec des comparaisons du texte de la date, <code>substr</code> et <code>CAST</code>, que toutes les bases connaissent. Les fonctions de date comme <code>strftime</code> diffèrent d'une base à l'autre et ne sont pas du SQL standard. Une requête bordée de rouge est une requête que le terminal du jeu refuse : la réponse placée dessous est celle du terminal.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-fn">strftime</span>(<span class="sql-str">'%m'</span>, <span class="sql-id">joined</span>) <span class="sql-kw">AS</span> <span class="sql-id">month</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>;</code></pre>
+<div class="refusal"><code>ERROR: function strftime(unknown, text) does not exist</code> strftime() n'est pas du SQL standard : utilisez plutôt une comparaison sur le texte de la date, comme d &gt;= 'AAAA-MM-JJ', ou substr(d, 1, 7) pour l'année et le mois.</div>
+<p>Écrivez plutôt <code>substr(joined, 6, 2)</code>, comme dans <a href="#taking-apart">Découper une date</a>. Les autres, avec ce qu'il faut écrire à la place :</p>
+<table class="result">
+<tr><th>Au lieu de</th><th>Écrivez</th></tr>
+<tr><td>strftime, julianday, datetime</td><td>comparez le texte de la date (d &gt;= '2024-06-01'), ou substr(d, 1, 7)</td></tr>
+<tr><td>date(d, '+1 day'), time(t, '+1 hour')</td><td>comparez le texte de la date, ou comptez les jours dans une CTE récursive</td></tr>
+</table>
+<p><code>date</code> et <code>time</code> avec un seul argument sont acceptés. Les <code>LEFT(t, n)</code>, <code>RIGHT(t, n)</code> et <code>x::integer</code> propres à PostgreSQL le sont aussi : le terminal les exécute comme <code>substr</code> et <code>CAST(x AS INTEGER)</code>.</p>
+
+<h2 id="dates-times-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
+<p>Comparer une date en texte à un nombre, <code>day = 20260305</code>, ou une date en nombre à un texte, <code>d = '20260305'</code> : écrivez la valeur dans le type et le format de la colonne. Écrire une date sous une autre forme que celle de la colonne, comme <code>'2026-3-5'</code> face à <code>'2026-03-05'</code>, qui se compare comme du texte et ne correspond à rien. Des heures sans zéro initial. <code>BETWEEN</code> avec une borne de fin sans heure sur une colonne qui contient aussi l'heure. Soustraire des nombres <code>AAAAMMJJ</code> pour compter des jours. Faire de l'arithmétique sur des résultats de <code>substr</code> sans <code>CAST</code>. Chercher des dates avec <code>LIKE '%...%'</code>, qui trouve les chiffres n'importe où.</p>
+
+<p class="try-it"><b>Essayez :</b> <a href="exercises.html#early-customers">Clients matinaux</a> et <a href="exercises.html#busy-hours">Heures de pointe</a>, sur la page d'exercices.</p>
+<p class="in-game"><b>Dans le jeu :</b> les archives tiennent leurs dates et leurs heures sous les formes que décrit cette page. Le chapitre I, <i>La nuit du 17</i>, le chapitre IV, <i>La semaine du taxi</i>, et le chapitre VI, <i>Suivez les francs</i>, comparent des dates ; le chapitre VII, <i>L'heure la plus calme</i>, et le chapitre XI, <i>Le silence</i>, comparent des heures.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="like.html">Previous: LIKE et les motifs de texte</a><a class="next" href="group-by-having.html">Next: GROUP BY, fonctions d'agrégation et HAVING</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Confidentialité</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Statistiques</a></span> &middot; <a href="../../admin.html">Le Greffe (enseignants)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Statistiques d'utilisation" hidden>
+  <span>Aidez à améliorer le cours : acceptez-vous des statistiques d'utilisation anonymes ?</span>
+  <span><button id="consent-yes">Oui</button> <button id="consent-no" class="quiet">Non</button> <a href="../../privacy.html">Confidentialité</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>
