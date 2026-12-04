@@ -752,7 +752,7 @@ test("accounts script: push then pull round-trips the saves; a pull renews the t
   assert.equal(row[0], t.split(".")[0]);
   assert.equal(typeof row[1], "number", "times are ms numbers, never Date cells");
   assert.equal(row[3], 1700000000000);
-  assert.ok(!JSON.stringify(row).includes("77"), "no Google id, email or name in the row");
+  assert.ok(!JSON.stringify(row.filter(c => typeof c === "string")).includes("77"), "no Google id, email or name in the row (text cells: a ms time may hold 77)");
 });
 
 test("accounts script: the token is checked (forged, expired, tampered) and every input validated", () => {
