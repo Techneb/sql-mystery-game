@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE WHEN en SQL, con ejemplos -- AlephB</title>
+<meta name="description" content="Expresiones condicionales en SQL con CASE WHEN: etiquetar filas, repartir valores en tramos, agrupar y contar por tramo, y sumas condicionales. Una guía para principiantes con ejemplos en SQLite y sus resultados.">
+<link rel="canonical" href="https://alephb.uk/learn/es/case-when.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/case-when.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/case-when.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/case-when.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="CASE WHEN en SQL, con ejemplos -- AlephB">
+<meta property="og:description" content="Expresiones condicionales en SQL con CASE WHEN: etiquetar filas, repartir valores en tramos, agrupar y contar por tramo, y sumas condicionales. Una guía para principiantes con ejemplos en SQLite y sus resultados.">
+<meta property="og:url" content="https://alephb.uk/learn/es/case-when.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CASE WHEN","description":"Expresiones condicionales en SQL con CASE WHEN: etiquetar filas, repartir valores en tramos, agrupar y contar por tramo, y sumas condicionales. Una guía para principiantes con ejemplos en SQLite y sus resultados.","url":"https://alephb.uk/learn/es/case-when.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary class="current">Learning chapters: 10. CASE</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><span class="current" aria-current="page">10. CASE</span></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../case-when.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn with-side">
+<!-- side menu: colour_learn.mjs -->
+<nav class="side-menu" aria-label="Learning chapters"><ol>
+  <li><a href="../database.html">1. Database</a></li>
+  <li><a href="../schema.html">2. Schema</a></li>
+  <li><a href="../select-where.html">3. SELECT</a></li>
+  <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+  <li><a href="../like.html">5. LIKE</a></li>
+  <li><a href="../dates-times.html">6. Dates</a></li>
+  <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+  <li><a href="../joins.html">8. JOIN</a></li>
+  <li><a href="../nulls.html">9. NULL</a></li>
+  <li class="here"><span aria-current="page">10. CASE</span>
+    <ol>
+      <li><a href="#the-shape-of-a-case-expression">La forma de una expresión CASE</a></li>
+      <li><a href="#labelling-rows">Etiquetar filas</a></li>
+      <li><a href="#buckets-and-group-by">Tramos y GROUP BY</a></li>
+      <li><a href="#conditional-counts-and-sums">Recuentos y sumas condicionales</a></li>
+      <li><a href="#case-in-order-by">CASE en ORDER BY</a></li>
+      <li><a href="#iif">Gramática: CASE, no IIF</a></li>
+      <li><a href="#case-when-common-mistakes">Errores frecuentes</a></li>
+    </ol>
+  </li>
+  <li><a href="subqueries.html">11. Subqueries</a></li>
+  <li><a href="set-operations.html">12. UNION</a></li>
+  <li><a href="window-functions.html">13. Windows</a></li>
+  <li><a href="ctes.html">14. CTEs</a></li>
+</ol></nav>
+<!-- /side menu -->
+<h1>CASE WHEN</h1>
+<p class="game-label">Juego: capítulo <a href="../../">VII</a></p>
+<p class="lede">El «si... entonces... si no» de SQL. <code>CASE</code> mira cada fila por turno y elige un valor para ella según una condición. Y en cuanto puedes ponerle una etiqueta a cada fila, puedes agrupar por esa etiqueta.</p>
+
+<h2 id="the-shape-of-a-case-expression">La forma de una expresión CASE</h2>
+<p>Una <b>expresión</b> <code>CASE</code> (un trozo de consulta que calcula un valor por fila) enumera <b>condiciones</b> (pruebas que son verdaderas o falsas para una fila) en orden y devuelve el valor de la primera que se cumple:</p>
+<pre><code><span class="sql-kw">CASE</span>
+  <span class="sql-kw">WHEN</span> <span class="sql-id">condition_1</span> <span class="sql-kw">THEN</span> <span class="sql-id">value_1</span>
+  <span class="sql-kw">WHEN</span> <span class="sql-id">condition_2</span> <span class="sql-kw">THEN</span> <span class="sql-id">value_2</span>
+  <span class="sql-kw">ELSE</span> <span class="sql-id">other_value</span>
+<span class="sql-kw">END</span></code></pre>
+<p>La base de datos prueba las condiciones de arriba abajo y se detiene en la primera verdadera, así que el orden importa cuando las condiciones se solapan. Si ninguna se cumple, el resultado es el valor de <code>ELSE</code>, o NULL (la marca de un valor ausente) cuando no hay <code>ELSE</code>. Un <code>CASE</code> es una expresión, una parte de una consulta: va en cualquier sitio donde pueda ir un valor, en <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, o dentro de una <b>función de agregación</b> (una función como <code>COUNT</code> o <code>SUM</code> que convierte muchas filas en una sola cifra). Los ejemplos se ejecutan sobre la base de la panadería, descrita en la <a href="database.html">página de la base de datos</a>.</p>
+
+<h2 id="labelling-rows">Etiquetar filas</h2>
+<p>El uso más sencillo convierte un número en una palabra. Aquí cada uno de los diez productos con los que abrió la panadería (ids del 1 al 10) recibe una franja de precio. Como las condiciones se prueban en orden, la segunda no necesita decir «y al menos 2»: todo lo que está por debajo de 2 ya lo ha recogido la primera.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>,
+       <span class="sql-kw">CASE</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">price</span> &lt; <span class="sql-num">2</span> <span class="sql-kw">THEN</span> <span class="sql-str">'pequeño'</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">price</span> &lt; <span class="sql-num">3.5</span> <span class="sql-kw">THEN</span> <span class="sql-str">'mediano'</span>
+         <span class="sql-kw">ELSE</span> <span class="sql-str">'grande'</span>
+       <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">band</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">id</span> &lt;= <span class="sql-num">10</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span>, <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th><th>band</th></tr>
+<tr><td>Baguette</td><td>1.2</td><td>pequeño</td></tr>
+<tr><td>Cruasán</td><td>1.4</td><td>pequeño</td></tr>
+<tr><td>Napolitana de chocolate</td><td>1.6</td><td>pequeño</td></tr>
+<tr><td>Cruasán de almendra</td><td>2.2</td><td>mediano</td></tr>
+<tr><td>Relámpago de chocolate</td><td>2.8</td><td>mediano</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td><td>mediano</td></tr>
+<tr><td>Pan de centeno</td><td>3.8</td><td>grande</td></tr>
+<tr><td>Panecillos de semillas</td><td>3.8</td><td>grande</td></tr>
+<tr><td>Tarta de limón</td><td>3.9</td><td>grande</td></tr>
+<tr><td>Pan de masa madre</td><td>4.5</td><td>grande</td></tr>
+</table>
+
+<div class="task">
+<p class="task-q"><b>Tu turno.</b> Para cada producto de la categoría <code>pastel</code>, muestra su nombre y una etiqueta: <code>'caro'</code> cuando cuesta 3 o más, <code>'barato'</code> en caso contrario. &middot; Resultado esperado: 7 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>,
+       <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">price</span> &gt;= <span class="sql-num">3</span> <span class="sql-kw">THEN</span> <span class="sql-str">'caro'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">'barato'</span> <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">label</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>label</th></tr>
+<tr><td>Tarta de limón</td><td>caro</td></tr>
+<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Porción de tarta de queso</td><td>caro</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
+<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Financier de pistacho</td><td>barato</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="buckets-and-group-by">Tramos y GROUP BY</h2>
+<p><code>CASE</code> resulta más útil cuando agrupas por la etiqueta. Las horas del día son un caso clásico: la panadería quiere saber cuánto trabajo hay en cada parte de la jornada. Ninguna columna dice «mañana» o «tarde», pero un <code>CASE</code> puede calcularlo a partir de <code>time</code>, y <code>GROUP BY</code> puede contar después los pedidos de cada <b>tramo</b>, que es como se llama a una franja de valores así. Como las horas están escritas <code>HH:MM</code> con un cero delante, compararlas como texto da la respuesta correcta.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">CASE</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'09:00'</span> <span class="sql-kw">THEN</span> <span class="sql-str">'temprano'</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span> <span class="sql-kw">THEN</span> <span class="sql-str">'mañana'</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'17:00'</span> <span class="sql-kw">THEN</span> <span class="sql-str">'tarde'</span>
+         <span class="sql-kw">ELSE</span> <span class="sql-str">'noche'</span>
+       <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">part_of_day</span>,
+       <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">part_of_day</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">orders</span> <span class="sql-kw">DESC</span>, <span class="sql-id">part_of_day</span>;</code></pre>
+<table class="result">
+<tr><th>part_of_day</th><th>orders</th></tr>
+<tr><td>temprano</td><td>95</td></tr>
+<tr><td>tarde</td><td>91</td></tr>
+<tr><td>mañana</td><td>81</td></tr>
+<tr><td>noche</td><td>36</td></tr>
+</table>
+<p>Tanto SQLite como PostgreSQL permiten agrupar por el <b>alias</b> (el nombre que se da a la etiqueta con <code>AS</code>), como aquí, siempre que el alias vaya solo. Algunas bases de datos exigen repetir todo el <code>CASE</code> en el <code>GROUP BY</code>, o calcular la etiqueta en una primera consulta y agrupar en una segunda que la lee: una <a href="subqueries.html">subconsulta</a> o una <a href="ctes.html">CTE</a>. La versión con CTE suele ser la más clara: un paso etiqueta y el siguiente cuenta.</p>
+<p>Vigila los límites. Con <code>&lt; '12:00'</code> un pedido hecho exactamente a mediodía pertenece a la tarde; con <code>&lt;= '12:00'</code> pertenece a la mañana. Decídelo a propósito, y comprueba si alguna fila cae justo en un límite. Aquí se hicieron cinco pedidos exactamente a las 12:00, y la consulta de arriba los cuenta en la tarde; con <code>&lt;= '12:00'</code> pasarían a la mañana, y los dos tramos marcarían 86. Del mismo modo, los tres pedidos de las 09:00 en punto están en la mañana y no en el tramo temprano. Un tramo que no recibe ninguna fila no aparece en el resultado, algo fácil de pasar por alto cuando esperas ver cuatro líneas y te salen tres.</p>
+
+<h2 id="conditional-counts-and-sums">Recuentos y sumas condicionales</h2>
+<p>Un <code>CASE</code> dentro de una función de agregación cuenta o suma solo algunas filas, lo que permite que una consulta dé varias cifras una al lado de otra. <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> cuenta las filas que cumplen la condición. La misma idea con una cantidad en la rama <code>THEN</code> suma solo una parte de una columna. El ejemplo cubre la semana del lunes 9 de marzo.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>,
+       <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>,
+       <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">ELSE</span> <span class="sql-num">0</span> <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> <span class="sql-id">before_noon</span>,
+       <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &gt;= <span class="sql-str">'12:00'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">ELSE</span> <span class="sql-num">0</span> <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> <span class="sql-id">after_noon</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-09'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-15'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>orders</th><th>before_noon</th><th>after_noon</th></tr>
+<tr><td>2026-03-09</td><td>12</td><td>6</td><td>6</td></tr>
+<tr><td>2026-03-10</td><td>13</td><td>6</td><td>7</td></tr>
+<tr><td>2026-03-11</td><td>10</td><td>9</td><td>1</td></tr>
+<tr><td>2026-03-12</td><td>10</td><td>6</td><td>4</td></tr>
+<tr><td>2026-03-14</td><td>15</td><td>7</td><td>8</td></tr>
+<tr><td>2026-03-15</td><td>16</td><td>8</td><td>8</td></tr>
+</table>
+<p>El pedido del lunes a las 12:00 en punto se cuenta después del mediodía, porque las dos condiciones se reparten en <code>&lt; '12:00'</code> y <code>&gt;= '12:00'</code>: cada pedido cae en una sola columna, y las dos suman <code>orders</code>. El viernes 13 de marzo no tiene ninguna fila: la tienda cierra los viernes, y <code>GROUP BY</code> solo forma grupos para los días que tienen pedidos. A esto se le suele llamar pivotar: valores que eran filas (antes del mediodía, después del mediodía) pasan a ser columnas. Es una forma compacta de comparar categorías sin ejecutar una consulta por categoría.</p>
+
+<h2 id="case-in-order-by">CASE en ORDER BY</h2>
+<p>A veces el orden natural de una columna no es el que quieres. El orden alfabético pone «bollería» antes que «pan» y «pan» antes que «pastel», pero el mostrador de la tienda enseña primero el pan. Un <code>CASE</code> en <code>ORDER BY</code> da a cada valor la posición que tú elijas: 1 para el pan, 2 para la bollería, 3 para los pasteles.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-kw">CASE</span> <span class="sql-id">category</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'pan'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'bollería'</span> <span class="sql-kw">THEN</span> <span class="sql-num">2</span> <span class="sql-kw">ELSE</span> <span class="sql-num">3</span> <span class="sql-kw">END</span>;</code></pre>
+<table class="result">
+<tr><th>category</th></tr>
+<tr><td>pan</td></tr>
+<tr><td>bollería</td></tr>
+<tr><td>pastel</td></tr>
+</table>
+<p><code>GROUP BY</code> deja una fila por categoría, y el <code>CASE</code> solo usa la columna agrupada. (Con <code>SELECT DISTINCT</code>, en cambio, la ordenación sería un error: consulta <a href="order-by-limit.html#distinct-order">DISTINCT y ORDER BY</a>.) Esta es la forma corta, <code>CASE column WHEN value THEN ...</code>, que compara una columna con una lista de valores. No puede probar rangos ni valores NULL: para eso hace falta la forma larga.</p>
+
+<h2 id="iif" class="rule">Gramática: CASE, no IIF</h2>
+<p><code>CASE</code> es la única forma estándar de elegir entre valores. El atajo <code>IIF(condition, a, b)</code> no es SQL estándar, y tampoco lo son <code>MAX</code> o <code>MIN</code> con dos argumentos, que comparan dos valores de una misma fila: los dos se escriben como un <code>CASE</code>. Una consulta con el borde rojo es una que el terminal del juego rechaza: la respuesta que aparece debajo es la del propio terminal.</p>
+<pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-fn">IIF</span>(<span class="sql-id">price</span> &gt; <span class="sql-num">3</span>, <span class="sql-str">'caro'</span>, <span class="sql-str">'barato'</span>) <span class="sql-kw">AS</span> <span class="sql-id">label</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>;</code></pre>
+<div class="refusal"><code>ERROR: function iif(boolean, unknown, unknown) does not exist</code> iif() no es SQL estándar. Equivalente estándar: CASE WHEN ... THEN ... ELSE ... END.</div>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">price</span> &gt; <span class="sql-num">3</span> <span class="sql-kw">THEN</span> <span class="sql-str">'caro'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">'barato'</span> <span class="sql-kw">END</span> <span class="sql-kw">AS</span> <span class="sql-id">label</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>label</th></tr>
+<tr><td>Tarta de limón</td><td>caro</td></tr>
+<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Porción de tarta de queso</td><td>caro</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
+<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Financier de pistacho</td><td>barato</td></tr>
+</table>
+<table class="result">
+<tr><th>En lugar de</th><th>Escribe</th></tr>
+<tr><td>IIF(c, a, b)</td><td>CASE WHEN c THEN a ELSE b END</td></tr>
+<tr><td>MAX(a, b), MIN(a, b)</td><td>CASE WHEN a &gt; b THEN a ELSE b END, CASE WHEN a &lt; b THEN a ELSE b END</td></tr>
+</table>
+
+<h2 id="case-when-common-mistakes" class="mistakes">Errores frecuentes</h2>
+<p>Olvidar <code>END</code>, lo que produce un error de sintaxis confuso más abajo en la consulta. Escribir condiciones que se solapan en el orden equivocado, de modo que una condición amplia puesta primero se queda con filas destinadas a otra más estrecha que viene después. Dejar fuera <code>ELSE</code> y obtener etiquetas NULL en las filas en las que nadie pensó. Probar NULL en la forma corta, donde <code>WHEN NULL</code> nunca coincide. Comparar horas guardadas sin el cero delante, donde <code>'9:30'</code> se ordena después de <code>'12:00'</code>.</p>
+
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#morning-people">Clientes madrugadores</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> el capítulo VII, <i>La hora más tranquila</i>, practica <code>CASE WHEN</code> con <code>GROUP BY</code>.</p>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="../nulls.html">Previous: NULL and missing values</a><a class="next" href="subqueries.html">Next: Subconsultas</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>

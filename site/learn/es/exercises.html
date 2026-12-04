@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veintitrés ejercicios de SQL con soluciones -- AlephB</title>
+<meta name="description" content="Veintitrés ejercicios graduados de SQL sobre una pequeña base de datos de una panadería, de SELECT y WHERE a las combinaciones, las subconsultas, las operaciones de conjuntos, las funciones de ventana y las CTE recursivas, cada uno con una solución explicada y oculta y su resultado real.">
+<link rel="canonical" href="https://alephb.uk/learn/es/exercises.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/exercises.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/exercises.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/exercises.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="Veintitrés ejercicios de SQL con soluciones -- AlephB">
+<meta property="og:description" content="Veintitrés ejercicios graduados de SQL sobre una pequeña base de datos de una panadería, de SELECT y WHERE a las combinaciones, las subconsultas, las operaciones de conjuntos, las funciones de ventana y las CTE recursivas, cada uno con una solución explicada y oculta y su resultado real.">
+<meta property="og:url" content="https://alephb.uk/learn/es/exercises.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Ejercicios de SQL con soluciones","description":"Veintitrés ejercicios graduados de SQL sobre una pequeña base de datos de una panadería, de SELECT y WHERE a las combinaciones, las subconsultas, las operaciones de conjuntos, las funciones de ventana y las CTE recursivas, cada uno con una solución explicada y oculta y su resultado real.","url":"https://alephb.uk/learn/es/exercises.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Practice exercise","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js" integrity="sha384-DJiKBv+LC78e5InEB+MvFIAH079ynMK/ERTtFUCpDzXhH1Bht7aVfpg3yOVsuYl9" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <span class="current" aria-current="page">Exercises</span> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <a href="glossary.html">Glossary</a></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../exercises.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn">
+<h1>Ejercicios de SQL con soluciones</h1>
+
+<details class="howto"><summary class="label">CÓMO USAR ESTA PÁGINA</summary>
+<ol>
+<li>Elige un nivel, <b>Calentamiento</b>, <b>Práctica</b> o <b>Reto</b>, y después una pregunta de la lista.</li>
+<li>Escribe tu consulta en el terminal y pulsa <b>Ejecutar</b> (Ctrl+Enter; Tab completa un nombre, Ctrl+F ordena la presentación). El esquema muestra las tablas y sus claves; su botón lo amplía.</li>
+<li>La página comprueba cada resultado: las mismas filas y valores que la solución, llames como llames a las columnas. El orden solo cuenta cuando la pregunta pide uno. Una pregunta resuelta recibe una marca, que se guarda en este navegador.</li>
+<li>¿Te has atascado? <b>Ver la solución</b> abre la respuesta explicada. Una consulta rechazada dice por qué y enlaza a la regla que incumplió: el terminal sigue las reglas de PostgreSQL.</li>
+<li>Para trabajar en otro sitio, la <a href="database.html">página de la base de datos</a> tiene el script que recrea los datos en cualquier herramienta de SQLite (allí escribe <code>lower(name) LIKE</code> en lugar de <code>ILIKE</code>).</li>
+</ol>
+</details>
+
+<section id="workbench" class="workbench" hidden aria-label="Terminal de ejercicios">
+  <div class="wb-schema">
+    <div class="label-row"><span class="label">ESQUEMA</span><button type="button" id="btn-erd" class="quiet" title="Ampliar el esquema" aria-label="Ampliar el esquema"></button><span class="erd-legend muted wb-legend">
+      <span><svg width="16" height="10" viewBox="0 0 16 10" class="key pk"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></svg>clave primaria</span>
+      <span><svg width="16" height="10" viewBox="0 0 16 10" class="key fk"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></svg>clave foránea</span>
+      <span><svg width="46" height="16" viewBox="0 0 46 16"><path class="rel" d="M4 12H42"/><circle class="rel-dot" cx="4" cy="12" r="2.4"/><circle class="rel-dot" cx="42" cy="12" r="2.4"/><text class="rel-t" x="8" y="8">1</text><text class="rel-t" x="33" y="8">N</text></svg>uno a muchos</span>
+    </span></div>
+    <div class="erd bakery-erd" role="img" aria-label="Esquema de la base de la panadería: customer, product, orders y order_item, sus claves y las relaciones entre ellas">
+<!-- bakery schema: erd.py -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 402" width="480" height="402">
+<defs><symbol id="erd-key" viewBox="0 0 16 10"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></symbol></defs>
+<g class="fk" data-from="order_item.product_id" data-to="product"><path class="rel" d="M401.4 232 L401.4 275 Q401.4 283 393.4 283 L337.333 283 Q329.333 283 329.333 291 L329.333 306"/><circle cx="401.4" cy="233" r="2.6"/><circle cx="329.333" cy="305" r="2.6"/><text x="406.4" y="243">1</text><text x="334.333" y="302">N</text></g>
+<g class="fk" data-from="order_item.order_id" data-to="orders"><path class="rel" d="M172.133 246 L172.133 261 Q172.133 269 180.133 269 L299.867 269 Q307.867 269 307.867 277 L307.867 306"/><circle cx="172.133" cy="247" r="2.6"/><circle cx="307.867" cy="305" r="2.6"/><text x="177.133" y="257">1</text><text x="312.867" y="302">N</text></g>
+<g class="fk" data-from="orders.staff_id" data-to="staff"><path class="rel" d="M401.4 72 L401.4 125.5 Q401.4 133.5 393.4 133.5 L97.3333 133.5 Q89.3333 133.5 89.3333 141.5 L89.3333 160"/><circle cx="401.4" cy="73" r="2.6"/><circle cx="89.3333" cy="159" r="2.6"/><text x="406.4" y="83">1</text><text x="94.3333" y="156">N</text></g>
+<g class="fk" data-from="orders.customer_id" data-to="customer"><path class="rel" d="M161.4 100 L161.4 118.5 Q161.4 126.5 153.4 126.5 L75.8667 126.5 Q67.8667 126.5 67.8667 134.5 L67.8667 160"/><circle cx="161.4" cy="101" r="2.6"/><circle cx="67.8667" cy="159" r="2.6"/><text x="166.4" y="111">1</text><text x="72.8667" y="156">N</text></g>
+<g class="fk" data-from="refund.order_id" data-to="orders"><path class="rel" d="M150.667 246 L150.667 268 Q150.667 276 142.667 276 L86.6 276 Q78.6 276 78.6 284 L78.6 306"/><circle cx="150.667" cy="247" r="2.6"/><circle cx="78.6" cy="305" r="2.6"/><text x="155.667" y="257">1</text><text x="83.6" y="302">N</text></g>
+<g class="fk" data-from="customer.referred_by" data-to="customer"><path class="rel" d="M212 79 L222 79 Q230 79 230 71 L230 31 Q230 23 222 23 L212 23"/><circle cx="213" cy="79" r="2.6"/><circle cx="213" cy="23" r="2.6"/><text x="216" y="90">N</text><text x="216" y="19">1</text></g>
+<g class="fk" data-from="staff.manager_id" data-to="staff"><path class="rel" d="M452 65 L462 65 Q470 65 470 57 L470 31 Q470 23 462 23 L452 23"/><circle cx="453" cy="65" r="2.6"/><circle cx="453" cy="23" r="2.6"/><text x="456" y="76">N</text><text x="456" y="19">1</text></g>
+<g class="table" data-table="customer" transform="translate(28,0)">
+<rect width="184" height="100" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">customer</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="41">name</text>
+<text class="type" x="178" y="41" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="55">town</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">joined</text>
+<text class="type" x="178" y="69" text-anchor="end">TEXT</text>
+<use href="#erd-key" class="key fk" x="4" y="75" width="14" height="9"/>
+<text class="col" x="21" y="83">referred_by</text>
+<text class="type" x="178" y="83" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="97">email</text>
+<text class="type" x="178" y="97" text-anchor="end">TEXT</text></g>
+<g class="table" data-table="order_item" transform="translate(268,306)">
+<rect width="184" height="72" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">order_item</text>
+<use href="#erd-key" class="key fk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">order_id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<use href="#erd-key" class="key fk" x="4" y="33" width="14" height="9"/>
+<text class="col" x="21" y="41">product_id</text>
+<text class="type" x="178" y="41" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="55">quantity</text>
+<text class="type" x="178" y="55" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="69">unit_price</text>
+<text class="type" x="178" y="69" text-anchor="end">REAL</text></g>
+<g class="table" data-table="orders" transform="translate(28,160)">
+<rect width="184" height="86" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">orders</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<use href="#erd-key" class="key fk" x="4" y="33" width="14" height="9"/>
+<text class="col" x="21" y="41">customer_id</text>
+<text class="type" x="178" y="41" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="55">day</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">time</text>
+<text class="type" x="178" y="69" text-anchor="end">TEXT</text>
+<use href="#erd-key" class="key fk" x="4" y="75" width="14" height="9"/>
+<text class="col" x="21" y="83">staff_id</text>
+<text class="type" x="178" y="83" text-anchor="end">INTEGER</text></g>
+<g class="table" data-table="product" transform="translate(268,160)">
+<rect width="184" height="72" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">product</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="41">name</text>
+<text class="type" x="178" y="41" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="55">category</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">price</text>
+<text class="type" x="178" y="69" text-anchor="end">REAL</text></g>
+<g class="table" data-table="refund" transform="translate(28,306)">
+<rect width="184" height="86" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">refund</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<use href="#erd-key" class="key fk" x="4" y="33" width="14" height="9"/>
+<text class="col" x="21" y="41">order_id</text>
+<text class="type" x="178" y="41" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="55">day</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">amount</text>
+<text class="type" x="178" y="69" text-anchor="end">REAL</text>
+<text class="col" x="21" y="83">reason</text>
+<text class="type" x="178" y="83" text-anchor="end">TEXT</text></g>
+<g class="table" data-table="staff" transform="translate(268,0)">
+<rect width="184" height="72" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">staff</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="41">name</text>
+<text class="type" x="178" y="41" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="55">role</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<use href="#erd-key" class="key fk" x="4" y="61" width="14" height="9"/>
+<text class="col" x="21" y="69">manager_id</text>
+<text class="type" x="178" y="69" text-anchor="end">INTEGER</text></g>
+</svg>
+<!-- /bakery schema -->
+</div>
+    <!-- The game's ad box (index.html), the only one in the handbook (owner, 2026-10-19); exercises.js runs app.js's initAds. -->
+    <details id="press-box" class="press-box" open>
+      <summary class="label">ANUNCIOS</summary>
+      <div class="press-slot">
+        <a class="press-notice" href="./"><img class="day" src="../../handbook-ad.jpg" width="880" height="659" loading="lazy" alt="El manual del escribano: todas las consultas que el inspector espera de ti. De SELECT a WITH RECURSIVE. Veintitrés ejercicios graduados, con sus respuestas. Gratis. Ábrelo ahora."><img class="night" src="../../handbook-ad-night.jpg" width="880" height="659" loading="lazy" alt=""></a>
+      </div>
+    </details>
+  </div>
+  <div class="wb-terminal">
+    <div class="label-row"><span class="label">TERMINAL</span><span class="term-meta"><span class="muted keys"><span class="kgrp"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Enter</kbd> ejecutar</span><span class="kgrp"><kbd>Tab</kbd> completar</span><span class="kgrp"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>F</kbd> dar formato</span></span><a class="dialect" href="grammar.html" title="Este terminal sigue las reglas de PostgreSQL: La gramática de SQL">PostgreSQL</a></span></div>
+    <div class="editor"><pre id="sql-hl" class="sql-hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Consulta SQL" placeholder="SELECT * FROM product"></textarea></div>
+    <div class="row"><button id="ex-run"><svg class="icon play" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L13 8L4.5 13.5Z"/></svg><span class="btn-text">Ejecutar</span></button><span id="ex-info" class="muted" aria-live="polite">Cargando el motor de SQL...</span></div>
+    <div id="ex-results" class="results" aria-live="polite"></div>
+    <details class="ex-history"><summary class="label">HISTORIAL</summary><ol id="history"></ol></details>
+  </div>
+  <div class="wb-question">
+    <div class="label-row"><label class="label" for="ex-pick">PREGUNTA</label><span id="ex-solved" class="ex-solved" hidden>&#x2713; Resuelto</span></div>
+    <div id="ex-levels" class="ex-levels" role="group" aria-label="Nivel"></div>
+    <select id="ex-pick"></select>
+    <div id="ex-question"></div>
+    <p id="ex-tables" class="muted"></p>
+    <p id="ex-status" class="ex-status" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<div id="ex-static">
+<h2>Calentamiento</h2>
+<p class="exercise" id="meet-the-staff"><b>1. Conoce al personal.</b> Muestra todo lo que la panadería guarda sobre su personal: todas las columnas de la tabla <code>staff</code>. (<a href="select-where.html#reading-a-table">SELECT</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> *
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>name</th><th>role</th><th>manager_id</th></tr>
+<tr><td>1</td><td>Margaret Hale</td><td>dueña</td><td>NULL</td></tr>
+<tr><td>2</td><td>Tom Becker</td><td>maestro panadero</td><td>1</td></tr>
+<tr><td>3</td><td>Nina Patel</td><td>mostrador</td><td>2</td></tr>
+<tr><td>4</td><td>Omar Reyes</td><td>mostrador</td><td>2</td></tr>
+<tr><td>5</td><td>Lucy Brandt</td><td>mostrador</td><td>2</td></tr>
+<tr><td>6</td><td>Sam Ito</td><td>panadero</td><td>2</td></tr>
+</table>
+<p>El asterisco quiere decir todas las columnas, en el orden de la propia tabla. La pregunta no pide ningún orden, así que la página acepta las filas en cualquier orden; el <code>ORDER BY id</code> solo las mantiene en el mismo orden cada vez que la ejecutas.</p>
+</details>
+
+<p class="exercise" id="the-refunds"><b>2. Los reembolsos.</b> Muestra el día y el importe de cada reembolso, y ninguna otra columna. (<a href="select-where.html#reading-a-table">SELECT</a>) &middot; Resultado esperado: 8 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-id">amount</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">refund</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>amount</th></tr>
+<tr><td>2026-03-12</td><td>3.2</td></tr>
+<tr><td>2026-03-16</td><td>2.2</td></tr>
+<tr><td>2026-03-17</td><td>1.2</td></tr>
+<tr><td>2026-03-18</td><td>3.6</td></tr>
+<tr><td>2026-03-19</td><td>3.9</td></tr>
+<tr><td>2026-03-21</td><td>1.9</td></tr>
+<tr><td>2026-03-24</td><td>3.9</td></tr>
+<tr><td>2026-03-25</td><td>1.2</td></tr>
+</table>
+<p>Nombra las columnas que quieres después de <code>SELECT</code>, separadas por comas. Salen en el orden en que las escribes.</p>
+</details>
+
+<p class="exercise" id="the-cakes"><b>3. Los pasteles.</b> ¿Qué productos están en la categoría de los pasteles? Muestra su nombre y su precio. (<a href="select-where.html#keeping-only-some-rows-where">WHERE</a>) &middot; Resultado esperado: 7 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastel'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Tarta de limón</td><td>3.9</td></tr>
+<tr><td>Relámpago de chocolate</td><td>2.8</td></tr>
+<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+<tr><td>Porción de tarta de queso</td><td>3.8</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+<tr><td>Relámpago de café</td><td>2.8</td></tr>
+<tr><td>Financier de pistacho</td><td>2.4</td></tr>
+</table>
+<p><code>WHERE</code> conserva solo las filas para las que su condición es verdadera. <code>'pastel'</code> es texto, así que va entre comillas simples, y tiene que coincidir exactamente con el valor guardado, minúsculas incluidas.</p>
+</details>
+
+<p class="exercise" id="the-cheap-shelf" data-ordered><b>4. El estante barato.</b> Muestra el nombre y el precio de todos los productos que cuestan menos de 2, del más barato al más caro. (<a href="select-where.html">SELECT y WHERE</a>, <a href="order-by-limit.html">ORDER BY</a>) &middot; Resultado esperado: 5 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">price</span> &lt; <span class="sql-num">2</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span>, <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>price</th></tr>
+<tr><td>Baguette</td><td>1.2</td></tr>
+<tr><td>Cruasán</td><td>1.4</td></tr>
+<tr><td>Bollo de Pascua</td><td>1.5</td></tr>
+<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
+<tr><td>Empanadilla de manzana</td><td>1.9</td></tr>
+</table>
+<p>El <code>id</code> después de <code>price</code> deshace los empates. Aquí no hay ninguno, pero una segunda clave no cuesta nada y mantiene fijo el orden si algún día un producto nuevo comparte precio con otro.</p>
+</details>
+
+<p class="exercise" id="early-customers" data-ordered data-need="0,1"><b>5. Los primeros clientes.</b> ¿Qué clientes se dieron de alta antes de junio de 2024, y de qué localidad son? Muestra primero a los más recientes. (<a href="dates-times.html">Fechas y horas</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>, <span class="sql-id">joined</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">joined</span> &lt; <span class="sql-str">'2024-06-01'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">joined</span> <span class="sql-kw">DESC</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>town</th><th>joined</th></tr>
+<tr><td>Farid Haddad</td><td>Casco Viejo</td><td>2024-05-19</td></tr>
+<tr><td>Emma Novak</td><td>Las Lomas</td><td>2024-04-02</td></tr>
+<tr><td>David Chen</td><td>Casco Viejo</td><td>2024-03-11</td></tr>
+<tr><td>Chloe Martin</td><td>La Ribera</td><td>2024-02-20</td></tr>
+<tr><td>Ben Okafor</td><td>Las Lomas</td><td>2024-02-03</td></tr>
+<tr><td>Alice Turner</td><td>La Ribera</td><td>2024-01-15</td></tr>
+</table>
+<p>«Antes de junio» quiere decir antes del uno de junio, así que la comparación es un <code>&lt;</code> estricto con <code>'2024-06-01'</code>, escrito en el formato ISO de la propia columna. <code>joined &lt;= '2024-05-31'</code> da aquí las mismas filas.</p>
+</details>
+
+<p class="exercise" id="every-croissant" data-need="1"><b>6. Todos los cruasanes.</b> Busca los productos cuyo nombre contiene las letras cruasán en cualquier posición, solas o dentro de un nombre más largo, estén en mayúsculas o en minúsculas. (<a href="like.html">LIKE</a>) &middot; Resultado esperado: 2 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%cruasán%'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>name</th></tr>
+<tr><td>4</td><td>Cruasán</td></tr>
+<tr><td>6</td><td>Cruasán de almendra</td></tr>
+</table>
+<p><code>LIKE '%cruasán%'</code> no encontraría ninguno de los dos, porque ambos nombres empiezan por una C mayúscula que no coincide con una c minúscula: <code>LIKE</code> distingue mayúsculas de minúsculas (consulta <a href="like.html#like-ilike">LIKE e ILIKE</a>). El comodín del final es el que encuentra el de almendra.</p>
+</details>
+
+<p class="exercise" id="untidy-emails"><b>7. Correos desordenados.</b> Algunos correos se escribieron con mayúsculas, o con un espacio de más al principio o al final. Muestra el nombre y el correo, exactamente como está guardado, de cada cliente cuyo correo no está escrito todo en minúsculas y sin espacios en los extremos. Los clientes sin correo quedan fuera. (<a href="like.html">LIKE</a>, <a href="nulls.html">NULL</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">email</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">email</span> &lt;&gt; <span class="sql-fn">lower</span>(<span class="sql-fn">trim</span>(<span class="sql-id">email</span>))
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>email</th></tr>
+<tr><td>Ben Okafor</td><td>Ben.Okafor@Mail.com</td></tr>
+<tr><td>Emma Novak</td><td>emma.novak@post.net </td></tr>
+<tr><td>Farid Haddad</td><td>FARID.HADDAD@MAIL.COM</td></tr>
+<tr><td>Rosa Weber</td><td>Rosa.Weber@Post.Net</td></tr>
+<tr><td>Tara Rossi</td><td>tara.rossi@webmail.org </td></tr>
+<tr><td>Yusuf Eriksen</td><td> yusuf.eriksen@mail.com</td></tr>
+</table>
+<p><code>trim</code> quita los espacios de los dos extremos y <code>lower</code> las mayúsculas, así que un correo ordenado es igual a su propia copia limpia y uno desordenado no. Un cliente sin correo tiene un NULL, y una comparación con NULL nunca es verdadera, así que esas filas se caen sin que se pida: <code>WHERE email IS NOT NULL</code> no cambiaría nada. Tres pruebas con <code>LIKE</code> (<code>email &lt;&gt; lower(email) OR email LIKE ' %' OR email LIKE '% '</code>) encuentran los mismos seis.</p>
+</details>
+
+<p class="exercise" id="the-counter-by-category"><b>8. El mostrador por categoría.</b> Para cada categoría, muestra cuántos productos tiene y el precio del más caro. (<a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 3 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">products</span>, <span class="sql-fn">MAX</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">dearest</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>products</th><th>dearest</th></tr>
+<tr><td>bollería</td><td>7</td><td>2.6</td></tr>
+<tr><td>pan</td><td>6</td><td>4.5</td></tr>
+<tr><td>pastel</td><td>7</td><td>4.1</td></tr>
+</table>
+<p>Pedir el <i>nombre</i> del producto más caro es una pregunta distinta y más difícil: <code>name</code> no está agrupada ni va dentro de una función de agregación, así que no se puede añadir sin más a este <code>SELECT</code>. El ejercicio 20 muestra el patrón, con una función de ventana.</p>
+</details>
+
+<h2>Práctica</h2>
+<p class="exercise" id="orders-by-town" data-ordered><b>9. Pedidos por localidad.</b> ¿Cuántos pedidos hicieron los clientes de cada localidad? Muestra solo las localidades con al menos un pedido, la de más pedidos primero. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 3 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">orders</span> <span class="sql-kw">DESC</span>, <span class="sql-id">c</span>.<span class="sql-id">town</span>;</code></pre>
+<table class="result">
+<tr><th>town</th><th>orders</th></tr>
+<tr><td>Casco Viejo</td><td>120</td></tr>
+<tr><td>La Ribera</td><td>109</td></tr>
+<tr><td>Las Lomas</td><td>74</td></tr>
+</table>
+<p>La localidad está en <code>customer</code> y los pedidos en <code>orders</code>, así que primero va la combinación y después la agrupación. Cada fila de la combinación es un pedido, y por eso <code>COUNT(*)</code> cuenta pedidos.</p>
+</details>
+
+<p class="exercise" id="takings-per-day"><b>10. Ingresos por día.</b> Para cada día del lunes 23 al domingo 29 de marzo que tuvo pedidos, ¿cuánto sumaron las líneas de pedido de ese día (la cantidad de cada línea por el precio pagado en ella, sin contar los reembolsos)? Redondea el total de cada día a dos decimales. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">takings</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-23'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-29'</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>takings</th></tr>
+<tr><td>2026-03-23</td><td>125.8</td></tr>
+<tr><td>2026-03-24</td><td>100.7</td></tr>
+<tr><td>2026-03-25</td><td>95.5</td></tr>
+<tr><td>2026-03-26</td><td>125.5</td></tr>
+<tr><td>2026-03-28</td><td>138.2</td></tr>
+<tr><td>2026-03-29</td><td>159.0</td></tr>
+</table>
+<p>El dinero de una línea es su cantidad por <code>unit_price</code>, el precio pagado en esa línea, así que <code>product</code> no hace falta. Falta el viernes 27 de marzo porque la panadería cierra los viernes y nadie hizo pedidos: un grupo necesita filas. La <a href="ctes.html">página de las CTE</a> construye un calendario que muestra un día así con un cero, y el ejercicio 22 usa uno.</p>
+</details>
+
+<p class="exercise" id="the-price-rise"><b>11. La subida de precios.</b> En algunas líneas de pedido, el precio pagado es distinto del precio actual del producto en el catálogo. ¿Qué productos son y, para cada uno, cuál es el precio pagado en esas líneas y cuál el precio actual? Da una fila por producto y precio pagado. (<a href="joins.html">JOIN</a>, <a href="select-where.html">SELECT y WHERE</a>) &middot; Resultado esperado: 3 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">DISTINCT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span> <span class="sql-kw">AS</span> <span class="sql-id">paid</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span> <span class="sql-kw">AS</span> <span class="sql-id">current_price</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span> &lt;&gt; <span class="sql-id">p</span>.<span class="sql-id">price</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>paid</th><th>current_price</th></tr>
+<tr><td>Focaccia</td><td>3.4</td><td>3.6</td></tr>
+<tr><td>Porción de tarta de queso</td><td>3.5</td><td>3.8</td></tr>
+<tr><td>Rollo de canela</td><td>2.4</td><td>2.6</td></tr>
+</table>
+<p>Tres productos subieron de precio el lunes 16 de marzo. <code>product.price</code> solo guarda el precio de hoy; la línea conserva lo que el cliente pagó de verdad, y por eso los ingresos se calculan con <code>unit_price</code>: el precio de catálogo inflaría las dos primeras semanas. <code>DISTINCT</code> reduce las muchas líneas vendidas al precio antiguo a una fila por producto.</p>
+</details>
+
+<p class="exercise" id="busy-hours" data-ordered><b>12. Horas punta.</b> Toma como hora de un pedido los dos primeros caracteres de su hora ('07' para 07:20). ¿Qué horas tuvieron al menos 25 pedidos en las cuatro semanas? La de más pedidos primero, y las horas con el mismo recuento en el orden del reloj. (<a href="dates-times.html">Fechas y horas</a>, <a href="group-by-having.html">HAVING</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">substr</span>(<span class="sql-id">time</span>, <span class="sql-num">1</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">hour</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">hour</span>
+<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) &gt;= <span class="sql-num">25</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">orders</span> <span class="sql-kw">DESC</span>, <span class="sql-id">hour</span>;</code></pre>
+<table class="result">
+<tr><th>hour</th><th>orders</th></tr>
+<tr><td>08</td><td>48</td></tr>
+<tr><td>07</td><td>47</td></tr>
+<tr><td>09</td><td>32</td></tr>
+<tr><td>10</td><td>28</td></tr>
+<tr><td>12</td><td>28</td></tr>
+<tr><td>17</td><td>27</td></tr>
+</table>
+<p>La hora son los dos primeros caracteres de <code>time</code>. Dejarla como texto sirve para agrupar y ordenar, porque todas las horas tienen dos cifras; un <code>CAST</code> solo haría falta para hacer cálculos. Dos horas comparten recuento, y por eso la pregunta dice cómo ordenarlas, y por eso <code>hour</code> va después de <code>orders DESC</code> en el <code>ORDER BY</code>.</p>
+</details>
+
+<p class="exercise" id="referred-from-afar"><b>13. Recomendados desde lejos.</b> Entre los clientes que se dieron de alta en 2026, muestra a los que llegaron recomendados por alguien que vive en otra localidad, con las dos localidades. (<a href="joins.html">Autocombinaciones</a>) &middot; Resultado esperado: 4 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">newcomer</span>.<span class="sql-id">name</span>, <span class="sql-id">newcomer</span>.<span class="sql-id">town</span>, <span class="sql-id">referrer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span>, <span class="sql-id">referrer</span>.<span class="sql-id">town</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer_town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">newcomer</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span> <span class="sql-kw">ON</span> <span class="sql-id">referrer</span>.<span class="sql-id">id</span> = <span class="sql-id">newcomer</span>.<span class="sql-id">referred_by</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">newcomer</span>.<span class="sql-id">town</span> &lt;&gt; <span class="sql-id">referrer</span>.<span class="sql-id">town</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">newcomer</span>.<span class="sql-id">joined</span> &gt;= <span class="sql-str">'2026-01-01'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">newcomer</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>town</th><th>referrer</th><th>referrer_town</th></tr>
+<tr><td>Marco Costa</td><td>Las Lomas</td><td>Chloe Martin</td><td>La Ribera</td></tr>
+<tr><td>Lena Schmidt</td><td>Casco Viejo</td><td>Grace Lee</td><td>La Ribera</td></tr>
+<tr><td>Vera Tanaka</td><td>Casco Viejo</td><td>Kofi Tanaka</td><td>Las Lomas</td></tr>
+<tr><td>Quentin Jensen</td><td>La Ribera</td><td>Hassan Ivanova</td><td>Casco Viejo</td></tr>
+</table>
+<p>La misma tabla hace dos papeles con dos alias. La combinación interna deja fuera a los clientes a los que nadie recomendó, y aquí es lo correcto: no tienen a nadie cuya localidad pueda ser distinta.</p>
+</details>
+
+<p class="exercise" id="the-staff-room"><b>14. La sala del personal.</b> Muestra a cada miembro del personal con el nombre de su responsable (vacío, NULL, para la dueña, que no tiene) y el número de pedidos que atendió, 0 para quien no atendió ninguno. (<a href="joins.html#left-join">LEFT JOIN</a>, <a href="joins.html">Autocombinaciones</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">s</span>.<span class="sql-id">name</span>, <span class="sql-id">m</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">manager</span>, <span class="sql-fn">COUNT</span>(<span class="sql-id">o</span>.<span class="sql-id">id</span>) <span class="sql-kw">AS</span> <span class="sql-id">served</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff</span> <span class="sql-kw">AS</span> <span class="sql-id">s</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">staff</span> <span class="sql-kw">AS</span> <span class="sql-id">m</span> <span class="sql-kw">ON</span> <span class="sql-id">m</span>.<span class="sql-id">id</span> = <span class="sql-id">s</span>.<span class="sql-id">manager_id</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">staff_id</span> = <span class="sql-id">s</span>.<span class="sql-id">id</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">s</span>.<span class="sql-id">id</span>, <span class="sql-id">s</span>.<span class="sql-id">name</span>, <span class="sql-id">m</span>.<span class="sql-id">name</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">s</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>manager</th><th>served</th></tr>
+<tr><td>Margaret Hale</td><td>NULL</td><td>23</td></tr>
+<tr><td>Tom Becker</td><td>Margaret Hale</td><td>9</td></tr>
+<tr><td>Nina Patel</td><td>Tom Becker</td><td>91</td></tr>
+<tr><td>Omar Reyes</td><td>Tom Becker</td><td>71</td></tr>
+<tr><td>Lucy Brandt</td><td>Tom Becker</td><td>109</td></tr>
+<tr><td>Sam Ito</td><td>Tom Becker</td><td>0</td></tr>
+</table>
+<p>Las dos combinaciones tienen que ser <code>LEFT</code>: una combinación interna con el responsable dejaría fuera a la dueña, y una combinación interna con los pedidos dejaría fuera al panadero que nunca atiende. <code>COUNT(o.id)</code> cuenta solo las filas en las que se encontró un pedido, así que la fila del panadero cuenta 0, donde <code>COUNT(*)</code> diría 1.</p>
+</details>
+
+<p class="exercise" id="morning-people"><b>15. Clientes madrugadores.</b> Para cada localidad, muestra el número de pedidos que sus clientes hicieron antes de las nueve y el número de los que hicieron a las nueve o más tarde, uno al lado del otro. (<a href="case-when.html">CASE WHEN</a>) &middot; Resultado esperado: 3 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>,
+       <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">o</span>.<span class="sql-id">time</span> &lt; <span class="sql-str">'09:00'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">ELSE</span> <span class="sql-num">0</span> <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> <span class="sql-id">before_nine</span>,
+       <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">o</span>.<span class="sql-id">time</span> &gt;= <span class="sql-str">'09:00'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">ELSE</span> <span class="sql-num">0</span> <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> <span class="sql-id">later</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">town</span>;</code></pre>
+<table class="result">
+<tr><th>town</th><th>before_nine</th><th>later</th></tr>
+<tr><td>Casco Viejo</td><td>33</td><td>87</td></tr>
+<tr><td>La Ribera</td><td>40</td><td>69</td></tr>
+<tr><td>Las Lomas</td><td>22</td><td>52</td></tr>
+</table>
+<p>Cada <code>CASE</code> convierte un pedido en un 1 o en un 0, y el <code>SUM</code> cuenta los unos. Escribir la segunda condición como <code>&gt;= '09:00'</code> y no como <code>&gt; '09:00'</code> tiene su importancia: tres pedidos se hicieron a las nueve en punto, y les corresponde la columna de más tarde, contados una vez cada uno.</p>
+</details>
+
+<p class="exercise" id="above-their-category" data-need="0,3" data-tolerance="0.01"><b>16. Por encima de su categoría.</b> ¿Qué productos cuestan al menos 0.50 más que el precio medio de su propia categoría? Muestra también esa media. (<a href="subqueries.html">Subconsultas</a>, <a href="ctes.html">CTE</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">category_average</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">average</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span>, <span class="sql-fn">ROUND</span>(<span class="sql-id">a</span>.<span class="sql-id">average</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">average</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">category_average</span> <span class="sql-kw">AS</span> <span class="sql-id">a</span> <span class="sql-kw">ON</span> <span class="sql-id">a</span>.<span class="sql-id">category</span> = <span class="sql-id">p</span>.<span class="sql-id">category</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">price</span> &gt;= <span class="sql-id">a</span>.<span class="sql-id">average</span> + <span class="sql-num">0.5</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>category</th><th>price</th><th>average</th></tr>
+<tr><td>Rollo de canela</td><td>bollería</td><td>2.6</td><td>1.9</td></tr>
+<tr><td>Pan de masa madre</td><td>pan</td><td>4.5</td><td>3.52</td></tr>
+<tr><td>Pan de nueces</td><td>pan</td><td>4.2</td><td>3.52</td></tr>
+<tr><td>Tartaleta de frambuesa</td><td>pastel</td><td>4.1</td><td>3.29</td></tr>
+<tr><td>Tarta de limón</td><td>pastel</td><td>3.9</td><td>3.29</td></tr>
+<tr><td>Porción de tarta de queso</td><td>pastel</td><td>3.8</td><td>3.29</td></tr>
+</table>
+<p>Una subconsulta correlacionada en <code>WHERE</code> encuentra los mismos productos, pero mostrar además la media obligaría a escribirla dos veces. Una CTE calcula la media de cada categoría una sola vez y la combina como una tabla.</p>
+</details>
+
+<p class="exercise" id="not-on-the-weekend-menu"><b>17. Fuera del menú del fin de semana.</b> ¿Qué productos no se compraron en ningún momento del fin de semana del sábado 21 y el domingo 22 de marzo? Incluye los productos que nadie compró nunca. Responde con una operación de conjuntos. (<a href="set-operations.html">EXCEPT</a>) &middot; Resultado esperado: 2 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span>
+<span class="sql-kw">EXCEPT</span>
+<span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> = <span class="sql-id">p</span>.<span class="sql-id">id</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">ON</span> <span class="sql-id">o</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">order_id</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">IN</span> (<span class="sql-str">'2026-03-21'</span>, <span class="sql-str">'2026-03-22'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Financier de pistacho</td></tr>
+<tr><td>Relámpago de café</td></tr>
+</table>
+<p>Todos los productos, menos los que se vendieron ese fin de semana. La primera mitad lee solo <code>product</code>, así que el financier de pistacho, que nadie compró en todo el mes, también está en la respuesta; una combinación sola nunca podría mostrarlo. Se nombran los dos días: <code>o.day &gt;= '2026-03-21'</code> abarcaría también el último fin de semana, y el relámpago de café, vendido entonces, se caería de la lista. Comparar nombres funciona porque no hay dos productos que se llamen igual; con una columna que puede repetirse, compara los ids. El ejercicio 18 hace el mismo tipo de pregunta con <code>NOT EXISTS</code>.</p>
+</details>
+
+<h2>Reto</h2>
+<p class="exercise" id="no-bread-thank-you"><b>18. Sin pan, gracias.</b> ¿Qué clientes no han comprado nunca pan? Incluye a quien no ha comprado nunca nada. (<a href="subqueries.html">Subconsultas</a>) &middot; Resultado esperado: 5 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
+<span class="sql-kw">WHERE</span> <span class="sql-kw">NOT</span> <span class="sql-kw">EXISTS</span> (<span class="sql-kw">SELECT</span> <span class="sql-num">1</span>
+                  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+                  <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+                  <span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
+                  <span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>
+                    <span class="sql-kw">AND</span> <span class="sql-id">p</span>.<span class="sql-id">category</span> = <span class="sql-str">'pan'</span>)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">c</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th></tr>
+<tr><td>Hugo Silva</td></tr>
+<tr><td>Marco Olsen</td></tr>
+<tr><td>Greta Rossi</td></tr>
+<tr><td>Marco Costa</td></tr>
+<tr><td>Vera Tanaka</td></tr>
+</table>
+<p>La respuesta que tienta combina todo y filtra con <code>WHERE p.category &lt;&gt; 'pan'</code>, pero eso muestra a los clientes que compraron algo que no es pan, entre ellos compradores de pan que también se llevaron un cruasán, y deja fuera a Hugo Silva y a los demás que no compraron nada. La pregunta trata de la ausencia de una fila, que es lo que pregunta <code>NOT EXISTS</code>.</p>
+</details>
+
+<p class="exercise" id="money-back"><b>19. Dinero devuelto.</b> Para cada día del lunes 16 al domingo 22 de marzo que tuvo pedidos, muestra cuánto sumaron las líneas de pedido de ese día (al precio pagado), los reembolsos pagados ese día (un reembolso cuenta en su propio día, sea cual sea el día de su pedido; 0 cuando no hubo ninguno) y lo que quedó. Redondea todos los importes a dos decimales. (<a href="ctes.html">CTE</a>, <a href="nulls.html#coalesce">COALESCE</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">sold</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>) <span class="sql-kw">AS</span> <span class="sql-id">sold</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>
+),
+<span class="sql-id">refunded</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">day</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">amount</span>) <span class="sql-kw">AS</span> <span class="sql-id">refunded</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">refund</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">s</span>.<span class="sql-id">day</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-id">s</span>.<span class="sql-id">sold</span>, <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">sold</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">COALESCE</span>(<span class="sql-id">r</span>.<span class="sql-id">refunded</span>, <span class="sql-num">0</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">refunded</span>,
+       <span class="sql-fn">ROUND</span>(<span class="sql-id">s</span>.<span class="sql-id">sold</span> - <span class="sql-fn">COALESCE</span>(<span class="sql-id">r</span>.<span class="sql-id">refunded</span>, <span class="sql-num">0</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">kept</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">sold</span> <span class="sql-kw">AS</span> <span class="sql-id">s</span>
+<span class="sql-kw">LEFT</span> <span class="sql-kw">JOIN</span> <span class="sql-id">refunded</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span> <span class="sql-kw">ON</span> <span class="sql-id">r</span>.<span class="sql-id">day</span> = <span class="sql-id">s</span>.<span class="sql-id">day</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">s</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-16'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-22'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">s</span>.<span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th><th>sold</th><th>refunded</th><th>kept</th></tr>
+<tr><td>2026-03-16</td><td>111.5</td><td>2.2</td><td>109.3</td></tr>
+<tr><td>2026-03-17</td><td>105.5</td><td>1.2</td><td>104.3</td></tr>
+<tr><td>2026-03-18</td><td>137.1</td><td>3.6</td><td>133.5</td></tr>
+<tr><td>2026-03-19</td><td>158.1</td><td>3.9</td><td>154.2</td></tr>
+<tr><td>2026-03-21</td><td>129.2</td><td>1.9</td><td>127.3</td></tr>
+<tr><td>2026-03-22</td><td>128.6</td><td>0.0</td><td>128.6</td></tr>
+</table>
+<p>Combinar las líneas y los reembolsos en una sola consulta los multiplica: cada reembolso de un día se repite en cada línea de ese día, y su suma sale varias veces mayor de lo que es. Sumar primero cada tabla por separado, una fila por día en cada CTE, y combinar las dos solo después mantiene correctos los dos totales. La combinación es un <code>LEFT JOIN</code> porque el domingo 22 de marzo no hubo ningún reembolso, y <code>COALESCE</code> convierte en 0 ese total que falta, para que la resta no dé NULL.</p>
+</details>
+
+<p class="exercise" id="best-seller-of-each-category" data-need="1"><b>20. El más vendido de cada categoría.</b> Para cada categoría, ¿cuál de los productos que se vendieron al menos una vez vendió más unidades en las cuatro semanas? Conserva los empates, si los hay. (<a href="window-functions.html">Funciones de ventana</a>) &middot; Resultado esperado: 4 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">sold</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">AS</span> <span class="sql-id">pieces</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">product_id</span> = <span class="sql-id">p</span>.<span class="sql-id">id</span>
+  <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>
+),
+<span class="sql-id">ranked</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-id">pieces</span>,
+         <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">pieces</span> <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">rk</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">sold</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>, <span class="sql-id">pieces</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">ranked</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">rk</span> = <span class="sql-num">1</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>;</code></pre>
+<table class="result">
+<tr><th>category</th><th>name</th><th>pieces</th></tr>
+<tr><td>bollería</td><td>Cruasán</td><td>58</td></tr>
+<tr><td>bollería</td><td>Rollo de canela</td><td>58</td></tr>
+<tr><td>pan</td><td>Baguette</td><td>87</td></tr>
+<tr><td>pastel</td><td>Tarta de limón</td><td>58</td></tr>
+</table>
+<p>Tres pasos: suma las unidades por producto, clasifica los productos dentro de cada categoría, quédate con el primero. <code>RANK</code> da a los productos empatados el mismo puesto 1, así que aparecen los dos productos de bollería que vendieron lo mismo; <code>ROW_NUMBER</code> se quedaría con uno solo, elegido de forma arbitraria. El filtro tiene que ir fuera de la CTE, porque una función de ventana no puede aparecer en <code>WHERE</code>.</p>
+</details>
+
+<p class="exercise" id="back-again" data-need="0,2"><b>21. De vuelta.</b> Pon en secuencia los pedidos de cada cliente por día y después por hora. Para cada pedido hecho el miércoles 4 de marzo que no sea el primero de su cliente, muestra el id del pedido y el día del pedido anterior de ese cliente en la secuencia. (<a href="window-functions.html">Funciones de ventana</a>, <a href="nulls.html">NULL</a>) &middot; Resultado esperado: 7 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-id">visits</span> <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>,
+         <span class="sql-fn">LAG</span>(<span class="sql-id">day</span>) <span class="sql-kw">OVER</span> (<span class="sql-kw">PARTITION</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span> <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>, <span class="sql-id">time</span>) <span class="sql-kw">AS</span> <span class="sql-id">previous_day</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">previous_day</span>, <span class="sql-id">day</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">visits</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> = <span class="sql-str">'2026-03-04'</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">previous_day</span> <span class="sql-kw">IS</span> <span class="sql-kw">NOT</span> <span class="sql-kw">NULL</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">customer_id</span>, <span class="sql-id">time</span>;</code></pre>
+<table class="result">
+<tr><th>id</th><th>customer_id</th><th>previous_day</th><th>day</th></tr>
+<tr><td>24</td><td>1</td><td>2026-03-02</td><td>2026-03-04</td></tr>
+<tr><td>27</td><td>1</td><td>2026-03-04</td><td>2026-03-04</td></tr>
+<tr><td>32</td><td>5</td><td>2026-03-02</td><td>2026-03-04</td></tr>
+<tr><td>33</td><td>5</td><td>2026-03-04</td><td>2026-03-04</td></tr>
+<tr><td>30</td><td>6</td><td>2026-03-02</td><td>2026-03-04</td></tr>
+<tr><td>28</td><td>12</td><td>2026-03-02</td><td>2026-03-04</td></tr>
+<tr><td>29</td><td>28</td><td>2026-03-03</td><td>2026-03-04</td></tr>
+</table>
+<p>El primer pedido de un cliente no tiene fila anterior, así que <code>LAG</code> devuelve NULL para él, e <code>IS NOT NULL</code> descarta justo esos pedidos. El día se elige fuera de la CTE, cuando <code>LAG</code> ya ha visto todos los pedidos: si se filtrara dentro, la ventana solo vería ese miércoles, y un pedido cuya visita anterior fue el lunes parecería el primero. Ordenar la ventana por <code>day, time</code> y no solo por <code>day</code> mantiene en su orden real dos pedidos del mismo día.</p>
+</details>
+
+<p class="exercise" id="shutters-down"><b>22. Persianas bajadas.</b> ¿En qué días del lunes 2 al domingo 29 de marzo de 2026 no hizo ningún pedido ningún cliente de Las Lomas? Las fechas que muestres no pueden salir de <code>orders</code>, así que constrúyelas. (<a href="ctes.html">WITH RECURSIVE</a>, <a href="subqueries.html">Subconsultas</a>) &middot; Resultado esperado: 6 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">calendar</span>(<span class="sql-id">n</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-num">2</span>, <span class="sql-str">'2026-03-02'</span>
+  <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">RIGHT</span>(<span class="sql-str">'0'</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>), <span class="sql-num">2</span>)
+  <span class="sql-kw">FROM</span> <span class="sql-id">calendar</span>
+  <span class="sql-kw">WHERE</span> <span class="sql-id">n</span> &lt; <span class="sql-num">29</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">day</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">calendar</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">day</span> <span class="sql-kw">NOT</span> <span class="sql-kw">IN</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">id</span> = <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
+  <span class="sql-kw">WHERE</span> <span class="sql-id">c</span>.<span class="sql-id">town</span> = <span class="sql-str">'Las Lomas'</span>
+)
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span>;</code></pre>
+<table class="result">
+<tr><th>day</th></tr>
+<tr><td>2026-03-03</td></tr>
+<tr><td>2026-03-06</td></tr>
+<tr><td>2026-03-07</td></tr>
+<tr><td>2026-03-13</td></tr>
+<tr><td>2026-03-20</td></tr>
+<tr><td>2026-03-27</td></tr>
+</table>
+<p>Un día que falta no tiene fila en ninguna parte, así que ninguna consulta sobre <code>orders</code> sola puede mostrarlo. La CTE recursiva escribe todas las fechas del periodo, una fila por ronda, y <code>NOT IN</code> conserva las que no lleva ningún pedido de Las Lomas: los cuatro viernes, cuando la tienda cierra, y dos días más, el martes 3 y el sábado 7 de marzo, que solo el calendario deja ver. <code>NOT IN</code> es seguro aquí porque <code>orders.day</code> nunca es NULL; un <code>LEFT JOIN</code> con <code>WHERE o.id IS NULL</code> da las mismas filas.</p>
+</details>
+
+<p class="exercise" id="word-of-mouth"><b>23. El boca a boca.</b> Los clientes que llegaron por su cuenta (sin que nadie los recomendara) trajeron a otros, que a su vez trajeron a otros. ¿De cuántos clientes es responsable cada uno de los que llegaron por su cuenta, directamente o cadena abajo, sin contarse a sí mismo? Quien llegó por su cuenta y no trajo a nadie cuenta 0. (<a href="ctes.html">WITH RECURSIVE</a>) &middot; Resultado esperado: 7 filas.</p>
+<details class="solution"><summary>Solución</summary>
+<pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">chain</span>(<span class="sql-id">root_id</span>, <span class="sql-id">id</span>) <span class="sql-kw">AS</span> (
+  <span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">id</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
+  <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
+  <span class="sql-kw">SELECT</span> <span class="sql-id">ch</span>.<span class="sql-id">root_id</span>, <span class="sql-id">c</span>.<span class="sql-id">id</span>
+  <span class="sql-kw">FROM</span> <span class="sql-id">chain</span> <span class="sql-kw">AS</span> <span class="sql-id">ch</span>
+  <span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span> <span class="sql-kw">ON</span> <span class="sql-id">c</span>.<span class="sql-id">referred_by</span> = <span class="sql-id">ch</span>.<span class="sql-id">id</span>
+)
+<span class="sql-kw">SELECT</span> <span class="sql-id">r</span>.<span class="sql-id">name</span>, <span class="sql-fn">COUNT</span>(*) - <span class="sql-num">1</span> <span class="sql-kw">AS</span> <span class="sql-id">brought</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">chain</span> <span class="sql-kw">AS</span> <span class="sql-id">ch</span>
+<span class="sql-kw">JOIN</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">r</span> <span class="sql-kw">ON</span> <span class="sql-id">r</span>.<span class="sql-id">id</span> = <span class="sql-id">ch</span>.<span class="sql-id">root_id</span>
+<span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">r</span>.<span class="sql-id">id</span>, <span class="sql-id">r</span>.<span class="sql-id">name</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">brought</span> <span class="sql-kw">DESC</span>, <span class="sql-id">r</span>.<span class="sql-id">id</span>;</code></pre>
+<table class="result">
+<tr><th>name</th><th>brought</th></tr>
+<tr><td>Alice Turner</td><td>23</td></tr>
+<tr><td>Kofi Tanaka</td><td>7</td></tr>
+<tr><td>Zoe Garcia</td><td>3</td></tr>
+<tr><td>David Chen</td><td>0</td></tr>
+<tr><td>Hugo Silva</td><td>0</td></tr>
+<tr><td>Stefan Lambert</td><td>0</td></tr>
+<tr><td>Iris Costa</td><td>0</td></tr>
+</table>
+<p>El ancla empieza una cadena por cada cliente que llegó por su cuenta, y lleva su id como <code>root_id</code>; cada ronda añade a los clientes recomendados por los miembros más recientes y pasa hacia abajo el mismo <code>root_id</code>. Cada cadena contiene también a quien la empezó, de ahí el <code>- 1</code>. Como los que llegaron por su cuenta empiezan sus propias cadenas, quien no trajo a nadie aparece igualmente, con 0.</p>
+</details>
+</div>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="ctes.html">Previous: CTEs y WITH RECURSIVE</a><a class="next" href="grammar.html">Next: La gramática de SQL</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+<script type="module" src="../exercises.js"></script>
+</body>
+</html>

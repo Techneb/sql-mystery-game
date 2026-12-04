@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosario de SQL: palabras clave y funciones explicadas con sencillez -- AlephB</title>
+<meta name="description" content="Un glosario de SQL para principiantes, en lenguaje sencillo: todas las palabras clave, cláusulas, operadores y funciones que enseña el manual, de SELECT, WHERE y ORDER BY a JOIN, GROUP BY, CASE, las subconsultas, las funciones de ventana y las CTE, cada una con una definición de una línea, un ejemplo corto y un enlace a su lección.">
+<link rel="canonical" href="https://alephb.uk/learn/es/glossary.html">
+<!-- alternates: colour_learn.mjs -->
+<link rel="alternate" hreflang="en" href="https://alephb.uk/learn/glossary.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/learn/es/glossary.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/learn/glossary.html">
+<!-- /alternates -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="Glosario de SQL: palabras clave y funciones explicadas con sencillez -- AlephB">
+<meta property="og:description" content="Un glosario de SQL para principiantes, en lenguaje sencillo: todas las palabras clave, cláusulas, operadores y funciones que enseña el manual, de SELECT, WHERE y ORDER BY a JOIN, GROUP BY, CASE, las subconsultas, las funciones de ventana y las CTE, cada una con una definición de una línea, un ejemplo corto y un enlace a su lección.">
+<meta property="og:url" content="https://alephb.uk/learn/es/glossary.html">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Glosario de SQL","description":"Un glosario de SQL para principiantes, en lenguaje sencillo: todas las palabras clave, cláusulas, operadores y funciones que enseña el manual, de SELECT, WHERE y ORDER BY a JOIN, GROUP BY, CASE, las subconsultas, las funciones de ventana y las CTE, cada una con una definición de una línea, un ejemplo corto y un enlace a su lección.","url":"https://alephb.uk/learn/es/glossary.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Reference","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../learn.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">EL MANUAL DEL ESCRIBANO</div>
+  <nav class="learn-nav muted"><a href="../../" title="El juego">El caso del Ritz</a> &middot; <span class="current" aria-current="page" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</span></nav>
+</header>
+<!-- menu: colour_learn.mjs -->
+<nav class="learn-menu"><a href="../">Index</a> &middot;
+  <details class="learn-chapters"><summary>Learning chapters</summary><ol>
+    <li><a href="../database.html">1. Database</a></li>
+    <li><a href="../schema.html">2. Schema</a></li>
+    <li><a href="../select-where.html">3. SELECT</a></li>
+    <li><a href="../order-by-limit.html">4. ORDER BY</a></li>
+    <li><a href="../like.html">5. LIKE</a></li>
+    <li><a href="../dates-times.html">6. Dates</a></li>
+    <li><a href="../group-by-having.html">7. GROUP BY</a></li>
+    <li><a href="../joins.html">8. JOIN</a></li>
+    <li><a href="../nulls.html">9. NULL</a></li>
+    <li><a href="case-when.html">10. CASE</a></li>
+    <li><a href="subqueries.html">11. Subqueries</a></li>
+    <li><a href="set-operations.html">12. UNION</a></li>
+    <li><a href="window-functions.html">13. Windows</a></li>
+    <li><a href="ctes.html">14. CTEs</a></li>
+  </ol></details> &middot;
+  <a href="exercises.html">Exercises</a> &middot;
+  <a href="grammar.html">Grammar</a> &middot;
+  <span class="current" aria-current="page">Glossary</span></nav>
+<!-- /menu -->
+<!-- languages: colour_learn.mjs -->
+<nav class="languages" aria-label="Languages"><a href="../glossary.html" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="es" aria-current="page">Espa&ntilde;ol</span></nav>
+<!-- /languages -->
+<main class="learn">
+<h1>Glosario de SQL</h1>
+<p class="game-label">Juego: el terminal de todos los <a href="../../">capítulos</a></p>
+<p class="lede">Todas las palabras de SQL que usa el manual, cada una en una línea o dos, casi todas con un ejemplo corto. Cada palabra enlaza a la lección que la explica.</p>
+<p>Los ejemplos usan la <a href="database.html">base de la panadería</a>. Cuando una palabra sea nueva para ti, lee aquí su línea y después sigue el enlace para ver la lección completa.</p>
+<div class="rule-groups">
+<section><h3>Las palabras de una base de datos</h3>
+<ul class="rules">
+<li><a href="database.html">base de datos</a><span>Un conjunto de tablas que se guardan juntas, como las seis tablas de la panadería.</span></li>
+<li><a href="schema.html#tables-rows-and-columns">tabla</a><span>Una cuadrícula de datos sobre un tipo de cosa: <code>product</code> contiene los productos.</span></li>
+<li><a href="schema.html#tables-rows-and-columns">fila</a><span>Una línea de una tabla: un producto, un pedido.</span></li>
+<li><a href="schema.html#tables-rows-and-columns">columna</a><span>Un campo con nombre que tienen todas las filas de una tabla, como <code>price</code>.</span></li>
+<li><a href="select-where.html#types">tipo</a><span>Lo que contiene una columna: <code>TEXT</code>, <code>INTEGER</code> (números enteros) o <code>REAL</code> (números con decimales).</span></li>
+<li><a href="schema.html#primary-keys">clave primaria</a><span>La columna que distingue unas filas de otras, normalmente <code>id</code>: no hay dos filas con el mismo valor.</span></li>
+<li><a href="schema.html#foreign-keys-and-relationships">clave foránea</a><span>Una columna que contiene la clave primaria de otra tabla, como <code>orders.customer_id</code>. Relaciona las dos tablas.</span></li>
+<li><a href="schema.html#exploring-an-unknown-database">esquema</a><span>La lista de las tablas, sus columnas y las claves que las relacionan. El diagrama de la página de ejercicios es uno.</span></li>
+<li><a href="nulls.html#what-null-means">NULL</a><span>La marca de un valor ausente. No es 0 ni un texto vacío, y no es igual a nada, ni siquiera a otro NULL.</span></li>
+</ul></section>
+<section><h3>Escribir una consulta</h3>
+<ul class="rules">
+<li><a href="select-where.html#reading-a-table">consulta</a><span>Una pregunta escrita en SQL. Lee las tablas y responde con un resultado, que es a su vez una tabla pequeña.</span></li>
+<li><a href="select-where.html#reading-a-table">palabra clave</a><span>Una palabra que SQL se reserva, como <code>SELECT</code> o <code>WHERE</code>. Las mayúsculas son una costumbre; SQL lee igual de bien <code>select</code>.</span></li>
+<li><a href="grammar.html#order-of-execution">cláusula</a><span>Una parte de una consulta, que empieza por su palabra clave: la cláusula <code>FROM</code>, la cláusula <code>WHERE</code>.</span></li>
+<li><a href="grammar.html#order-of-execution">orden de ejecución</a><span>El orden en que se calculan las cláusulas: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</span></li>
+<li><a href="select-where.html#double-quotes">'text' y "name"</a><span>Las comillas simples encierran un valor: <code>'pastel'</code>. Las comillas dobles encierran un nombre, y rara vez te harán falta.</span></li>
+<li><a href="select-where.html#reading-a-table"><code>;</code></a><span>Termina una consulta. Un terminal que ejecuta las consultas de una en una no lo necesita.</span></li>
+</ul></section>
+<section><h3>Leer filas</h3>
+<ul class="rules">
+<li><a href="select-where.html#reading-a-table"><code>SELECT</code></a><span>Nombra las columnas que se muestran. <code>SELECT name, price FROM product</code></span></li>
+<li><a href="select-where.html#reading-a-table"><code>*</code></a><span>Después de <code>SELECT</code>, todas las columnas de la tabla. <code>SELECT * FROM staff</code></span></li>
+<li><a href="select-where.html#reading-a-table"><code>FROM</code></a><span>Nombra la tabla que se lee.</span></li>
+<li><a href="select-where.html#keeping-only-some-rows-where"><code>AS</code> (alias)</a><span>Da un nombre a una columna del resultado: <code>price * 2 AS two_of_them</code>. En <code>FROM orders o</code>, la tabla recibe un nombre corto, <code>o</code>.</span></li>
+<li><a href="order-by-limit.html#distinct-order"><code>DISTINCT</code></a><span>Quita las filas del resultado que se repiten. <code>SELECT DISTINCT category FROM product</code></span></li>
+<li><a href="select-where.html#keeping-only-some-rows-where"><code>+ - * /</code></a><span>Aritmética con números. <code>quantity * unit_price</code></span></li>
+</ul></section>
+<section><h3>Filtrar filas</h3>
+<ul class="rules">
+<li><a href="select-where.html#keeping-only-some-rows-where"><code>WHERE</code></a><span>Conserva solo las filas para las que una condición es verdadera. <code>WHERE price &lt; 2</code></span></li>
+<li><a href="select-where.html#boolean">condición</a><span>Algo que es verdadero o falso para cada fila, como <code>category = 'pastel'</code>.</span></li>
+<li><a href="select-where.html#keeping-only-some-rows-where"><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></a><span>Igual, distinto, menor que, como mucho, mayor que, al menos. SQL compara con un solo signo igual.</span></li>
+<li><a href="select-where.html#combining-conditions"><code>AND</code>, <code>OR</code>, <code>NOT</code></a><span>Combinan condiciones: las dos verdaderas, al menos una verdadera, lo contrario. Añade paréntesis cuando mezcles <code>AND</code> y <code>OR</code>.</span></li>
+<li><a href="select-where.html#combining-conditions"><code>IN</code></a><span>Verdadero cuando el valor está en una lista. <code>town IN ('Las Lomas', 'Casco Viejo')</code></span></li>
+<li><a href="dates-times.html#comparing-and-filtering-ranges"><code>BETWEEN</code></a><span>Verdadero dentro de un rango, con los dos extremos incluidos. <code>price BETWEEN 2 AND 3</code></span></li>
+<li><a href="like.html#two-wildcards"><code>LIKE</code></a><span>Compara un texto con un patrón, y las mayúsculas cuentan. <code>name LIKE '%chocolate'</code></span></li>
+<li><a href="like.html#two-wildcards"><code>%</code> y <code>_</code></a><span>Los comodines de un patrón: <code>%</code> vale por cualquier serie de caracteres, incluso ninguno, y <code>_</code> por exactamente uno.</span></li>
+<li><a href="like.html#case-like-and-ilike"><code>ILIKE</code></a><span><code>LIKE</code> sin distinguir mayúsculas de minúsculas. <code>name ILIKE '%cruasán%'</code></span></li>
+<li><a href="nulls.html#asking-about-null-is-null-and-is-not-null"><code>IS NULL</code>, <code>IS NOT NULL</code></a><span>La única forma de comprobar si falta un valor. <code>email = NULL</code> nunca es verdadero.</span></li>
+</ul></section>
+<section><h3>Ordenar y conservar algunas filas</h3>
+<ul class="rules">
+<li><a href="order-by-limit.html#why-rows-need-sorting"><code>ORDER BY</code></a><span>Ordena el resultado. Sin él, las filas llegan sin ningún orden garantizado.</span></li>
+<li><a href="order-by-limit.html#several-sort-keys"><code>ASC</code>, <code>DESC</code></a><span>El menor primero (por defecto) o el mayor primero. <code>ORDER BY price DESC</code></span></li>
+<li><a href="order-by-limit.html#keeping-the-first-rows-limit"><code>LIMIT</code></a><span>Conserva las primeras filas del resultado. <code>ORDER BY price DESC LIMIT 3</code> da los tres más caros.</span></li>
+<li><a href="order-by-limit.html#limit-offset"><code>OFFSET</code></a><span>Salta filas antes de que <code>LIMIT</code> empiece a contar. <code>LIMIT 3 OFFSET 3</code> da las filas 4 a 6.</span></li>
+</ul></section>
+<section><h3>Contar y sumar</h3>
+<ul class="rules">
+<li><a href="group-by-having.html#aggregate-functions">función de agregación</a><span>Una función que convierte muchas filas en un solo valor: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>.</span></li>
+<li><a href="group-by-having.html#aggregate-functions"><code>COUNT</code></a><span><code>COUNT(*)</code> cuenta filas; <code>COUNT(email)</code> cuenta las filas en las que <code>email</code> no es NULL; <code>COUNT(DISTINCT town)</code> cuenta valores distintos.</span></li>
+<li><a href="group-by-having.html#aggregate-functions"><code>SUM</code></a><span>Suma una columna. <code>SUM(quantity)</code></span></li>
+<li><a href="group-by-having.html#aggregate-functions"><code>AVG</code></a><span>La media de una columna. <code>AVG(price)</code></span></li>
+<li><a href="group-by-having.html#aggregate-functions"><code>MIN</code>, <code>MAX</code></a><span>El valor más pequeño y el más grande de una columna.</span></li>
+<li><a href="group-by-having.html#aggregate-functions"><code>ROUND</code></a><span>Redondea un número. <code>ROUND(AVG(price), 2)</code> conserva dos decimales.</span></li>
+<li><a href="group-by-having.html#one-row-per-group-group-by"><code>GROUP BY</code></a><span>Forma un grupo por valor, y las funciones de agregación trabajan entonces por grupo. <code>SELECT category, COUNT(*) FROM product GROUP BY category</code></span></li>
+<li><a href="group-by-having.html#filtering-groups-having"><code>HAVING</code></a><span>Conserva solo los grupos para los que una condición es verdadera. <code>HAVING COUNT(*) &gt;= 5</code></span></li>
+<li><a href="group-by-having.html#group-concat"><code>string_agg</code></a><span>Une los textos de un grupo en uno solo. <code>string_agg(name, ', ')</code></span></li>
+</ul></section>
+<section><h3>Texto, números y fechas</h3>
+<ul class="rules">
+<li><a href="select-where.html#types"><code>||</code></a><span>Une dos textos en uno. <code>name || ' (' || town || ')'</code></span></li>
+<li><a href="like.html#case-like-and-ilike"><code>lower</code></a><span>Escribe un texto en minúsculas. <code>lower(email)</code></span></li>
+<li><a href="like.html#combining-a-pattern-with-other-conditions"><code>trim</code></a><span>Quita los espacios de los dos extremos de un texto. <code>trim(email)</code></span></li>
+<li><a href="dates-times.html#taking-apart"><code>substr</code></a><span>Toma una parte de un texto: <code>substr(day, 6, 2)</code> empieza en el carácter 6 y toma 2, el mes de <code>'2026-03-14'</code>.</span></li>
+<li><a href="dates-times.html#date-functions"><code>LEFT</code>, <code>RIGHT</code></a><span>Los primeros o los últimos caracteres de un texto. <code>LEFT(time, 2)</code> es la hora.</span></li>
+<li><a href="dates-times.html#from-text-to-number-cast"><code>CAST</code></a><span>Convierte un valor a otro tipo. <code>CAST('07' AS INTEGER)</code> es el número 7.</span></li>
+<li><a href="dates-times.html#why-text-order-is-calendar-order">fecha ISO</a><span>Una fecha escrita año, mes, día: <code>'2026-03-14'</code>. Como texto, se ordena en el orden del calendario.</span></li>
+</ul></section>
+<section><h3>Valores ausentes</h3>
+<ul class="rules">
+<li><a href="nulls.html#replacing-null-coalesce"><code>COALESCE</code></a><span>Da el primer valor que no es NULL. <code>COALESCE(email, 'ninguno')</code></span></li>
+<li><a href="nulls.html#replacing-null-coalesce"><code>NULLIF</code></a><span>Da NULL cuando dos valores son iguales, a menudo para no dividir entre cero. <code>NULLIF(n, 0)</code></span></li>
+<li><a href="nulls.html#three-answers-not-two-true-false-and-unknown">lógica de tres valores</a><span>Una comparación con NULL no es ni verdadera ni falsa: es desconocida, y <code>WHERE</code> descarta las filas en las que es desconocida.</span></li>
+</ul></section>
+<section><h3>Elegir un valor</h3>
+<ul class="rules">
+<li><a href="case-when.html#the-shape-of-a-case-expression"><code>CASE WHEN</code></a><span>Elige un valor según una condición, como un «si». <code>CASE WHEN price &lt; 2 THEN 'barato' ELSE 'caro' END</code></span></li>
+<li><a href="case-when.html#the-shape-of-a-case-expression"><code>THEN</code>, <code>ELSE</code>, <code>END</code></a><span>El valor para una condición verdadera, el valor cuando ninguna lo es (NULL si se omite) y el final del <code>CASE</code>.</span></li>
+</ul></section>
+<section><h3>Combinar tablas</h3>
+<ul class="rules">
+<li><a href="joins.html#the-inner-join"><code>JOIN</code></a><span>Empareja las filas de dos tablas que coinciden y conserva solo esas parejas. También se escribe <code>INNER JOIN</code>.</span></li>
+<li><a href="joins.html#the-inner-join"><code>ON</code></a><span>Dice qué filas coinciden. <code>JOIN customer c ON o.customer_id = c.id</code></span></li>
+<li><a href="joins.html#left-join"><code>LEFT JOIN</code></a><span>Como <code>JOIN</code>, pero conserva todas las filas de la primera tabla, con NULL donde nada coincidió.</span></li>
+<li><a href="joins.html#a-table-joined-to-itself">autocombinación</a><span>Una tabla combinada consigo misma con dos nombres cortos, por ejemplo cada miembro del personal junto a su responsable.</span></li>
+</ul></section>
+<section><h3>Consultas dentro de consultas</h3>
+<ul class="rules">
+<li><a href="subqueries.html#a-query-in-brackets">subconsulta</a><span>Una consulta entre paréntesis dentro de otra consulta.</span></li>
+<li><a href="subqueries.html#one-value-the-scalar-subquery">subconsulta escalar</a><span>Una subconsulta que devuelve un solo valor. <code>WHERE price &gt; (SELECT AVG(price) FROM product)</code></span></li>
+<li><a href="subqueries.html#a-list-in"><code>IN</code> (subconsulta)</a><span>Verdadero cuando el valor está entre los resultados de la subconsulta. <code>id IN (SELECT customer_id FROM orders)</code></span></li>
+<li><a href="subqueries.html#is-there-one-exists-and-not-exists"><code>EXISTS</code>, <code>NOT EXISTS</code></a><span>Verdadero cuando la subconsulta encuentra al menos una fila, o ninguna.</span></li>
+<li><a href="subqueries.html#correlated-subqueries">subconsulta correlacionada</a><span>Una subconsulta que usa una columna de la consulta exterior, así que se ejecuta de nuevo para cada fila exterior.</span></li>
+<li><a href="subqueries.html#a-table-subqueries-in-from">tabla derivada</a><span>Una subconsulta en <code>FROM</code>, que se lee como una tabla. Necesita un nombre: <code>FROM (SELECT ...) AS t</code>.</span></li>
+</ul></section>
+<section><h3>Apilar resultados</h3>
+<ul class="rules">
+<li><a href="set-operations.html#union-one-list-from-two-queries"><code>UNION</code></a><span>Pone las filas de dos consultas en una sola lista y quita las repetidas. Las dos consultas necesitan el mismo número de columnas.</span></li>
+<li><a href="set-operations.html#union-all-keeping-every-row"><code>UNION ALL</code></a><span>Como <code>UNION</code>, pero conserva todas las filas, repetidas incluidas.</span></li>
+<li><a href="set-operations.html#intersect-the-rows-both-results-share"><code>INTERSECT</code></a><span>Las filas que devuelven las dos consultas.</span></li>
+<li><a href="set-operations.html#except-the-rows-of-one-but-not-the-other"><code>EXCEPT</code></a><span>Las filas de la primera consulta que la segunda no devuelve.</span></li>
+</ul></section>
+<section><h3>Funciones de ventana</h3>
+<ul class="rules">
+<li><a href="window-functions.html#the-idea-of-a-window">función de ventana</a><span>Calcula un valor para cada fila a partir de un conjunto de filas relacionadas. Todas las filas se conservan, mientras que <code>GROUP BY</code> las reduciría a una.</span></li>
+<li><a href="window-functions.html#the-idea-of-a-window"><code>OVER</code></a><span>Va después de una función de ventana y dice qué filas mira y en qué orden. <code>RANK() OVER (ORDER BY price DESC)</code></span></li>
+<li><a href="window-functions.html#partitions-matter"><code>PARTITION BY</code></a><span>Dentro de <code>OVER</code>, hace que la ventana empiece de nuevo con cada valor. <code>OVER (PARTITION BY category ORDER BY price)</code></span></li>
+<li><a href="window-functions.html#numbering-and-ranking"><code>ROW_NUMBER</code></a><span>Numera las filas 1, 2, 3 y así sucesivamente, haya empates o no.</span></li>
+<li><a href="window-functions.html#numbering-and-ranking"><code>RANK</code>, <code>DENSE_RANK</code></a><span>Clasifican las filas y dan a los empates el mismo puesto. Después de dos primeros, <code>RANK</code> sigue en el 3 y <code>DENSE_RANK</code> en el 2.</span></li>
+<li><a href="window-functions.html#looking-at-the-previous-row-lag"><code>LAG</code>, <code>LEAD</code></a><span>El valor de una columna en la fila anterior, o en la siguiente. <code>LAG(day) OVER (ORDER BY day)</code></span></li>
+</ul></section>
+<section><h3>Pasos con nombre</h3>
+<ul class="rules">
+<li><a href="ctes.html#with-naming-a-result"><code>WITH</code> (CTE)</a><span>Da nombre a una consulta para que el paso siguiente pueda leerla como una tabla. <code>WITH cheap AS (SELECT * FROM product WHERE price &lt; 2) SELECT name FROM cheap</code></span></li>
+<li><a href="ctes.html#with-recursive-following-a-chain"><code>WITH RECURSIVE</code></a><span>Una CTE que lee sus propias filas para añadir más: sigue una cadena, como quién recomendó a quién, o construye una lista de días.</span></li>
+</ul></section>
+</div>
+<!-- pager: colour_learn.mjs -->
+<nav class="learn-pager"><a class="prev" href="grammar.html">Previous: La gramática de SQL</a><a class="next" href="postgresql-vs-sqlite.html">Next: PostgreSQL frente a SQLite</a></nav>
+<!-- /pager -->
+</main>
+<footer class="learn-foot muted"><a href="../../privacy.html">Privacidad</a><span id="stats-link" hidden> &middot; <a href="#" id="btn-stats">Estadísticas</a></span> &middot; <a href="../../admin.html">La Escribanía (docentes)</a> &middot; <a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></footer>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../../privacy.html">Privacidad</a></span>
+</div>
+<script type="module" src="../handbook.js"></script>
+</body>
+</html>
