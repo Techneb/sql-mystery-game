@@ -135,7 +135,7 @@ alternates and switcher; FR/ES footers link English privacy until P5. Two transl
 string-table owner per language, one integrator (colour_learn, generate_db, tests). Owner reviews FR; a Fable
 reviewer checks ES read-only.
 
-**P3. Game interface and story, published but hidden** (`noindex`, no sitemap, no switcher): `site/{fr,es}/index.html`,
+**P3. Game interface and story, published but hidden** Done 2026-12-05: live hidden at alephb.uk/ritz-affair/fr/ and /es/ over the English database (`chapters.json` `db: "../mystery"`), awaiting the owner's play-through. (`noindex`, no sitemap, no switcher): `site/{fr,es}/index.html`,
 game strings, `plot_{fr,es}.py`, `chapters.json` per language over the English database (needles fall back to English
 until P4). Owner plays at the URL.
 
