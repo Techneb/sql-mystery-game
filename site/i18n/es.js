@@ -87,7 +87,7 @@ export default {
   "MY DEAR CLERK STOP THREE GUESSES STOP GANIMARD GUESSED ONCE IN 1898 AND STILL BLUSHES STOP READ THE OBJECTIVE AGAIN STOP A L": "MI QUERIDO ESCRIBANO STOP TRES RESPUESTAS AL AZAR STOP GANIMARD PROBO SUERTE UNA VEZ EN 1898 Y TODAVIA SE SONROJA STOP RELEA EL OBJETIVO STOP A L",
   "MY DEAR CLERK STOP THE DATA DOES NOT CHANGE ITS MIND STOP YOU MIGHT STOP A L": "MI QUERIDO ESCRIBANO STOP LOS DATOS NO CAMBIAN DE OPINION STOP USTED PODRIA STOP A L",
   "MY DEAR CLERK STOP A QUERY IS CHEAPER THAN A GUESS STOP RUN ONE STOP A L": "MI QUERIDO ESCRIBANO STOP UNA CONSULTA CUESTA MENOS QUE UNA CONJETURA STOP EJECUTE UNA STOP A L",
-  "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.": "El 17 es cuando empezó la noche, escribano, no la fecha con la que la policía la archivó. Mr. Duroc sabe la hora: léalo.",
+  "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.": "El 17 es cuando empezó la noche, escribano, no la fecha con la que la policía la archivó. El señor Duroc sabe la hora: lea su declaración.",
 
   // --- board.js, howto.js, i18n.js ---
   "Reviewing chapter <b>{n}</b> of {total}": "Repasando el capítulo <b>{n}</b> de {total}",
@@ -159,7 +159,7 @@ export default {
   "The schema lists the tables you can query and their columns. More appear as the case goes on.": "El esquema muestra las tablas que puedes consultar y sus columnas. Aparecerán más a medida que avance el caso.",
   "Write SQL in the box above and press Run (or Ctrl+Enter). The results appear underneath.": "Escribe SQL en el recuadro de arriba y pulsa Ejecutar (o Ctrl+Enter). Los resultados aparecen debajo.",
   "Write SQL in the box above and press Run. The results appear underneath.": "Escribe SQL en el recuadro de arriba y pulsa Ejecutar. Los resultados aparecen debajo.",
-  "The objective says what to find. Your answer goes in the box under the terminal.": "El objetivo dice qué hay que encontrar. Tu respuesta va en el recuadro RESPUESTA, más abajo.",
+  "The objective says what to find. Your answer goes in the box under the terminal.": "El objetivo dice qué hay que encontrar. Tu respuesta va en el recuadro RESPUESTA, bajo el terminal.",
   "Every answer you find is pinned to the case board.": "Cada respuesta que encuentres queda clavada en el tablero del caso.",
   "Run it": "Ejecútala",
   "Close the schema": "Cerrar el esquema",
