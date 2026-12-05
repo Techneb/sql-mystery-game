@@ -425,6 +425,7 @@ test("suspects appear when met, and their notes when their chapter is reached", 
   const res = { values: [["Raul Ortega", 218], ["Paul Sernine", 202]] };
   assert.deepEqual(foundSuspects(cast, res, []), ["Paul Sernine", "Raul Ortega"], "a result shows them: met");
   assert.deepEqual(foundSuspects(cast, res, ["Raul Ortega"]), ["Paul Sernine"]);
+  assert.deepEqual(foundSuspects(cast, { values: [["Ra\u00fal Ortega"]] }, []), ["Raul Ortega"], "FR/ES data's accents fold");
   const far = { values: Array(ROW_CAP).fill(["nobody"]).concat([["Horace Velmont"]]) };
   assert.deepEqual(foundSuspects(cast, far, []), [], "a row past the screen is not seen");
   st.suspects = ["Paul Sernine"];
