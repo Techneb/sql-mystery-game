@@ -233,7 +233,7 @@ const indexed = () => SITEMAPS.flatMap(([sm, host, dir]) => {
 test("handbook: the sitemaps list the landing page and privacy, and every learn page on alephb.uk, and nothing missing", () => {
   const files = indexed().map((e) => e.f);
   for (const f of files) assert.ok(fs.existsSync(f), "sitemap entry exists: " + f);
-  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/privacy.html", ...learnPages.map((f) => "site/learn/" + f),
+  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/fr/index.html", "site/es/index.html", "site/privacy.html",...learnPages.map((f) => "site/learn/" + f),
     ...LANG_DIRS.flatMap((l) => heldPages[l].map((f) => `site/learn/${l}/${f}`))].sort(), "French and Spanish handbook pages are indexed (owner, 2026-12-04)");
   assert.equal(files.length, new Set(files).size, "each page once");
 });
@@ -750,35 +750,47 @@ test("parity: every French or Spanish page keeps its English source's ids, asset
   assert.deepEqual(parityProblems(en, fr.replace("</div>", "<pre><code>SELECT 1;</code></pre></div>")), ["blocks", "sql"]);
 });
 
-// P3 (plan 2026-12-04-french-spanish): the French and Spanish games ship hidden until their database text is in (P4).
+// The French and Spanish games are public since 2026-12-05 (owner): each page (English too) carries its self canonical
+// and og:url, reciprocal hreflang en/fr/es + x-default, og:locale and its alternates, JSON-LD inLanguage and the landing's
+// language switcher; FR/ES keep the English page's structure.
+const GAME_URL_OF = { en: "https://alephb.uk/ritz-affair/", fr: "https://alephb.uk/ritz-affair/fr/", es: "https://alephb.uk/ritz-affair/es/" };
+const GAME_LOCALE = { en: "en_GB", fr: "fr_FR", es: "es_ES" };
 function gamePageProblems(en, other, l) {
-  const out = [];
+  const out = [], url = GAME_URL_OF[l], get = (re) => (other.match(re) || [])[1];
   const classes = (h) => [...h.matchAll(/\bclass="([^"]*)"/g)].map((m) => m[1]);
   if (!other.includes(`<html lang="${l}"`)) out.push("lang");
-  if (!other.includes('<meta name="robots" content="noindex">')) out.push("noindex");
-  if (/rel="canonical"|og:url|hreflang|class="languages"/.test(other)) out.push("seo or switcher");   // hidden: no canonical, hreflang or switcher yet
-  if (JSON.stringify(classes(en)) !== JSON.stringify(classes(other))) out.push("classes");
-  return out.concat(parityProblems(en, other));
+  if (other.includes('name="robots"')) out.push("noindex");
+  if (get(/<link rel="canonical" href="([^"]+)">/) !== url || get(/<meta property="og:url" content="([^"]+)">/) !== url) out.push("canonical");
+  const alts = [...other.matchAll(/<link rel="alternate" hreflang="([\w-]+)" href="([^"]+)">/g)].map((m) => m[1] + " " + m[2]);
+  if (JSON.stringify(alts) !== JSON.stringify([...Object.entries(GAME_URL_OF).map(([c, u]) => c + " " + u), "x-default " + GAME_URL_OF.en])) out.push("hreflang");
+  const locs = [...other.matchAll(/<meta property="og:locale(?::alternate)?" content="(\w+)">/g)].map((m) => m[1]);
+  if (JSON.stringify(locs) !== JSON.stringify([GAME_LOCALE[l], ...Object.values(GAME_LOCALE).filter((v) => v !== GAME_LOCALE[l])])) out.push("og:locale");
+  try { if (JSON.parse(get(/<script type="application\/ld\+json">([^<]+)<\/script>/))["@graph"].some((g) => g.inLanguage !== l)) out.push("inLanguage"); } catch { out.push("inLanguage"); }
+  const sw = get(/<nav class="languages"[^>]*>(.*?)<\/nav>/);
+  const links = sw ? [...sw.matchAll(/<a href="([^"]+)" hreflang="(\w+)"/g)].map((m) => [m[2], new URL(m[1], url).href]) : [];
+  if (!sw || !sw.includes(`<span class="current" lang="${l}" aria-current="page">`) || links.length !== 2 || links.some(([c, u]) => u !== GAME_URL_OF[c])) out.push("switcher");
+  if (l !== "en" && JSON.stringify(classes(en)) !== JSON.stringify(classes(other))) out.push("classes");
+  return l === "en" ? out : out.concat(parityProblems(en, other));
 }
 
-test("game in French and Spanish: hidden (noindex, no sitemap, no switcher) and the English page's structure", () => {
+test("game in French and Spanish: public (sitemap, reciprocal hreflang, switcher) and the English page's structure", () => {
   const en = fs.readFileSync("site/index.html", "utf8");
-  const sitemaps = ["site/sitemap.xml", "site/learn/sitemap.xml"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-  for (const l of ["fr", "es"].filter((l) => fs.existsSync(`site/${l}/index.html`))) {
-    assert.deepEqual(gamePageProblems(en, fs.readFileSync(`site/${l}/index.html`, "utf8"), l), [], `site/${l}/index.html`);
-    assert.doesNotMatch(sitemaps, new RegExp(`/ritz-affair/${l}/`), l + " game in no sitemap");
+  const sitemap = fs.readFileSync("site/sitemap.xml", "utf8");
+  assert.deepEqual(gamePageProblems(en, en, "en"), [], "site/index.html");
+  for (const l of ["fr", "es"]) {
+    const h = fs.readFileSync(`site/${l}/index.html`, "utf8");
+    assert.deepEqual(gamePageProblems(en, h, l), [], `site/${l}/index.html`);
+    assert.ok(sitemap.includes(`<loc>${GAME_URL_OF[l]}</loc>`), l + " game in the sitemap");
     if (fs.existsSync(`site/${l}/chapters.json`)) {
       const d = JSON.parse(fs.readFileSync(`site/${l}/chapters.json`, "utf8"));
       assert.equal(d.lang, l);
       assert.ok(d.db ? d.db === "../mystery" && !fs.existsSync(`site/${l}/mystery.sqlite`) : fs.existsSync(`site/${l}/mystery.sqlite`), l + ": its own database or the English one");
     }
+    // the check itself, on a broken copy
+    const bad = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">').replace('class="landing-band"', 'class="band"')
+      .replace(/<link rel="alternate" hreflang="es"[^>]*>\n/, "").replace(/<a href="[^"]+" hreflang="en" lang="en">English<\/a> &middot; /, "");
+    assert.deepEqual(gamePageProblems(en, bad, l), ["noindex", "hreflang", "switcher", "classes"]);
   }
-  // the check itself, on a copy of the English page
-  const fr = en.replace('<html lang="en"', '<html lang="fr"').replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')
-    .replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:url"[^>]*>\n?/, "")
-    .replace(/(src|href)="(?!https?:|#|\.\.\/)([^"]+\.(?:js|css))"/g, '$1="../$2"');
-  assert.deepEqual(gamePageProblems(en, fr, "fr"), []);
-  assert.deepEqual(gamePageProblems(en, fr.replace('content="noindex"', 'content="index"').replace('class="landing-band"', 'class="band"'), "fr"), ["noindex", "classes"]);
 });
 
 test("publish: one resolve-and-relativise rule relinks pages and modules at any depth (language folders)", async () => {
