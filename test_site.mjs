@@ -256,6 +256,8 @@ test("review badges: SQL skills, easter eggs, behaviour", () => {
   assert.ok(!q("SELEC", { rows: -1, error: true }).includes("Ghost Hunter"), "an error is not an empty result");
   assert.ok(q("SELECT *", { text: "monsieur proust reports a madeleine missing from his tea" }).includes("Madeleine"));
   assert.ok(!q("SELECT *", { text: "madeleine dupont" }).includes("Madeleine"), "the first name is not the pastry");
+  for (const text of ["monsieur proust signale qu'une madeleine manque à son thé", "monsieur proust denuncia que falta una magdalena de su té"])
+    assert.ok(q("SELECT *", { text }).includes("Madeleine"), "the French and Spanish lines earn it too");
   assert.ok(q("SELECT *", { text: "asked the doorman for rosebud" }).includes("Rosebud"));
   assert.ok(q("SELECT * FROM police_report WHERE date > 20000101").includes("Time Traveller"));
   assert.ok(!q("SELECT * FROM police_report WHERE date = 19120518").includes("Time Traveller"));

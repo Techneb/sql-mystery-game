@@ -2,8 +2,8 @@
 
 UTF-8 NFC, apostrophes droites, espace simple avant : ; ? ! (pas d'espace insécable dans les données). Termes et
 valeurs : docs/i18n/terms.md, sections 4 à 6. Les plaques, heures, numéros de malle, ids et sommes ne changent pas.
-Les noms du dossier des Suspects (Raul Ortega, Ines de Almagro) gardent la forme anglaise : site/suspects.js les
-cherche tels quels dans les résultats.
+Les noms prennent leurs accents (Raúl Ortega, Inés de Almagro) : site/suspects.js replie les accents avant de les
+chercher dans les résultats.
 """
 import generate_db as g
 import plot
@@ -11,7 +11,7 @@ import plot
 # --- noms : accents seulement, mot par mot
 ACCENTS = {"Guenievre": "Guenièvre", "Seli": "Séli", "Leodagan": "Léodagan", "Carmelide": "Carmélide", "Pere": "Père",
            "Rene": "René", "Melies": "Méliès", "Lumiere": "Lumière", "Dantes": "Dantès", "Obelix": "Obélix",
-           "Soze": "Söze", "Senor": "Señor"}
+           "Soze": "Söze", "Senor": "Señor", "Raul": "Raúl", "Ines": "Inés"}
 
 
 def accent(name):
