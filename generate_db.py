@@ -1653,17 +1653,26 @@ LANGS = ["en", "fr", "es"]
 
 
 def language(lang):
-    """A language's (plot overlay, db map) from plot_<lang>.py and db_<lang>.py, or None when not written yet."""
+    """A language's (plot overlay, db map) from plot_<lang>.py and db_<lang>.py, or None while plot_<lang>.py is not
+    written. Without db_<lang>.py (P3: the story translated, the data not yet) the db map is None: the language plays
+    the English database (write_lang ships no copy of it)."""
     import importlib
     try:
-        ov, db = importlib.import_module("plot_" + lang), importlib.import_module("db_" + lang)
+        ov = importlib.import_module("plot_" + lang)
     except ModuleNotFoundError:
         return None
+    try:
+        db = importlib.import_module("db_" + lang)
+    except ModuleNotFoundError:
+        return ov, None
     return ov, {k: getattr(db, k) for k in ["CELLS", "TELEGRAM", "VOCAB", "FILM_LINES"] if hasattr(db, k)}
 
 
 def build_lang(conn_en, V, lang, overlay, dbmap):
-    """A language's learn database and plot over the built English one (left untouched): (conn, P, chapters.json)."""
+    """A language's learn database and plot over the built English one (left untouched): (conn, P, chapters.json).
+    dbmap None: no database text yet, so chapters.json sends the page to the English database (db "../mystery")."""
+    shared = dbmap is None
+    dbmap = dbmap or {}
     conn = sqlite3.connect(":memory:")
     conn_en.backup(conn)
     strict_conn(conn)
@@ -1672,6 +1681,8 @@ def build_lang(conn_en, V, lang, overlay, dbmap):
     code = translate_telegram(V["part2_code"], dbmap)
     self_check(conn, V, "learn", P)
     out = chapters_json(V, "learn", P, code)
+    if shared:
+        out["db"] = "../mystery"   # loadDb's stem, relative to the page: the English database one folder up
     if "FILM_LINES" in dbmap:
         out["film_lines"] = dbmap["FILM_LINES"]
     return conn, P, out
@@ -1683,9 +1694,10 @@ def write_lang(conn, out, lang, site_dir="site"):
     path = os.path.join(d, "mystery.sqlite")
     if os.path.exists(path):
         os.remove(path)
-    disk = sqlite3.connect(path)
-    conn.backup(disk)
-    disk.close()
+    if "db" not in out:   # its own database; else it plays the English one
+        disk = sqlite3.connect(path)
+        conn.backup(disk)
+        disk.close()
     with open(os.path.join(d, "chapters.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
 
@@ -1696,7 +1708,7 @@ def main(argv=None):
     ap.add_argument("--season", type=int, help="build season-N.* for compete mode (re-draws the planted values)")
     ap.add_argument("--seasons", action="store_true", help="build every compete season, 1 to SEASONS (the deploy)")
     ap.add_argument("--queries", action="store_true", help="print every plot query and the schema as JSON (test_site.mjs)")
-    ap.add_argument("--lang", choices=LANGS[1:], help="build only this language's learn files (site/<lang>/), from plot_<lang>.py and db_<lang>.py")
+    ap.add_argument("--lang", choices=LANGS[1:], help="build only this language's learn files (site/<lang>/), from plot_<lang>.py and db_<lang>.py (or the English database while that is missing)")
     a = ap.parse_args(argv)
     if a.queries:
         print(json.dumps(plot_queries()))
@@ -1708,7 +1720,7 @@ def main(argv=None):
     seed, mode = (a.season, "compete") if a.season else (a.seed, "learn")
     conn, V = build_db(seed)
     if a.lang:
-        assert language(a.lang), "no plot_%s.py and db_%s.py yet" % (a.lang, a.lang)
+        assert language(a.lang), "no plot_%s.py yet" % a.lang
     else:
         self_check(conn, V, mode)
         write_outputs(conn, V, mode=mode)

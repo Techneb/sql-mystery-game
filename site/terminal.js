@@ -4,7 +4,7 @@
 // Side-effect free at import; the DOM is touched only inside wireEditor.
 import { strictCheck, toSqlite, ilike, ymd, STRICT_SECTIONS } from "./strict.js";
 import { esc, PHONE } from "./ui.js";
-import { t } from "./i18n.js";
+import { t, lang } from "./i18n.js";
 import { HANDBOOK, HISTORY_MAX } from "./shared.js";
 
 // SQL colouring for the terminal: a <pre> under a transparent textarea (index.html .editor).
@@ -238,7 +238,8 @@ export function readSchema(db) {
   return Object.fromEntries(names.map(t => [t, db.exec("PRAGMA table_info(" + t + ")")[0].values.map(r => [r[1], r[2], r[5]])]));
 }
 
-export function strictHtml(r, base = HANDBOOK) {   // base: the handbook folder as the caller links it (learn/exercises.js: "", served from it)
+// base: the handbook folder as the caller links it (learn/exercises.js: "", served from it); the game its language's.
+export function strictHtml(r, base = HANDBOOK + (lang() === "en" ? "" : lang() + "/")) {
   const [page, label] = STRICT_SECTIONS[r.anchor];
   return '<div class="error strict"><div class="pg-error">ERROR: ' + esc(r.error) + '</div><p class="why">' + esc(r.why) + '</p><a href="' + base + page + ".html#" + r.anchor +
     '" target="_blank" rel="noopener">' + t("Grammar: {section}", { section: esc(t(label)) }) + "</a></div>";

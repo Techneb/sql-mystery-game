@@ -340,8 +340,11 @@ test("story markup: bold and italic only, everything else escaped", () => {
   assert.equal(richText("Boxes:\n\n| Box | From |\n| Night | 00:00 |"),
     "<p>Boxes:</p><table><thead><tr><th>Box</th><th>From</th></tr></thead><tbody><tr><td>Night</td><td>00:00</td></tr></tbody></table>");
   assert.ok(!richText("| <i> | x |").includes("<i>"), "table cells are escaped too");
-  for (const c of data.chapters) assert.ok(!/\*/.test(richText(c.story).replace(/<\/?[bi]>/g, "")), "unbalanced markup in chapter " + c.n);
-  for (const e of Object.values(data.endings)) assert.ok(!/\*/.test(richText(e)), "unbalanced markup in an ending");
+  for (const l of ["", "fr/", "es/"].filter((l) => fs.existsSync("site/" + l + "chapters.json"))) {   // each language's story too
+    const d = JSON.parse(fs.readFileSync("site/" + l + "chapters.json", "utf8"));
+    for (const c of d.chapters) assert.ok(!/\*/.test(richText(c.story).replace(/<\/?[bi]>/g, "")), "unbalanced markup in " + l + "chapter " + c.n);
+    for (const e of Object.values(d.endings)) assert.ok(!/\*/.test(richText(e)), "unbalanced markup in an ending " + l);
+  }
   if (fs.existsSync("site/season-1.json"))   // compete has its own Part I stories (story_compete), same markup rules
     for (const c of JSON.parse(fs.readFileSync("site/season-1.json", "utf8")).chapters)
       assert.ok(!/\*/.test(richText(c.story).replace(/<\/?[bi]>/g, "")), "unbalanced markup in compete chapter " + c.n);
@@ -1885,7 +1888,9 @@ test("i18n: English needs no table; an unknown language falls back to English; {
   assert.equal(i18n.lang(), "fr");
   assert.equal(i18n.t("Day edition", { x: 1 }), "Edition du jour 1");
   assert.equal(i18n.t("Night edition"), "Night edition", "a missing key reads English");
+  assert.match(strictHtml({ error: "x", why: "y", anchor: "types" }), /href="https:\/\/alephb\.uk\/learn\/fr\/select-where\.html#types"/, "the French game links the French handbook");
   i18n.setStrings("en", {});
+  assert.match(strictHtml({ error: "x", why: "y", anchor: "types" }), /href="https:\/\/alephb\.uk\/learn\/select-where\.html#types"/);
 });
 
 test("i18n: a season link on a French or Spanish page goes to the English game; walkthroughs are kept per language", async () => {

@@ -917,6 +917,18 @@ class Languages(unittest.TestCase):
         for w in ["vendredi 17 mai", "la nuit du 17", "viernes 17 de mayo", "la noche del 17"]:
             self.assertNotIn(g.normalise(w), ok, w)
 
+    def test_a_language_without_database_text_plays_the_english_database(self):
+        import tempfile
+        conn, V = built(1912)
+        ov = {k: v for k, v in english_overlay().items() if k not in ("DISCOVERY", "SQL_LABELS", "LIKE")}   # P3's shape
+        lconn, P, out = g.build_lang(conn, V, "fr", ov, None)
+        self.assertEqual(out["db"], "../mystery")
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "fr"))
+            open(os.path.join(d, "fr", "mystery.sqlite"), "w").close()   # a stale copy goes
+            g.write_lang(lconn, out, "fr", d)
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "fr"))), ["chapters.json"])
+
     def test_bakery_words_keep_rows_and_numbers(self):
         import bakery
         self.assertEqual(bakery.values("en"), {})
@@ -927,6 +939,106 @@ class Languages(unittest.TestCase):
             self.assertEqual([[v for v in r if not isinstance(v, str)] for r in a], [[v for v in r if not isinstance(v, str)] for r in b])
         self.assertEqual(xx.execute("SELECT COUNT(*) FROM product WHERE category = 'patisserie'").fetchone(),
                          en.execute("SELECT COUNT(*) FROM product WHERE category = 'pastry'").fetchone())
+
+
+def overlays():
+    """Every translated plot (plot_<lang>.py present): (lang, overlay module, plot.localised)."""
+    return [(l, g.language(l)[0], plot.localised(l, g.language(l)[0])) for l in g.LANGS[1:] if g.language(l)]
+
+
+def runs(s):
+    """A text's markup shape: bold runs, italic runs, placeholders, paragraphs, table lines."""
+    return dict(bold=s.count("**"), italic=s.replace("**", "").count("*"), vars=sorted(re.findall(r"\{\w+\}", s)),
+                paras=s.count("\n\n"), table=len(re.findall(r"(?m)^\|", s)))
+
+
+class Translated(unittest.TestCase):
+    """The English story rules, run over each plot_<lang>.py (P3: the database, discovery needles and SQL stay English)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.conn, cls.V = built(1912)
+        cls.langs = overlays()
+
+    def test_builds_over_the_english_database_with_every_self_check(self):
+        for lang, ov, P in self.langs:
+            with self.subTest(lang):
+                dbmap = g.language(lang)[1]
+                _, _, out = g.build_lang(self.conn, self.V, lang, ov, dbmap)   # solutions, traps, LIKE sweep on the translated stories
+                self.assertEqual(out["lang"], lang)
+                if dbmap is None:
+                    self.assertEqual(out["db"], "../mystery")
+
+    def test_keeps_the_markup_placeholders_and_structure(self):
+        en = plot.localised()
+        for lang, ov, P in self.langs:
+            for a, b in zip(en.CHAPTERS, P.CHAPTERS):
+                self.assertLessEqual(set(ov.TEXT[a["n"]]), set(plot.LEARN_TEXT), "%s TEXT[%d]: compete stays English" % (lang, a["n"]))
+                for k in plot.LEARN_TEXT + ["where", "board"] + ["explain"] * bool(a.get("explain")):
+                    self.assertEqual(runs(b[k]), runs(a[k]), "%s chapter %d %s" % (lang, a["n"], k))
+                    b[k].format(**self.V)
+                self.assertTrue(3 <= len(b["howto"]) <= 6, (lang, a["n"]))
+                for s in b["howto"]:
+                    self.assertEqual(runs(s)["vars"], [], (lang, a["n"], "howto steps are prose, not placeholders"))
+                if "step1" in a:
+                    for k in ["objective", "answer_form", "board", "where"]:
+                        self.assertEqual(runs(b["step1"][k]), runs(a["step1"][k]), "%s step 1 %s" % (lang, k))
+                tel = b["telegram"].format(**self.V)
+                self.assertTrue(tel == tel.upper() and tel.isascii(), "%s chapter %d telegram: upper-case ASCII" % (lang, a["n"]))
+            for k in en.ENDINGS:
+                self.assertEqual(runs(P.ENDINGS[k]), runs(en.ENDINGS[k]), "%s ending %s" % (lang, k))
+            self.assertEqual(set(P.WRONG_SUSPECTS), set(en.WRONG_SUSPECTS), lang + ": keys stay the English normalised names")
+            for a, b in zip(en.CAST, P.CAST):
+                self.assertEqual([n for n, _ in b["notes"]], [n for n, _ in a["notes"]], "%s %s: notes by the same chapters" % (lang, a["name"]))
+            for s in [x for ch in P.CHAPTERS for x in [ch["story"], ch["objective"], ch["telegram"], ch["where"]] + ch["howto"]] + list(P.ENDINGS.values()):
+                self.assertTrue(__import__("unicodedata").is_normalized("NFC", s) and " " not in s and not set(g.CURLY) & set(s), lang + " NFC, no NBSP or curly quote: " + s[:60])
+
+    def test_no_story_quotes_an_earlier_answer(self):
+        answers = [g.normalise(str(self.V[ch["answer_key"]])) for ch in plot.CHAPTERS]
+        for lang, ov, P in self.langs:
+            for i, ch in enumerate(g.chapters_json(self.V, "learn", P)["chapters"]):
+                text = g.normalise(ch["story"] + " " + ch["objective"])
+                for a in answers[:i]:
+                    for needle in {a, a.split()[-1]}:
+                        self.assertNotIn(" %s " % needle, " %s " % text, "%s chapter %d quotes %r" % (lang, ch["n"], needle))
+                for k in ("title", "story", "objective", "telegram"):
+                    for t in ("02:05", "03:10"):
+                        self.assertNotIn(t, ch[k], (lang, ch["n"], k))
+            seven = P.CHAPTERS[6]
+            for k in ("story", "objective", "title"):
+                self.assertNotRegex(seven[k], r"(^|[\s'\"(])R\.", "%s chapter 7 %s: the letter is on Ortega's card only" % (lang, k))
+
+    def test_suspect_notes_where_and_howto_keep_their_secrets(self):
+        V = self.V
+        needles = lambda ch: [n.format(**V).lower() for d in ch.get("discovery", []) for n in ([d["must_contain"]] if isinstance(d.get("must_contain"), str) else d.get("must_contain", []))]
+        planted = {str(x) for v in V.values() for x in (v if isinstance(v, (list, tuple)) else [v]) if len(str(x)) >= 3}
+        answers = [f for ch in plot.CHAPTERS for f in g.answer_forms(V[ch["answer_key"]], g.is_name(ch))]
+        for lang, ov, P in self.langs:
+            chapters = {ch["n"]: ch for ch in P.CHAPTERS}
+            for s in P.CAST:
+                named = chapters[s["meet"]]["story"].format(**V)
+                if V[chapters[s["meet"] - 1]["answer_key"]] == s["name"]:
+                    named += s["name"]
+                self.assertIn(s["name"].split()[-1], named, "%s: %s is met in chapter %d, whose story names them" % (lang, s["name"], s["meet"]))
+                for n, text in s["notes"]:
+                    for needle in needles(chapters[n]) + [str(V[chapters[n]["answer_key"]]).lower()]:
+                        self.assertNotIn(needle, text.lower(), "%s %s note %d" % (lang, s["name"], n))
+            seen = set()
+            for ch in P.CHAPTERS:
+                seen.update(ch["tables"])
+                for text in [ch["where"]] + ([ch["step1"]["where"]] if "step1" in ch else []):
+                    for t in re.findall(r"`([^`]*)`", text):
+                        self.assertIn(t, seen, "%s where %d names %s" % (lang, ch["n"], t))
+                    for later in P.CHAPTERS[ch["n"] - 1:]:
+                        for needle in needles(later) + [str(V[later["answer_key"]]).lower()]:
+                            self.assertNotIn(needle, text.lower(), "%s where %d" % (lang, ch["n"]))
+                story = ch["story"].format(**V).lower()
+                for s in ch["howto"]:
+                    words = " %s " % g.normalise(s)
+                    for a in answers:
+                        self.assertNotIn(" %s " % a, words, "%s chapter %d step names an answer" % (lang, ch["n"]))
+                    for p in planted:
+                        if p.lower() not in story:
+                            self.assertNotIn(p.lower(), s.lower(), "%s chapter %d step names %r" % (lang, ch["n"], p))
 
 
 if __name__ == "__main__":

@@ -916,7 +916,7 @@ async function boot() {
       if (debugOk) state = debugState(debugChapter);
       else state = loadFrom(key);
     }
-    await loadDb("mystery");
+    await loadDb(data.db || "mystery");   // a language without its own database text plays the English one ("../mystery")
   }
   $("status").textContent = badBoard ? "The archives are open. The leaderboard link in this address is broken, so nothing is recorded."
     : resuming && metaUnreachable ? UNREACHABLE : t("The archives are open.");

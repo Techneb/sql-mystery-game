@@ -750,6 +750,37 @@ test("parity: every French or Spanish page keeps its English source's ids, asset
   assert.deepEqual(parityProblems(en, fr.replace("</div>", "<pre><code>SELECT 1;</code></pre></div>")), ["blocks", "sql"]);
 });
 
+// P3 (plan 2026-12-04-french-spanish): the French and Spanish games ship hidden until their database text is in (P4).
+function gamePageProblems(en, other, l) {
+  const out = [];
+  const classes = (h) => [...h.matchAll(/\bclass="([^"]*)"/g)].map((m) => m[1]);
+  if (!other.includes(`<html lang="${l}"`)) out.push("lang");
+  if (!other.includes('<meta name="robots" content="noindex">')) out.push("noindex");
+  if (/rel="canonical"|og:url|hreflang|class="languages"/.test(other)) out.push("seo or switcher");   // hidden: no canonical, hreflang or switcher yet
+  if (JSON.stringify(classes(en)) !== JSON.stringify(classes(other))) out.push("classes");
+  return out.concat(parityProblems(en, other));
+}
+
+test("game in French and Spanish: hidden (noindex, no sitemap, no switcher) and the English page's structure", () => {
+  const en = fs.readFileSync("site/index.html", "utf8");
+  const sitemaps = ["site/sitemap.xml", "site/learn/sitemap.xml"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
+  for (const l of ["fr", "es"].filter((l) => fs.existsSync(`site/${l}/index.html`))) {
+    assert.deepEqual(gamePageProblems(en, fs.readFileSync(`site/${l}/index.html`, "utf8"), l), [], `site/${l}/index.html`);
+    assert.doesNotMatch(sitemaps, new RegExp(`/ritz-affair/${l}/`), l + " game in no sitemap");
+    if (fs.existsSync(`site/${l}/chapters.json`)) {
+      const d = JSON.parse(fs.readFileSync(`site/${l}/chapters.json`, "utf8"));
+      assert.equal(d.lang, l);
+      assert.ok(d.db ? d.db === "../mystery" && !fs.existsSync(`site/${l}/mystery.sqlite`) : fs.existsSync(`site/${l}/mystery.sqlite`), l + ": its own database or the English one");
+    }
+  }
+  // the check itself, on a copy of the English page
+  const fr = en.replace('<html lang="en"', '<html lang="fr"').replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')
+    .replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:url"[^>]*>\n?/, "")
+    .replace(/(src|href)="(?!https?:|#|\.\.\/)([^"]+\.(?:js|css))"/g, '$1="../$2"');
+  assert.deepEqual(gamePageProblems(en, fr, "fr"), []);
+  assert.deepEqual(gamePageProblems(en, fr.replace('content="noindex"', 'content="index"').replace('class="landing-band"', 'class="band"'), "fr"), ["noindex", "classes"]);
+});
+
 test("publish: one resolve-and-relativise rule relinks pages and modules at any depth (language folders)", async () => {
   const os = (await import("node:os")).default;
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "relink-"));
