@@ -1488,7 +1488,7 @@ test("GA feature names are literals the monitor lists", async () => {
 });
 
 // --- Onboarding (owner, 2026-10-25): the clerk's first morning, chapter I's callouts, the landing warm-up, the share line.
-test("prologue: learn mode's first visit only, and its three steps work on the invented book", () => {
+test("prologue: learn mode's first visit only, and its three steps work on the invented book, in every language", async () => {
   const s = freshState();
   assert.equal(onb.prologueOn(s), true);
   assert.equal(onb.prologueOn({ ...s, mode: "compete" }), false, "never in compete");
@@ -1510,6 +1510,26 @@ test("prologue: learn mode's first visit only, and its three steps work on the i
   assert.equal(onb.prologueAdvance(1, garden), 2);
   for (const a of ["birdcage", "A birdcage", "Bird cage", "the BIRDCAGE"]) assert.ok(onb.prologueAnswer(a), a);
   for (const a of ["umbrella", "5", ""]) assert.ok(!onb.prologueAnswer(a), a);
+  assert.equal(onb.prologueBook("en").rows, onb.PROLOGUE_ROWS, "English unchanged");
+  assert.equal(onb.prologueBook("de"), onb.prologueBook("en"), "a language without a book reads the English one");
+  const SAY = { fr: [["cage à oiseaux", "une cage a oiseaux", "La CAGE"], ["parapluie", "canne"]], es: [["jaula", "una Jaula", "JAULA"], ["paraguas", "birdcage"]] };
+  for (const l of ["fr", "es"]) {
+    const b = onb.prologueBook(l), cell = b.where.match(/'([^']+)'/)[1];
+    assert.equal(b.rows.length, onb.PROLOGUE_ROWS.length, l);
+    assert.equal(strictCheck(onb.PROLOGUE_QUERY + " " + b.where, onb.PROLOGUE_SCHEMA), null, l);
+    assert.ok(/^[A-Z]/.test(cell), l + ": no accented first letter to type");
+    const lone = b.rows.filter(r => r[2] === cell);
+    assert.equal(lone.length, 1, l + ": the filter leaves one row");
+    assert.equal(lone[0][1], b.item);
+    const book = { columns: ["id", "item", "found_in", "day"], values: b.rows };
+    assert.equal(onb.prologueAdvance(0, book, l), 1);
+    assert.equal(onb.prologueAdvance(1, { ...book, values: lone }, l), 2);
+    assert.equal(onb.prologueAdvance(1, { ...book, values: lone }, "en"), 1, "the English check does not take the French row");
+    const step2 = (await import(`./site/i18n/${l}.js`)).default[onb.PROLOGUE_STEPS[1]];
+    assert.ok(step2.includes(b.where), l + ": step 2's translation names the language's WHERE");
+    for (const a of SAY[l][0]) assert.ok(onb.prologueAnswer(a, l), l + " " + a);
+    for (const a of SAY[l][1]) assert.ok(!onb.prologueAnswer(a, l), l + " " + a);
+  }
   const data = JSON.parse(fs.readFileSync("site/chapters.json", "utf8"));
   const names = data.cast.flatMap(c => c.name.toLowerCase().split(" ")).filter(w => w.length > 3);
   const words = onb.PROLOGUE_ROWS.flat().join(" ").toLowerCase() + " " + onb.PROLOGUE_STEPS.join(" ").toLowerCase();

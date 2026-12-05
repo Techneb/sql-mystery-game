@@ -4,7 +4,7 @@
 import { normalise } from "./shared.js";
 import { runSql, runHtml, runInfo, wireEditor, terminalDb, columns, emptyRun } from "./terminal.js";
 import { esc, PHONE } from "./ui.js";
-import { t } from "./i18n.js";
+import { t, lang } from "./i18n.js";
 
 const $ = id => document.getElementById(id);
 
@@ -13,6 +13,17 @@ export const PROLOGUE_QUERY = "SELECT * FROM lost_property";
 export const PROLOGUE_WHERE = "WHERE found_in = 'Garden'";
 export const PROLOGUE_ROWS = [[1, "umbrella", "Lobby", "Monday"], [2, "opera glasses", "Bar", "Monday"], [3, "left glove", "Dining room", "Tuesday"],
   [4, "walking stick", "Lobby", "Wednesday"], [5, "birdcage", "Garden", "Wednesday"], [6, "pocket watch", "Bar", "Thursday"]];
+// The same book per page language (table and column names stay English, as in the game): exactly one row in the garden,
+// whose item is the answer; `answer` is the word a typed answer must hold once normalised (accents folded).
+export const PROLOGUE_BOOKS = {
+  en: { rows: PROLOGUE_ROWS, where: PROLOGUE_WHERE, item: "birdcage", answer: "birdcage" },
+  fr: { rows: [[1, "parapluie", "Hall", "lundi"], [2, "jumelles de théâtre", "Bar", "lundi"], [3, "gant gauche", "Salle à manger", "mardi"],
+    [4, "canne", "Hall", "mercredi"], [5, "cage à oiseaux", "Jardin", "mercredi"], [6, "montre de gousset", "Bar", "jeudi"]],
+    where: "WHERE found_in = 'Jardin'", item: "cage à oiseaux", answer: "cage" },
+  es: { rows: [[1, "paraguas", "Vestíbulo", "lunes"], [2, "gemelos de teatro", "Bar", "lunes"], [3, "guante izquierdo", "Comedor", "martes"],
+    [4, "bastón", "Vestíbulo", "miércoles"], [5, "jaula", "Jardín", "miércoles"], [6, "reloj de bolsillo", "Bar", "jueves"]],
+    where: "WHERE found_in = 'Jardín'", item: "jaula", answer: "jaula" } };
+export const prologueBook = (l = lang()) => PROLOGUE_BOOKS[l] || PROLOGUE_BOOKS.en;
 export const PROLOGUE_SCHEMA = { lost_property: [["id", "INTEGER", 1], ["item", "TEXT", 0], ["found_in", "TEXT", 0], ["day", "TEXT", 0]] };
 export const PROLOGUE_STEPS = [
   "The query below asks for every row of the book. Press Run. Each row is one thing a guest left behind.",
@@ -22,22 +33,23 @@ export const PROLOGUE_STEPS = [
 export const prologueOn = state => state.mode !== "compete" && state.onboarding === "prologue" && !state.solved.length && !state.totalQueries;
 export const tourOn = state => state.mode !== "compete" && state.onboarding === "tour" && !state.solved.length;
 // The step a successful run leads to: the whole book moves on from step 0, the garden's lone row from step 1.
-export function prologueAdvance(step, res) {
+export function prologueAdvance(step, res, l = lang()) {
+  const book = prologueBook(l);
   if (!res) return step;
-  if (step === 0 && res.values.length === PROLOGUE_ROWS.length) return 1;
-  if (step === 1 && res.values.length === 1 && res.values[0].includes("birdcage")) return 2;
+  if (step === 0 && res.values.length === book.rows.length) return 1;
+  if (step === 1 && res.values.length === 1 && res.values[0].includes(book.item)) return 2;
   return step;
 }
-export const prologueAnswer = a => normalise(a).replace(/ /g, "").includes("birdcage");
+export const prologueAnswer = (a, l = lang()) => normalise(a).replace(/ /g, "").includes(prologueBook(l).answer);
 
 // The #prologue dialog, on sql.js's module SQL; done("done" | "skip") once it closes (Escape skips). Nothing happens
 // where it cannot open (no <dialog>, sql.js not loaded): the prologue then waits for the next visit.
 export function showPrologue(SQL, done) {
   const d = $("prologue");
   if (!d.showModal || !SQL) return;
-  const pdb = new SQL.Database();
+  const book = prologueBook(), pdb = new SQL.Database();
   pdb.run("CREATE TABLE lost_property (id INTEGER PRIMARY KEY, item TEXT, found_in TEXT, day TEXT)");
-  for (const r of PROLOGUE_ROWS) pdb.run("INSERT INTO lost_property VALUES (?, ?, ?, ?)", r);
+  for (const r of book.rows) pdb.run("INSERT INTO lost_property VALUES (?, ?, ?, ?)", r);
   terminalDb(pdb);
   const ta = $("prologue-sql"), cols = columns(PROLOGUE_SCHEMA);
   let step = 0;
@@ -66,7 +78,7 @@ export function showPrologue(SQL, done) {
   ta.value = PROLOGUE_QUERY; show();
   const sync = wireEditor(ta, d.querySelector(".sql-hl"), { run, cols: () => cols });
   $("prologue-run").onclick = run;
-  $("prologue-type").onclick = () => { ta.value = PROLOGUE_QUERY + " " + PROLOGUE_WHERE; sync(); };   // then Run, as the step says
+  $("prologue-type").onclick = () => { ta.value = PROLOGUE_QUERY + " " + book.where; sync(); };   // then Run, as the step says
   const answer = () => {
     if (prologueAnswer($("prologue-input").value)) { step = 3; $("prologue-reply").textContent = ""; show(); }
     else $("prologue-reply").textContent = t("Not quite. Look at the item column of the row you found.");

@@ -153,7 +153,7 @@ export default {
   "Done": "Hecho",
   "Not quite. Look at the item column of the row you found.": "No del todo. Mira la columna item de la fila que encontraste.",
   "The query below asks for every row of the book. Press Run. Each row is one thing a guest left behind.": "La consulta de abajo pide todas las filas del libro. Pulsa Ejecutar. Cada fila es un objeto que un huésped olvidó.",
-  "Well read. Now keep only what was found in the garden: add WHERE found_in = 'Garden' at the end of the query and press Run again.": "Bien leído. Ahora quédate solo con lo que se encontró en el jardín (Garden): añade WHERE found_in = 'Garden' al final de la consulta y pulsa Ejecutar otra vez.",
+  "Well read. Now keep only what was found in the garden: add WHERE found_in = 'Garden' at the end of the query and press Run again.": "Bien leído. Ahora quédate solo con lo que se encontró en el jardín: añade WHERE found_in = 'Jardín' al final de la consulta y pulsa Ejecutar otra vez.",
   "One row is left. What did the guest leave in the garden? Type it in the answer box and press Submit.": "Queda una fila. ¿Qué olvidó el huésped en el jardín? Escríbelo en el recuadro de respuesta y pulsa Enviar.",
   "Correct. That is the job: query, read, answer. The inspector's archives are bigger, and their answers are not on the first page.": "Correcto. En eso consiste el trabajo: consultar, leer, responder. Los archivos del inspector son más grandes, y sus respuestas no están en la primera página.",
   "The schema lists the tables you can query and their columns. More appear as the case goes on.": "El esquema muestra las tablas que puedes consultar y sus columnas. Aparecerán más a medida que avance el caso.",

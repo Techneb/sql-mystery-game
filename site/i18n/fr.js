@@ -170,7 +170,7 @@ export default {
   "The query below asks for every row of the book. Press Run. Each row is one thing a guest left behind.":
     "La requête ci-dessous demande toutes les lignes du registre. Appuyez sur Exécuter. Chaque ligne est un objet oublié par un client.",
   "Well read. Now keep only what was found in the garden: add WHERE found_in = 'Garden' at the end of the query and press Run again.":
-    "Bien lu. Gardez maintenant seulement ce qui a été trouvé dans le jardin : ajoutez WHERE found_in = 'Garden' à la fin de la requête et appuyez de nouveau sur Exécuter.",
+    "Bien lu. Gardez maintenant seulement ce qui a été trouvé dans le jardin : ajoutez WHERE found_in = 'Jardin' à la fin de la requête et appuyez de nouveau sur Exécuter.",
   "One row is left. What did the guest leave in the garden? Type it in the answer box and press Submit.":
     "Il reste une ligne. Qu'a oublié le client dans le jardin ? Tapez-le dans la case de réponse et appuyez sur Valider.",
   "Correct. That is the job: query, read, answer. The inspector's archives are bigger, and their answers are not on the first page.":
