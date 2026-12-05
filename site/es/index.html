@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-9765732642926043">
+<meta name="google-site-verification" content="-fqcYQMOruZhkzUQeJUjfuQjdxXKDeeu0F8gQ8ASH3Y">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>El caso del Ritz: un juego gratuito de detectives con SQL</title>
+<meta name="description" content="El caso del Ritz es un juego gratuito de detectives que enseña SQL en tu navegador. París, 1912: un zafiro desaparece del Ritz, y tú avanzas por doce capítulos consultando el archivo de la policía. Sin instalar nada y sin necesidad de cuenta.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El caso del Ritz">
+<meta property="og:title" content="El caso del Ritz: un juego gratuito de detectives con SQL">
+<meta property="og:description" content="El caso del Ritz es un juego gratuito de detectives que enseña SQL en tu navegador. París, 1912: un zafiro desaparece del Ritz, y tú avanzas por doce capítulos consultando el archivo de la policía. Sin instalar nada y sin necesidad de cuenta.">
+<meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"El caso del Ritz","inLanguage":"es"},{"@type":["VideoGame","LearningResource"],"name":"El caso del Ritz","description":"El caso del Ritz es un juego gratuito de detectives que enseña SQL en tu navegador. París, 1912: un zafiro desaparece del Ritz, y tú avanzas por doce capítulos consultando el archivo de la policía. Sin instalar nada y sin necesidad de cuenta.","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","genre":["Detectives","Educativo"],"gamePlatform":"Navegador web","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"es","isAccessibleForFree":true,"learningResourceType":"Juego","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"publisher":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}]}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js" integrity="sha384-DJiKBv+LC78e5InEB+MvFIAH079ynMK/ERTtFUCpDzXhH1Bht7aVfpg3yOVsuYl9" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="corners">
+<button id="btn-feedback" class="quiet feedback-corner" title="Enviar comentarios" aria-label="Enviar comentarios"><svg class="icon mail" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5L8 9L14 4.5"/></svg><span class="btn-text">Comentarios</span></button>
+<button id="btn-theme" class="quiet theme-corner" title="Edición nocturna" aria-label="Edición nocturna"><svg class="icon moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2A4.67 4.67 0 0 0 14 8.53Z"/></svg><span class="btn-text">Edición nocturna</span></button>
+</div>
+<div id="landing">
+  <div class="landing-card">
+    <p class="landing-band">UN JUEGO GRATUITO PARA APRENDER SQL</p>
+    <div class="mast-title">LE PETIT JOURNAL</div>
+    <div class="mast-sub">PARÍS &mdash; MAYO DE 1912 &mdash; CINCO CÉNTIMOS</div>
+    <nav class="landing-nav muted"><span class="current" aria-current="page" title="El juego">El caso del Ritz</span> &middot; <a href="../learn/es/" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</a></nav>
+    <h1>LA LÁGRIMA DEL CIELO DESAPARECE DEL RITZ</h1>
+    <figure class="landing-photo">
+      <img src="../landing-pillow.jpg" width="960" height="640" alt="Una tarjeta de visita firmada A. L., sobre una almohada de damasco blanco con borlas doradas">
+      <figcaption>La almohada, tal como la encontró la doncella. <i>Fotografía: Prefectura de Policía.</i></figcaption>
+    </figure>
+    <p class="landing-story">Sobre la almohada de la <b>condesa de Cagliostro</b> apareció una tarjeta de visita firmada <i>A. L.</i><br><b>El inspector Ganimard</b>, llamado en plena noche, ha prometido una detención <i>antes de que acabe la semana</i>. También ha contratado, según nos cuentan, a un joven escribano para los archivos de la Prefectura.</p>
+    <p class="landing-kicker"><b>El escribano</b> eres tú. Tu única arma es <b>SQL</b>.</p>
+    <div class="landing-buttons">
+      <button id="btn-investigate" disabled>Investigar</button>
+      <button id="btn-compete" disabled title="Pide a tu docente el enlace de la temporada.">Competir</button>
+    </div>
+    <p id="status" class="muted">Cargando los archivos...</p>
+    <p class="landing-warmup"><strong>¿Empiezas con SQL?</strong> <a href="../learn/es/exercises.html#meet-the-staff">Haz antes un calentamiento de dos minutos&nbsp;&rarr;</a></p>
+    <div id="compete-form" class="compete-form" hidden>
+      <div class="row"><span class="label">SEUDÓNIMO</span><input id="team" autocomplete="off" maxlength="40" placeholder="Tu seudónimo"><button id="btn-start">Unirse</button></div>
+      <p id="compete-note" class="muted"></p>
+    </div>
+    <div id="compete-wait" class="compete-form" hidden>
+      <div class="label">TEMPORADA</div>
+      <p><b id="wait-name"></b>, como <b id="wait-team"></b></p>
+      <p class="muted">Esperando a que el docente abra la sesión. No cierres esta página: el reloj arranca para todos a la vez.</p>
+    </div>
+    <p class="landing-intro">El caso del Ritz es un juego gratuito de detectives para aprender SQL. Sus doce capítulos van de tu primer <code>SELECT</code> a las combinaciones, las funciones de ventana y las consultas recursivas, y cada respuesta hace avanzar el caso de Ganimard. Los archivos son una base de datos real que funciona en tu navegador, así que no hay nada que instalar ni cuenta que crear. Cada construcción tiene su lección en <a href="../learn/es/">El manual del escribano</a>, y los docentes pueden organizar una sesión de clase cronometrada desde <a href="../admin.html">La Escribanía</a>.</p>
+    <details class="landing-about">
+      <summary class="label">ACERCA DE ESTE JUEGO</summary>
+      <p><b>El caso del Ritz es una historia de detectives que se juega escribiendo SQL.</b> París, mayo de 1912: la Lágrima del cielo, un zafiro famoso, ha desaparecido del Hotel Ritz, y el inspector Ganimard necesita un escribano que sepa leer sus archivos. Los archivos son una <b>base de datos SQLite que funciona en tu navegador</b>. No hay nada que instalar ni hace falta cuenta, y en el modo de aprendizaje nada de lo que escribes se envía a un servidor, salvo que inicies sesión para guardar tu progreso.</p>
+      <p>Está escrito para <b>estudiantes de un primer curso de SQL</b> y para <b>docentes</b> que quieran una sesión de clase, con nota o cronometrada, hecha de consultas reales en lugar de preguntas de opción múltiple.</p>
+      <p class="landing-sub"><b>Cómo funciona un capítulo</b></p>
+      <p>Lees la historia y el objetivo, y después consultas los archivos: informes de policía, el registro del hotel, carreras de taxi, telegramas, transferencias bancarias. Tu primera consulta ya te espera en el terminal:</p>
+      <pre class="landing-sql"><span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> <span class="sql-id">interview</span> <span class="sql-kw">LIMIT</span> <span class="sql-num">5</span>;</pre>
+      <p>Cuando creas que la tienes, escribe la respuesta. Una respuesta correcta abre el capítulo siguiente y <b>muestra sus tablas</b> en el esquema, junto al terminal. En el modo de aprendizaje, una respuesta equivocada solo te cuesta el orgullo. Cuando resuelves un capítulo, su repaso muestra <b>cómo se hace</b>, con el SQL de referencia.</p>
+      <p class="landing-sub"><b>Los doce capítulos</b> (cada construcción enlaza con su lección del manual)</p>
+      <table class="landing-chapters">
+        <tr><th>Capítulo</th><th>SQL que se practica</th></tr>
+        <tr><td>I. La noche del 17</td><td><a href="../learn/es/select-where.html"><code>SELECT</code></a> / <a href="../learn/es/select-where.html"><code>WHERE</code></a></td></tr>
+        <tr><td>II. La suite vecina</td><td><a href="../learn/es/order-by-limit.html"><code>ORDER BY</code></a> / <a href="../learn/es/order-by-limit.html"><code>LIMIT</code></a></td></tr>
+        <tr><td>III. Una matrícula en la oscuridad</td><td><a href="../learn/es/like.html"><code>LIKE</code></a></td></tr>
+        <tr><td>IV. La semana del taxi</td><td><a href="../learn/es/group-by-having.html"><code>GROUP BY</code></a> / <a href="../learn/es/group-by-having.html"><code>HAVING</code></a></td></tr>
+        <tr><td>V. La casa de huéspedes</td><td><a href="../learn/es/joins.html"><code>JOIN</code></a></td></tr>
+        <tr><td>VI. Sigue los francos</td><td>tres <a href="../learn/es/joins.html#several-joins-in-a-row"><code>JOIN</code></a>, <a href="../learn/es/group-by-having.html"><code>SUM</code></a> y <a href="../learn/es/group-by-having.html"><code>HAVING</code></a></td></tr>
+        <tr><td>VII. La hora más tranquila</td><td><a href="../learn/es/case-when.html"><code>CASE WHEN</code></a> con <a href="../learn/es/group-by-having.html"><code>GROUP BY</code></a></td></tr>
+        <tr><td>VIII. El primer pedido antes del alba</td><td><a href="../learn/es/window-functions.html#numbering-and-ranking"><code>RANK() OVER</code></a> y una <a href="../learn/es/ctes.html"><code>CTE</code></a></td></tr>
+        <tr><td>IX. El baúl</td><td><a href="../learn/es/ctes.html#several-steps-and-joining-a-cte"><code>CTE</code></a> y <a href="../learn/es/joins.html"><code>JOIN</code></a></td></tr>
+        <tr><td>X. Nunca vistos juntos</td><td><a href="../learn/es/joins.html#a-table-joined-to-itself"><code>autocombinación</code></a></td></tr>
+        <tr><td>XI. El silencio</td><td><a href="../learn/es/window-functions.html#looking-at-the-previous-row-lag"><code>LAG() OVER</code></a></td></tr>
+        <tr><td>XII. Sigue el dinero</td><td><a href="../learn/es/ctes.html#with-recursive-following-a-chain"><code>WITH RECURSIVE</code></a></td></tr>
+      </table>
+      <p>Después del capítulo VIII el periódico pasa a su <b>edición nocturna</b>: la segunda parte sigue el caso de noche, con cuatro capítulos más y tablas nuevas.</p>
+      <p>En el <b>modo competición</b>, el docente reparte un enlace de temporada; cada jugador elige un seudónimo, el docente pone en marcha todos los relojes a la vez y la clasificación de la clase ordena a todos por tiempo.</p>
+      <p class="landing-sub"><b>Aprende SQL primero</b></p>
+      <p><a href="../learn/es/">El manual del escribano</a> explica todas las construcciones que usan los capítulos con una base de datos aparte, <a href="../learn/es/database.html">la base de la panadería</a>, e incluye <a href="../learn/es/exercises.html">veintitrés ejercicios graduados</a> que puedes ejecutar en la propia página y <a href="../learn/es/grammar.html">la gramática de SQL</a> reunida en un solo lugar.</p>
+      <p>La historia toma de Maurice Leblanc a Arsène Lupin, a Ganimard, a la condesa de Cagliostro y los nombres Sernine y Velmont. Las demás personas de los archivos son inventadas, y todos los nombres, importes y horarios de la base de datos son ficticios. Las bromas escondidas entre sus filas están puestas a propósito.</p>
+    </details>
+    <p class="muted landing-foot"><a href="../privacy.html">Privacidad</a><span id="stats-link" hidden>&nbsp;&middot; <a href="#" id="btn-stats">Estadísticas</a></span>&nbsp;&middot; <a href="../admin.html">La Escribanía (docentes)</a>&nbsp;&middot; <a href="https://alephb.uk">AlephB</a>&nbsp;&middot; <a href="https://alephb.uk/about.html">Acerca de</a>&nbsp;&middot; <a href="mailto:contact@alephb.uk">Contacto</a></p>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div id="compete-info" class="mast-sub compete-info" hidden></div>
+  <nav class="landing-nav muted mast-nav"><span class="current" aria-current="page" title="El juego">El caso del Ritz</span><span class="mast-chapter"> &mdash; <span id="masthead-chapter" class="chapter-menu-toggle">Capítulo <b>I</b></span></span> &middot; <a href="../learn/es/" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</a><button id="btn-back" class="quiet back-small" hidden>Volver a la investigación</button></nav>
+  <button id="btn-reset" class="quiet reset-corner" title="Nueva investigación" aria-label="Nueva investigación"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M9.7 9.7L14.5 14.5M4.5 4V7M3 5.5H6"/></svg><span class="btn-text">Nueva investigación</span></button>
+  <div id="chapter-menu" class="chapter-menu" hidden></div>
+</header>
+
+<main class="columns">
+  <aside class="col-erd">
+    <div class="label-row"><span class="label">ESQUEMA</span><button id="btn-erd" class="quiet" title="Ampliar el esquema" aria-label="Ampliar el esquema"><svg class="icon enlarge" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H13.5V6.5M13.5 2.5L9 7M6.5 13.5H2.5V9.5M2.5 13.5L7 9"/></svg></button><span class="erd-legend muted">
+      <span data-legend="pk"><svg width="16" height="10" viewBox="0 0 16 10" class="key pk"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></svg>clave primaria</span>
+      <span data-legend="fk" hidden><svg width="16" height="10" viewBox="0 0 16 10" class="key fk"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></svg>clave foránea</span>
+      <span data-legend="many" hidden><svg width="46" height="16" viewBox="0 0 46 16"><path class="rel" d="M4 12H42"/><circle class="rel-dot" cx="4" cy="12" r="2.4"/><circle class="rel-dot" cx="42" cy="12" r="2.4"/><text class="rel-t" x="8" y="8">1</text><text class="rel-t" x="33" y="8">N</text></svg>uno a muchos</span>
+      <span data-legend="one" hidden><svg width="46" height="16" viewBox="0 0 46 16"><path class="rel" d="M4 12H42"/><circle class="rel-dot" cx="4" cy="12" r="2.4"/><circle class="rel-dot" cx="42" cy="12" r="2.4"/><text class="rel-t" x="8" y="8">1</text><text class="rel-t" x="33" y="8">1</text></svg>uno a uno</span>
+    </span></div>
+    <div id="erd" class="erd" role="img" aria-label="Esquema de la base de datos: las tablas reveladas hasta ahora y sus relaciones"></div>
+    <!-- The ad box (a native <details>, open on every visit, nothing remembered). Until AdSense approves the
+         site it carries a house ad for the handbook, a 1912-style engraved advertisement made on OpenGen (owner, 2026-10-19); Google's ad replaces it then. -->
+    <details id="press-box" class="press-box" open>
+      <summary class="label">ANUNCIOS</summary>
+      <div class="press-slot">
+        <a class="press-notice" href="../learn/es/" target="_blank" rel="noopener"><img class="day" src="../handbook-ad.jpg" width="880" height="659" loading="lazy" alt="El manual del escribano: todas las consultas que el inspector espera de ti. De SELECT a WITH RECURSIVE. Veintitrés ejercicios graduados, con sus respuestas. Gratis. Ábrelo ahora."><img class="night" src="../handbook-ad-night.jpg" width="880" height="659" loading="lazy" alt=""></a>
+      </div>
+    </details>
+  </aside>
+
+  <section class="col-terminal">
+    <div class="label-row"><span class="label">TERMINAL</span><span class="term-meta"><span class="muted keys"><span class="kgrp"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Enter</kbd> ejecutar</span><span class="kgrp"><kbd>Tab</kbd> completar</span><span class="kgrp"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>F</kbd> dar formato</span><span class="kgrp"><kbd>Shift</kbd><span class="plus">+</span><kbd>Tab</kbd> salir del recuadro</span></span><a class="dialect" href="../learn/es/grammar.html" target="_blank" rel="noopener" title="Este terminal sigue las reglas de PostgreSQL: La gramática de SQL">PostgreSQL</a></span></div>
+    <div class="editor"><pre id="sql-hl" class="sql-hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Consulta SQL" placeholder="SELECT * FROM police_report WHERE ..."></textarea></div>
+    <div class="row"><button id="btn-run"><svg class="icon play" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L13 8L4.5 13.5Z"/></svg><span class="btn-text">Ejecutar</span></button><span id="run-info" class="muted" aria-live="polite"></span></div>
+    <div id="results" class="results" aria-live="polite"></div>
+    <div class="answer-row">
+      <span class="label">RESPUESTA</span>
+      <input id="answer" autocomplete="off" aria-label="Respuesta">
+      <button id="btn-answer">Enviar</button>
+    </div>
+    <p id="reply" class="reply" aria-live="polite"></p>
+    <div id="howto-now"></div>
+    <button id="btn-next" class="next-chapter" hidden></button>
+    <details><summary class="label">HISTORIAL</summary><ol id="history"></ol></details>
+  </section>
+
+  <aside class="col-story">
+    <div class="label-row">
+      <div class="chapter-head">
+        <img id="chapter-icon" class="chapter-icon" alt="">
+        <h2 id="chapter-title"></h2>
+      </div>
+    </div>
+    <div id="story" class="story"></div>
+    <div class="box"><div class="label">OBJETIVO</div><div id="objective"></div></div>
+    <div class="label-row board-row"><span class="label">TABLERO DEL CASO</span><span><button id="btn-badges" class="quiet"><svg class="icon rosette" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="4"/><path d="M6 9.5L5 14.5L7 13.5M10 9.5L11 14.5L9 13.5"/></svg><span class="btn-text">Insignias</span></button> <button id="btn-suspects" class="quiet"><svg class="icon person" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5" r="2.75"/><path d="M2.5 14.5C2.5 11 5 9.5 8 9.5S13.5 11 13.5 14.5"/></svg><span class="btn-text">Sospechosos</span></button></span></div>
+    <div id="board" class="board"></div>
+    <pre id="telegram" class="telegram" aria-label="Telegrama"></pre>
+    <pre id="taunt" class="telegram" aria-label="Telegrama" aria-live="polite"></pre>
+    <div class="notepad"><div class="label">CUADERNO</div>
+    <textarea id="notes" placeholder="Ganimard no lee tus notas. Escribe de todos modos."></textarea>
+    <div class="row"><button id="btn-print" hidden>Imprimir el diploma</button></div></div>
+  </aside>
+</main>
+
+<div id="suspects" class="suspects" hidden></div>
+<div id="extra" class="extra" hidden></div>
+<dialog id="part2" class="part2"><form method="dialog">
+  <div class="label">UN NUEVO OBJETIVO</div><h2>SEGUNDA PARTE<br>El caso no está cerrado</h2>
+  <p>Lupin mencionó un capítulo IX. En algún lugar de los archivos hay un telegrama dirigido a un escribano curioso; su clave, escrita en el recuadro de respuesta...</p>
+  <button autofocus>A los archivos</button>
+</form></dialog>
+<dialog id="closed" class="part2"><form method="dialog">
+  <div class="label">COMPETICIÓN</div><h2>LA SESIÓN HA TERMINADO</h2>
+  <p>El docente ha cerrado la sesión. Tu tiempo queda registrado hasta este momento.</p>
+  <p class="closed-time"></p>
+  <a class="btn" target="_blank" rel="noopener">Ver los resultados</a> <button class="quiet" autofocus>Seguir leyendo</button>
+</form></dialog>
+<dialog id="reset" class="part2" aria-labelledby="reset-title" aria-describedby="reset-msg"><form method="dialog">
+  <div class="label">EMPEZAR DE CERO</div><h2 id="reset-title">Nueva investigación</h2>
+  <p id="reset-msg" class="ask-msg"></p>
+  <button value="" class="quiet" autofocus>Cancelar</button> <button value="ok">Borrar todo y empezar de nuevo</button>
+</form></dialog>
+<dialog id="names" class="part2" aria-labelledby="names-title"><form method="dialog">
+  <div class="label">DIPLOMA</div><h2 id="names-title">Para que conste</h2>
+  <p><label for="names-input">Nombres para el diploma (los dos):</label><br><input id="names-input" type="text" maxlength="80" autocomplete="off" autofocus></p>
+  <button value="ok">Imprimir</button> <button value="" class="quiet">Cancelar</button>
+</form></dialog>
+<div id="badges" class="suspects" hidden></div>
+<!-- The clerk's first morning (learn mode, first visit): app.js showPrologue builds lost_property in the browser -->
+<dialog id="prologue" class="part2 prologue" aria-labelledby="prologue-title">
+  <div class="label">ANTES DE QUE LLEGUE EL INSPECTOR</div><h2 id="prologue-title">La primera mañana del escribano</h2>
+  <p class="prologue-intro">El jefe de porteros te entrega el libro de objetos perdidos del hotel mientras Ganimard termina su café. Practica con él: nada de lo que contiene es una prueba.</p>
+  <p id="prologue-step" class="prologue-step" aria-live="polite"></p>
+  <div class="editor"><pre class="sql-hl" aria-hidden="true"></pre><textarea id="prologue-sql" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Consulta SQL"></textarea></div>
+  <div class="row"><button type="button" id="prologue-run" autofocus><svg class="icon play" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L13 8L4.5 13.5Z"/></svg><span class="btn-text">Ejecutar</span></button><button type="button" id="prologue-type" class="quiet" hidden>Escríbela por mí</button><span id="prologue-info" class="muted" aria-live="polite"></span></div>
+  <div id="prologue-results" class="results" aria-live="polite"></div>
+  <div id="prologue-answer" class="row prologue-answer" hidden><span class="label">RESPUESTA</span><input id="prologue-input" autocomplete="off" aria-label="Respuesta"><button type="button" id="prologue-submit">Enviar</button></div>
+  <p id="prologue-reply" class="reply" aria-live="polite"></p>
+  <button type="button" id="prologue-done" hidden>Al capítulo I</button> <button type="button" id="prologue-skip" class="quiet">Saltar, ya sé SQL</button>
+</dialog>
+<dialog id="passgate" class="part2"><form method="dialog">
+  <div class="label">ADMIN</div>
+  <p><label for="pass">Frase de acceso</label> <input id="pass" type="password" autocomplete="current-password"></p>
+  <button value="ok">Desbloquear</button> <button value="" class="quiet" formnovalidate>Cancelar</button>
+</form></dialog>
+<dialog id="newsuspects" class="part2 newsuspects"><form method="dialog">
+  <div class="label"></div><div class="cards"></div>
+  <button autofocus>Anotado</button>
+</form></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="consent" class="consent" role="region" aria-label="Estadísticas de uso" hidden>
+  <span>Ayuda a mejorar el curso: ¿permites estadísticas de uso anónimas?</span>
+  <span><button id="consent-yes">Sí</button> <button id="consent-no" class="quiet">No</button> <a href="../privacy.html">Privacidad</a></span>
+</div>
+<section id="certificate"></section>
+<script type="module" src="../app.js"></script>
+</body>
+</html>
