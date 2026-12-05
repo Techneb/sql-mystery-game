@@ -1,9 +1,33 @@
 """L'Affaire du Ritz : le texte français du mode apprentissage, posé sur plot.py par plot.localised("fr", ...).
 
 UTF-8 NFC, apostrophes droites, espace simple avant : ; ? ! (comme site/i18n/fr.js). Termes : docs/i18n/terms.md.
-P3 : la base reste anglaise, donc ni DISCOVERY, ni SQL_LABELS, ni LIKE ici, et les valeurs que l'on tape dans une
-requête ('pound', 'jeweller', transfer) gardent la forme de la base.
+La base est en français (db_fr.py) : les valeurs que l'on tape dans une requête ('livre', 'bijoutier', 'virement',
+Place Vendôme) ont la forme de cette base, et SQL_LABELS, LIKE et DISCOVERY suivent ses mots.
 """
+
+# Les étiquettes du CASE du chapitre VII, puis chaque motif LIKE de plot.py dans les mots de la base française
+# (même casse que l'anglais : le rapport du vol commence par « Saphir », donc '%saphir%' le manque comme '%sapphire%').
+SQL_LABELS = {"night": "nuit", "morning": "matin", "afternoon": "après-midi", "evening": "soir"}
+LIKE = {"%sapphire%": "%saphir%", "%Blue Star%": "%Larme du ciel%", "%balcony%": "%balcon%", "%porter%": "%portier%",
+        "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%",
+        "PAYMENT TO %": "PAIEMENT A %", "PAYMENT%": "PAIEMENT%"}
+
+# Par chapitre, dans l'ordre des listes discovery de plot.py : ce que la requête doit montrer, et sa note.
+DISCOVERY = {
+ 1: [dict(must_contain="18 mai", note="Duroc dit que l'ascenseur est parti à 02:10, passé minuit : le vol est classé au 18, et non au 17.")],
+ 2: [dict(must_contain="suite voisine", note="Le rapport : le voleur est venu de la suite voisine, la plus chère de l'étage, la nuit du 17.")],
+ 3: [dict(must_contain=["{plate_prefix}", "pièces anglaises"], note="Ashcombe : la plaque commençait par {plate_prefix}, et l'homme a laissé un pourboire en pièces anglaises."),
+     dict(must_contain="livre", note="Le carnet de courses note la monnaie de chaque course : les pièces anglaises s'y écrivent 'livre'.")],
+ 4: [dict(note="La semaine du taxi, du 13 au 19 : une adresse revient trois fois.")],
+ 5: [dict(note="L'id de l'adresse."), dict(note="Ses cinq pensionnaires, dont un bijoutier.")],
+ 6: [dict(note="Le compte du bijoutier : {fence_account}."),
+     dict(note="Ce qu'il a payé à chaque compte en mai. Leurres : le plus gros paiement isolé, le plus gros total (quatre paiements à un même compte) et un second compte payé en trois petites fois.")],
+ 7: [dict(note="Les quatre cases de Ganimard, comptées : la plus calme est l'après-midi (36), et non la nuit."),
+     dict(note="La case la plus calme est l'après-midi (les courses à Longchamp) : trente-six dépêches. La fiche d'Ortega, dans le dossier des Suspects, donne la lettre, R."),
+     dict(note="Quatre dépêches signées R. ce jour-là, une par case ; trois disent la même chose. Seule celle de l'après-midi est dans la case la plus calme.")],
+ 8: [dict(note="La dépêche nomme sa première commande avant l'aube : {champagne}.")],
+ 11: [dict(note="L'ascenseur cette nuit-là : une suite a appelé à 02:05 (bas) et à 03:10 (haut), et rien entre les deux.")],
+}
 
 TEXT = {
  1: dict(
@@ -89,7 +113,7 @@ BOARD = {
 STEP1 = dict(
   board="Date du vol", answer_form="la date",
   objective="M. Duroc sait quelle nuit. À quelle date le vol est-il classé ?",
-  where="Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit quand il a entendu l'ascenseur. Sur quelle date tombe cette heure ?")
+  where="Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit à quelle heure l'ascenseur est parti. Sur quelle date tombe cette heure ?")
 
 WHERE = {
  1: "Vous avez la date. Cherchez maintenant dans `police_report` : le lieu, le type de délit et cette date ne laissent qu'un rapport.",
@@ -119,12 +143,12 @@ HOWTO = {
      "Il a entendu l'ascenseur à deux heures dix. Passé minuit, c'est déjà le lendemain : le vol est donc classé au 18 mai, et non au 17 du titre du chapitre.",
      "Dans `police_report`, filtrez sur trois colonnes à la fois avec WHERE et AND : le lieu (le Ritz), le type (un vol) et cette date. Il reste une ligne, et son id est la réponse.",
      "LIKE sur les mots de l'histoire (saphir, balcon, la carte de visite) est le piège. Chaque mot figure dans deux ou trois autres rapports, et même parmi les vols du Ritz chacun correspond à un second rapport, classé au 17 ou au 19. Seule la date les départage."],
- 2: ["Lisez la description du rapport de vol du chapitre I. Elle dit que le voleur est passé par le balcon de la suite voisine, la plus chère de l'étage, et que l'ascenseur est parti à 02:10 : la nuit du 17 au 18.",
+ 2: ["Lisez la description du rapport de vol du chapitre I. Elle dit que le voleur est venu par le balcon de la suite voisine, la plus chère de l'étage, et que l'ascenseur est parti à 02:10 : la nuit du 17 au 18.",
      "`hotel_register` a une ligne par séjour. Gardez le deuxième étage et les séjours qui couvrent cette nuit : arrivée le 17 au plus tard, départ après le 17. Il reste sept séjours.",
      "Triez-les par prix, le plus élevé d'abord (ORDER BY price DESC), et gardez la première ligne avec LIMIT 1. Son client est la réponse.",
      "Le piège est de trier par prix sans les dates. Le registre commence en janvier, et les séjours les plus chers de cet étage ont eu lieu d'autres mois, sous d'autres noms."],
  3: ["Sa Seigneurie a raconté à Ganimard ce que son valet de chambre a vu. Sa déposition est dans `interview`, sous son propre nom : le valet a vu le début de la plaque, et l'homme a laissé un pourboire en pièces anglaises.",
-     "`cab_ride` a une colonne pour chaque fait : `plate`, `currency` et `date`. SELECT DISTINCT currency montre que les pièces anglaises s'y écrivent 'pound'.",
+     "`cab_ride` a une colonne pour chaque fait : `plate`, `currency` et `date`. SELECT DISTINCT currency montre que les pièces anglaises s'y écrivent 'livre'.",
      "LIKE avec un % après le début connu retient toutes les plaques qui commencent ainsi. Ajoutez le 18 et la monnaie : il reste un taxi.",
      "Chaque condition ferme un piège. Le motif seul correspond à des dizaines de taxis et à quelque quatre mille courses. Sans la date, une centaine de ces courses ont été payées en livres, dont six le 17. Et le 18, un second taxi part de la place que nomme le valet, à 02:30, payé en francs."],
  4: ["Partez de la plaque trouvée au chapitre III et de la semaine que donne l'histoire, du 13 au 19 mai (BETWEEN sur `date`).",
@@ -133,7 +157,7 @@ HOWTO = {
      "Le piège est la course de la nuit du vol. Cette nuit-là, le taxi dépose son homme à Montmartre, sans nom de rue. Les trois visites au receleur ont lieu de jour, le 13, le 14 et le 16, avant le coup."],
  5: ["L'adresse du chapitre IV a sa propre ligne dans `address`, séparée en un numéro et une rue. Cette ligne a un id.",
      "`person` ne contient pas de rue, seulement `address_id`. Un JOIN de `person` vers `address` ON person.address_id = address.id liste les cinq pensionnaires promis par l'histoire.",
-     "L'un d'eux déclare le métier que Ganimard attend d'un receleur : occupation = 'jeweller'. Le nom de ce pensionnaire est la réponse.",
+     "L'un d'eux déclare le métier que Ganimard attend d'un receleur : occupation = 'bijoutier'. Le nom de ce pensionnaire est la réponse.",
      "Une sous-requête fait le même travail : trouvez d'abord l'id de l'adresse, puis les personnes dont address_id lui est égal. Les deux premières requêtes ci-dessous prennent ce chemin."],
  6: ["Le bijoutier du chapitre V a un compte dans `bank_account`, relié à lui par `person_id`.",
      "Ses paiements sont les lignes de `bank_transaction` dont account_id est ce compte ; le compte payé est `counterparty_id`. Gardez mai, du 1er au 31. La solution joint les trois tables en une seule requête ; trouver d'abord son numéro de compte, comme les requêtes ci-dessous, marche aussi.",
@@ -164,7 +188,7 @@ HOWTO = {
       "Un silence qui se contente de couvrir 02:10 ne suffit pas : l'ascenseur a fait une tournée de l'étage à 01:30 et une autre à 02:20, si bien que chaque suite de l'étage en a un. Gardez le silence qui couvre 02:10 et dure environ une heure. Le cahier de l'ascenseur (la première requête ci-dessous) montre lequel : une suite a appelé à 02:05 puis à 03:10, et la solution garde l'intervalle qui commence à l'heure du premier appel au plus tard et finit à celle du second au plus tôt.",
       "Le plus long silence est un piège : la suite de Velmont se tait plus longtemps, mais son silence commence après le passage de l'ascenseur, pendant qu'il peignait. Compter les appels d'ascenseur en est un autre : une seconde suite n'a appelé que deux fois cette nuit-là, à 01:30 et à 02:20, à cinquante minutes d'écart. Et une suite peut se taire côté ascenseur pendant qu'elle commande un souper ou envoie une dépêche : voilà pourquoi on empile les trois cahiers avant de mesurer."],
  12: ["Partez du compte écran du chapitre VI et de ses quarante mille francs, comme le dit le tableau de l'histoire.",
-      "Une porte a été payée en deux moitiés : additionnez donc d'abord les virements par paire de comptes, avec GROUP BY account_id, counterparty_id et SUM(amount), sur les lignes dont le `type` est transfer, à partir du jour du vol.",
+      "Une porte a été payée en deux moitiés : additionnez donc d'abord les virements par paire de comptes, avec GROUP BY account_id, counterparty_id et SUM(amount), sur les lignes dont le `type` est 'virement', à partir du jour du vol.",
       "WITH RECURSIVE répète une étape. La première ligne est le compte écran ; chaque ligne suivante est le virement sorti du compte courant qui vaut 98 pour cent de la somme courante, à un franc près (ABS(amount - previous * 0.98) <= 1).",
       "Arrêtez-vous à la septième porte (hop = 7), puis joignez ce compte à `bank_account` et à `person` pour lire le nom de son titulaire.",
       "D'autres gros virements circulent pendant les mêmes semaines, et un compte de la route paie quelqu'un d'autre le même jour : suivre le plus gros virement, ou n'importe quel compte au-dessus d'une certaine somme, mène ailleurs. La règle des 98 pour cent, à un franc près, est celle qui reste sur la route."],
