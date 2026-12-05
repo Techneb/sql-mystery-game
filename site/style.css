@@ -69,10 +69,6 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 /* the section the page belongs to (the game or the handbook) in the red, bold, lightly underlined, like the desk menu's current item */
 .landing-nav .current, .learn-nav .current { color: var(--rel); font-weight: 700; text-decoration: underline 1px color-mix(in srgb, var(--rel) 45%, transparent); text-underline-offset: 4px; }
 .masthead .landing-nav { margin-top: 4px; }
-/* the language switcher: under the handbook's menu row (colour_learn.mjs, on a page held in two languages or more) and the game landing's nav */
-.languages { text-align: center; font: 12px "Special Elite", monospace; padding: 6px 16px 0; opacity: .8; }
-.languages a { color: inherit; }
-.languages .current { font-weight: 700; }
 .masthead .mast-nav { font-size: 16px; opacity: 1; }   /* full red on the section and chapter; the other link stays muted */
 .masthead .mast-nav a { opacity: .75; }
 #masthead-chapter { color: var(--rel); font-weight: 700; }   /* the chapter line in the section's red, its numeral bigger */
