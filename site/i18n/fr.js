@@ -457,7 +457,7 @@ export default {
   "Speed Reader": "Lecture rapide",
   "A chapter solved within two minutes of opening it.": "Un chapitre résolu moins de deux minutes après son ouverture.",
   "Filed Under the 17th": "Classé au 17",
-  "Filed the case under the wrong night. Duroc never sleeps, but he does count.": "A classé l'affaire à la mauvaise nuit. Duroc ne dort jamais, mais il sait compter.",
+  "Filed the case under the wrong night. Duroc never sleeps, but he does count.": "A classé l'affaire à la mauvaise date. Duroc ne dort jamais, mais il sait compter.",
   "Lamplighter": "Allumeur de réverbères",
   "Switched between the day and night editions. Paris has lit its lamps by hand since 1667.":
     "A alterné entre l'édition de jour et l'édition de nuit. Paris allume ses lanternes à la main depuis 1667.",
