@@ -21,8 +21,8 @@ export const PROLOGUE_BOOKS = {
     [4, "canne", "Hall", "mercredi"], [5, "cage à oiseaux", "Jardin", "mercredi"], [6, "montre de gousset", "Bar", "jeudi"]],
     where: "WHERE found_in = 'Jardin'", item: "cage à oiseaux", answer: "cage" },
   es: { rows: [[1, "paraguas", "Vestíbulo", "lunes"], [2, "gemelos de teatro", "Bar", "lunes"], [3, "guante izquierdo", "Comedor", "martes"],
-    [4, "bastón", "Vestíbulo", "miércoles"], [5, "jaula", "Jardín", "miércoles"], [6, "reloj de bolsillo", "Bar", "jueves"]],
-    where: "WHERE found_in = 'Jardín'", item: "jaula", answer: "jaula" } };
+    [4, "bastón", "Vestíbulo", "miércoles"], [5, "jaula", "Patio", "miércoles"], [6, "reloj de bolsillo", "Bar", "jueves"]],
+    where: "WHERE found_in = 'Patio'", item: "jaula", answer: "jaula" } };
 export const prologueBook = (l = lang()) => PROLOGUE_BOOKS[l] || PROLOGUE_BOOKS.en;
 export const PROLOGUE_SCHEMA = { lost_property: [["id", "INTEGER", 1], ["item", "TEXT", 0], ["found_in", "TEXT", 0], ["day", "TEXT", 0]] };
 export const PROLOGUE_STEPS = [
