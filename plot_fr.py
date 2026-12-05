@@ -8,7 +8,7 @@ Place Vendôme) ont la forme de cette base, et SQL_LABELS, LIKE et DISCOVERY sui
 # Les étiquettes du CASE du chapitre VII, puis chaque motif LIKE de plot.py dans les mots de la base française
 # (même casse que l'anglais : le rapport du vol commence par « Saphir », donc '%saphir%' le manque comme '%sapphire%').
 SQL_LABELS = {"night": "nuit", "morning": "matin", "afternoon": "après-midi", "evening": "soir"}
-LIKE = {"%sapphire%": "%saphir%", "%Blue Star%": "%Larme du ciel%", "%balcony%": "%balcon%", "%porter%": "%portier%",
+LIKE = {"%neighbouring%": "%voisine%", "%heard%": "%entendu%", "%know%": "%sait%", "%sapphire%": "%saphir%", "%Blue Star%": "%Larme du ciel%", "%balcony%": "%balcon%", "%porter%": "%portier%",
         "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%",
         "PAYMENT TO %": "PAIEMENT A %", "PAYMENT%": "PAIEMENT%"}
 

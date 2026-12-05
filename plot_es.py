@@ -8,7 +8,7 @@ discovery needles in the data's words. Terms: docs/i18n/terms.md. Telegrams are 
 SQL_LABELS = {"night": "madrugada", "morning": "mañana", "afternoon": "tarde", "evening": "noche"}
 
 # Every LIKE pattern of plot.py's learn solutions and traps, in the data's words and the same case (terms.md, 5).
-LIKE = {
+LIKE = {"%neighbouring%": "%vecina%", "%heard%": "%oyó%", "%know%": "%sabe%", "%Comtesse%": "%condesa%", 
   "%sapphire%": "%zafiro%", "%Blue Star%": "%Lágrima del cielo%", "%balcony%": "%balcón%", "%porter%": "%portero%",
   "%lift%": "%ascensor%", "%calling card%": "%tarjeta de visita%", "%pillow%": "%almohada%",
   "%Cagliostro%": "%Cagliostro%", "%A. L.%": "%A. L.%", "%Duroc%": "%Duroc%", "%Marcel%": "%Marcel%",

@@ -94,6 +94,8 @@ REPORTS = {
         "Un ganso se escapó de Les Halles y ha tomado el Pont Neuf. Va ganando.",
     "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.":
         "Un huésped llamó al ascensor cuarenta veces en una noche. El portero de noche pide el traslado.",
+    "A guest heard a cork pop in the neighbouring suite while the Comtesse was at dinner. A bottle of port is missing, and the staff know nothing.":
+        "Un huésped oyó saltar un corcho en la suite vecina mientras la condesa cenaba. Falta una botella de oporto, y el personal no sabe nada.",
     "A guest sang in the bath until the small hours. The guest is a tenor. The complaint is from a baritone.":
         "Un huésped cantó en el baño hasta altas horas. El huésped es tenor. La queja es de un barítono.",
     "A houseboat was lost at sea. It was moored in the Canal Saint-Martin.":
