@@ -1,6 +1,7 @@
 // site/suspects.js -- the suspects (learn only): who is met when, their cards and portraits, the case board's
 // pictures. Pure, side-effect free; app.js draws the gallery, the pop-up and the board's strip with these.
 import { normalise } from "./shared.js";
+import { t } from "./i18n.js";
 import { currentChapter } from "./state.js";
 import { ROW_CAP } from "./terminal.js";
 import { esc, asset } from "./ui.js";
@@ -45,6 +46,6 @@ export function boardSuspects(cast, state, chapters) {
 export function suspectCard(s, notes = []) {
   const src = portraitSrc(s.name);
   const img = src ? '<img src="' + src + '" alt="">' : "";
-  return '<div class="suspect">' + img + '<b>' + esc(s.name) + '</b><span class="muted">' + esc(s.nationality) + '</span><p>' + esc(s.bio) + '</p>' +
+  return '<div class="suspect">' + img + '<b>' + esc(s.name) + '</b><span class="muted">' + esc(t(s.nationality)) + '</span><p>' + esc(s.bio) + '</p>' +
     notes.map(n => '<p class="note">' + esc(n) + '</p>').join("") + '</div>';
 }

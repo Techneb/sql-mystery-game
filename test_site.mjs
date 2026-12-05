@@ -1869,7 +1869,7 @@ async function i18nKeys() {
   add(BADGES.map(([n, x]) => [n, x]), [...Array(200).keys()].map(rank), onb.CALLOUTS.map(c => c[1]), onb.PROLOGUE_STEPS,
     [false, true].map(n => onb.tourSteps(n, true).map(s => s.slice(1))), ex.EX_CALLOUTS.map(c => c[1]), app.TAUNTS, app.EVE_REPLY,
     Object.values(strict.SQLITE_FUNCS), Object.values(strict.STRICT_SECTIONS).map(s => s[1]), acc.UPDATES_LABEL, Object.values(acc.EMAIL_ERRORS),
-    "ledgers", "tables");
+    "ledgers", "tables", JSON.parse(fs.readFileSync("site/chapters.json", "utf8")).cast.map(c => c.nationality));
   // the handbook's builder: its t() literals (menu row, pagers, switcher) and the table of contents' labels and blurbs
   for (const k of literalKeys(fs.readFileSync("colour_learn.mjs", "utf8"))) keys.add(k);
   add((await import("./colour_learn.mjs")).CHAPTERS.map(c => c.slice(1)));

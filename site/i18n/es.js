@@ -429,4 +429,9 @@ export default {
   "stacking two results, the rows they share, the rows one lacks.": "apilar dos resultados, las filas que comparten, las que le faltan a uno.",
   "ranking rows and comparing with the previous one.": "clasificar filas y comparar con la anterior.",
   "named steps and following chains.": "pasos con nombre y cadenas que seguir.",
+  // suspect cards' nationality (Spanish is Ines de Almagro, feminine)
+  "English": "Inglés",
+  "French": "Francés",
+  "Argentine": "Argentino",
+  "Spanish": "Española",
 };
