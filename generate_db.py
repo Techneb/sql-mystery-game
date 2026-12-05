@@ -671,12 +671,10 @@ def plant_part1(conn, V, r):
             (3750, 19120527, "Hotel Ritz", "lost property", "The Comtesse de Cagliostro reports a lost fan. Found in her own suite, under a calling card."),
             # and so do the report's own words (balcony, porter, lift, A. L., Duroc, Marcel), so LIKE on them is no shortcut either
             (3760, 19120517, "Hotel Ritz", "theft", "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. A cat is suspected."),
-            (3770, 19120516, "Hotel Ritz", "theft", "A silk glove taken from the lift at ten past two. Marked A. L. in red thread."),
+            (3770, 19120516, "Hotel Ritz", "theft", "A silk glove taken from the lift at ten past two, marked A. L. in red thread. The Comtesse heard nothing from the neighbouring suite, and the staff know nothing."),
             (3780, 19120519, "Hotel Ritz", "theft", "Mme Duroc, laundress, reports a pillowcase taken from her cart. A calling card was left in its place."),
             (3790, 19120517, "Hotel Ritz", "theft", "A card case taken from the cloakroom. The calling cards inside were signed A. L. and are worthless."),
-            (3800, 19120602, "Hotel Ritz", "disturbance", "A guest rang for the lift forty times in one night. The night porter wishes to be transferred."),
-            # the landing's chapter II title, Duroc's statement and step 1's objective offer neighbouring, heard, know
-            (3805, 19120516, "Hotel Ritz", "theft", "A guest heard a cork pop in the neighbouring suite while the Comtesse was at dinner. A bottle of port is missing, and the staff know nothing.")]:
+            (3800, 19120602, "Hotel Ritz", "disturbance", "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.")]:
         c.execute("INSERT INTO police_report VALUES (?,?,?,?,?,?)", (rid, d, "Paris", place, typ, text))
     # --- compete ch1: the Meurice burglary. The night manager gives his night with a day either side, and says it was
     #     no disturbance. Every Meurice report of those three days is planted: the burglary at one edge (filed by the

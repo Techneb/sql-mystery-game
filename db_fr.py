@@ -57,8 +57,6 @@ REPORTS = {
         "Un monsieur a réglé sa note de bar avec un chèque tiré sur la Banque de Monte-Carlo. Cette banque n'existe pas.",
     "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.":
         "Un client a appelé l'ascenseur quarante fois en une nuit. Le portier de nuit demande sa mutation.",
-    "A guest heard a cork pop in the neighbouring suite while the Comtesse was at dinner. A bottle of port is missing, and the staff know nothing.":
-        "Un client a entendu sauter un bouchon dans la suite voisine pendant que la Comtesse dînait. Une bouteille de porto a disparu, et le personnel ne sait rien.",
     "A guest sang in the bath until the small hours. The guest is a tenor. The complaint is from a baritone.":
         "Un client a chanté dans son bain jusqu'au petit matin. Le client est ténor. La plainte vient d'un baryton.",
     "A man sells the Blue Star at a tenth of its price. He has sold it three times this week.":
@@ -71,8 +69,8 @@ REPORTS = {
         "Un cheval de course nommé Larme du ciel a traversé le hall. Son propriétaire soutient qu'il avait réservé.",
     "A sapphire ring taken from a box at the Opera. The owner suspects her husband.":
         "Une bague de saphir prise dans une loge de l'Opéra. Sa propriétaire soupçonne son mari.",
-    "A silk glove taken from the lift at ten past two. Marked A. L. in red thread.":
-        "Un gant de soie pris dans l'ascenseur à deux heures dix. Marqué A. L. au fil rouge.",
+    "A silk glove taken from the lift at ten past two, marked A. L. in red thread. The Comtesse heard nothing from the neighbouring suite, and the staff know nothing.":
+        "Un gant de soie pris dans l'ascenseur à deux heures dix, marqué A. L. au fil rouge. La Comtesse n'a rien entendu de la suite voisine, et le personnel ne sait rien.",
     "A silver ice bucket taken from one of the two bridal suites, just below the roof. Found the next morning in a cellist's case.":
         "Un seau à glace en argent pris dans l'une des deux suites nuptiales, juste sous le toit. Retrouvé le lendemain matin dans l'étui d'un violoncelliste.",
     "A window forced on the third floor, in the room priced just below the two finest suites. Nothing taken.":
