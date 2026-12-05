@@ -55,10 +55,6 @@
 .learn .vignette { display: block; width: 220px; max-width: 60%; height: auto; margin: 0 auto 14px; }
 .learn-menu a { color: inherit; }
 .learn-menu .current { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-/* the language switcher under the menu row (colour_learn.mjs writes it on a page held in two languages or more) */
-.languages { text-align: center; font: 12px "Special Elite", monospace; padding: 6px 16px 0; opacity: .8; }
-.languages a { color: inherit; }
-.languages .current { font-weight: 700; }
 .learn-pager { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 10px; font-size: 16px; }
 .learn-pager .next { text-align: right; margin-left: auto; }
 .learn-foot { text-align: center; border-top: 1px solid var(--rule); padding: 12px 16px 24px; }

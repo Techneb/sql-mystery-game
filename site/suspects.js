@@ -33,8 +33,9 @@ export function metSuspects(cast, state, chapters) {
 }
 export function foundSuspects(cast, res, have) {
   if (!res) return [];
-  const text = res.values.slice(0, ROW_CAP).map(r => r.join(" ")).join(" ").toLowerCase();   // only rows on screen
-  return cast.map(s => s.name).filter(n => !have.includes(n) && text.includes(n.toLowerCase()));
+  const fold = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();   // FR/ES data: Raúl, Inés
+  const text = fold(res.values.slice(0, ROW_CAP).map(r => r.join(" ")).join(" "));   // only rows on screen
+  return cast.map(s => s.name).filter(n => !have.includes(n) && text.includes(fold(n)));
 }
 // The board's suspects strip (learn only, as the gallery): the faces the gallery has introduced, each crossed out
 // once the chapter that clears them (plot.CAST `cleared`) is solved; a click opens the gallery.

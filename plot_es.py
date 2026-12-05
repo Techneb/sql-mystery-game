@@ -1,8 +1,37 @@
 """El caso del Ritz: the Spanish overlay of plot.py's learn text (UTF-8 NFC). Keys as plot.OVERLAY_KEYS.
 
-P3: the database is still English, so values a student types or searches (names, places, SQL literals) are written
-as the English data holds them. DISCOVERY, SQL_LABELS and LIKE follow the database in P4. Terms: docs/i18n/terms.md.
-Telegrams are upper-case ASCII."""
+P4: the database is Spanish (db_es.py), so values a student types or searches are written as that data holds them
+(Place Vendôme, Opéra, libra, joyero, la Lágrima del cielo). SQL_LABELS, LIKE and DISCOVERY put plot.py's SQL and
+discovery needles in the data's words. Terms: docs/i18n/terms.md. Telegrams are upper-case ASCII."""
+
+# CASE labels of chapter VII's four boxes, as the story's table names them.
+SQL_LABELS = {"night": "madrugada", "morning": "mañana", "afternoon": "tarde", "evening": "noche"}
+
+# Every LIKE pattern of plot.py's learn solutions and traps, in the data's words and the same case (terms.md, 5).
+LIKE = {
+  "%sapphire%": "%zafiro%", "%Blue Star%": "%Lágrima del cielo%", "%balcony%": "%balcón%", "%porter%": "%portero%",
+  "%lift%": "%ascensor%", "%calling card%": "%tarjeta de visita%", "%pillow%": "%almohada%",
+  "%Cagliostro%": "%Cagliostro%", "%A. L.%": "%A. L.%", "%Duroc%": "%Duroc%", "%Marcel%": "%Marcel%",
+  "PAYMENT TO %": "PAGO EN LA %", "PAYMENT%": "PAGO%",
+}
+
+# Each chapter's discovery needles and notes, in plot.py's order.
+DISCOVERY = {
+  1: [dict(must_contain="18 de mayo", note="Duroc dice que el ascensor se oyó a las 02:10, pasada la medianoche: el robo está archivado el 18, no el 17.")],
+  2: [dict(must_contain="suite vecina", note="El informe: el ladrón vino de la suite vecina, la más cara del piso, la noche del 17.")],
+  3: [dict(must_contain=["{plate_prefix}", "monedas inglesas"], note="Ashcombe: la matrícula empezaba por {plate_prefix}, y el hombre dio la propina en monedas inglesas."),
+      dict(must_contain="libra", note="El libro de carreras anota la moneda de cada carrera: las monedas inglesas son 'libra'.")],
+  4: [dict(note="La semana del taxi, del 13 al 19: una dirección aparece tres veces.")],
+  5: [dict(note="El id de la dirección."),
+      dict(note="Sus cinco huéspedes, uno de ellos joyero.")],
+  6: [dict(note="La cuenta del joyero: {fence_account}."),
+      dict(note="Lo que pagó a cada cuenta en mayo. Señuelos: el pago más grande, el mayor total (cuatro pagos a una cuenta) y una segunda cuenta pagada en tres partes pequeñas.")],
+  7: [dict(note="Las cuatro casillas de Ganimard, contadas: la más tranquila es la tarde (36), y no la madrugada."),
+      dict(note="La casilla más tranquila es la tarde (las carreras de Longchamp): treinta y seis cables. La ficha de Ortega da la letra, la R."),
+      dict(note="Cuatro cables firmados R. ese día, uno por casilla; tres se leen igual. Solo el de la tarde está en la casilla más tranquila.")],
+  8: [dict(note="El cable nombra su primer pedido antes del alba: {champagne}.")],
+  11: [dict(note="El ascensor esa noche: una suite llamó a las 02:05 (bajada) y a las 03:10 (subida), y nada entre las dos.")],
+}
 
 TEXT = {
  1: dict(
@@ -37,7 +66,7 @@ TEXT = {
   telegram="MI QUERIDO GANIMARD STOP GRIMAUD ME PAGO BIEN Y SIN DEMORA STOP TIENE CUENTA EN EL CREDIT LYONNAIS STOP PAGA A MUCHISIMA GENTE STOP A L"),
  6: dict(
   title="Sigue los francos",
-  story="El joyero tiene cuenta en el *Credit Lyonnais*, y **Ganimard** trae una orden judicial, así que el banco no esconde nada. Su libro mayor tiene una línea por transferencia: la cuenta que pagó, la cuenta que cobró, la suma y el día.\n\n*«Un perista paga a un ladrón en tres partes, escribano: una antes del golpe, una por el silencio y una para el camino. El banco ni pestañea ante sumas pequeñas. Y de todos los hombres a los que pagó así en mayo, **el nuestro fue el mejor pagado**.»*",
+  story="El joyero tiene cuenta en el *Crédit lyonnais*, y **Ganimard** trae una orden judicial, así que el banco no esconde nada. Su libro mayor tiene una línea por transferencia: la cuenta que pagó, la cuenta que cobró, la suma y el día.\n\n*«Un perista paga a un ladrón en tres partes, escribano: una antes del golpe, una por el silencio y una para el camino. El banco ni pestañea ante sumas pequeñas. Y de todos los hombres a los que pagó así en mayo, **el nuestro fue el mejor pagado**.»*",
   objective="De las cuentas a las que el joyero del capítulo 5 pagó en tres partes en mayo, ¿cuál recibió más?",
   answer_form="el número de cuenta",
   telegram="MI QUERIDO GANIMARD STOP TRES PARTES Y LA MEJOR TAJADA STOP VA USTED APRENDIENDO STOP CONFIRME LA RECEPCION POR CABLE DESDE LA OFICINA DE TELEGRAFOS DEL RITZ EN SU HORA MAS TRANQUILA STOP EL EMPLEADO DE ALLI NO LEE NADA STOP A L"),
@@ -119,13 +148,13 @@ HOWTO = {
   1: ["El relato nombra a un solo testigo, el portero de noche Marcel Duroc. Lee su declaración en `interview` antes de tocar los informes.",
       "Oyó el ascensor a las dos y diez. Pasada la medianoche ya es el día siguiente, así que el robo está archivado con fecha del 18 de mayo, no del 17 del título del capítulo.",
       "En `police_report`, filtra tres columnas a la vez con WHERE y AND: el lugar (el Ritz), el tipo (un robo) y esa fecha. Queda una fila, y su id es la respuesta.",
-      "LIKE con las palabras del caso, que en los datos están en inglés (sapphire, balcony, calling card), es la trampa. Cada palabra aparece en otros dos o tres informes, e incluso entre los robos del Ritz cada una coincide con un segundo informe, archivado el 17 o el 19. Solo la fecha los distingue."],
+      "LIKE con las palabras del caso, (zafiro, balcón, tarjeta de visita), es la trampa. Cada palabra aparece en otros dos o tres informes, e incluso entre los robos del Ritz cada una coincide con un segundo informe, archivado el 17 o el 19. Solo la fecha los distingue."],
   2: ["Lee la descripción del informe del robo del capítulo I. Dice que el ladrón pasó por el balcón de la suite vecina, la más cara del piso, y que el ascensor se oyó a las 02:10: la noche del 17 al 18.",
       "`hotel_register` tiene una fila por estancia. Quédate con el segundo piso y con las estancias que cubren esa noche: entrada el 17 o antes, salida después. Quedan siete estancias.",
       "Ordénalas por precio, de mayor a menor (ORDER BY price DESC), y quédate con la primera fila con LIMIT 1. Su huésped es la respuesta.",
       "La trampa es ordenar por precio sin las fechas. El registro empieza en enero, y las estancias más caras de ese piso fueron en otros meses, con otros nombres."],
   3: ["Su Señoría le contó a Ganimard lo que vio su ayuda de cámara. Su declaración está en `interview`, a su propio nombre: el ayuda de cámara vio cómo empezaba la matrícula, y el hombre dio la propina en monedas inglesas.",
-      "`cab_ride` tiene una columna para cada dato: `plate`, `currency` y `date`. SELECT DISTINCT currency muestra que las monedas inglesas se escriben 'pound'.",
+      "`cab_ride` tiene una columna para cada dato: `plate`, `currency` y `date`. SELECT DISTINCT currency muestra que las monedas inglesas se escriben 'libra'.",
       "LIKE con un % detrás del comienzo conocido encuentra todas las matrículas que empiezan así. Añade el 18 y la moneda, y queda un solo taxi.",
       "Cada condición cierra una trampa. El patrón por sí solo coincide con decenas de taxis y unas cuatro mil carreras. Sin la fecha, cien y pico de esas carreras se pagaron en libras, seis de ellas el 17. Y el 18 un segundo taxi sale de la plaza que nombra el ayuda de cámara, a las 02:30, pagado en francos."],
   4: ["Parte de la matrícula que encontraste en el capítulo III y de la semana que da el relato, del 13 al 19 de mayo (BETWEEN sobre `date`).",
@@ -134,7 +163,7 @@ HOWTO = {
       "La trampa es la carrera de la noche del robo. Esa noche el taxi deja a su hombre en Montmartre, sin calle anotada. Las tres visitas al perista son de día, el 13, el 14 y el 16, antes del golpe."],
   5: ["La dirección del capítulo IV tiene su propia fila en `address`, separada en un número y una calle. Esa fila tiene un id.",
       "`person` no guarda la calle, solo `address_id`. Un JOIN de `person` con `address` ON person.address_id = address.id lista los cinco huéspedes que prometía el relato.",
-      "Uno de ellos declara el oficio que Ganimard espera de un perista: occupation = 'jeweller'. El nombre de ese huésped es la respuesta.",
+      "Uno de ellos declara el oficio que Ganimard espera de un perista: occupation = 'joyero'. El nombre de ese huésped es la respuesta.",
       "Una subconsulta hace el mismo trabajo: busca primero el id de la dirección y luego las personas cuyo address_id es ese. Las dos primeras consultas de abajo lo hacen así."],
   6: ["El joyero del capítulo V tiene una cuenta en `bank_account`, unida a él por `person_id`.",
       "Sus pagos son las filas de `bank_transaction` cuyo account_id es esa cuenta; la cuenta que cobra es `counterparty_id`. Quédate con mayo, del 1 al 31. La solución combina las tres tablas en una sola consulta; también sirve buscar primero su número de cuenta, como hacen las consultas de abajo.",
@@ -142,7 +171,7 @@ HOWTO = {
       "Dos cuentas cobraron así. «El mejor pagado» es el total más alto, así que ORDER BY SUM(amount) DESC LIMIT 1.",
       "Sin el recuento de tres caes en un señuelo: el pago más grande es una sola transferencia, y el mayor total de mayo son cuatro pagos a otra cuenta."],
   7: ["El telegrama de Lupin del capítulo VI dice que envió su cable desde la oficina de telégrafos del Ritz «en su hora más tranquila». El relato explica qué es tranquila: de las cuatro casillas de Ganimard, la que tiene menos cables del Ritz el 18.",
-      "La hora de cada cable está en `telegram.time`. CASE WHEN convierte una hora en su casilla: antes de las 06:00 madrugada, antes de las 12:00 mañana, antes de las 18:00 tarde, y si no noche (night, morning, afternoon y evening en la consulta). Los WHEN se prueban en orden, así que un cable de las 09:30 falla la primera prueba y cae en la mañana.",
+      "La hora de cada cable está en `telegram.time`. CASE WHEN convierte una hora en su casilla: antes de las 06:00 madrugada, antes de las 12:00 mañana, antes de las 18:00 tarde, y si no noche. Los WHEN se prueban en orden, así que un cable de las 09:30 falla la primera prueba y cae en la mañana.",
       "GROUP BY sobre esa casilla y COUNT(*) dan cuatro números, uno por casilla. Léelos antes de suponer nada. La madrugada está concurrida, y la tarde es la que tiene menos cables, porque París estaba en el hipódromo de Longchamp.",
       "La ficha de Ortega en el archivo de Sospechosos da la letra de Lupin, la R. Ese día se firmaron con una R. cuatro cables del Ritz, uno en cada casilla, y tres de ellos se leen igual, así que el texto no te dirá cuál es el suyo.",
       "Quédate con el cable firmado R. que está en la casilla más tranquila, la tarde. Su id es la respuesta. La suposición «un ladrón envía sus cables de madrugada» elige el cable R. de la madrugada, que no es el suyo."],
@@ -165,7 +194,7 @@ HOWTO = {
        "Un silencio que solo cubra las 02:10 no basta: el ascensor hizo una ronda por el piso a la 01:30 y otra a las 02:20, así que todas las suites del piso tienen uno. Quédate con el silencio que cubre las 02:10 y dura cerca de una hora. El libro del ascensor (la primera consulta de abajo) muestra cuál: una suite llamó a las 02:05 y otra vez a las 03:10, y la solución se queda con el hueco que empieza en la primera llamada o antes y termina en la segunda o después.",
        "El silencio más largo es una trampa: la suite de Velmont pasa más tiempo en silencio, pero empieza después de que pasara el ascensor, mientras él pintaba. Contar las llamadas del ascensor es otra: una segunda suite solo llamó dos veces esa noche, a la 01:30 y a las 02:20, con cincuenta minutos entre una y otra. Y una suite puede estar silenciosa en el ascensor mientras pide la cena o envía un cable; por eso se apilan los tres libros antes de medir."],
   12: ["Parte de la cuenta fantasma del capítulo VI y de sus cuarenta mil francos, como dice la tabla del relato.",
-       "Una puerta se pagó en dos mitades, así que primero suma las transferencias por par de cuentas: GROUP BY account_id, counterparty_id con SUM(amount), sobre las filas de `type` transfer desde el día del robo.",
+       "Una puerta se pagó en dos mitades, así que primero suma las transferencias por par de cuentas: GROUP BY account_id, counterparty_id con SUM(amount), sobre las filas cuyo `type` es 'transferencia', desde el día del robo.",
        "WITH RECURSIVE repite un paso. La primera fila es la cuenta fantasma; cada fila siguiente es la transferencia que sale de la cuenta actual y vale el 98 por ciento del importe actual, con un franco de margen (ABS(amount - previous * 0.98) <= 1).",
        "Para en la séptima puerta (hop = 7) y combina esa cuenta con `bank_account` y `person` para leer el nombre de su titular.",
        "En esas mismas semanas corren otras transferencias grandes, y una cuenta del camino paga a otra persona el mismo día, así que seguir la transferencia más grande, o cualquier cuenta por encima de una suma, lleva a otra parte. La regla del 98 por ciento, con un franco de margen, es la que no se sale del camino."],
@@ -174,7 +203,7 @@ HOWTO = {
 CAST = {
   "Lord Ashcombe": dict(
     bio="Par de Inglaterra. Colecciona relojes y agravios.",
-    notes=[[3, "Estuvo en la Opera hasta la una y dormía en el Ritz antes de las dos. Su ayuda de cámara vio salir por la puerta de servicio a un hombre con abrigo inglés."],
+    notes=[[3, "Estuvo en la Opéra hasta la una y dormía en el Ritz antes de las dos. Su ayuda de cámara vio salir por la puerta de servicio a un hombre con abrigo inglés."],
            [9, "Salió hacia Londres en el expreso de Calais del 19, con sus baúles."],
            [10, "Pasó la Lágrima del cielo por la aduana con la conciencia limpia, en un baúl que no había hecho él."]]),
   "Paul Sernine": dict(
