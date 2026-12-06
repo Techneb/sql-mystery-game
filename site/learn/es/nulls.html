@@ -324,7 +324,7 @@
 <p>Escribir <code>= NULL</code> o <code>&lt;&gt; NULL</code> en lugar de <code>IS NULL</code> o <code>IS NOT NULL</code>. Olvidar que <code>&lt;&gt;</code> y <code>NOT</code> también descartan las filas con NULL. Usar <code>COUNT(*)</code> después de una combinación izquierda y contar las filas rellenadas. Usar <code>NOT IN</code> con una subconsulta cuya columna puede ser NULL. Esperar que <code>SUM</code> de nada sea 0. Sustituir con <code>COALESCE</code> un valor desconocido por uno inventado antes de un cálculo. Guardar el texto <code>'ninguno'</code> o <code>'N/D'</code> en lugar de NULL, con lo que <code>IS NULL</code> no encuentra esas filas y <code>COUNT(columna)</code> las cuenta.</p>
 
 <p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#back-again">De vuelta</a>, <a href="exercises.html#untidy-emails">Correos desordenados</a> y <a href="exercises.html#money-back">Dinero devuelto</a>, en la página de ejercicios.</p>
-<p class="in-game"><b>En el juego:</b> los archivos registran un valor ausente como NULL, igual que la panadería; el capítulo X, <i>Nunca vistos juntos</i>, y el capítulo XI, <i>El silencio</i>, son donde más importan las reglas de esta página.</p>
+<p class="in-game"><b>En el juego:</b> los archivos registran un valor ausente como NULL, igual que la panadería; las reglas de esta página importan sobre todo en el capítulo X, <i>Nunca vistos juntos</i>, y en el capítulo XI, <i>El silencio</i>.</p>
 <!-- pager: colour_learn.mjs -->
 <nav class="learn-pager"><a class="prev" href="joins.html">Anterior: JOIN, LEFT JOIN y autocombinaciones</a><a class="next" href="case-when.html">Siguiente: CASE WHEN</a></nav>
 <!-- /pager -->

@@ -179,7 +179,7 @@ test("landing and privacy: the handbook's header nav under the masthead, its foo
   assert.deepEqual(labels(one(privacy, /<p class="muted landing-foot">([\s\S]*?)<\/p>/, "privacy footer")), foot.filter((t) => t !== "Statistics" && t !== "Privacy notice" && !t.startsWith("The Clerk's Desk")));
 });
 
-test("Day/Night button: the game's button on every handbook page, the desk and the board, theme.js draws the game's icons", () => {
+test("Day/Night button: the game's button on every handbook page, the desk and the board, theme.js draws the game's icons", async () => {
   const game = fs.readFileSync("site/index.html", "utf8");
   const btn = one(game, /\n(<button id="btn-theme"[^\n]*<\/button>)\n/, "the game's button");
   assert.equal(btn, `<button id="btn-theme" class="quiet theme-corner" title="Night edition" aria-label="Night edition">${themeButtonHtml("day")}</button>`);
@@ -194,6 +194,17 @@ test("Day/Night button: the game's button on every handbook page, the desk and t
   const js = fs.readFileSync("site/learn/theme.js", "utf8").replace(/' \+ A \+ '/g, one(themeButtonHtml("day"), /<svg class="icon moon" ([^>]*)>/, "attrs"));
   for (const mood of ["day", "night"]) assert.ok(js.includes(one(themeButtonHtml(mood), /^(<svg[\s\S]*<\/svg>)/, mood)), mood + " icon matches ui.js");
   assert.match(js, /"ritz\.theme"/, "the game's key");
+  // the label follows the page's language (review R3-10): run it against a stub page per language
+  for (const lang of ["en", "fr", "es"]) {
+    const table = lang === "en" ? {} : (await import("./site/i18n/" + lang + ".js")).default;
+    const btn = { setAttribute(k, v) { this[k] = v; } }; let ready;
+    const doc = { documentElement: { lang, dataset: {} }, getElementById: () => btn, addEventListener: (e, f) => { ready = f; } };
+    new Function("document", "localStorage", "matchMedia", js)(doc, { getItem: () => null, setItem() {} }, () => ({ matches: false, addEventListener() {} }));
+    ready();
+    assert.equal(btn.title, table["Night edition"] || "Night edition", lang + ": the day page offers the night edition in its language");
+    btn.onclick();
+    assert.equal(btn["aria-label"], table["Day edition"] || "Day edition", lang + ": and the day edition once night");
+  }
 });
 
 test("AlephB back link: top left on privacy only; none on the game, the handbook, the desk or the board (owner)", () => {

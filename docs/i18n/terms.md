@@ -349,7 +349,7 @@ Register
 - French: vous throughout, in the fiction and in the interface.
 - Spanish (approved by the owner, 2026-12-04): characters inside the fiction (Ganimard, Lupin, witnesses) say usted, as men of 1912 would to a subordinate or a rival. The game and the handbook, when they speak to the player (titles, hints, walkthroughs, lessons, buttons), say tú, which is how Spanish-language courses and software address a learner; usted there reads like a bank form. Neutral Spanish: no vosotros, no regional words where a common one exists.
 - French words the English text keeps as French (monsieur, madame, mon petit, gendarme) stay French in the Spanish text.
-- Quotations use « » in both languages (with non-breaking spaces in French), inside the italic run. French puts a non-breaking space before : ; ? !. Dates read "le 18 mai 1912" and "el 18 de mayo de 1912", months in lower case.
+- Quotations use « » in both languages (with non-breaking spaces in French), inside the italic run. French puts a non-breaking space before : ; ? !. The sources and the database keep a plain space; the French pages add the no-break spaces at display (`site/i18n.js` `typeset`, from `app.js` and `learn/handbook.js`; review R7-24, 2026-12-06). `privacy.html` runs no script and keeps plain spaces. Dates read "le 18 mai 1912" and "el 18 de mayo de 1912", months in lower case.
 
 Humanizer rules, applied in each language
 

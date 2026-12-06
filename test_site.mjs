@@ -1967,6 +1967,15 @@ test("i18n: the English game page opens in the language last picked, never for a
   rememberLang({ closest: () => null }, st); assert.equal(store[LANG_KEY], "en");
 });
 
+test("French typography: no-break spaces before : ; ? ! and inside guillemets, at display only (R7-24)", () => {
+  assert.equal(i18n.frenchSpaces("Quelle lettre ? « Dehors. » Attendu : 6 ; oui !"),
+    "Quelle lettre\u202f? «\u00a0Dehors.\u00a0» Attendu\u00a0: 6\u202f; oui\u202f!");
+  assert.equal(i18n.frenchSpaces("a: b"), "a: b", "nothing without a space before");
+  for (const f of ["plot_fr.py", "db_fr.py", "site/i18n/fr.js", "site/fr/chapters.json"])
+    assert.doesNotMatch(fs.readFileSync(f, "utf8"), /[\u00a0\u202f]/, f + ": the sources stay plain");
+  for (const f of ["site/app.js", "site/learn/handbook.js"]) assert.match(fs.readFileSync(f, "utf8"), /typeset\(document\.body\)/, f + " typesets the French page");
+});
+
 test("i18n: a season link on a French or Spanish page goes to the English game; walkthroughs are kept per language", async () => {
   const { seasonRedirect, howtoIn } = await import("./site/state.js");
   assert.equal(seasonRedirect("fr", "?season=abc&board=x", "#h"), "../?season=abc&board=x#h");

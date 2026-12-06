@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glossaire SQL : mots-clés et fonctions en français simple -- AlephB</title>
-<meta name="description" content="Un glossaire SQL en français simple pour débutants : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.">
+<title>Glossaire SQL : mots-clés et fonctions expliqués simplement -- AlephB</title>
+<meta name="description" content="Un glossaire SQL pour débutants, expliqué simplement : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.">
 <link rel="canonical" href="https://alephb.uk/learn/fr/glossary.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/glossary.html">
@@ -17,15 +17,15 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="es_ES">
-<meta property="og:title" content="Glossaire SQL : mots-clés et fonctions en français simple -- AlephB">
-<meta property="og:description" content="Un glossaire SQL en français simple pour débutants : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.">
+<meta property="og:title" content="Glossaire SQL : mots-clés et fonctions expliqués simplement -- AlephB">
+<meta property="og:description" content="Un glossaire SQL pour débutants, expliqué simplement : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.">
 <meta property="og:url" content="https://alephb.uk/learn/fr/glossary.html">
 <meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Glossaire SQL","description":"Un glossaire SQL en français simple pour débutants : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.","url":"https://alephb.uk/learn/fr/glossary.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Reference","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Glossaire SQL","description":"Un glossaire SQL pour débutants, expliqué simplement : chaque mot-clé, clause, opérateur et fonction que le manuel enseigne, de SELECT, WHERE et ORDER BY à JOIN, GROUP BY, CASE, aux sous-requêtes, aux fonctions de fenêtrage et aux CTE, chacun avec une définition d'une ligne, un court exemple et un lien vers sa leçon.","url":"https://alephb.uk/learn/fr/glossary.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Reference","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
 <ul class="rules">
 <li><a href="database.html">base de données</a><span>Un ensemble de tables conservées ensemble, comme les six tables de la boulangerie.</span></li>
 <li><a href="schema.html#tables-rows-and-columns">table</a><span>Une grille de données sur un seul genre de chose : <code>product</code> contient les produits.</span></li>
-<li><a href="schema.html#tables-rows-and-columns">ligne</a><span>Une ligne d'une table : un produit, une commande.</span></li>
+<li><a href="schema.html#tables-rows-and-columns">ligne</a><span>Une rangée d'une table, qui décrit une seule chose : un produit, une commande.</span></li>
 <li><a href="schema.html#tables-rows-and-columns">colonne</a><span>Un champ nommé que possède chaque ligne d'une table, comme <code>price</code>.</span></li>
 <li><a href="select-where.html#types">type</a><span>Ce qu'une colonne contient : <code>TEXT</code>, <code>INTEGER</code> (nombres entiers) ou <code>REAL</code> (nombres à décimales).</span></li>
 <li><a href="schema.html#primary-keys">clé primaire</a><span>La colonne qui distingue les lignes, en général <code>id</code> : deux lignes n'ont jamais la même valeur.</span></li>
@@ -186,7 +186,7 @@
 <li><a href="window-functions.html#the-idea-of-a-window"><code>OVER</code></a><span>Suit une fonction de fenêtrage et dit quelles lignes elle regarde, dans quel ordre. <code>RANK() OVER (ORDER BY price DESC)</code></span></li>
 <li><a href="window-functions.html#partitions-matter"><code>PARTITION BY</code></a><span>À l'intérieur de <code>OVER</code>, fait repartir la fenêtre pour chaque valeur. <code>OVER (PARTITION BY category ORDER BY price)</code></span></li>
 <li><a href="window-functions.html#numbering-and-ranking"><code>ROW_NUMBER</code></a><span>Numérote les lignes 1, 2, 3 et ainsi de suite, égalités ou non.</span></li>
-<li><a href="window-functions.html#numbering-and-ranking"><code>RANK</code>, <code>DENSE_RANK</code></a><span>Classent les lignes et donnent le même rang aux lignes à égalité. Après deux premiers, <code>RANK</code> reprend à 3 et <code>DENSE_RANK</code> à 2.</span></li>
+<li><a href="window-functions.html#numbering-and-ranking"><code>RANK</code>, <code>DENSE_RANK</code></a><span>Classent les lignes et donnent le même rang aux lignes à égalité. Après deux premiers ex æquo, <code>RANK</code> reprend à 3 et <code>DENSE_RANK</code> à 2.</span></li>
 <li><a href="window-functions.html#looking-at-the-previous-row-lag"><code>LAG</code>, <code>LEAD</code></a><span>La valeur d'une colonne dans la ligne précédente, ou dans la suivante. <code>LAG(day) OVER (ORDER BY day)</code></span></li>
 </ul></section>
 <section><h3>Étapes nommées</h3>

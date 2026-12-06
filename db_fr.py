@@ -179,7 +179,7 @@ REPORTS = {
     "A trunk of left boots was found. The right boots are being sought separately.":
         "On a trouvé une malle de bottes gauches. Les bottes droites sont recherchées séparément.",
     "A wig was taken off the head of a judge in broad daylight. The judge saw nothing.":
-        "Une perruque a été enlevée de la tête d'un juge en plein jour. Le juge n'a rien vu.",
+        "On a ôté sa perruque à un juge en plein jour. Le juge n'a rien vu.",
     "A young woman in glass slippers left one on the stairs at midnight. Kept at the desk.":
         "Une jeune femme en pantoufles de verre en a laissé une dans l'escalier à minuit. Gardée à la réception.",
     "An aviator was told to do a barrel roll over the Champ de Mars. He did two.":
@@ -248,7 +248,7 @@ TRANSCRIPTS = {
     "Elementary, inspector. It was the butler. We do not have a butler.":
         "Élémentaire, inspecteur. C'est le majordome. Nous n'avons pas de majordome.",
     "Finish him, the crowd shouted at the boxing. I finished my drink instead.":
-        "Finish him, criait la foule au match de boxe. J'ai plutôt fini mon verre.",
+        "Finish him, criait la foule au match de boxe. J'ai préféré finir mon verre.",
     "Frankly, my dear inspector, I do not give a damn. I was playing cards.":
         "Franchement, mon cher inspecteur, c'est le cadet de mes soucis. Je jouais aux cartes.",
     "Here is looking at you, monsieur. And no, I did not look at anything else.":
@@ -427,7 +427,7 @@ CELLS = {
             "Tips the cat, not the staff.": "Donne le pourboire au chat, pas au personnel.",
             "Has asked for the moon. Twice.": "A demandé la lune. Deux fois.", "No complaints. Suspicious.": "Aucune plainte. Suspect.",
             "Prefers the garden side.": "Préfère le côté jardin.", "Never before noon.": "Jamais avant midi.",
-            "A delight, by all accounts but his own.": "Un délice, de l'avis de tous sauf du sien."}},
+            "A delight, by all accounts but his own.": "Charmant, de l'avis de tous sauf du sien."}},
 }
 
 # --- télégrammes : majuscules ASCII, phrases entières d'abord, puis les mots du bruit

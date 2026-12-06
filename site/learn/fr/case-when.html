@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 10. CASE</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 10. CASE</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -108,7 +108,7 @@
   <span class="sql-kw">WHEN</span> <span class="sql-id">condition_2</span> <span class="sql-kw">THEN</span> <span class="sql-id">value_2</span>
   <span class="sql-kw">ELSE</span> <span class="sql-id">other_value</span>
 <span class="sql-kw">END</span></code></pre>
-<p>La base teste les conditions de haut en bas et s'arrête à la première qui est vraie : l'ordre compte donc quand des conditions se recouvrent. Si aucune n'est vraie, le résultat est la valeur du <code>ELSE</code>, ou NULL (la marque d'une valeur manquante) quand il n'y a pas de <code>ELSE</code>. Un <code>CASE</code> est une expression, une partie de requête : il se place partout où une valeur peut se placer, dans <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, ou à l'intérieur d'une <b>fonction d'agrégation</b> (une fonction comme <code>COUNT</code> ou <code>SUM</code>, qui tire un seul chiffre de plusieurs lignes). Les exemples s'exécutent sur la base de la boulangerie, décrite sur la <a href="database.html">page de la base de la boulangerie</a>.</p>
+<p>La base teste les conditions de haut en bas et s'arrête à la première qui est vraie : l'ordre compte donc quand des conditions se recouvrent. Si aucune n'est vraie, le résultat est la valeur du <code>ELSE</code>, ou NULL (la marque d'une valeur manquante) quand il n'y a pas de <code>ELSE</code>. Un <code>CASE</code> est une expression, une partie de requête : il se place partout où une valeur peut se placer, dans <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, ou à l'intérieur d'une <b>fonction d'agrégation</b> (une fonction comme <code>COUNT</code> ou <code>SUM</code>, qui tire un seul nombre de plusieurs lignes). Les exemples s'exécutent sur la base de la boulangerie, décrite sur la <a href="database.html">page de la base de la boulangerie</a>.</p>
 
 <h2 id="labelling-rows">Étiqueter des lignes</h2>
 <p>L'usage le plus simple transforme un nombre en mot. Ici, chacun des dix produits que la boulangerie vendait à l'ouverture (ids 1 à 10) reçoit une tranche de prix. Comme les conditions sont testées dans l'ordre, la deuxième n'a pas besoin de préciser « et au moins 2 » : tout ce qui est inférieur à 2 a déjà été pris par la première.</p>
@@ -179,7 +179,7 @@
 <p>Attention aux bornes. Avec <code>&lt; '12:00'</code>, une commande passée à midi pile appartient à l'après-midi ; avec <code>&lt;= '12:00'</code>, elle appartient au matin. Décidez-le en connaissance de cause, et vérifiez si des lignes tombent exactement sur une borne. Ici, cinq commandes ont été passées à 12:00 précises, et la requête ci-dessus les compte dans l'après-midi ; avec <code>&lt;= '12:00'</code> elles passeraient au matin, et les deux tranches afficheraient toutes deux 86. De même, les trois commandes de 09:00 précises sont dans le matin, pas dans la tranche du début de journée. Une tranche qui ne reçoit aucune ligne n'apparaît pas du tout dans le résultat, ce qui échappe facilement quand on attend quatre lignes et qu'on en obtient trois.</p>
 
 <h2 id="conditional-counts-and-sums">Comptages et sommes conditionnels</h2>
-<p>Un <code>CASE</code> placé dans une fonction d'agrégation ne compte ou n'additionne qu'une partie des lignes, ce qui permet à une seule requête de produire plusieurs chiffres côte à côte. <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> compte les lignes qui remplissent la condition. La même idée, avec une quantité dans la branche <code>THEN</code>, n'additionne qu'une partie d'une colonne. L'exemple porte sur la semaine du lundi 9 mars.</p>
+<p>Un <code>CASE</code> placé dans une fonction d'agrégation ne compte ou n'additionne qu'une partie des lignes, ce qui permet à une seule requête de produire plusieurs nombres côte à côte. <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> compte les lignes qui remplissent la condition. La même idée, avec une quantité dans la branche <code>THEN</code>, n'additionne qu'une partie d'une colonne. L'exemple porte sur la semaine du lundi 9 mars.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">day</span>,
        <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>,
        <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">time</span> &lt; <span class="sql-str">'12:00'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">ELSE</span> <span class="sql-num">0</span> <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> <span class="sql-id">before_noon</span>,

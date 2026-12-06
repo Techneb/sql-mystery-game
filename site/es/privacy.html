@@ -172,7 +172,7 @@
   guarda en su almacenamiento local (<code>ritz.account</code>) y envía a partir de entonces en lugar del de Google.</p>
   <p>También puedes iniciar sesión con una dirección de correo y una contraseña en lugar de Google. Tu contraseña nunca sale de tu
   navegador: la página la convierte en un verificador (PBKDF2-SHA256, 200 000 iteraciones, mezclado con tu dirección) y solo envía
-  eso. Para crear una cuenta o restablecer una contraseña, la página envía tu dirección al mismo script, que le manda por correo un
+  eso. Para crear una cuenta o restablecer una contraseña, la página envía tu dirección al mismo script, que te manda por correo un
   código de 6 dígitos desde contact@alephb.uk a través del Gmail del responsable. La dirección se usa para enviar ese correo y no
   se conserva (salvo que pidas novedades, más abajo). Mientras un código está pendiente, 15 minutos como máximo, el script solo guarda un código calculado a partir de él. La fila de la cuenta
   contiene un código calculado a partir de tu dirección con la clave secreta, en lugar de la dirección, y otro calculado a partir del

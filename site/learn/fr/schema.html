@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 2. Schéma</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 2. Schéma</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><span class="current" aria-current="page">2. Schéma</span></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -176,10 +176,10 @@
 </div>
 
 <h2 id="null-is-not-a-value">NULL n'est pas une valeur</h2>
-<p>Une valeur manquante est enregistrée comme <b>NULL</b>. Ce n'est ni zéro ni la chaîne vide : cela veut dire « inconnu ». Toute comparaison avec NULL est elle-même inconnue : <code>WHERE referred_by = 3</code> écarte donc sans rien dire les lignes où <code>referred_by</code> est NULL, et <code>WHERE referred_by &lt;&gt; 3</code> aussi. Les <b>fonctions d'agrégation</b>, qui ramènent plusieurs lignes à un seul chiffre (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>), ignorent les NULL, sauf <code>COUNT(*)</code>, qui compte les lignes. Pensez-y chaque fois qu'un décompte paraît trop petit. La <a href="nulls.html">page NULL</a> donne toutes les règles.</p>
+<p>Une valeur manquante est enregistrée comme <b>NULL</b>. Ce n'est ni zéro ni la chaîne vide : cela veut dire « inconnu ». Toute comparaison avec NULL est elle-même inconnue : <code>WHERE referred_by = 3</code> écarte donc sans rien dire les lignes où <code>referred_by</code> est NULL, et <code>WHERE referred_by &lt;&gt; 3</code> aussi. Les <b>fonctions d'agrégation</b>, qui ramènent plusieurs lignes à un seul nombre (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>), ignorent les NULL, sauf <code>COUNT(*)</code>, qui compte les lignes. Pensez-y chaque fois qu'un décompte paraît trop petit. La <a href="nulls.html">page NULL</a> donne toutes les règles.</p>
 
 <h2 id="schema-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
-<p>Se lancer dans une longue requête avant d'avoir regardé les tables. Prendre un id pour une date ou un classement. Joindre deux tables sur des colonnes qui portent seulement le même nom, et non sur une vraie clé étrangère. Supposer qu'une colonne n'est jamais vide. Supposer que chaque valeur est toujours écrite de la même façon : un rapide <code>SELECT DISTINCT</code> sur une colonne de texte, qui donne chaque valeur différente une seule fois, montre si « Le Vieux Bourg » est aussi écrit « le vieux bourg » quelque part. Les villes de la boulangerie sont propres, mais ses e-mails ne le sont pas : quelques-uns sont en capitales ou portent une espace en trop (voir <a href="like.html">LIKE</a>).</p>
+<p>Se lancer dans une longue requête avant d'avoir regardé les tables. Prendre un id pour une date ou un classement. Joindre deux tables sur des colonnes qui portent seulement le même nom, et non sur une vraie clé étrangère. Supposer qu'une colonne n'est jamais vide. Supposer que chaque valeur est toujours écrite de la même façon : un rapide <code>SELECT DISTINCT</code> sur une colonne de texte, qui donne chaque valeur différente une seule fois, montre si « Le Vieux Bourg » est aussi écrit « le vieux bourg » quelque part. Les villes de la boulangerie sont propres, mais ses e-mails ne le sont pas : quelques-uns sont en majuscules ou portent une espace en trop (voir <a href="like.html">LIKE</a>).</p>
 
 <p class="in-game"><b>Dans le jeu :</b> le schéma à côté du terminal s'agrandit à mesure que les chapitres révèlent de nouvelles tables, avec les clés et les traits de relation dessinés comme ici ; chaque chapitre commence par sa lecture.</p>
 <!-- pager: colour_learn.mjs -->

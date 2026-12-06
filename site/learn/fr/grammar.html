@@ -71,11 +71,11 @@
 <main class="learn">
 <h1>La grammaire de SQL</h1>
 <p class="game-label">Jeu : le terminal de chaque <a href="../../">chapitre</a></p>
-<p class="lede">Une poignée de règles que suit toute requête correcte : ce qu'une requête regroupée peut afficher, comment le texte et les noms se mettent entre guillemets, comment se comparent des valeurs de types différents, ce qui fait une condition.</p>
-<p>Le terminal du jeu suit les règles de PostgreSQL, plus une règle à lui sur les types (voir <a href="select-where.html#types">Types</a>). Une requête qui enfreint une règle <b>ne s'exécute pas</b>, et le terminal répond par une ligne d'erreur dans les termes de PostgreSQL et par une phrase qui dit comment la corriger. La requête compte quand même, mais elle n'est pas gardée dans l'historique. Cette page donne l'ordre dans lequel une requête est calculée, dont découlent la plupart des règles, puis énumère chaque règle avec un lien vers la page qui l'explique, exemples sur la <a href="database.html">base de la boulangerie</a> à l'appui. Pourquoi le terminal suit PostgreSQL alors qu'il exécute SQLite, et en quoi les deux bases diffèrent, c'est sur la page <a href="postgresql-vs-sqlite.html">PostgreSQL et SQLite</a>.</p>
+<p class="lede">Une poignée de règles que suit toute requête correcte : ce qu'une requête regroupée peut afficher, comment le texte et les noms se mettent entre guillemets, comment se comparent des valeurs de types différents, ce qui constitue une condition.</p>
+<p>Le terminal du jeu suit les règles de PostgreSQL, plus une règle à lui sur les types (voir <a href="select-where.html#types">Types</a>). Une requête qui enfreint une règle <b>ne s'exécute pas</b>, et le terminal répond par une ligne d'erreur dans les termes de PostgreSQL et par une phrase qui dit comment la corriger. La requête compte quand même, mais elle n'est pas gardée dans l'historique. Cette page donne l'ordre dans lequel une requête est calculée, dont découlent la plupart des règles, puis énumère chaque règle avec un lien vers la page qui l'explique, exemples sur la <a href="database.html">base de la boulangerie</a> à l'appui. Pourquoi le terminal suit PostgreSQL alors qu'il exécute SQLite, et en quoi les deux bases diffèrent : voir la page <a href="postgresql-vs-sqlite.html">PostgreSQL et SQLite</a>.</p>
 
 <h2 id="order-of-execution">Ordre d'exécution</h2>
-<p>Une requête s'écrit en commençant par <code>SELECT</code>, mais elle n'est pas calculée dans cet ordre. En logique, la base prend les clauses dans l'ordre suivant, et chaque étape ne voit que ce que l'étape précédente a produit :</p>
+<p>Une requête s'écrit en commençant par <code>SELECT</code>, mais elle n'est pas calculée dans cet ordre. En principe, la base prend les clauses dans l'ordre suivant, et chaque étape ne voit que ce que l'étape précédente a produit :</p>
 <ol class="steps">
 <li><b><code>FROM</code> et <code>JOIN</code></b><span>rassemble les lignes des tables et les apparie</span></li>
 <li><b><code>WHERE</code></b><span>garde les lignes dont la condition est vraie</span></li>
@@ -142,7 +142,7 @@
 <tr><td><code>likely(c)</code>, <code>unlikely(c)</code></td><td>la condition <code>c</code> seule</td></tr>
 </table>
 
-<p class="in-game"><b>Dans le jeu :</b> le terminal de chaque chapitre suit ces règles, dans l'enquête comme dans les sessions chronométrées.</p>
+<p class="in-game"><b>Dans le jeu :</b> le terminal de chaque chapitre suit ces règles, dans l'enquête comme dans les séances chronométrées.</p>
 <!-- pager: colour_learn.mjs -->
 <nav class="learn-pager"><a class="prev" href="exercises.html">Précédent : Exercices SQL avec solutions</a><a class="next" href="glossary.html">Suivant : Glossaire SQL</a></nav>
 <!-- /pager -->

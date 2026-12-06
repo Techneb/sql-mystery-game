@@ -79,7 +79,7 @@ REPORTS = {
     "A delivery of snails escaped. The owner reports they were last seen very near.":
         "Se escapó un reparto de caracoles. Según el dueño, la última vez que los vieron estaban muy cerca.",
     "A druid brewed something that turned the concierge's cat green. The cat is proud of it.":
-        "Un druida preparó algo que puso verde al gato de la conserje. El gato está orgulloso.",
+        "Un druida preparó algo que tiñó de verde al gato de la conserje. El gato está orgulloso.",
     "A gentleman in a bowler hat insists this is not a pipe. The pipe was stolen.":
         "Un caballero con bombín insiste en que esto no es una pipa. La pipa fue robada.",
     "A gentleman named Karadoc refused to make a statement before he had eaten. Le gras, c'est la vie.":
@@ -119,7 +119,7 @@ REPORTS = {
     "A man keeps asking the time and replying himself: it is later than you think.":
         "Un hombre pregunta la hora a todo el mundo y se contesta él mismo: es más tarde de lo que usted cree.",
     "A man knocked on every door in the street asking whether anyone had seen Waldo.":
-        "Un hombre llamó a todas las puertas de la calle preguntando si alguien había visto a Waldo.",
+        "Un hombre llamó a todas las puertas de la calle preguntando si alguien había visto a Wally.",
     "A man sells the Blue Star at a tenth of its price. He has sold it three times this week.":
         "Un hombre vende la Lágrima del cielo por la décima parte de su precio. Esta semana la ha vendido tres veces.",
     "A man shouted that he was the king of the world from the bow of a barge on the Seine.":
@@ -135,13 +135,13 @@ REPORTS = {
     "A pair of gloves left by the Comtesse de Cagliostro in the Salon d'Ete. Returned with thanks.":
         "Un par de guantes olvidados por la condesa de Cagliostro en el Salon d'Été. Devueltos, con su agradecimiento.",
     "A paste copy of the Blue Star, the Cagliostro sapphire, taken from a jeweller's case in the lobby.":
-        "Una copia en pasta de la Lágrima del cielo, el zafiro de Cagliostro, robada de la vitrina de un joyero en el vestíbulo.",
+        "Una imitación en vidrio de la Lágrima del cielo, el zafiro de Cagliostro, robada de la vitrina de un joyero en el vestíbulo.",
     "A pickpocket returned a wallet, apologised, and took the umbrella instead.":
         "Un carterista devolvió una cartera, pidió disculpas y se llevó el paraguas.",
     "A plumber in red overalls jumped on every mushroom at Les Halles. He says the princess is in another castle.":
         "Un fontanero con mono rojo saltó sobre todas las setas de Les Halles. Dice que la princesa está en otro castillo.",
     "A racehorse named Blue Star was led through the lobby. The owner insists it had a reservation.":
-        "Un caballo de carreras llamado Lágrima del cielo cruzó el vestíbulo de la brida. El dueño insiste en que tenía reserva.",
+        "A un caballo de carreras llamado Lágrima del cielo lo llevaron de la brida por el vestíbulo. El dueño insiste en que tenía reserva.",
     "A round yellow gentleman ate every cherry at the market and fled from four ghosts.":
         "Un caballero redondo y amarillo se comió todas las cerezas del mercado y huyó de cuatro fantasmas.",
     "A sailor asked for a bigger boat after seeing a fish in the Tuileries pond.":
@@ -223,7 +223,7 @@ REPORTS = {
     "Two knights argued for an hour about the word cuillere. Nobody was hurt, but a fork was bent.":
         "Dos caballeros discutieron una hora por la palabra cuillère. Nadie salió herido, pero un tenedor acabó doblado.",
     "Umbrella, black, with a duck's head. Reported by a Senora.":
-        "Paraguas negro, con cabeza de pato. Lo denuncia una Señora.",
+        "Paraguas negro, con cabeza de pato. Lo denuncia una señora.",
     "Winter is coming, says the coal merchant, who wants his unpaid bill settled first.":
         "Se acerca el invierno, dice el carbonero, que antes quiere cobrar su factura pendiente.",
 }
@@ -236,7 +236,7 @@ INTERVIEWS = {
     "At our round table nobody listens, monsieur, so I came here to be ignored professionally.":
         "En nuestra mesa redonda nadie escucha, monsieur, así que he venido aquí a que me ignoren profesionales.",
     "Bond, Jean Bond. I was stirring, not shaking, a very quiet drink at the bar.":
-        "Bond, Jean Bond. Estaba removiendo, no agitando, una copa muy tranquila en el bar.",
+        "Bond, Jean Bond. Estaba mezclando, no agitando, una copa muy tranquila en el bar.",
     "C'est pas faux, monsieur. I did not understand the question, but c'est pas faux.":
         "C'est pas faux, monsieur. No he entendido la pregunta, pero c'est pas faux.",
     "C'est pas moi qui explique mal, monsieur. It is the others who listen badly.":
@@ -248,7 +248,7 @@ INTERVIEWS = {
     "Frankly, my dear inspector, I do not give a damn. I was playing cards.":
         "Francamente, mi querido inspector, me importa un bledo. Estaba jugando a las cartas.",
     "Here is looking at you, monsieur. And no, I did not look at anything else.":
-        "Va por usted, monsieur. Y no, tampoco miré nada más.",
+        "Brindo mirándole a usted, monsieur. Y no, no miré nada más.",
     "Hey, listen! Hey! That is all my neighbour's canary says, monsieur, all night long.":
         "¡Hey, listen! ¡Hey! Es todo lo que dice el canario de mi vecino, monsieur, toda la noche.",
     "Houston? Who is Houston? I have a problem, yes: my soup is cold.":
@@ -270,7 +270,7 @@ INTERVIEWS = {
     "I heard someone humming. Very badly. It may have been me.":
         "Oí a alguien tararear. Muy mal. Puede que fuera yo.",
     "I only saw a man eating a very large sandwich. It is not a crime, I hope?":
-        "Solo vi a un hombre que se comía un bocadillo muy grande. No es delito, espero.",
+        "Solo vi a un hombre que se comía un sándwich muy grande. No es delito, espero.",
     "I sat at my desk in the lobby all night, monsieur, from the evening of Friday the 17th of May 1912. At ten past two I heard the lift. That is after midnight, so for your files it was already Saturday, the 18th of May 1912. The inspector likes his dates exact.":
         "Pasé toda la noche en mi mesa del vestíbulo, monsieur, desde la tarde del viernes 17 de mayo de 1912. A las dos y diez oí el ascensor. Eso es pasada la medianoche, así que para sus archivos ya era sábado, 18 de mayo de 1912. Al inspector le gustan las fechas exactas.",
     "I saw a man with a moustache. Then a woman with a moustache. It was a very strange party.":
@@ -427,7 +427,7 @@ CELLS = {
             "tea with three lumps": "té con tres terrones"},
         "pet": {
             "a canary that sings Offenbach": "un canario que canta Offenbach",
-            "a dachshund in a knitted jumper": "un teckel con jersey de punto",
+            "a dachshund in a knitted jumper": "un teckel con suéter de punto",
             "a ferret, undeclared": "un hurón, sin declarar",
             "a goldfish in a travelling bowl": "un pez de colores en pecera de viaje",
             "a greyhound afraid of pigeons": "un galgo que teme a las palomas",
@@ -471,10 +471,10 @@ TELEGRAM = [
     ("READING THE NOISE", "OLVIDE EL RUIDO"),
     ("THE CODE IS THE FIRST FOUR WORDS", "LA CLAVE SON LAS CUATRO PRIMERAS PALABRAS"),
     ("AS ALWAYS MY FIRST ORDER BEFORE DAWN", "COMO SIEMPRE MI PRIMER PEDIDO ANTES DEL ALBA"),
-    ("SHARES SOLD STOP PROCEEDS TO FOLLOW", "ACCIONES VENDIDAS STOP EL IMPORTE VA DESPUES"),
-    ("STOP TEA LAST THING", "STOP TE LAST THING"),
-    ("STOP COGNAC LAST THING", "STOP CONAC LAST THING"),
-    ("STOP CONSOMME LAST THING", "STOP CONSOME LAST THING"),
+    ("SHARES SOLD STOP PROCEEDS TO FOLLOW", "ACCIONES VENDIDAS STOP EL IMPORTE SEGUIRA"),
+    ("STOP TEA LAST THING", "STOP UN TE LAST THING"),
+    ("STOP COGNAC LAST THING", "STOP UN CONAC LAST THING"),
+    ("STOP CONSOMME LAST THING", "STOP UN CONSOME LAST THING"),
     ("LAST THING BEFORE DAWN AS ALWAYS", "LO ULTIMO ANTES DEL ALBA COMO SIEMPRE"),
     ("SELL THE HERD STOP BUY WHEAT", "VENDA EL GANADO STOP COMPRE TRIGO"),
     ("PAYMENT RECEIVED", "PAGO RECIBIDO"),
@@ -484,7 +484,7 @@ TELEGRAM = [
 
 VOCAB = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ") | {tr for _, tr in NOISE_WORDS} | set(
     "STOP OLVIDE EL RUIDO LA CLAVE SON LAS CUATRO PRIMERAS PALABRAS COMO SIEMPRE MI PRIMER PEDIDO ANTES DEL ALBA "
-    "ACCIONES VENDIDAS IMPORTE VA DESPUES TE CONAC CONSOME LO ULTIMO VENDA GANADO COMPRE TRIGO PAGO RECIBIDO EN "
+    "ACCIONES VENDIDAS IMPORTE SEGUIRA UN TE CONAC CONSOME LO ULTIMO VENDA GANADO COMPRE TRIGO PAGO RECIBIDO EN "
     "CLICQUOT POMMERY KRUG".split())
 
 # The eggs' lines as this database quotes them (lowercase fragments, in the order of badges.js FILM_LINES).
