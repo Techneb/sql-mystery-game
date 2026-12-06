@@ -29,13 +29,13 @@ Decided 2026-09-20 with the course owner. Supersedes `SQL/BACKLOG - SQL Mystery 
 | Topic | Decision |
 |---|---|
 | Universe | Arsene Lupin (Maurice Leblanc, public domain in the EU since 2012). No Netflix material. |
-| Language | English game; the handbook also in French and Spanish since 2026-12-04 (`/learn/fr/`, `/learn/es/`; the game's learn mode follows, plan `docs/superpowers/plans/2026-12-04-french-spanish.md`). English data pure ASCII (students type it). |
+| Language | English, with the handbook (since 2026-12-04, `/learn/fr/`, `/learn/es/`), the game's learn mode on its own translated database, the closing films' subtitles and the privacy notice (all since 2026-12-06, `/ritz-affair/fr/`, `/ritz-affair/es/`) also in French and Spanish; compete, the desk and SQL stay English (plan `docs/superpowers/plans/2026-12-04-french-spanish.md`). English data pure ASCII (students type it). |
 | Hosting | Public GitHub repo `Techneb/sql-mystery-game`, GitHub Pages serving `site/` from `main`. Static site, no build step. |
 | Database | SQLite in the browser via `sql.js` (pinned cdnjs URL, SQLite >= 3.39 asserted at load). Built by `generate_db.py`, stdlib only, fixed seed. |
 | Cheating | Answers are SHA-256 hashes in `chapters.json`; the generator source on GitHub reveals the plot and that is accepted. |
 | Play setting | In class, in pairs, chapter N the week construct N is taught; 10-15 min per chapter. No completion tracking in learning mode. |
 | Modes | **Investigate** (learning, chapters 1-12, no clock) and **Compete** (season database, Part I only, server-timed leaderboard via Google Sheet). |
-| Not built | accounts, per-student culprit, the game in French and Spanish (planned, P3-P5), CodeMirror, frameworks, backend beyond the Apps Script. |
+| Not built | per-student culprit, CodeMirror, frameworks, backend beyond the Apps Script. |
 
 ## 2. Story
 
@@ -334,18 +334,15 @@ handbook review (Part 1) and bakery v2 with twenty exercises (Part 2) of `2026-1
 Since then (2026-10-21/25): Nick's video (2026-10-21), the GA monitoring desk (Global, Game, Handbook, Pivot table),
 GA on the handbook, the site's own dialogs, and the Strix audit and its fixes, and Tab completion in both terminals (2026-10-25: tables, columns and the strict terminal's functions, revealed tables only).
 
-**Open right now (2026-11-22).** Everything is deployed; the repo has only `main`. Since 2026-11-15: accounts
-live 2026-11-22 (owner, after the fourth refusal; OAuth app published, the 13 Nov reader emailed); the Next chapter line
-after a correct answer (feedback of 19 Nov); handbook titles end " -- AlephB" and the monitor groups pages by path; the
-handbook links its index as `./`; privacy.html has a meta description, a "<- AlephB" back link level with its title (on
-no other page, owner) and no desk link in its footer; every footer adds About (alephb.uk/about.html). AdSense refused a
-fourth time on 2026-11-22 ("low-value content"); the same day the Supermain shipped alephb.uk's content pass (About,
-Contact, a 404 page with the artwork of `docs/mockups/404-prompts.md`, eight longer articles, canonical and OG on every
-root page) and What's my size's product page replaced its "coming soon" subdomain page. Next (section 8, AdSense fifth
-review): resubmit the sitemaps in Search Console once the 404 art is live, then wait two to three weeks before the fifth
-request. The first creator email (Stephen) went out 2026-11-22; the other 23 wait. Waiting on the owner: a look at the
-desk charts with real data; a full forgot-password test with a real account. Not verified end to end since the module
-split: a real compete season.
+**Open right now (2026-12-06).** Everything is deployed; the repo has only `main`. French and Spanish are done
+(P1-P5, 2026-12-04 to 2026-12-06): the handbook, the game's learn mode on its own database, the films' subtitles and
+the privacy notice, all public and indexed (canonical, reciprocal hreflang, sitemap). Ads are paused since 2026-12-04
+after AdSense's fifth refusal (2026-12-03); the sixth request waits for Search Console to show the new pages indexed: a
+scheduled check on 2026-12-22 reminds the owner, who presses Request review. The owner applied to Carbon Ads on
+2026-12-04 (no answer yet; Carbon wants exclusivity). Open notes for the owner on the translations: Spanish "caballero"
+for both knight and gentleman, "encargado de noche", the Spanish film lines, film wordings. The first creator email
+(Stephen) went out 2026-11-22; the other 23 wait. Waiting on the owner: a look at the desk charts with real data; a full
+forgot-password test with a real account. Not verified end to end since the module split: a real compete season.
 
 ## 8. Backlog (not scheduled)
 
@@ -481,8 +478,8 @@ split: a real compete season.
   `shared.js` (F16), the desk's season actions as one table (F8, admin.js); owner decision for F7: Google's ad
   clicks left the FEATURE USE users chart for their own GOOGLE ADS chart beside it (clicks and impressions, GA's
   totals), on Game and Handbook.
-- ~~Translate the site into multiple languages.~~ Dropped 2026-09-29, course owner: English only,
-  section 1's fixed decision stands.
+- ~~Translate the site into multiple languages.~~ Dropped 2026-09-29, course owner: English only. Reopened by the
+  owner 2026-12-04 and done 2026-12-06 in French and Spanish (see section 1, Language).
 - ~~Visual identity per chapter.~~ Implemented 2026-09-22, course owner's call ("do what you think
   is best"): a mockup pass first (`docs/mockups/illustrations.html`), then built into the live site
   from it. Decisions made:
