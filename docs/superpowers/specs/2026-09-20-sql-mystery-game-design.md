@@ -478,6 +478,12 @@ forgot-password test with a real account. Not verified end to end since the modu
   `shared.js` (F16), the desk's season actions as one table (F8, admin.js); owner decision for F7: Google's ad
   clicks left the FEATURE USE users chart for their own GOOGLE ADS chart beside it (clicks and impressions, GA's
   totals), on Game and Handbook.
+- **Language switch everywhere** (owner, 2026-12-06): a visible EN / FR / ES switch on every page of the site.
+  Today only the game's landing card (`.languages`) and the handbook pages (`<!-- languages -->`) carry one; the
+  game page once the landing card is gone, the privacy notices and the alephb.uk root pages have none. Decided (owner,
+  2026-12-06): EN / FR / ES in the top-left corner of every game, handbook and privacy page; the last chosen language
+  is remembered (`ritz.lang`, one save for all languages); none on compete, the desk or the board. In progress
+  2026-12-06 (with the site-review fixes). The alephb.uk root pages are the Supermain's.
 - ~~Translate the site into multiple languages.~~ Dropped 2026-09-29, course owner: English only. Reopened by the
   owner 2026-12-04 and done 2026-12-06 in French and Spanish (see section 1, Language).
 - ~~Visual identity per chapter.~~ Implemented 2026-09-22, course owner's call ("do what you think
