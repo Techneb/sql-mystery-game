@@ -14,7 +14,7 @@ import { showExtra, showExtra2, part2Ending, certificateHtml } from "./endings.j
 import { prologueOn, tourOn, showPrologue, tourSteps } from "./onboarding.js";
 import { openHowto, howtoHtml } from "./howto.js";
 import { ROMAN, mastheadChapterHtml, crackedHtml, objectiveHtml, stepDoneHtml, currentObjectiveHtml, whereOpened, boardCardsHtml } from "./board.js";
-import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset } from "./ui.js";
+import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset, wireOverlays } from "./ui.js";
 import { t, lang, useLang } from "./i18n.js";
 
 // Interface text goes through t() (i18n.js), except what only compete shows: compete is English only, and a French or
@@ -864,6 +864,7 @@ async function reopenHowto(ch) {
 
 async function boot() {
   importSaves();
+  wireOverlays();   // Escape and focus on the full-window panels; the game inert under the landing card (ui.js)
   await useLang(document.documentElement.lang);   // English needs no table
   const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only
   if (away) return location.replace(away);
