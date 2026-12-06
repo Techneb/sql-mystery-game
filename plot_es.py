@@ -10,7 +10,8 @@ SQL_LABELS = {"night": "madrugada", "morning": "mañana", "afternoon": "tarde", 
 # Every LIKE pattern of plot.py's learn solutions and traps, in the data's words and the same case (terms.md, 5).
 LIKE = {"%neighbouring%": "%vecina%", "%heard%": "%oyó%", "%know%": "%sabe%", "%Comtesse%": "%condesa%", 
   "%sapphire%": "%zafiro%", "%Blue Star%": "%Lágrima del cielo%", "%balcony%": "%balcón%", "%porter%": "%portero%",
-  "%lift%": "%ascensor%", "%calling card%": "%tarjeta de visita%", "%pillow%": "%almohada%",
+  "%lift%": "%ascensor%", "%calling card%": "%tarjeta de visita%", "%pillow%": "%almohada%", "%thief%": "%ladrón%", "%heard the lift%": "%oyó el ascensor%",
+  "%Comtesse de Cagliostro%": "%condesa de Cagliostro%", "%de Cagliostro%": "%de Cagliostro%",
   "%Cagliostro%": "%Cagliostro%", "%A. L.%": "%A. L.%", "%Duroc%": "%Duroc%", "%Marcel%": "%Marcel%",
   "PAYMENT TO %": "PAGO EN LA %", "PAYMENT%": "PAGO%",
 }

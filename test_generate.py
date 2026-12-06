@@ -425,6 +425,12 @@ class Compete(unittest.TestCase):
         self.assertNotEqual(v7["compete_fence_name"], v8["compete_fence_name"])
         self.assertEqual(len({g.plant_values(s)["compete_fence_name"] for s in range(1, g.SEASONS + 1)}), g.SEASONS)   # one fence per season
 
+    def test_compete_suite8_changes_from_season_to_season(self):
+        # review R2-18: a class that played last week's season cannot type its chapter VIII answer
+        suites = [g.plant_values(n)["compete_suite8"] for n in range(1, 21)]
+        self.assertTrue(all(a != b for a, b in zip(suites, suites[1:])), suites)
+        self.assertEqual(len(set(suites[:4])), 4, suites)
+
     def test_compete_telegram_id_never_collides_with_night_telegram_id(self):
         # seed 232462 drew the same value for both before Task 2 Step 1's redraw loop was added
         for seed in (232462, 7, 8, 1912):

@@ -9,7 +9,7 @@ Place Vendôme) ont la forme de cette base, et SQL_LABELS, LIKE et DISCOVERY sui
 # (même casse que l'anglais : le rapport du vol commence par « Saphir », donc '%saphir%' le manque comme '%sapphire%').
 SQL_LABELS = {"night": "nuit", "morning": "matin", "afternoon": "après-midi", "evening": "soir"}
 LIKE = {"%neighbouring%": "%voisine%", "%heard%": "%entendu%", "%know%": "%sait%", "%sapphire%": "%saphir%", "%Blue Star%": "%Larme du ciel%", "%balcony%": "%balcon%", "%porter%": "%portier%",
-        "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%",
+        "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%", "%thief%": "%voleur%", "%heard the lift%": "%ascenseur est parti%",
         "PAYMENT TO %": "PAIEMENT A %", "PAYMENT%": "PAIEMENT%"}
 
 # Par chapitre, dans l'ordre des listes discovery de plot.py : ce que la requête doit montrer, et sa note.
