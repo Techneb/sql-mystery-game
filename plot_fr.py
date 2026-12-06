@@ -9,14 +9,14 @@ Place Vendôme) ont la forme de cette base, et SQL_LABELS, LIKE et DISCOVERY sui
 # (même casse que l'anglais : le rapport du vol commence par « Saphir », donc '%saphir%' le manque comme '%sapphire%').
 SQL_LABELS = {"night": "nuit", "morning": "matin", "afternoon": "après-midi", "evening": "soir"}
 LIKE = {"%neighbouring%": "%voisine%", "%heard%": "%entendu%", "%know%": "%sait%", "%sapphire%": "%saphir%", "%Blue Star%": "%Larme du ciel%", "%balcony%": "%balcon%", "%porter%": "%portier%",
-        "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%",
+        "%lift%": "%ascenseur%", "%calling card%": "%carte de visite%", "%pillow%": "%oreiller%", "%thief%": "%voleur%", "%heard the lift%": "%ascenseur est parti%",
         "PAYMENT TO %": "PAIEMENT A %", "PAYMENT%": "PAIEMENT%"}
 
 # Par chapitre, dans l'ordre des listes discovery de plot.py : ce que la requête doit montrer, et sa note.
 DISCOVERY = {
  1: [dict(must_contain="18 mai", note="Duroc dit que l'ascenseur est parti à 02:10, passé minuit : le vol est classé au 18, et non au 17.")],
  2: [dict(must_contain="suite voisine", note="Le rapport : le voleur est venu de la suite voisine, la plus chère de l'étage, la nuit du 17.")],
- 3: [dict(must_contain=["{plate_prefix}", "pièces anglaises"], note="Ashcombe : la plaque commençait par {plate_prefix}, et l'homme a laissé un pourboire en pièces anglaises."),
+ 3: [dict(must_contain=["{plate_prefix}", "pièces anglaises"], note="Ashcombe : la plaque commençait par {plate_prefix}, et l'homme a payé en pièces anglaises."),
      dict(must_contain="livre", note="Le carnet de courses note la monnaie de chaque course : les pièces anglaises s'y écrivent 'livre'.")],
  4: [dict(note="La semaine du taxi, du 13 au 19 : une adresse revient trois fois.")],
  5: [dict(note="L'id de l'adresse."), dict(note="Ses cinq pensionnaires, dont un bijoutier.")],
@@ -123,8 +123,8 @@ WHERE = {
  4: "Prenez la plaque du chapitre III et listez toutes les courses de ce taxi cette semaine-là. Une adresse de destination revient sans cesse : comptez donc les courses par adresse.",
  5: "L'adresse du chapitre IV a son propre id dans `address`. `person` y renvoie : l'une des personnes qui y habitent exerce un métier qui convient.",
  6: "Partez du compte du bijoutier dans `bank_account`, puis de ses paiements de mai dans `bank_transaction`. « En trois fois » veut dire trois paiements au même compte : groupez donc par le compte qui les a reçus.",
- 7: "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que l'on croit. La fiche d'un suspect donne la lettre de la signature.",
- 8: "Relisez la dépêche du chapitre VII : elle nomme une boisson et une habitude. Numérotez les commandes du 18 de chaque suite par heure, et cherchez une suite dont la première commande correspond. Le registre nomme son client.",
+ 7: "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que la plupart des gens devinent. La fiche d'un suspect donne la lettre de la signature.",
+ 8: "Relisez la dépêche du chapitre VII : elle nomme une boisson et une habitude. La dépêche est en capitales, mais `room_service` écrit la boisson en lettres ordinaires. Numérotez les commandes du 18 de chaque suite par heure, et cherchez une suite dont la première commande correspond. Le registre nomme son client.",
  9: "Mettez chaque malle du voisin à côté du billet avec lequel elle a voyagé et du nom du titulaire de ce billet. Demandez-vous ensuite qui fait partie de sa maison et qui n'en fait pas partie.",
  10: "Trouvez d'abord les habitués, les clients qui comptent six séjours ou plus. Deux séjours partagent une nuit quand chacun commence avant que l'autre finisse : joignez donc `hotel_register` à elle-même sur cette condition.",
  11: "Une suite peut faire du bruit dans trois cahiers : l'ascenseur, le service d'étage et les télégrammes. Réunissez les événements de cette nuit-là, pris dans les trois, en une seule liste, puis mesurez avec LAG le temps écoulé, pour chaque suite, depuis son événement précédent.",
@@ -135,7 +135,7 @@ EXPLAIN = {
  8: "Classez les commandes du 18 de chaque suite par heure : la sienne est la suite dont la PREMIÈRE commande est le champagne, avant six heures (Ortega en a bu aussi cette nuit-là, mais après un café). Le registre nomme le client de cette suite.",
  9: "Mettez chaque malle d'Ashcombe à côté du billet avec lequel elle a voyagé et du nom du titulaire de ce billet, puis gardez celle dont le titulaire n'est ni Sa Seigneurie, ni son valet de chambre, ni sa femme de chambre : le gentleman inconnu qui a payé comptant.",
  10: "Les habitués comptent six séjours ou plus. Deux séjours partagent une nuit quand chacun commence avant que l'autre finisse ; gardez l'habitué qui n'en partage aucune avec Blakeney. Almagro et Sernine en partagent une avec lui (le 11 janvier, et la semaine du vol) : il reste donc un seul nom, le même homme sous deux noms.",
- 11: "Fusionnez les trois cahiers de la nuit en une seule liste de (suite, heure) ; LAG donne à chaque événement le précédent de la même suite. La suite silencieuse a un événement à 02:05 au plus tard, puis plus rien jusqu'à 03:10 ou après. La suite de Velmont reste silencieuse plus longtemps, de 02:30 à 05:55, mais seulement après l'ascenseur que le portier a entendu.",
+ 11: "Fusionnez les trois cahiers de la nuit en une seule liste de (suite, heure) ; LAG donne à chaque événement le précédent de la même suite. La suite silencieuse a un événement à 02:10 au plus tard, quand le portier a entendu l'ascenseur, puis plus rien jusqu'à 03:10 ou après, une heure plus tard. La suite de Velmont reste silencieuse plus longtemps, de 02:30 à 05:55, mais seulement après l'ascenseur que le portier a entendu.",
  12: "Additionnez les virements de chaque compte vers chaque contrepartie après le vol (une étape a été payée en deux moitiés). À partir des {chain_amount} francs du compte écran, ne suivez que le virement qui vaut 98 pour cent du précédent, au franc près (l'autre affaire qu'un compte écran a traitée ce jour-là s'écarte d'elle-même), sur sept étapes, puis lisez le titulaire.",
 }
 
@@ -143,12 +143,12 @@ HOWTO = {
  1: ["L'histoire nomme un seul témoin, le portier de nuit Marcel Duroc. Lisez sa déposition dans `interview` avant de toucher aux rapports.",
      "Il a entendu l'ascenseur à deux heures dix. Passé minuit, c'est déjà le lendemain : le vol est donc classé au 18 mai, et non au 17 du titre du chapitre.",
      "Dans `police_report`, filtrez sur trois colonnes à la fois avec WHERE et AND : le lieu (le Ritz), le type (un vol) et cette date. Il reste une ligne, et son id est la réponse.",
-     "LIKE sur les mots de l'histoire (saphir, balcon, la carte de visite) est le piège. Chaque mot figure dans deux ou trois autres rapports, et même parmi les vols du Ritz chacun correspond à un second rapport, classé au 17 ou au 19. Seule la date les départage."],
+     "LIKE sur les mots de l'histoire (saphir, balcon, la carte de visite) est le piège. Chaque mot figure aussi dans d'autres rapports, et même parmi les vols du Ritz chacun en trouve au moins un autre, classé au 17 ou au 19. Seule la date les départage."],
  2: ["Lisez la description du rapport de vol du chapitre I. Elle dit que le voleur est venu par le balcon de la suite voisine, la plus chère de l'étage, et que l'ascenseur est parti à 02:10 : la nuit du 17 au 18.",
      "`hotel_register` a une ligne par séjour. Gardez le deuxième étage et les séjours qui couvrent cette nuit : arrivée le 17 au plus tard, départ après le 17. Il reste sept séjours.",
      "Triez-les par prix, le plus élevé d'abord (ORDER BY price DESC), et gardez la première ligne avec LIMIT 1. Son client est la réponse.",
      "Le piège est de trier par prix sans les dates. Le registre commence en janvier, et les séjours les plus chers de cet étage ont eu lieu d'autres mois, sous d'autres noms."],
- 3: ["Sa Seigneurie a raconté à Ganimard ce que son valet de chambre a vu. Sa déposition est dans `interview`, sous son propre nom : le valet a vu le début de la plaque, et l'homme a laissé un pourboire en pièces anglaises.",
+ 3: ["Sa Seigneurie a raconté à Ganimard ce que son valet de chambre a vu. Sa déposition est dans `interview`, sous son propre nom : le valet a vu le début de la plaque, et l'homme a payé le chauffeur en pièces anglaises.",
      "`cab_ride` a une colonne pour chaque fait : `plate`, `currency` et `date`. SELECT DISTINCT currency montre que les pièces anglaises s'y écrivent 'livre'.",
      "LIKE avec un % après le début connu retient toutes les plaques qui commencent ainsi. Ajoutez le 18 et la monnaie : il reste un taxi.",
      "Chaque condition ferme un piège. Le motif seul correspond à des dizaines de taxis et à quelque quatre mille courses. Sans la date, une centaine de ces courses ont été payées en livres, dont six le 17. Et le 18, un second taxi part de la place que nomme le valet, à 02:30, payé en francs."],
@@ -172,7 +172,7 @@ HOWTO = {
      "Gardez la dépêche signée R. qui se trouve dans la case la plus calme, l'après-midi. Son id est la réponse. Parier qu'« un voleur télégraphie la nuit » fait choisir la dépêche R. de la nuit, qui n'est pas la sienne."],
  8: ["La dépêche du chapitre VII dit « comme toujours ma première commande avant l'aube » et nomme un champagne. Ganimard ajoute qu'avant l'aube veut dire avant six heures.",
      "`room_service` contient toutes les commandes du 18 avec leur suite et leur heure. « Première commande » désigne la commande la plus matinale de chaque suite. RANK() OVER (PARTITION BY suite ORDER BY time) numérote les commandes de chaque suite à partir de 1 et repart de 1 pour la suite suivante.",
-     "Gardez les lignes de rang 1 dont l'article est ce champagne et dont l'heure précède 06:00. Il reste une suite.",
+     "Gardez les lignes de rang 1 dont l'article est ce champagne (le registre l'écrit en lettres ordinaires, pas en capitales comme la dépêche) et dont l'heure précède 06:00. Il reste une suite.",
      "Le service d'étage connaît les suites, pas les noms. `hotel_register` dit qui dormait dans cette suite du deuxième étage la nuit du 18 (arrivée le 18 au plus tard, départ après le 18). Ce client est la réponse.",
      "Le rang ferme deux pièges qui mènent à la même mauvaise suite, celle d'Ortega. Il a bu le même champagne avant l'aube, plus tôt que tout le monde, mais après un café : pour lui c'était la deuxième commande, elle n'a donc pas le rang 1."],
  9: ["`luggage` liste chaque malle avec le nom porté sur son étiquette (`owner_name`) et le billet avec lequel elle a voyagé (`ticket_id`). Gardez les malles étiquetées au nom du voisin du chapitre II : il y en a huit.",
@@ -186,7 +186,7 @@ HOWTO = {
  11: ["Le portier a entendu l'ascenseur à 02:10. L'histoire dit qu'une suite du deuxième étage s'est tue pendant une heure vers ce moment-là, dans tous les cahiers.",
       "Trois cahiers enregistrent le bruit d'une suite la nuit : `lift_log`, `room_service` et `telegram` (les dépêches portées au compte d'une suite). UNION ALL empile leurs paires (suite, heure) en une seule liste pour le 18 avant 06:00.",
       "LAG(time) OVER (PARTITION BY suite ORDER BY time) place chaque événement à côté du précédent de la même suite. Le temps entre les deux est le silence de cette suite.",
-      "Un silence qui se contente de couvrir 02:10 ne suffit pas : l'ascenseur a fait une tournée de l'étage à 01:30 et une autre à 02:20, si bien que chaque suite de l'étage en a un. Gardez le silence qui couvre 02:10 et dure environ une heure. Le cahier de l'ascenseur (la première requête ci-dessous) montre lequel : une suite a appelé à 02:05 puis à 03:10, et la solution garde l'intervalle qui commence à l'heure du premier appel au plus tard et finit à celle du second au plus tôt.",
+      "Un silence qui se contente de couvrir 02:10 ne suffit pas : l'ascenseur a fait une tournée de l'étage à 01:30 et une autre à 02:20, si bien que chaque suite de l'étage en a un. Gardez le silence qui commence à 02:10 au plus tard et dure jusqu'à 03:10 ou après, une heure après l'ascenseur que le portier a entendu. Il reste une suite ; le cahier de l'ascenseur (la première requête ci-dessous) montre qu'elle a appelé à 02:05 puis à 03:10.",
       "Le plus long silence est un piège : la suite de Velmont se tait plus longtemps, mais son silence commence après le passage de l'ascenseur, pendant qu'il peignait. Compter les appels d'ascenseur en est un autre : une seconde suite n'a appelé que deux fois cette nuit-là, à 01:30 et à 02:20, à cinquante minutes d'écart. Et une suite peut se taire côté ascenseur pendant qu'elle commande un souper ou envoie une dépêche : voilà pourquoi on empile les trois cahiers avant de mesurer."],
  12: ["Partez du compte écran du chapitre VI et de ses quarante mille francs, comme le dit le tableau de l'histoire.",
       "Une porte a été payée en deux moitiés : additionnez donc d'abord les virements par paire de comptes, avec GROUP BY account_id, counterparty_id et SUM(amount), sur les lignes dont le `type` est 'virement', à partir du jour du vol.",

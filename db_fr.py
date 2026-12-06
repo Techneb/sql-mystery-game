@@ -43,32 +43,32 @@ RECIPIENTS = {
     "Le Figaro, Paris": "Le Figaro, Paris", "Maxim's, Paris": "Maxim's, Paris", "Opera, Vienna": "Opéra, Vienne",
     "Poste restante, Paris": "Poste restante, Paris", "Estancia Ortega, Buenos Aires": "Estancia Ortega, Buenos Aires",
     "Lazard Freres, London": "Lazard Frères, Londres", "Banque Mirabaud, Geneva": "Banque Mirabaud, Genève",
-    "Rothschild, Vienna": "Rothschild, Vienne", "TO THE CURIOUS CLERK": "AU GREFFIER CURIEUX"}
+    "Rothschild, Vienna": "Rothschild, Vienne", "To the curious clerk": "Au greffier curieux"}
 
 REPORTS = {
     # le vol, ses leurres et les rapports du Meurice
-    "Sapphire known as the Blue Star taken from the second-floor suite of the Comtesse de Cagliostro. Night porter Marcel Duroc heard the lift at 02:10. The thief came over the balcony of the neighbouring suite, the most expensive one on the floor. A calling card signed A. L. on the pillow.":
-        "Saphir dit la Larme du ciel dérobé dans la suite de la Comtesse de Cagliostro, au deuxième étage. Le portier de nuit Marcel Duroc dit que l'ascenseur est parti à 02:10. Le voleur est venu par le balcon de la suite voisine, la plus chère de l'étage. Une carte de visite signée A. L. sur l'oreiller.",
+    "A sapphire known as the Blue Star was taken from the second-floor suite of the Comtesse de Cagliostro. At 02:10 the night porter Marcel Duroc heard the lift. The thief came over the balcony of the neighbouring suite, the most expensive one on the floor. A calling card signed A. L. on the pillow.":
+        "Un saphir dit la Larme du ciel a été dérobé dans la suite de la Comtesse de Cagliostro, au deuxième étage. Le portier de nuit Marcel Duroc dit que l'ascenseur est parti à 02:10. Le voleur est venu par le balcon de la suite voisine, la plus chère de l'étage. Une carte de visite signée A. L. sur l'oreiller.",
     "A bottle of Pommery 1906 taken from a room-service trolley on the first floor. Drunk on the spot, by the smell.":
         "Une bouteille de Pommery 1906 prise sur un chariot du service d'étage, au premier étage. Bue sur place, à en juger par l'odeur.",
     "A card case taken from the cloakroom. The calling cards inside were signed A. L. and are worthless.":
         "Un porte-cartes pris au vestiaire. Chaque carte de visite qu'il contenait était signée A. L. et ne vaut rien.",
     "A gentleman paid his bar bill with a cheque drawn on the Bank of Monte Carlo. There is no such bank.":
         "Un monsieur a réglé sa note de bar avec un chèque tiré sur la Banque de Monte-Carlo. Cette banque n'existe pas.",
-    "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.":
-        "Un client a appelé l'ascenseur quarante fois en une nuit. Le portier de nuit demande sa mutation.",
+    "A guest rang for the lift forty times in one night. The night porter heard the lift each time and wishes to be transferred.":
+        "Un client a appelé l'ascenseur quarante fois en une nuit. Le portier de nuit, qui note chaque fois que l'ascenseur est parti, demande sa mutation.",
     "A guest sang in the bath until the small hours. The guest is a tenor. The complaint is from a baritone.":
         "Un client a chanté dans son bain jusqu'au petit matin. Le client est ténor. La plainte vient d'un baryton.",
     "A man sells the Blue Star at a tenth of its price. He has sold it three times this week.":
         "Un homme vend la Larme du ciel au dixième de son prix. Il l'a vendue trois fois cette semaine.",
     "A pair of gloves left by the Comtesse de Cagliostro in the Salon d'Ete. Returned with thanks.":
         "Une paire de gants oubliée par la Comtesse de Cagliostro au Salon d'Été. Rendue avec ses remerciements.",
-    "A paste copy of the Blue Star, the Cagliostro sapphire, taken from a jeweller's case in the lobby.":
-        "Une copie en strass de la Larme du ciel, le saphir Cagliostro, prise dans la vitrine d'un bijoutier, dans le hall.",
+    "A paste copy of the Blue Star, the sapphire of the Comtesse de Cagliostro, taken from a jeweller's case in the lobby.":
+        "Une copie en strass de la Larme du ciel, le saphir de la Comtesse de Cagliostro, prise dans la vitrine d'un bijoutier, dans le hall.",
     "A racehorse named Blue Star was led through the lobby. The owner insists it had a reservation.":
         "Un cheval de course nommé Larme du ciel a traversé le hall. Son propriétaire soutient qu'il avait réservé.",
     "A sapphire ring taken from a box at the Opera. The owner suspects her husband.":
-        "Une bague de saphir prise dans une loge de l'Opéra. Sa propriétaire soupçonne son mari.",
+        "Un saphir monté en bague, pris dans une loge de l'Opéra. Sa propriétaire soupçonne son mari.",
     "A silk glove taken from the lift at ten past two, marked A. L. in red thread. The Comtesse heard nothing from the neighbouring suite, and the staff know nothing.":
         "Un gant de soie pris dans l'ascenseur à deux heures dix, marqué A. L. au fil rouge. La Comtesse n'a rien entendu de la suite voisine, et le personnel ne sait rien.",
     "A silver ice bucket taken from one of the two bridal suites, just below the roof. Found the next morning in a cellist's case.":
@@ -89,8 +89,8 @@ REPORTS = {
         "Le directeur de nuit signale un client qui a sonné pour du champagne à quatre heures du matin, puis l'a nié.",
     "The night manager reports two guests quarrelling over a taxi in the courtyard. Both went home on foot.":
         "Le directeur de nuit signale deux clients qui se disputaient un taxi dans la cour. Tous deux sont rentrés à pied.",
-    "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. A cat is suspected.":
-        "Le portier de nuit, Marcel Duroc, signale un jambon pris sur un balcon du deuxième étage. On soupçonne un chat.",
+    "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. The thief is thought to be a cat.":
+        "Le portier de nuit, Marcel Duroc, signale un jambon pris sur un balcon du deuxième étage. Le voleur serait un chat.",
     "Umbrella, black, with a duck's head. Reported by a Senora.":
         "Parapluie noir, à tête de canard. Signalé par une Señora.",
     # le bruit de la Préfecture
@@ -224,8 +224,8 @@ TRANSCRIPTS = {
     # les dépositions de l'affaire
     "I sat at my desk in the lobby all night, monsieur, from the evening of Friday the 17th of May 1912. At ten past two I heard the lift. That is after midnight, so for your files it was already Saturday, the 18th of May 1912. The inspector likes his dates exact.":
         "Je suis resté à mon bureau dans le hall toute la nuit, monsieur, depuis le soir du vendredi 17 mai 1912. À deux heures dix, j'ai entendu l'ascenseur. C'est après minuit : pour vos dossiers, on était donc déjà le samedi 18 mai 1912. L'inspecteur aime les dates exactes.",
-    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow tipped in English coins.":
-        "J'étais à l'Opéra jusqu'à une heure, puis rentré au Ritz et endormi avant deux heures. Mon valet de chambre, qui dort moins, était sorti fumer une cigarette sur la Place Vendôme quand un homme en pardessus anglais est sorti de l'hôtel par la porte de service et y a pris un taxi. Il dit que la plaque commençait par 75-2 ; le reste lui a échappé. L'individu a laissé un pourboire en pièces anglaises.",
+    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab in the square. He says the plate began with 75-2, the rest he could not read. The fellow paid the driver before he climbed in, in English coins.":
+        "J'étais à l'Opéra jusqu'à une heure, puis rentré au Ritz et endormi avant deux heures. Mon valet de chambre, qui dort moins, était sorti fumer une cigarette sur la Place Vendôme quand un homme en pardessus anglais est sorti de l'hôtel par la porte de service et y a pris un taxi. Il dit que la plaque commençait par 75-2 ; le reste lui a échappé. L'individu a payé le chauffeur avant de monter, en pièces anglaises.",
     "I came of my own accord, monsieur. A respectable man has nothing to hide. I mend watches, I pay my rent on the first of the month, and I sleep at night.":
         "Je suis venu de mon plein gré, monsieur. Un homme respectable n'a rien à cacher. Je répare des montres, je paie mon loyer le premier du mois, et la nuit je dors.",
     "I am the night manager of the Meurice, monsieur, and I found the damage myself. Write the night of the 11th of June, or a day either side: the Meurice clocks and the Prefecture's have not agreed since the Exposition. And whatever your constables call it, it was no disturbance.":

@@ -43,7 +43,7 @@ const refuse = (error, why, anchor) => { throw new Refusal(error, why, anchor); 
 const sqliteOnly = f => tr("{f}() is not standard SQL: use {fix} instead.", { f, fix: tr(SQLITE_FUNCS[f]) });
 
 function sqlTokens(src) {
-  const re = /(\s+|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^']|'')*')|("(?:[^"]|"")*")|(`[^`]*`|\[[^\]]*\])|((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])/g;
+  const re = /(\s+|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^']|'')*')|("(?:[^"]|"")*")|(`[^`]*`|\[[^\]]*\])|((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([\p{L}_][\p{L}\p{N}_$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])/gu;
   const out = []; let m;
   while ((m = re.exec(src))) {
     const [v, ws, str, qid, bq, num, word, op] = m;

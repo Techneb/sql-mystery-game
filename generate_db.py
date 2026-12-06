@@ -25,7 +25,8 @@ def normalise(s):
     """Same rules as normalise() in site/shared.js. Keep both in sync (fixture in chapters.json).
     Lowercase word/digit tokens; a lone letter glues to the digits after it (A-7, A 7, A7 -> a7) before stop words
     go (accents fold first: NFKD, marks dropped, oe/ae ligatures spelled out); a trailing STOP (telegram punctuation) goes when other tokens remain; all-digit answers drop leading zeros."""
-    s = unicodedata.normalize("NFKD", s.lower().replace("\u0153", "oe").replace("\u00e6", "ae"))
+    s = re.sub(r"\bn(?:\s*\.?\s*[\u00b0\u00ba]|\.o\b)", " ", s.lower(), flags=re.A)   # "n\u00b0 12", "n.\u00ba 12": the n is "number"
+    s = unicodedata.normalize("NFKD", s.replace("\u0153", "oe").replace("\u00e6", "ae"))
     s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))   # accents fold: "Opera" = "Op\u00e9ra"
     tokens = []
     for t in re.findall(r"[a-z0-9]+", s):
@@ -92,7 +93,7 @@ def ilike(pattern, value, escape=None):
 
 
 PG_TOKEN = re.compile(r"""(\s+|--[^\n]*|/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*')|("(?:[^"]|"")*")|(`[^`]*`|\[[^\]]*\])|"""
-                       r"""((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])""")
+                       r"""((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([^\W\d][\w$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])""")
 TOKEN_KINDS = (None, "str", "qid", "bq", "num", "word", "op", "bad")
 # site/strict.js RESERVED, SQLITE_TYPE
 RESERVED = set(("select from where group by having order limit offset union intersect except join inner left right full outer "
@@ -225,6 +226,9 @@ STREETS = ["rue des Martyrs", "rue de Rivoli", "boulevard Haussmann", "rue Saint
            "rue Blanche", "rue Pigalle", "boulevard de Clichy", "rue de Douai"]
 
 
+_SUITE8 = {}   # season -> compete ch8's suite, read by the next seasons' draws
+
+
 def plant_values(seed):
     """Every value the plot plants. Seed 1912 pins the spec's literal values; any other seed re-draws them."""
     r = random.Random(seed)
@@ -268,7 +272,23 @@ def plant_values(seed):
     while len(set(V["accounts"])) < 4:
         V["accounts"] = [r.randint(1000, 3999) for _ in range(4)]
         V["fence_account"], V["shell_account"], V["compete_fence_account"], V["compete_shell_account"] = V["accounts"]
-    V["compete_suite8"] = [s for s in FLOOR2 if s not in (V["neighbour_suite"], V["lupin_suite"], V["ortega_suite"])][6]   # no cast stay
+    # compete ch8: the broker's suite and its three decoy suites share out the four floor-2 suites with no cast stay
+    # (plant_part1's others[3, 5, 6, 7]), and his three orders before dawn move, per season (review R2-18); learn's
+    # database keeps the first draw, so its chapters VIII and XI see the same rows.
+    pool = [[s for s in FLOOR2 if s not in (V["neighbour_suite"], V["lupin_suite"], V["ortega_suite"])][i] for i in (6, 3, 5, 7)]
+    times = (120, 240, 430)
+    if not learn:   # his suite differs from the seasons just before (a class that played last week's cannot type it)
+        r8 = random.Random(seed * 53 + 8)   # its own stream: every other value keeps its draw
+        r8.shuffle(pool)
+        upto = seed if seed <= 20 else 1   # seasons 1-20 only (the deploy builds 1-5): a test's random big seed looks back at none
+        for k in range(1, upto):   # in order, so each earlier season finds its own predecessors already drawn
+            if k not in _SUITE8:
+                plant_values(k)
+        last = {_SUITE8[k]: k for k in range(max(1, seed - 4), upto)}
+        pool.sort(key=lambda s: last.get(s, 0))   # stable: the shuffled order, the suite used longest ago first
+        times = tuple(h * 100 + r8.randint(*m) for h, m in ((1, (10, 40)), (2, (20, 59)), (4, (0, 40))))
+    V["compete_suite8"], V["compete_suites8"], V["compete_times8"] = pool[0], pool, times   # his, latest, earliest, busy
+    _SUITE8[seed] = pool[0]
     while (V["compete_fence_number"], V["compete_fence_street"]) == (V["fence_number"], V["fence_street"]):
         V["compete_fence_number"] = r.randint(3, 60)
         V["compete_fence_street"] = r.choice(STREETS)
@@ -277,6 +297,9 @@ def plant_values(seed):
     V["compete_plate_prefix"] = V["compete_plate"][:4]
     V["compete_fence_address"] = "%d %s" % (V["compete_fence_number"], V["compete_fence_street"])
     V["chain"] = []                              # filled by plant_part2: [(account_id, amount), ...]
+    V["chain_last"] = V["chain_amount"]          # the last hop's amount: 2 per cent off, seven times (ch XII's traps)
+    for _ in range(7):
+        V["chain_last"] = round(V["chain_last"] * 0.98)
     if not learn:   # one fence per season (the draw above stays, so later values do not move)
         names = plot.COMPETE_FENCE_NAMES
         V["compete_fence_name"] = names[1 + (seed - 1) % (len(names) - 1)]
@@ -639,14 +662,16 @@ def plant_part1(conn, V, r):
     c.execute("INSERT INTO interview VALUES (5,?,19120520,?)", (V["compete_fence_name"],
         "I came of my own accord, monsieur. A respectable man has nothing to hide. "
         "I mend watches, I pay my rent on the first of the month, and I sleep at night."))
-    for pid, name, born, occ in ((25, "Hippolyte Morand", 1864, "night manager"), (26, "Firmin Lagarde", 1871, "despatcher")):
+    season = V["seed"] != 1912   # compete's own witnesses (Morand, Lagarde) exist only in a season's archive: learn
+    #                             never tells their story, and Lagarde's cab would read as a better lead (review R2-6)
+    for pid, name, born, occ in ((25, "Hippolyte Morand", 1864, "night manager"), (26, "Firmin Lagarde", 1871, "despatcher"))[:2 * season]:
         c.execute("INSERT INTO person VALUES (?,?,'French',?,?,NULL)", (pid, name, born, occ))   # compete witnesses
     # --- ch1: the report (no noise theft at the Ritz that day)
     c.execute("DELETE FROM police_report WHERE place='Hotel Ritz' AND date=? AND type='theft'", (T,))
     c.execute("INSERT INTO police_report VALUES (?,?,?,?,?,?)",
         (V["report_id"], T, "Paris", "Hotel Ritz", "theft",
-         "Sapphire known as the Blue Star taken from the second-floor suite of the Comtesse de Cagliostro. "
-         "Night porter {porter} heard the lift at 02:10. The thief came over the balcony of the "
+         "A sapphire known as the Blue Star was taken from the second-floor suite of the Comtesse de Cagliostro. "
+         "At 02:10 the night porter {porter} heard the lift. The thief came over the balcony of the "
          "neighbouring suite, the most expensive one on the floor. A calling card signed A. L. on the pillow.".format(**V)))
     c.execute("INSERT INTO interview VALUES (2,?,?,?)", ("Marcel Duroc", T,
         "I sat at my desk in the lobby all night, monsieur, from the evening of Friday the 17th of May 1912. "
@@ -664,17 +689,17 @@ def plant_part1(conn, V, r):
     # the Comtesse, sapphires and a Blue Star appear elsewhere too, so a LIKE search on them is no shortcut to the report
     for rid, d, place, typ, text in [
             (3700, 19120503, "Hotel Ritz", "lost property", "A pair of gloves left by the Comtesse de Cagliostro in the Salon d'Ete. Returned with thanks."),
-            (3710, 19120519, "Hotel Ritz", "theft", "A paste copy of the Blue Star, the Cagliostro sapphire, taken from a jeweller's case in the lobby."),
+            (3710, 19120519, "Hotel Ritz", "theft", "A paste copy of the Blue Star, the sapphire of the Comtesse de Cagliostro, taken from a jeweller's case in the lobby."),
             (3720, 19120522, "Opera", "theft", "A sapphire ring taken from a box at the Opera. The owner suspects her husband."),
             (3730, 19120601, "Hotel Meurice", "fraud", "A man sells the Blue Star at a tenth of its price. He has sold it three times this week."),
             (3740, 19120509, "Grand Hotel", "disturbance", "A racehorse named Blue Star was led through the lobby. The owner insists it had a reservation."),
             (3750, 19120527, "Hotel Ritz", "lost property", "The Comtesse de Cagliostro reports a lost fan. Found in her own suite, under a calling card."),
-            # and so do the report's own words (balcony, porter, lift, A. L., Duroc, Marcel), so LIKE on them is no shortcut either
-            (3760, 19120517, "Hotel Ritz", "theft", "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. A cat is suspected."),
+            # and so do the report's own words (balcony, porter, lift, A. L., Duroc, Marcel, thief, heard the lift), so LIKE on them is no shortcut either
+            (3760, 19120517, "Hotel Ritz", "theft", "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. The thief is thought to be a cat."),
             (3770, 19120516, "Hotel Ritz", "theft", "A silk glove taken from the lift at ten past two, marked A. L. in red thread. The Comtesse heard nothing from the neighbouring suite, and the staff know nothing."),
             (3780, 19120519, "Hotel Ritz", "theft", "Mme Duroc, laundress, reports a pillowcase taken from her cart. A calling card was left in its place."),
             (3790, 19120517, "Hotel Ritz", "theft", "A card case taken from the cloakroom. The calling cards inside were signed A. L. and are worthless."),
-            (3800, 19120602, "Hotel Ritz", "disturbance", "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.")]:
+            (3800, 19120602, "Hotel Ritz", "disturbance", "A guest rang for the lift forty times in one night. The night porter heard the lift each time and wishes to be transferred.")]:
         c.execute("INSERT INTO police_report VALUES (?,?,?,?,?,?)", (rid, d, "Paris", place, typ, text))
     # --- compete ch1: the Meurice burglary. The night manager gives his night with a day either side, and says it was
     #     no disturbance. Every Meurice report of those three days is planted: the burglary at one edge (filed by the
@@ -695,7 +720,7 @@ def plant_part1(conn, V, r):
             (3840, V["compete_report_date"], "disturbance", "The night manager reports two guests quarrelling over a taxi in the courtyard. Both went home on foot."),
             (3850, 19120605, "theft", "A silver ice bucket taken from one of the two bridal suites, just below the roof. Found the next morning in a cellist's case.")]:   # LIKE '%suite%'
         c.execute("INSERT INTO police_report VALUES (?,?,?,?,?,?)", (rid, d, "Paris", "Hotel Meurice", typ, text))
-    c.execute("INSERT INTO interview VALUES (3,?,?,?)", ("Hippolyte Morand", V["compete_night"],
+    if season: c.execute("INSERT INTO interview VALUES (3,?,?,?)", ("Hippolyte Morand", V["compete_night"],
         "I am the night manager of the Meurice, monsieur, and I found the damage myself. Write the night of the "
         "{}, or a day either side: the Meurice clocks and the Prefecture's have not agreed since the Exposition. "
         "And whatever your constables call it, it was no disturbance.".format(english_date(V["compete_night"]))))
@@ -724,8 +749,8 @@ def plant_part1(conn, V, r):
     c.execute("INSERT INTO interview VALUES (1,?,?,?)", ("Lord Ashcombe", T,
         "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped "
         "out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door "
-        "and took a motor-cab there. He says the plate began with {plate_prefix}, the rest he could not read. "
-        "The fellow tipped in English coins.".format(**V)))
+        "and took a motor-cab in the square. He says the plate began with {plate_prefix}, the rest he could not read. "
+        "The fellow paid the driver before he climbed in, in English coins.".format(**V)))
     c.execute("DELETE FROM cab_ride WHERE date=? AND pickup='Place Vendome' AND time>=200 AND plate LIKE ?", (T, V["plate_prefix"] + "%"))
     c.execute("DELETE FROM cab_ride WHERE date=? AND currency='pound' AND plate LIKE ?", (T, V["plate_prefix"] + "%"))
     # decoys: same prefix that night from the Opera in francs, and paid in pounds from Vendome the evening before
@@ -733,10 +758,14 @@ def plant_part1(conn, V, r):
     c.execute("INSERT INTO cab_ride VALUES (3,?,?,2310,'Place Vendome',?,1,'pound')", (V["plate_prefix"] + "290", E, "9 rue Royale"))
     # and a second plate with that prefix leaves the Place Vendome after the lift, in francs: the valet's square is no shortcut
     c.execute("INSERT INTO cab_ride VALUES (4,?,?,230,'Place Vendome',?,7,'franc')", (V["plate_prefix"] + ("563" if V["plate"][-3:] != "563" else "564"), T, "18 rue de Clichy"))
+    # and two other plates take pound fares from the Place Vendome around the lift, either side of the night cab's
+    # 02:15: the square, the coins and the hour without the plate's prefix leave three, first or last (review R2-5)
+    c.execute("INSERT INTO cab_ride VALUES (5,'75-4618',?,212,'Place Vendome','9 rue Royale',2,'pound')", (T,))
+    c.execute("INSERT INTO cab_ride VALUES (6,'75-7136',?,240,'Place Vendome','3 rue Blanche',1,'pound')", (T,))
     # --- compete ch3: the rival despatcher is sure of two figures, the start and the figure before the last, so the
     #     plate needs LIKE with _ ('75-9_7_'). That night no other plate fits both; one fits the start alone (and drops
     #     at Gare Saint-Lazare, where the old variant looked), one the figure alone; a plate fitting both rides other days.
-    c.execute("INSERT INTO interview VALUES (4,?,?,?)", ("Firmin Lagarde", T,
+    if season: c.execute("INSERT INTO interview VALUES (4,?,?,?)", ("Firmin Lagarde", T,
         "One of our cabs took a fare that night, the 18th of May in our book, and its driver has vanished. His night sheet is torn: "
         "the plate began with {compete_plate_prefix} and the figure before the last was a {lagarde_figure}. The rest is gone.".format(**V)))
     pre, fig = V["compete_plate_prefix"], V["lagarde_figure"]
@@ -908,10 +937,11 @@ def plant_part1(conn, V, r):
     #     inside the CTE). Decoys: a suite whose last order of the day is the cognac, after six; two whose FIRST order
     #     before dawn is the cognac (one the earliest cognac, one the latest). His suite orders coffee after six, so
     #     the filter outside the ranking finds nothing. All floor-2 suites with the lift rounds: ch11 is untouched.
-    his, late, latest, earliest, busy = V["compete_suite8"], others[2], others[3], others[5], others[7]   # his: no cast stay
+    (his, latest, earliest, busy), late = V["compete_suites8"], others[2]   # his and three decoys: no cast stay
+    t1, t2, t3 = V["compete_times8"]   # between the earliest cognac (01:00) and the latest (04:50)
     for s in (his, late, latest, earliest, busy):
         c.execute("DELETE FROM room_service WHERE suite=? AND date=?", (s, T))
-    for i, (s, t, item, amt) in enumerate([(his, 120, "oysters", 18), (his, 240, "tea", 2), (his, 430, "cognac", 8), (his, 815, "coffee", 2),
+    for i, (s, t, item, amt) in enumerate([(his, t1, "oysters", 18), (his, t2, "tea", 2), (his, t3, "cognac", 8), (his, 815, "coffee", 2),
                                            (late, 350, "tea", 2), (late, 730, "cognac", 8),
                                            (latest, 450, "cognac", 8), (latest, 530, "consomme", 6),
                                            (earliest, 100, "cognac", 8), (earliest, 340, "omelette", 5),
@@ -930,7 +960,7 @@ def plant_part2(conn, V, r):
     c = conn.cursor()
     T = V["theft_date"]
     # --- the Part II code, hidden in a noise telegram (Egg Hunter)
-    c.execute("INSERT INTO telegram VALUES (9001,'Central',19120519,1512,'A. L.','TO THE CURIOUS CLERK',NULL,?)",
+    c.execute("INSERT INTO telegram VALUES (9001,'Central',19120519,1512,'A. L.','To the curious clerk',NULL,?)",
               ("%s STOP THE CODE IS THE FIRST FOUR WORDS STOP" % V["part2_code"],))
     # --- ch9: Ashcombe's trunks. Seven under his household's three tickets (his own, his valet's, his maid's, each in
     #     the holder's name, so an odd person_id is no tell); one under a ticket bought for cash by an unnamed regular
@@ -1011,11 +1041,23 @@ def plant_part2(conn, V, r):
             c.execute("INSERT INTO bank_transaction VALUES (?,?,?,?,?,'transfer')", (90201, nxt, r.randint(100, 4000), day, 850))
         chain.append((nxt, amt)); acct = nxt; day = _add_days(day, 3)   # 20 May + 3*6 = 7 June
     V["chain"] = chain
+    assert chain[-1][1] == V["chain_last"]
     owned = [i for (i,) in c.execute("SELECT id FROM bank_account WHERE person_id IS NOT NULL AND id < 4100 AND id NOT IN (?,?)",
                                      (V["fence_account"], V["compete_fence_account"]))]
     for i in range(12):   # other people move large sums too, every other day from 21 May to 13 June: amount or date alone follows nothing
         c.execute("INSERT INTO bank_transaction VALUES (?,?,?,?,?,'transfer')",
                   (90300 + i, r.choice(owned), r.choice(owned), _add_days(19120521, 2 * i), r.randint(20000, 40000)))
+    # the last hop's amount (forty thousand less 2 per cent seven times) and one franc more move between strangers in
+    # early June, so one multiplication and a WHERE amount = ... finds no single owner (review R2-12)
+    last = chain[-1][1]
+    for k, a in enumerate((last, last + 1)):
+        c.execute("INSERT INTO bank_transaction VALUES (?,?,?,?,?,'transfer')", (90320 + k, r.choice(owned), r.choice(owned), _add_days(19120601, 3 * k), a))
+    # every suspect banks too, and three of them are paid 30-40 kF in the same weeks: an owner who is a story name
+    # proves nothing (review R2-13). Ortega sells cattle, Velmont is paid a portrait, Almagro sells a necklace.
+    for k, pid in enumerate((1, 2, 3, 4, 5, 6, 10)):
+        c.execute("INSERT INTO bank_account VALUES (?,?,?)", (4200 + k, pid, r.choice(["Credit Lyonnais", "Societe Generale", "Banque de Paris", "Comptoir National"])))
+    for k, (pid, d, a) in enumerate(((4, 19120524, 36500), (3, 19120529, 31000), (5, 19120611, 38200))):
+        c.execute("INSERT INTO bank_transaction VALUES (?,?,?,?,?,'transfer')", (90330 + k, r.choice(owned), 4200 + (1, 2, 3, 4, 5, 6, 10).index(pid), d, a))
     conn.commit()
 
 
@@ -1255,8 +1297,10 @@ FIXTURE = [("  Phileas Fogg, Esq. ", "phileas fogg"), ("phileas   fogg", "philea
            ("Mr. Waldo", "waldo"), ("M. Dupont", "dupont"), ("Countess Smith", "smith"), ("Comtesse de Segur", "segur"),
            ("Trunk no B-3", "b3"), ("B 3", "b3"), ("B3", "b3"), ("WIRE 12 STOP", "12"),
            ("stop at the door stop", "stop at door"), ("STOP", "stop"),
-           ("Se\u00f1ora Ib\u00e1\u00f1ez", "ibanez"), ("Ch\u00e2teau d'If", "chateau d if"), ("\u0152uvre n\u00b0 5", "oeuvre n5"),
-           ("le rapport 12", "12"), ("la habitaci\u00f3n 305", "305")]
+           ("Se\u00f1ora Ib\u00e1\u00f1ez", "ibanez"), ("Ch\u00e2teau d'If", "chateau d if"), ("\u0152uvre n\u00b0 5", "oeuvre 5"),
+           ("le rapport 12", "12"), ("la habitaci\u00f3n 305", "305"),
+           ("compte n\u00b0 12", "12"), ("informe n.\u00ba 12", "12"), ("N\u00ba 12", "12"), ("n\u00fam. 12", "12"),
+           ("account number 12", "12"), ("Nr. 12", "12"), ("trunk number B-3", "b3")]
 
 # "How it's done" (learn only): each chapter's walkthrough ships encrypted under its own answer, stdlib on this side,
 # WebCrypto in site/howto.js. Per accepted form i (hashes' order): K_i = PBKDF2-HMAC-SHA256(form, salt_i, HOWTO_ITER);
@@ -1324,8 +1368,8 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 
 def date_forms(d):
     """The normalised spellings a date answer accepts (chapter I's step 1): 1912-05-18, 18/05/1912, 05/18/1912, 18/5,
-    18 May 1912, May 18th, the 18th, the night of the 18th, Saturday the 18th of May 1912, samedi 18 mai, la nuit du 18,
-    sabado 18 de mayo de 1912..., with or without the weekday, the month or the year. English, French and Spanish
+    18/05/12, 18 May 1912, May 18th, the 18th, 18, le 18, el dia 18, the night of the 18th, Saturday the 18th of May 1912,
+    samedi 18 mai, la nuit du 18, la madrugada del 18, sabado 18 de mayo de 1912..., with or without the weekday, the month or the year. English, French and Spanish
     (every page accepts any language's date, owner 2026-12-04; normalise folds the accents). Each is written as a
     player would and goes through normalise."""
     y, m, day = d // 10000, d // 100 % 100, d % 100
@@ -1334,13 +1378,14 @@ def date_forms(d):
     raw = {"%d%02d%02d" % (y, m, day)}
     for a, b in [(day, m), (m, day)]:
         for f in ["%d/%d", "%02d/%02d"]:
-            raw |= {f % (a, b), f % (a, b) + "/%d" % y}
+            raw |= {f % (a, b), f % (a, b) + "/%d" % y, f % (a, b) + "/%02d" % (y % 100)}
     raw |= {"%d-%d-%d" % (y, m, day), "%d-%02d-%02d" % (y, m, day)}
     for w in ["", WEEKDAYS[wd], JOURS[wd], DIAS[wd]]:
-        for night in ["", "the night of", "la nuit du", "la noche del"]:
+        for night in ["", "the night of", "la nuit du", "la noche del", "la madrugada del"]:
             raw.add(" ".join(x for x in [night, w, "the", nth] if x))
-            if night:   # "la nuit du 18", "la noche del 18"
-                raw.add(" ".join(x for x in [night, w, str(day)] if x))
+            # the bare day: "18", "le 18", "samedi 18", "la nuit du 18", "el dia 18", "la noche del 18"
+            raw.add(" ".join(x for x in [night, w, str(day)] if x))
+            raw.add(" ".join(x for x in [night, w, "dia", str(day)] if x))
             for dd in [str(day), nth]:
                 for mo in [MONTHS[m - 1], MOIS[m - 1], MESES[m - 1]]:
                     for shape in ["{d} {m}", "{d} of {m}", "{m} {d}", "{d} de {m}"]:
@@ -1409,7 +1454,7 @@ SQL_FUNCS = set("count sum avg min max abs round length lower upper substr trim 
     "strftime rank dense_rank row_number lag lead ntile first_value last_value printf cast".split(" "))
 JOIN_LEAD = {"left", "right", "inner", "full", "cross", "natural", "outer"}
 CLAUSES = {"from", "where", "group", "having", "order", "limit", "union", "intersect", "except", "window"}
-SQL_TOKEN = re.compile(r"""(\s+)|(--[^\n]*)|(/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*'?|"(?:[^"]|"")*"?)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])""")
+SQL_TOKEN = re.compile(r"""(\s+)|(--[^\n]*)|(/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*'?|"(?:[^"]|"")*"?)|([^\W\d]\w*)|([\s\S])""")
 
 
 def format_sql(src):
@@ -1490,7 +1535,7 @@ def solution_sql(V):
         if ch["n"] == 8:   # between the parts: the telegram whose code, typed in the answer box, opens Part II
             out.append("\n".join([
                 "-- Part II: the code. Lupin mentioned a Chapter IX; a telegram is addressed to a curious clerk.",
-                format_sql("SELECT * FROM telegram WHERE recipient LIKE '%CURIOUS%';"),
+                format_sql("SELECT * FROM telegram WHERE recipient LIKE '%curious clerk%';"),
                 "-- Type the first four words of its text in the answer box.",
                 "-- Answer: %s" % V["part2_code"]]))
     return "\n\n".join(out) + "\n"
@@ -1551,29 +1596,41 @@ def check_like_traps(conn, V, P):
 def story_words(ch, prev_telegram, V):
     """The content words a student could LIKE: 5+ letters of the chapter's story, objective and the telegram before it."""
     text = " ".join([ch.get("story", ""), ch.get("objective", ""), prev_telegram]).format(**V)
-    return sorted({w.lower() for w in re.findall(r"[^\W\d_]{5,}", text)})
+    return sorted({fold(w) for w in re.findall(r"[^\W\d_]{5,}", text)})
+
+
+def fold(s):
+    """Lower case, accents dropped (normalise's first step): the telegram's LAISSE meets the data's laisse."""
+    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.category(c).startswith("M"))
 
 
 def check_like_sweep(conn, V, P, known=()):
     """The Shortcut check's LIKE step, automated: LIKE '%w%' on any text column, for each word the chapter offers,
-    never leaves one row holding the answer. Case-insensitive (the ILIKE twin is the stricter). known: (chapter, word)
-    pairs the English accepted before this check existed, listed in SWEEP_KNOWN with their reason."""
+    never leaves one row holding the answer. Accents folded on both sides (a player adds the accent the upper-case
+    telegram drops); each word as ILIKE, and as the terminal's case-sensitive LIKE in lower case, Capitalised and
+    UPPER CASE. known: (chapter, word) pairs the English accepted before this check existed, in SWEEP_KNOWN."""
+    keep = lambda s: "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.category(c).startswith("M"))
     cols = {}
     for t, c, v in text_cells(conn):
-        cols.setdefault((t, c), []).append(v.lower())
+        cols.setdefault((t, c), None)
     rows = {t: conn.execute("SELECT * FROM %s" % t).fetchall() for (t, _) in cols}
-    colidx = {(t, c): [r[1] for r in conn.execute("PRAGMA table_info(%s)" % t)].index(c) for (t, c) in cols}
+    for (t, c) in cols:
+        i = [r[1] for r in conn.execute("PRAGMA table_info(%s)" % t)].index(c)
+        cells = [(r, keep(r[i])) for r in rows[t] if isinstance(r[i], str)]
+        cols[(t, c)] = (cells, "\x00".join(x for _, x in cells), "\x00".join(x for _, x in cells).lower())
     prev, bad = "", []
     for ch in P.CHAPTERS:
         want = normalise(str(V[ch["answer_key"]]))
         for w in story_words(ch, prev, V):
-            for (t, c), vals in cols.items():
-                joined = "\x00".join(vals)
-                if joined.count(w) == 0 or joined.count(w) > 3:
-                    continue
-                hits = [r for r in rows[t] if isinstance(r[colidx[(t, c)]], str) and w in r[colidx[(t, c)]].lower()]
-                if len(hits) == 1 and any(normalise(str(x)) == want for x in hits[0] if x is not None) and (ch["n"], w) not in known:
-                    bad.append("chapter %d: LIKE '%%%s%%' on %s.%s leaves one row with the answer" % (ch["n"], w, t, c))
+            if (ch["n"], w) in known:
+                continue
+            for (t, c), (cells, joined, joined_ci) in cols.items():
+                for pat, ci in [(w, True), (w, False), (w.capitalize(), False), (w.upper(), False)]:
+                    if not 0 < (joined_ci if ci else joined).count(pat) <= 3:
+                        continue
+                    hits = [r for r, x in cells if pat in (x.lower() if ci else x)]
+                    if len(hits) == 1 and any(normalise(str(x)) == want for x in hits[0] if x is not None):
+                        bad.append("chapter %d: %s '%%%s%%' on %s.%s leaves one row with the answer" % (ch["n"], "ILIKE" if ci else "LIKE", pat, t, c))
         prev = ch["telegram"]
     assert not bad, "; ".join(bad)
 

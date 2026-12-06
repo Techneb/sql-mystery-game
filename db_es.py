@@ -53,7 +53,7 @@ RECIPIENTS = Names({
     "Maxim's, Paris": "Maxim's, París", "Negresco, Nice": "Negresco, Niza", "Opera, Vienna": "Ópera, Viena",
     "Poste restante, Paris": "Lista de correos, París", "Ritz, London": "Ritz, Londres",
     "Rothschild, Vienna": "Rothschild, Viena", "Savoy, London": "Savoy, Londres",
-    "TO THE CURIOUS CLERK": "AL ESCRIBANO CURIOSO", "Waldorf-Astoria, New York": "Waldorf-Astoria, Nueva York"})
+    "To the curious clerk": "Al escribano curioso", "Waldorf-Astoria, New York": "Waldorf-Astoria, Nueva York"})
 
 REPORTS = {
     "A Welshman painted Pays de Galles independant on the Pont Alexandre III. Twice.":
@@ -92,8 +92,8 @@ REPORTS = {
         "Un caballero de bigote muy pequeño robó un panecillo y bailó un poco con él.",
     "A goose escaped from Les Halles and has taken over the Pont Neuf. It is winning.":
         "Un ganso se escapó de Les Halles y ha tomado el Pont Neuf. Va ganando.",
-    "A guest rang for the lift forty times in one night. The night porter wishes to be transferred.":
-        "Un huésped llamó al ascensor cuarenta veces en una noche. El portero de noche pide el traslado.",
+    "A guest rang for the lift forty times in one night. The night porter heard the lift each time and wishes to be transferred.":
+        "Un huésped llamó al ascensor cuarenta veces en una noche. El portero de noche oyó el ascensor cada vez y pide el traslado.",
     "A guest sang in the bath until the small hours. The guest is a tenor. The complaint is from a baritone.":
         "Un huésped cantó en el baño hasta altas horas. El huésped es tenor. La queja es de un barítono.",
     "A houseboat was lost at sea. It was moored in the Canal Saint-Martin.":
@@ -134,8 +134,8 @@ REPORTS = {
         "Un pintor de Málaga se queja de que la policía ha hecho que su retrato se parezca demasiado a una persona.",
     "A pair of gloves left by the Comtesse de Cagliostro in the Salon d'Ete. Returned with thanks.":
         "Un par de guantes olvidados por la condesa de Cagliostro en el Salon d'Été. Devueltos, con su agradecimiento.",
-    "A paste copy of the Blue Star, the Cagliostro sapphire, taken from a jeweller's case in the lobby.":
-        "Una imitación en vidrio de la Lágrima del cielo, el zafiro de Cagliostro, robada de la vitrina de un joyero en el vestíbulo.",
+    "A paste copy of the Blue Star, the sapphire of the Comtesse de Cagliostro, taken from a jeweller's case in the lobby.":
+        "Una imitación en vidrio de la Lágrima del cielo, el zafiro de la condesa de Cagliostro, robada de la vitrina de un joyero en el vestíbulo.",
     "A pickpocket returned a wallet, apologised, and took the umbrella instead.":
         "Un carterista devolvió una cartera, pidió disculpas y se llevó el paraguas.",
     "A plumber in red overalls jumped on every mushroom at Les Halles. He says the princess is in another castle.":
@@ -147,7 +147,7 @@ REPORTS = {
     "A sailor asked for a bigger boat after seeing a fish in the Tuileries pond.":
         "Un marinero pidió un barco más grande después de ver un pez en el estanque de las Tuileries.",
     "A sapphire ring taken from a box at the Opera. The owner suspects her husband.":
-        "Un anillo de zafiro robado de un palco de la Opéra. La dueña sospecha de su marido.",
+        "Un zafiro montado en anillo, robado de un palco de la Opéra. La dueña sospecha de su marido.",
     "A silk glove taken from the lift at ten past two, marked A. L. in red thread. The Comtesse heard nothing from the neighbouring suite, and the staff know nothing.":
         "Un guante de seda robado del ascensor a las dos y diez, marcado A. L. con hilo rojo. La condesa no oyó nada desde la suite vecina, y el personal no sabe nada.",
     "A silver ice bucket taken from one of the two bridal suites, just below the roof. Found the next morning in a cellist's case.":
@@ -194,8 +194,8 @@ REPORTS = {
         "Monsieur Verne informa de que ha dado la vuelta al mundo en ochenta días y querría que le devolvieran la fianza.",
     "No witness. The reporting party asks us to keep calm and carry on.":
         "Sin testigos. El denunciante nos pide que mantengamos la calma y sigamos adelante.",
-    "Sapphire known as the Blue Star taken from the second-floor suite of the Comtesse de Cagliostro. Night porter Marcel Duroc heard the lift at 02:10. The thief came over the balcony of the neighbouring suite, the most expensive one on the floor. A calling card signed A. L. on the pillow.":
-        "Zafiro llamado la Lágrima del cielo, robado en la suite del segundo piso de la condesa de Cagliostro. El portero de noche Marcel Duroc oyó el ascensor a las 02:10. El ladrón pasó por el balcón de la suite vecina, la más cara del piso. Una tarjeta de visita firmada A. L. sobre la almohada.",
+    "A sapphire known as the Blue Star was taken from the second-floor suite of the Comtesse de Cagliostro. At 02:10 the night porter Marcel Duroc heard the lift. The thief came over the balcony of the neighbouring suite, the most expensive one on the floor. A calling card signed A. L. on the pillow.":
+        "Un zafiro llamado la Lágrima del cielo fue robado de la suite del segundo piso de la condesa de Cagliostro. El portero de noche Marcel Duroc oyó el ascensor a las 02:10. El ladrón pasó por el balcón de la suite vecina, la más cara del piso. Una tarjeta de visita firmada A. L. sobre la almohada.",
     "Silver spoon. The guest denies everything and keeps the spoon.":
         "Cuchara de plata. El huésped lo niega todo y se queda con la cuchara.",
     "Six knights held a round table at a brasserie for six hours and ordered one soup between them.":
@@ -214,8 +214,8 @@ REPORTS = {
         "El encargado de noche denuncia a un huésped que pidió champán a las cuatro de la madrugada y luego lo negó.",
     "The night manager reports two guests quarrelling over a taxi in the courtyard. Both went home on foot.":
         "El encargado de noche denuncia a dos huéspedes que se disputaban un taxi en el patio. Los dos volvieron a casa a pie.",
-    "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. A cat is suspected.":
-        "El portero de noche, Marcel Duroc, denuncia el robo de un jamón de un balcón del segundo piso. Se sospecha de un gato.",
+    "The night porter, Marcel Duroc, reports a ham taken from a second-floor balcony. The thief is thought to be a cat.":
+        "El portero de noche, Marcel Duroc, denuncia el robo de un jamón de un balcón del segundo piso. El ladrón pasó por el tejado: sería un gato.",
     "Three musketeers refused to pay for four meals. One for all, they said.":
         "Tres mosqueteros se negaron a pagar cuatro comidas. Uno para todos, dijeron.",
     "Two gentlemen settled a duel with scissors and paper. Nobody chose rock.":
@@ -285,8 +285,8 @@ INTERVIEWS = {
         "Yo era portero de noche como usted, monsieur. Hasta que me hirieron con una flecha en la rodilla.",
     "I was at the Moulin Rouge until the can-can ended. Then I was at the Moulin Rouge until it started again.":
         "Estuve en el Moulin-Rouge hasta que acabó el cancán. Luego estuve en el Moulin-Rouge hasta que volvió a empezar.",
-    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow tipped in English coins.":
-        "Estuve en la Opéra hasta la una, y antes de las dos ya dormía en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la matrícula empezaba por 75-2, y que del resto no distinguió nada. El individuo dio la propina en monedas inglesas.",
+    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab in the square. He says the plate began with 75-2, the rest he could not read. The fellow paid the driver before he climbed in, in English coins.":
+        "Estuve en la Opéra hasta la una, y antes de las dos ya estaba dormido en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la matrícula empezaba por 75-2, y que del resto no distinguió nada. El individuo le pagó al taxista antes de subir, en monedas inglesas.",
     "I was at the cinematograph. A train came straight at us. I have not recovered.":
         "Estaba en el cinematógrafo. Un tren se nos vino encima. Todavía no me he repuesto.",
     "I was counting the stars from the roof with Monsieur Flammarion. We got to eleven.":
