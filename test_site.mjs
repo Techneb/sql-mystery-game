@@ -1788,6 +1788,19 @@ test("chapter I: its two steps count their Where to look apart (hint_where carri
 });
 
 // --- Accounts (owner, 2026-11-14): Sign in with Google, shipped dark until GOOGLE_CLIENT_ID and ACCOUNTS_URL are set.
+test("accounts: Sign out pushes this browser's saves, then removes them, and removes nothing when the push fails (R1-11)", async () => {
+  const acc = await import("./site/account.js");
+  const mk = () => { const m = { "ritz.learn": '{"solved":[1]}', "ritz.exercises": "[]", "ritz.theme": "night", "ritz.consent": "yes" };
+    return { m, getItem: k => m[k] ?? null, removeItem: k => { delete m[k]; } }; };
+  const s = mk(), sent = [];
+  await acc.signOutSaves("tok", s, async b => { sent.push(JSON.parse(b)); });
+  assert.deepEqual(sent[0].saves, { "ritz.learn": '{"solved":[1]}', "ritz.exercises": "[]" });
+  assert.equal(sent[0].token, "tok");
+  assert.deepEqual(Object.keys(s.m).sort(), ["ritz.consent", "ritz.theme"], "only the synced keys go");
+  const f = mk();
+  await assert.rejects(acc.signOutSaves("tok", f, async () => { throw new Error("offline"); }));
+  assert.equal(Object.keys(f.m).length, 4, "a failed push keeps everything");
+});
 test("accounts: off while GOOGLE_CLIENT_ID is empty, no sign-in UI and no Google script anywhere", async () => {
   const acc = await import("./site/account.js");
   assert.equal(acc.ACCOUNTS_ON, acc.GOOGLE_CLIENT_ID !== "" && acc.ACCOUNTS_URL !== "", "the client id and the URL are the whole switch");
@@ -1938,6 +1951,20 @@ test("i18n: English needs no table; an unknown language falls back to English; {
   assert.match(strictHtml({ error: "x", why: "y", anchor: "types" }), /href="https:\/\/alephb\.uk\/learn\/fr\/select-where\.html#types"/, "the French game links the French handbook");
   i18n.setStrings("en", {});
   assert.match(strictHtml({ error: "x", why: "y", anchor: "types" }), /href="https:\/\/alephb\.uk\/learn\/select-where\.html#types"/);
+});
+
+test("i18n: the English game page opens in the language last picked, never for a season, debug or compete game", async () => {
+  const { langRedirect, rememberLang, LANG_KEY } = await import("./site/state.js");
+  assert.equal(langRedirect("fr", "", ""), "fr/");
+  assert.equal(langRedirect("es", "?x=1", "#h"), "es/?x=1#h");
+  for (const s of [null, "en", "de", ""]) assert.equal(langRedirect(s, ""), "", String(s));   // no storage (a crawler), English, unknown
+  for (const q of ["?season=a&board=b", "?chapter=3", "?admin"]) assert.equal(langRedirect("fr", q), "", q);
+  assert.equal(langRedirect("fr", "", "", true), "", "a compete game under way");
+  const store = {}, st = { setItem: (k, v) => { store[k] = v; } };
+  const link = h => ({ closest: sel => sel === ".languages a[hreflang]" ? { getAttribute: () => h } : null });
+  rememberLang(link("es"), st); assert.equal(store[LANG_KEY], "es");
+  rememberLang(link("en"), st); assert.equal(store[LANG_KEY], "en", "English ends the redirect");
+  rememberLang({ closest: () => null }, st); assert.equal(store[LANG_KEY], "en");
 });
 
 test("i18n: a season link on a French or Spanish page goes to the English game; walkthroughs are kept per language", async () => {

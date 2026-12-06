@@ -43,8 +43,8 @@
   cookie.</p>
 
   <h2>Enquêter (mode apprentissage)</h2>
-  <p>Votre progression, vos notes, vos requêtes, vos médailles et votre choix d'édition de jour ou de nuit sont enregistrés dans le stockage local de votre navigateur
-  (<code>ritz.learn</code>, <code>ritz.compete</code>, <code>ritz.theme</code>) pour que vous puissiez reprendre là où vous vous êtes
+  <p>Votre progression, vos notes, vos requêtes, vos médailles, votre choix d'édition de jour ou de nuit et la dernière langue choisie sont enregistrés dans le stockage local de votre navigateur
+  (<code>ritz.learn</code>, <code>ritz.compete</code>, <code>ritz.theme</code>, <code>ritz.lang</code>) pour que vous puissiez reprendre là où vous vous êtes
   arrêté ; le manuel, le Greffe et le classement lisent et écrivent le même choix d'édition
   (<code>ritz.theme</code>). Vous seul pouvez les voir ; effacer les données de ce site dans votre navigateur les supprime. Rien de tout cela n'est envoyé
   où que ce soit, sauf si vous vous connectez (voir Progression enregistrée).</p>
@@ -199,9 +199,10 @@
   quitté la page, et la relit à l'ouverture d'une page. La progression en compétition, votre choix sur les statistiques et tout le reste ne sont jamais envoyés.
   Le script garde une ligne par compte dans la feuille Google Sheets du responsable : le code ci-dessus, la date de création de la ligne et celle de sa
   dernière mise à jour, l'heure de l'horloge de votre navigateur à la dernière mise à jour, et les sauvegardes. Quand deux appareils diffèrent, la sauvegarde la plus
-  avancée est conservée, de sorte qu'un appareil en retard n'efface jamais votre progression ; <i>Nouvelle enquête</i> repart aussi de zéro pour la copie enregistrée.</p>
+  avancée est conservée, de sorte qu'un appareil en retard n'efface jamais votre progression ; <i>Nouvelle enquête</i> repart aussi de zéro pour la copie enregistrée, et un appareil qui garde l'ancienne partie ne la ramène pas.</p>
   <p><i>Se déconnecter</i> (sous le bouton <i>Enregistré</i>, en haut à droite du jeu et des pages du manuel)
-  oublie la connexion sur cet appareil. <i>Supprimer ma progression enregistrée</i>, au même endroit, retire immédiatement votre ligne de la
+  envoie d'abord les dernières sauvegardes de ce navigateur à votre compte, puis oublie la connexion et retire la progression
+  enregistrée de ce navigateur : sur un ordinateur partagé, la personne suivante repart de zéro. <i>Supprimer ma progression enregistrée</i>, au même endroit, retire immédiatement votre ligne de la
   feuille et vous déconnecte ; la copie dans votre navigateur reste jusqu'à ce que vous l'effaciez.</p>
 
   <h2>Ce que la page charge depuis d'autres sites</h2>

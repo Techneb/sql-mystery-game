@@ -6,7 +6,7 @@ import { normalise, sha256, ADMIN_PASS_SHA256, fmtTime, resultsLink, askDialog }
 import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
-import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn } from "./state.js";
+import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect, rememberLang } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
@@ -360,7 +360,7 @@ function openSuspects() {
 async function askReset() {
   const msg = resetMessage(state.mode);
   if (await askDialog($("reset"), msg, () => confirm(msg) ? "ok" : "") === "ok") {
-    state = freshState(); save(state);
+    state = { ...freshState(), game: Date.now() }; save(state);   // the stamp: a device holding the old game cannot bring it back
     if (key === storageKey("learn")) pushSaves({ beacon: true, replace: [key] });   // signed in: the saved copy starts afresh too
     location.reload();
   }
@@ -894,6 +894,13 @@ async function reopenHowto(ch) {
 
 async function boot() {
   importSaves();
+  if (document.documentElement.lang === "en") {   // the language last picked in the switcher (never synced, never in compete)
+    let stored = null; try { stored = localStorage.getItem(LANG_KEY); } catch {}
+    const c = loadFrom(storageKey("compete"));
+    const to = langRedirect(stored, location.search, location.hash, c.mode === "compete" && !!c.team && !part1Done(c) && !c.over);
+    if (to) return location.replace(to);
+  }
+  document.addEventListener("click", e => rememberLang(e.target));
   await useLang(document.documentElement.lang);   // English needs no table
   const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only
   if (away) return location.replace(away);

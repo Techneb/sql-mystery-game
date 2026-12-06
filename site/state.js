@@ -7,7 +7,7 @@ export function freshState() {
            solved: [], part2: false, queries: {}, wrong: {}, wrongStreak: 0, errorStreak: 0,
            badges: [], history: [], notes: "", names: "", lastQueryLines: 0, totalQueries: 0, answers: {},
            film: [], opened: {}, milestones: {}, fails: {}, hints: [], hintsWhere: [], suspects: [], suspectsSeen: 0, badgesSeen: 0, introduced: null, runs: {}, cracked: {}, howto: {},
-           extraSeen: false, extraSeen2: false, closedSeen: false, token: "", stoppedAt: 0, onboarding: "prologue", step1: "" };
+           extraSeen: false, extraSeen2: false, closedSeen: false, token: "", stoppedAt: 0, onboarding: "prologue", step1: "", game: 0 };
 }
 // queries/wrong are keyed by chapter number: { "1": 3, "2": 7 }; runs[n] tracks the open chapter's successful runs
 // (scanRun) and cracked[n] keeps the query shown on its case-board card once solved (winningQuery);
@@ -21,6 +21,8 @@ export function freshState() {
 // the first look seeds it with those met so far (a game saved before the pop-up, or a debug jump, shows none).
 // step1 (learn only): chapter I's first answer, the date the theft is filed under, as typed ("" until found).
 // onboarding (learn only): "prologue" (the clerk's first morning to come), "tour" (chapter I's callouts), "done".
+// game: when New investigation started this game (ms, 0 before any reset): a later game beats any progress of an older
+// one when saves merge (importWrites here, merge_ in accounts_script.gs), so another device cannot bring the old one back.
 
 // A saved game read back: every field of freshState, so nothing downstream needs a fallback. The one migration point:
 // a save from before 2026-10-25's onboarding field (prologue "" | "done" | "skip" and tour) maps onto it, and a game
@@ -38,6 +40,21 @@ export function migrateSave(saved) {
 export const howtoIn = (state, n, code) => (state.howto[n] || {})[code] || null;
 // A season link on a French or Spanish page: the English game's address (one folder up), query and hash kept; "" to stay.
 export const seasonRedirect = (code, search, hash = "") => code !== "en" && new URLSearchParams(search).has("season") ? "../" + search + hash : "";
+
+// The last language picked in a .languages switcher (game or handbook), ritz.lang: one save whatever the language,
+// only the choice is remembered (never synced). langRedirect: where the English game page goes at boot, "" to stay:
+// fr/ or es/ (query and hash kept) when that was the last pick, never for a season, debug or admin link nor while a
+// compete game is under way. A crawler keeps no storage, so it always gets the English page.
+export const LANG_KEY = "ritz.lang";
+export function langRedirect(stored, search, hash = "", competeLive = false) {
+  const p = new URLSearchParams(search);
+  return ["fr", "es"].includes(stored) && !competeLive && !["season", "chapter", "admin"].some(k => p.has(k)) ? stored + "/" + search + hash : "";
+}
+// A click on a switcher's link: stores its language (English too, which ends the redirect).
+export function rememberLang(target, store = globalThis.localStorage) {
+  const a = target && target.closest && target.closest(".languages a[hreflang]");
+  if (a) try { store.setItem(LANG_KEY, a.getAttribute("hreflang")); } catch {}
+}
 
 // Badges earned since the player last opened the Badges panel (the count on its button).
 export const unseenBadges = state => Math.max(0, state.badges.length - (state.badgesSeen || 0));
@@ -110,9 +127,10 @@ export function bridgeImport(hash, referrer) {
 }
 // A stored value parsed once: undefined when it is not JSON (JSON.parse never returns undefined).
 const parsed = raw => { try { return JSON.parse(raw); } catch { return undefined; } };
-// A parsed save's progress: chapters solved, then queries run (an unreadable save has none).
-const progress = s => s === undefined ? [-1, 0] : [((s || {}).solved || []).length, (s || {}).totalQueries || 0];
-const ahead = (a, b) => { const x = progress(a), y = progress(b); return x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]); };
+// A parsed save's progress: its game's start (New investigation), then chapters solved, then queries run (an unreadable
+// save has none).
+const progress = s => s === undefined ? [-1, -1, 0] : [Number((s || {}).game) || 0, ((s || {}).solved || []).length, Number((s || {}).totalQueries) || 0];
+const ahead = (a, b) => { const x = progress(a), y = progress(b), i = x.findIndex((v, j) => v !== y[j]); return i >= 0 && x[i] > y[i]; };
 const seasonOf = s => s === undefined ? null : String((s || {}).season || "");
 // The saves an import may replace when it is ahead: the learn save, and the compete save of the same season only.
 const SAVE_RULES = {
