@@ -32,7 +32,7 @@
 </header>
 <main class="notice">
   <h1>Lo que el periódico sabe de ti</h1>
-  <p class="dateline muted">Privacidad, última actualización: 4 de diciembre de 2026</p>
+  <p class="dateline muted">Aviso de privacidad, última actualización: 4 de diciembre de 2026</p>
 
   <p>El caso del Ritz es un juego de navegador para aprender SQL. No necesitas cuenta para jugar; iniciar sesión con Google, solo para llevar tu progreso a otro dispositivo, es opcional (consulta Progreso guardado). Todo el juego, incluida la base de
   datos, se ejecuta en tu navegador. Se sirve desde <a href="https://alephb.uk/ritz-affair/es/">alephb.uk/ritz-affair/es/</a>
@@ -64,15 +64,15 @@
   con fines publicitarios, personalización de anuncios y almacenamiento de estadísticas). Las finalidades publicitarias están denegadas en todas partes. Las estadísticas
   de uso empiezan denegadas en el Espacio Económico Europeo, el Reino Unido y Suiza, y concedidas
   en el resto del mundo.</p>
-  <p>Una pregunta breve del juego, en la parte inferior de la página, pide a cada visitante que aún no la ha contestado
-  que diga si permite estadísticas de uso anónimas (Sí o No). Tu respuesta se guarda en el almacenamiento local de tu navegador
+  <p>Una pregunta breve del juego, en la parte inferior de la página, pregunta a cada visitante que aún no ha respondido
+  si permite las estadísticas de uso anónimas (Sí o No). Tu respuesta se guarda en el almacenamiento local de tu navegador
   (<code>ritz.consent</code>).</p>
   <p><b>Desde un navegador configurado en una zona horaria europea</b> (la página no puede ver tu país, así que la zona horaria
   hace sus veces), no se envía nada a Google Analytics antes de tu Sí: su script ni siquiera se carga.</p>
   <p>Puedes cambiar de opinión en cualquier momento: el enlace <i>Estadísticas</i>, al pie de la portada del juego y
   de las páginas del manual, vuelve a abrir la pregunta. Si dices No, la página deja de enviar estadísticas y borra las
   cookies <code>_ga</code>. También puedes usar el
-  <a href="https://tools.google.com/dlpage/gaoptout">complemento de inhabilitación de Google Analytics</a>, de Google, o la protección
+  <a href="https://tools.google.com/dlpage/gaoptout">complemento de inhabilitación para navegadores de Google Analytics</a>, o la protección
   contra el rastreo de tu navegador.</p>
 
   <h2>Estadísticas de uso</h2>
@@ -116,8 +116,8 @@
   </ul>
   <p>Los botones de compartir al final del juego abren X o LinkedIn en una pestaña nueva con el texto para compartir, y no se les envía nada hasta que pulsas uno. Copiar enlace solo pone la dirección en tu portapapeles.</p>
   <p>Nunca se envían a Google: el nombre de tu equipo o tu seudónimo, tus respuestas, tus consultas SQL, tus notas, nada de lo que escribes. El formulario Comentarios, más abajo, es lo único que escribes y que sale de la página, y solo hacia el responsable del curso.</p>
-  <p>Para qué: para mejorar el curso. Las cifras muestran en qué capítulos abandonan los estudiantes y cuánto se tarda en
-  cada uno, y sirven para ajustar la dificultad y los rangos. Las señales de Google y la personalización de anuncios están desactivadas, y los datos no se usan con fines
+  <p>Finalidad: mejorar el curso. Las cifras muestran en qué capítulos abandonan los estudiantes y cuánto se tarda en
+  cada uno, y sirven para ajustar la dificultad y los rangos. Google Signals está desactivado, igual que la personalización de anuncios, y los datos no se usan con fines
   publicitarios. Google los trata por cuenta del responsable del curso, y puede hacerlo en Estados Unidos al amparo del
   Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework).</p>
 
@@ -155,7 +155,7 @@
   idioma del navegador, su zona horaria y su hora local, la edición diurna o nocturna, y en el juego el capítulo, el modo y la
   parte en que estás (nunca el nombre de tu equipo, tus respuestas ni tus consultas). Van a un Google Apps Script que añade una fila a la hoja de cálculo de Google Sheets del
   responsable del curso, con la hora de llegada, y envía el mismo mensaje por correo a la bandeja de entrada del responsable. Solo lo lee el responsable, aparte del borrador de respuesta que se explica a continuación. El correo sirve para que el responsable pueda
-  contestarte, y recibe una breve nota automática de contact@alephb.uk que dice que tu mensaje ha llegado; déjalo vacío si no
+  contestarte, y esa dirección recibe una sola nota automática breve de contact@alephb.uk para avisarte de que tu mensaje ha llegado; déjalo vacío si no
   quieres respuesta. Si has dado un correo, tu mensaje y los datos anteriores (nunca la dirección de correo) se envían también a
   la API de Claude, de Anthropic, para redactar un borrador de respuesta; el responsable lee y corrige cada borrador, y no se te envía nada hasta que el
   responsable pulsa Enviar. Por favor, no pongas otros datos personales en el mensaje.
@@ -180,8 +180,8 @@
   hoja. Cada correo enviado queda además en la carpeta Enviados del Gmail del responsable. Después, el inicio de sesión funciona como con Google:
   el mismo token de sesión y la misma copia guardada.</p>
   <p>Cuando inicias sesión, el script devuelve además tu dirección de correo a tu navegador: la que escribiste, o
-  la que Google confirmó para tu cuenta. Tu navegador la guarda en <code>ritz.account</code>, para la opción de más abajo. El
-  script no conserva ninguna copia de ella por el inicio de sesión.</p>
+  la que Google confirmó para tu cuenta. Tu navegador la guarda en <code>ritz.account</code>, para la opción de más abajo. Al
+  iniciar sesión, el script no conserva ninguna copia de ella.</p>
 
   <h2>Correos sobre juegos nuevos y novedades</h2>
   <p>Es una opción aparte, desactivada salvo que marques la casilla <i>Quiero recibir correos sobre juegos nuevos y novedades</i>, en el formulario que
@@ -189,7 +189,7 @@
   si la marcas, el script escribe tu dirección de correo, en texto sin cifrar, en una pestaña aparte de la hoja de cálculo de Google Sheets del responsable,
   con el código de la cuenta, la hora en que aceptaste, dónde marcaste la casilla, y un código para el enlace de baja. Allí no se guarda nada
   más sobre ti, y tu progreso guardado nunca contiene la dirección. El responsable la usa solo para escribir
-  sobre juegos nuevos y novedades de El caso del Ritz, como mucho una vez al mes. Todavía no se ha enviado ningún correo de este tipo, y
+  sobre juegos nuevos y novedades de El caso del Ritz, como mucho una vez al mes, aproximadamente. Todavía no se ha enviado ningún correo de este tipo, y
   la dirección nunca se vende ni se cede a nadie. Si más adelante se usa un servicio de envío para esos correos, este
   aviso lo nombrará antes.</p>
   <p>Para dejar de recibirlos, desmarca la casilla, usa el enlace de baja al pie de cualquiera de esos correos (sin iniciar sesión), elige
@@ -211,8 +211,8 @@
     <li>El sitio está alojado en GitHub Pages, que, como cualquier proveedor de alojamiento web, puede registrar tu dirección IP.</li>
     <li>Las tipografías vienen de Google Fonts, y el motor SQL (sql.js, para el juego, la página de ejercicios del manual y una página de lección una vez que pulsas Probar aquí) de cdnjs; ambos ven tu dirección IP cuando tu navegador los descarga.</li>
     <li>Fuera de las zonas horarias europeas en cada visita, y en ellas solo después de tu Sí: el script de Google Analytics
-    desde googletagmanager.com, y sus mediciones enviadas a google-analytics.com (ninguna una vez que te
-    niegas).</li>
+    desde googletagmanager.com, y sus mediciones enviadas a google-analytics.com (ninguna si dices
+    No).</li>
     <li>Solo cuando envías comentarios: el mensaje del formulario a script.google.com (consulta Comentarios más arriba), que ve tu dirección IP.</li>
     <li>Solo cuando pulsas <i>Iniciar sesión con Google</i>: el script y la ventana de inicio de sesión de Google desde accounts.google.com. Solo cuando
     inicias sesión con tu correo: la dirección y el verificador de la contraseña a script.google.com. Y, mientras tienes la sesión iniciada, tus partidas guardadas hacia y desde script.google.com (consulta Progreso guardado), que ve tu dirección IP.</li>
@@ -220,7 +220,7 @@
 
   <h2>Preguntas, o cómo retirar tus filas</h2>
   <p>Escribe a <a href="mailto:contact@alephb.uk">contact@alephb.uk</a>: para preguntar qué se guarda sobre
-  tu seudónimo, o para que se retiren tus filas de la clasificación. Tu progreso guardado puedes borrarlo tú mismo (consulta Progreso guardado).</p>
+  tu seudónimo, o para que se retiren tus filas de la clasificación. Tu progreso guardado puedes borrarlo por tu cuenta (consulta Progreso guardado).</p>
   <p class="muted landing-foot"><a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></p>
 </main>
 </body>

@@ -44,7 +44,7 @@ export default {
   "We sent a 6-digit code to {email}. It works for 15 minutes.": "Enviamos un código de 6 cifras a {email}. Es válido durante 15 minutos.",
   "That did not go through. Check the connection and try again.": "No se pudo completar. Comprueba la conexión e inténtalo de nuevo.",
   "Type the 6 digits from the email.": "Escribe las 6 cifras del correo.",
-  "Email me about new games and updates (about once a month at most; unsubscribe anytime)": "Quiero recibir correos sobre juegos nuevos y novedades (como mucho uno al mes; puedes darte de baja cuando quieras)",
+  "Email me about new games and updates (about once a month at most; unsubscribe anytime)": "Quiero recibir correos sobre juegos nuevos y novedades (como mucho uno al mes, aproximadamente; puedes darte de baja cuando quieras)",
   "That email and password do not match an account.": "Ese correo y esa contraseña no corresponden a ninguna cuenta.",
   "That code is not right. Check the email and try again.": "Ese código no es correcto. Revisa el correo e inténtalo de nuevo.",
   "That code has expired. Ask for a new one.": "Ese código ha caducado. Pide uno nuevo.",
