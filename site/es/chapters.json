@@ -1828,7 +1828,7 @@
   "e164f929e34c727605bca44a2aa9bee2d3a05306d42c700a6269ddd9556529ca"
  ],
  "lang": "es",
- "films_dir": "../video/",
+ "films_dir": "video/",
  "film_lines": [
   "volveré",
   "rosebud",

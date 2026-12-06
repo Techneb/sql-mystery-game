@@ -1828,7 +1828,7 @@
   "e46be0c0e9727938ae3334c86f7b8d4f875f1dc4ccf396fc1d44ae7621a58036"
  ],
  "lang": "fr",
- "films_dir": "../video/",
+ "films_dir": "video/",
  "film_lines": [
   "qu'il reviendrait",
   "rosebud",

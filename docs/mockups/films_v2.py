@@ -7,10 +7,12 @@ hard cuts through a short dip instead of 0.8 s dissolves (no ghosted faces under
 subtitles on a dark band (readable at phone width); speaker names on off-screen lines; loudness to -16 LUFS.
 
 The local ffmpeg has no drawtext/libass, so every caption is a PNG drawn by headless Chrome and overlaid.
-Usage: python3 films_v2.py part1|part2 CLIPDIR OUTDIR
+Usage: python3 films_v2.py part1|part2 CLIPDIR OUTDIR [--lang fr|es]
+--lang burns in that language's cards, names and subtitles (docs/mockups/films_<lang>.json, keyed by the English
+text; a missing one fails) over the same English voices.
 CLIPDIR holds s1..sN.mp4 and nar*.mp4 (assets-source/part1|part2, renamed as in assemble-video*.sh).
 """
-import subprocess, sys, html, os
+import subprocess, sys, html, os, json
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 NORM = "scale=1280:720,setsar=1,fps=24,format=yuv420p"
@@ -104,6 +106,17 @@ def card_png(path, title, body):
         f"<div style='font:{'italic ' if title else ''}{size}px/1.4 {FONT}'>{html.escape(body)}</div></div>", opaque=True)
 
 
+TR = None  # films_<lang>.json, or None for English
+
+
+def T(text):
+    if TR is None or not text:
+        return text
+    if text not in TR:
+        sys.exit(f"films_v2: no translation for {text!r}")
+    return TR[text]
+
+
 def ff(*a):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 
@@ -118,7 +131,7 @@ def build(part, clips, out):
     for shot in spec["shots"]:
         if isinstance(shot, tuple):
             _, dur, title, body = shot
-            img = f"{w}/card{k}.png"; card_png(img, title, body)
+            img = f"{w}/card{k}.png"; card_png(img, T(title), T(body))
             p = f"{w}/p{k:02d}.mp4"
             ff("-loop", "1", "-t", str(dur), "-i", img, "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo",
                "-vf", f"{NORM},fade=in:d=0.4,fade=out:st={dur-0.4}:d=0.4", "-c:v", "libx264", "-crf", "16", "-c:a", "pcm_s16le", "-shortest",
@@ -148,13 +161,13 @@ def build(part, clips, out):
                     s0 = at + (sa - a)
                     # show until the next line starts (pauses included), never past the shot
                     s1 = at + (min(sb, b) - a) + ([h for (pa, pb, h) in shot["pieces"] if pa == a][0])
-                    overlays.append(("sub", text, s0 + 0.05, s1 - 0.1))
+                    overlays.append(("sub", T(text), s0 + 0.05, s1 - 0.1))
         for (nf, a, b, at, text) in shot.get("nar", []):
             voice.append((nf, a, b, shot_start + at))
-            overlays.append(("sub", text, shot_start + at, shot_start + at + (b - a) + 0.5))
+            overlays.append(("sub", T(text), shot_start + at, shot_start + at + (b - a) + 0.5))
         if shot.get("name"):
             na, nb, text = shot["name"]
-            overlays.append(("name", text, shot_start + na, shot_start + nb))
+            overlays.append(("name", T(text), shot_start + na, shot_start + nb))
     total = t
     subs = sorted((o for o in overlays if o[0] == "sub"), key=lambda o: o[2])
     for i in range(len(subs) - 1):  # a line leaves before the next one comes in, never under it
@@ -189,4 +202,8 @@ def build(part, clips, out):
 
 
 if __name__ == "__main__":
+    if "--lang" in sys.argv:
+        lang = sys.argv[sys.argv.index("--lang") + 1]
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"films_{lang}.json"), encoding="utf-8") as f:
+            TR = json.load(f)
     build(sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]))

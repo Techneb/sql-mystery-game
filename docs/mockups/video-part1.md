@@ -70,6 +70,9 @@ thousand." (Part II, cut into the old ledger shot at "Arithmetic"). Part I 44.4 
 each in MP4 and WebM; posters unchanged. To rebuild: link the clips as s1..sN / nar* (see the clip names in
 `films_v2.py`), then `python3 docs/mockups/films_v2.py part1|part2 CLIPDIR OUTDIR`, then re-encode at CRF 28
 (MP4) and VP9 CRF 38 (WebM). OpenGen's 2026-12 UI is French; the video page keeps Veo 3.1 once picked.
+French and Spanish (P5, 2026-12-06): the same cut and English voices with their own cards, names and subtitles,
+`films_v2.py ... --lang fr|es` reading `docs/mockups/films_<lang>.json` (keyed by the English text, a missing one
+fails); MP4 only at CRF 28 in `site/<lang>/video/`, posters cut from the same clip frames as the English ones.
 
 Lessons from these takes (read before generating):
 - **Check every send.** After clicking send, read the newest card's prompt in the library before preparing
