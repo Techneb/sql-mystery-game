@@ -11,8 +11,8 @@ new investigation to hunt for them. Keep this page in step with `BADGES` when a 
 
 | Badge | How to get it |
 |---|---|
-| Gare du Nord | Solve chapter VIII (Part I closed). |
-| Ganimard | Solve all twelve chapters. |
+| Gare du Nord | Solve chapter VIII (Part I closed). Once earned, its button in the Badges panel replays the Part I film. |
+| Ganimard | Solve all twelve chapters. Once earned, its button in the Badges panel replays the Part II film. |
 | Egg Hunter | Type the Part II code from the telegram to the curious clerk. |
 | Sniper | Solve a chapter with the first query run in it. |
 | Speed Reader | Solve a chapter within two minutes of opening it (at least one query). |

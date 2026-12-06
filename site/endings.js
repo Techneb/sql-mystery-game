@@ -27,6 +27,17 @@ function wireFilm(root, part, chapter) {
   return film;
 }
 
+// A closing film again, from its badge in the Badges panel (replayPart): #replay, a native <dialog> (Escape; focus
+// back to the badge's button), the film paused on close.
+export function replayFilm(part, data, chapter, opener) {
+  const d = $("replay"), label = t(part === 1 ? "Watch the Part I film again" : "Watch the Part II film again");
+  d.setAttribute("aria-label", label);
+  d.innerHTML = filmHtml("part" + part, data.films_dir) + '<form method="dialog"><button value="">' + t("Close") + "</button></form>";
+  const film = wireFilm(d, part, chapter);
+  d.onclose = () => { film.pause(); opener?.focus(); };   // Safari does not focus a clicked button: hand focus back by hand
+  d.showModal();
+}
+
 // Chapter VIII solved (learn mode): a one-off extra edition, the capture, the badge and rank; Continue then opens
 // the Part II pop-up with the new objective.
 // Shown once (state.extraSeen), on the solve or, if the page was closed first, on the next visit.
