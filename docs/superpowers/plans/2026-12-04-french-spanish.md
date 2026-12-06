@@ -144,6 +144,7 @@ needles, Shortcut check by hand per language, then lift noindex, sitemaps, hrefl
 
 **P5. Privacy and films.** `site/{fr,es}/privacy.html` (owner review: legal text), footers switched;
 `films_v2.py --lang fr|es` from `docs/mockups/films_<lang>.json` to `site/<lang>/video/` (local Mac only).
+Status: done 2026-12-06 (films live; privacy humanized, approved by the owner and published the same day).
 
 After each phase: CLAUDE.md, the spec's backlog, README (one line).
 
