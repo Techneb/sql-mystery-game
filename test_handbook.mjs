@@ -370,6 +370,17 @@ test("exercises: each solution's result marks its own question solved, and no ot
   });
 });
 
+// Review R4-2 / R4-3 (2026-12-06): the catalogue price fails exercise 10, and exercise 13 takes the customer and both towns.
+test("exercises: product.price fails Takings per day; Referred from afar needs only what it asks", () => {
+  const by = Object.fromEntries(exercises.map((e, i) => [e.slug, [e, exRun[i]]]));
+  const [ten, tenRes] = by["takings-per-day"], [thirteen, thirteenRes] = by["referred-from-afar"];
+  const [catalogue, threeCols] = runOnBakery([
+    ten.sql.replace("oi.unit_price", "p.price").replace("JOIN order_item AS oi ON oi.order_id = o.id", "$& JOIN product AS p ON p.id = oi.product_id"),
+    "SELECT n.name, n.town, r.town FROM customer AS n JOIN customer AS r ON r.id = n.referred_by WHERE n.town <> r.town AND n.joined >= '2026-01-01'"]);
+  assert.equal(sameResult(catalogue, tenRes, ten.opts), false, "the catalogue price is not the price paid that week");
+  assert.ok(sameResult(threeCols, thirteenRes, thirteen.opts), "the customer and both towns solve exercise 13");
+});
+
 // French and Spanish (plan 2026-12-04-french-spanish, P2): what the English tests above pin, on each language folder.
 test("handbook languages: each folder's chrome is one, its tags name its language, every link and Try it name resolves, every exercise solves itself alone", () => {
   assert.deepEqual(LANG_DIRS, ["fr", "es"]);

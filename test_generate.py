@@ -635,7 +635,7 @@ class HandbookResults(unittest.TestCase):
                 n += 1
                 with self.subTest(f):   # every stale page listed, not just the first
                     self.assertEqual(got, rows, f + ": run " + self.paste_hint(f) + ": " + sql)
-            self.assertEqual(n, 143, d)   # bump when an example is added: a block the regex misses is a block unchecked
+            self.assertEqual(n, 144, d)   # bump when an example is added: a block the regex misses is a block unchecked
 
     def test_each_language_runs_on_its_own_bakery(self):
         """The same rows, ids and numbers in every language; only words differ, and they do differ."""

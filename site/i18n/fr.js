@@ -332,7 +332,7 @@ export default {
   "or": "ou",
   "A text value opens with ' and never closes: end it with a second ', as in 'Paris'.":
     "Un texte s'ouvre avec ' et ne se referme jamais : terminez-le par un second ', comme dans 'Paris'.",
-  "The query ends before it is finished: look for a missing closing bracket or quote, or an unfinished clause.":
+  "The query ends before it is finished: look for a missing closing parenthesis or quote, or an unfinished clause.":
     "La requête s'arrête avant d'être complète : cherchez une parenthèse ou un guillemet fermant qui manque, ou une clause inachevée.",
   "The table is called {table}, written with an underscore and no space.": "La table s'appelle {table}, avec un tiret bas et sans espace.",
   "The table is called {table}.": "La table s'appelle {table}.",

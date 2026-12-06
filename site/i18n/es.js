@@ -270,7 +270,7 @@ export default {
   "Your keyboard typed curly quotes ({curly}). SQL reads only the straight quote ': retype it with the plain ' key, or turn off smart punctuation.": "Tu teclado escribió comillas tipográficas ({curly}). SQL solo lee la comilla recta ': vuelve a escribirla con la tecla ' normal, o desactiva la puntuación inteligente.",
   "or": "o",
   "A text value opens with ' and never closes: end it with a second ', as in 'Paris'.": "Un valor de texto se abre con ' y no se cierra: termínalo con una segunda ', como en 'París'.",
-  "The query ends before it is finished: look for a missing closing bracket or quote, or an unfinished clause.": "La consulta termina antes de estar completa: busca un paréntesis o una comilla sin cerrar, o una cláusula a medias.",
+  "The query ends before it is finished: look for a missing closing parenthesis or quote, or an unfinished clause.": "La consulta termina antes de estar completa: busca un paréntesis o una comilla sin cerrar, o una cláusula a medias.",
   "The table is called {table}, written with an underscore and no space.": "La tabla se llama {table}, con guion bajo y sin espacio.",
   "The table is called {table}.": "La tabla se llama {table}.",
   "There is no table called {name}. The tables on the schema are: {tables}.": "No hay ninguna tabla llamada {name}. Las tablas del esquema son: {tables}.",

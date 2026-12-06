@@ -262,7 +262,7 @@ export function sqliteHelp(message, sql, tables) {
     { curly: "\u2018 \u2019 " + t("or") + " \u201C \u201D" }) };
   let m;
   if (/unrecognized token: "'/.test(message)) return { type: "unterminated", why: t("A text value opens with ' and never closes: end it with a second ', as in 'Paris'.") };
-  if (/incomplete input/.test(message)) return { type: "incomplete", why: t("The query ends before it is finished: look for a missing closing bracket or quote, or an unfinished clause.") };
+  if (/incomplete input/.test(message)) return { type: "incomplete", why: t("The query ends before it is finished: look for a missing closing parenthesis or quote, or an unfinished clause.") };
   if ((m = message.match(/no such table: (?:main\.)?(\S+)/))) {
     const x = m[1].toLowerCase(), next = (bare.match(new RegExp("\\b" + x + "\\s+([A-Za-z_]\\w*)", "i")) || [])[1];
     const near = names.find(t => next && t === x + "_" + next.toLowerCase()) || names.find(t => t === x.replace(/e?s$/, "") || t + "s" === x || t.replace(/_/g, "") === x.replace(/_/g, ""));

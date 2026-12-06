@@ -376,24 +376,24 @@
 <p>La localidad está en <code>customer</code> y los pedidos en <code>orders</code>, así que primero va la combinación y después la agrupación. Cada fila de la combinación es un pedido, y por eso <code>COUNT(*)</code> cuenta pedidos.</p>
 </details>
 
-<p class="exercise" id="takings-per-day"><b>10. Ingresos por día.</b> Para cada día del lunes 23 al domingo 29 de marzo que tuvo pedidos, ¿cuánto sumaron las líneas de pedido de ese día (la cantidad de cada línea por el precio pagado en ella, sin contar los reembolsos)? Redondea el total de cada día a dos decimales. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 6 filas.</p>
+<p class="exercise" id="takings-per-day"><b>10. Ingresos por día.</b> Para cada día del lunes 9 al domingo 15 de marzo que tuvo pedidos, ¿cuánto sumaron las líneas de pedido de ese día (la cantidad de cada línea por el precio pagado en ella, sin contar los reembolsos)? Redondea el total de cada día a dos decimales. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Resultado esperado: 6 filas.</p>
 <details class="solution"><summary>Solución</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">takings</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
 <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-23'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-29'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-09'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-15'</span>
 <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>;</code></pre>
 <table class="result">
 <tr><th>day</th><th>takings</th></tr>
-<tr><td>2026-03-23</td><td>125.8</td></tr>
-<tr><td>2026-03-24</td><td>100.7</td></tr>
-<tr><td>2026-03-25</td><td>95.5</td></tr>
-<tr><td>2026-03-26</td><td>125.5</td></tr>
-<tr><td>2026-03-28</td><td>138.2</td></tr>
-<tr><td>2026-03-29</td><td>159.0</td></tr>
+<tr><td>2026-03-09</td><td>102.7</td></tr>
+<tr><td>2026-03-10</td><td>155.3</td></tr>
+<tr><td>2026-03-11</td><td>86.8</td></tr>
+<tr><td>2026-03-12</td><td>98.4</td></tr>
+<tr><td>2026-03-14</td><td>130.3</td></tr>
+<tr><td>2026-03-15</td><td>123.7</td></tr>
 </table>
-<p>El importe de una línea es su cantidad por <code>unit_price</code>, el precio pagado en esa línea, así que <code>product</code> no hace falta. Falta el viernes 27 de marzo porque la panadería cierra los viernes y nadie hizo pedidos: un grupo necesita filas. La <a href="ctes.html">página de las CTE</a> construye un calendario que muestra un día así con un cero, y el ejercicio 22 usa uno.</p>
+<p>El importe de una línea es su cantidad por <code>unit_price</code>, el precio pagado en esa línea, así que <code>product</code> no hace falta. Falta el viernes 13 de marzo porque la panadería cierra los viernes y nadie hizo pedidos: un grupo necesita filas. La <a href="ctes.html">página de las CTE</a> construye un calendario que muestra un día así con un cero, y el ejercicio 22 usa uno.</p>
 </details>
 
 <p class="exercise" id="the-price-rise"><b>11. La subida de precios.</b> En algunas líneas de pedido, el precio pagado es distinto del precio actual del producto en el catálogo. ¿Qué productos son y, para cada uno, cuál es el precio pagado en esas líneas y cuál el precio actual? Da una fila por producto y precio pagado. (<a href="joins.html">JOIN</a>, <a href="select-where.html">SELECT y WHERE</a>) &middot; Resultado esperado: 3 filas.</p>
@@ -431,7 +431,7 @@
 <p>La hora son los dos primeros caracteres de <code>time</code>. Dejarla como texto sirve para agrupar y ordenar, porque todas las horas tienen dos cifras; un <code>CAST</code> solo haría falta para hacer cálculos. Dos horas comparten recuento, y por eso la pregunta dice cómo ordenarlas, y por eso <code>hour</code> va después de <code>orders DESC</code> en el <code>ORDER BY</code>.</p>
 </details>
 
-<p class="exercise" id="referred-from-afar"><b>13. Recomendados desde lejos.</b> Entre los clientes que se dieron de alta en 2026, muestra a los que llegaron recomendados por alguien que vive en otra localidad, con las dos localidades. (<a href="joins.html">Autocombinaciones</a>) &middot; Resultado esperado: 4 filas.</p>
+<p class="exercise" id="referred-from-afar" data-need="0,1,3"><b>13. Recomendados desde lejos.</b> Entre los clientes que se dieron de alta en 2026, muestra a los que llegaron recomendados por alguien que vive en otra localidad, con las dos localidades. (<a href="joins.html">Autocombinaciones</a>) &middot; Resultado esperado: 4 filas.</p>
 <details class="solution"><summary>Solución</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">newcomer</span>.<span class="sql-id">name</span>, <span class="sql-id">newcomer</span>.<span class="sql-id">town</span>, <span class="sql-id">referrer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span>, <span class="sql-id">referrer</span>.<span class="sql-id">town</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer_town</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">newcomer</span>
@@ -643,7 +643,7 @@
 <pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">calendar</span>(<span class="sql-id">n</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> (
   <span class="sql-kw">SELECT</span> <span class="sql-num">2</span>, <span class="sql-str">'2026-03-02'</span>
   <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
-  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">RIGHT</span>(<span class="sql-str">'0'</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>), <span class="sql-num">2</span>)
+  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">n</span> + <span class="sql-num">1</span> &lt; <span class="sql-num">10</span> <span class="sql-kw">THEN</span> <span class="sql-str">'0'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">''</span> <span class="sql-kw">END</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>)
   <span class="sql-kw">FROM</span> <span class="sql-id">calendar</span>
   <span class="sql-kw">WHERE</span> <span class="sql-id">n</span> &lt; <span class="sql-num">29</span>
 )

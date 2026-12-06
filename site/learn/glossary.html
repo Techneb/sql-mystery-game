@@ -101,7 +101,7 @@
 <li><a href="select-where.html#reading-a-table"><code>*</code></a><span>After <code>SELECT</code>, every column of the table. <code>SELECT * FROM staff</code></span></li>
 <li><a href="select-where.html#reading-a-table"><code>FROM</code></a><span>Names the table to read.</span></li>
 <li><a href="select-where.html#keeping-only-some-rows-where"><code>AS</code> (alias)</a><span>Gives a column of the result a name: <code>price * 2 AS two_of_them</code>. In <code>FROM orders o</code>, the table gets a short name, <code>o</code>.</span></li>
-<li><a href="order-by-limit.html#distinct-order"><code>DISTINCT</code></a><span>Removes the rows of the result that repeat. <code>SELECT DISTINCT category FROM product</code></span></li>
+<li><a href="order-by-limit.html#select-distinct"><code>DISTINCT</code></a><span>Removes the rows of the result that repeat. <code>SELECT DISTINCT category FROM product</code></span></li>
 <li><a href="select-where.html#keeping-only-some-rows-where"><code>+ - * /</code></a><span>Arithmetic on numbers. <code>quantity * unit_price</code></span></li>
 </ul></section>
 <section><h3>Filtering rows</h3>
@@ -109,7 +109,7 @@
 <li><a href="select-where.html#keeping-only-some-rows-where"><code>WHERE</code></a><span>Keeps only the rows for which a condition is true. <code>WHERE price &lt; 2</code></span></li>
 <li><a href="select-where.html#boolean">condition</a><span>Something that is true or false for each row, such as <code>category = 'cake'</code>.</span></li>
 <li><a href="select-where.html#keeping-only-some-rows-where"><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></a><span>Equal, not equal, less than, at most, more than, at least. SQL compares with one equals sign.</span></li>
-<li><a href="select-where.html#combining-conditions"><code>AND</code>, <code>OR</code>, <code>NOT</code></a><span>Combine conditions: both true, at least one true, the opposite. Add brackets when you mix <code>AND</code> and <code>OR</code>.</span></li>
+<li><a href="select-where.html#combining-conditions"><code>AND</code>, <code>OR</code>, <code>NOT</code></a><span>Combine conditions: both true, at least one true, the opposite. Add parentheses when you mix <code>AND</code> and <code>OR</code>.</span></li>
 <li><a href="select-where.html#combining-conditions"><code>IN</code></a><span>True when the value is in a list. <code>town IN ('Hillcrest', 'Old Town')</code></span></li>
 <li><a href="dates-times.html#comparing-and-filtering-ranges"><code>BETWEEN</code></a><span>True inside a range, both ends included. <code>price BETWEEN 2 AND 3</code></span></li>
 <li><a href="like.html#two-wildcards"><code>LIKE</code></a><span>Matches text against a pattern, capitals counting. <code>name LIKE '%tart'</code></span></li>
@@ -166,7 +166,7 @@
 </ul></section>
 <section><h3>Queries inside queries</h3>
 <ul class="rules">
-<li><a href="subqueries.html#a-query-in-brackets">subquery</a><span>A query in brackets inside another query.</span></li>
+<li><a href="subqueries.html#a-query-in-brackets">subquery</a><span>A query in parentheses inside another query.</span></li>
 <li><a href="subqueries.html#one-value-the-scalar-subquery">scalar subquery</a><span>A subquery that returns one value. <code>WHERE price &gt; (SELECT AVG(price) FROM product)</code></span></li>
 <li><a href="subqueries.html#a-list-in"><code>IN</code> (subquery)</a><span>True when the value is among the subquery's results. <code>id IN (SELECT customer_id FROM orders)</code></span></li>
 <li><a href="subqueries.html#is-there-one-exists-and-not-exists"><code>EXISTS</code>, <code>NOT EXISTS</code></a><span>True when the subquery finds at least one row, or none.</span></li>

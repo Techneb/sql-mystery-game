@@ -376,24 +376,24 @@
 <p>The town lives in <code>customer</code> and the orders in <code>orders</code>, so the join comes first and the grouping after it. Each row of the join is one order, which is why <code>COUNT(*)</code> counts orders.</p>
 </details>
 
-<p class="exercise" id="takings-per-day"><b>10. Takings per day.</b> For each day from Monday 23 to Sunday 29 March that had orders, how much did that day's order lines come to (each line's quantity times the price paid on it, refunds aside)? Round each day's total to two decimal places. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Expected: 6 rows.</p>
+<p class="exercise" id="takings-per-day"><b>10. Takings per day.</b> For each day from Monday 9 to Sunday 15 March that had orders, how much did that day's order lines come to (each line's quantity times the price paid on it, refunds aside)? Round each day's total to two decimal places. (<a href="joins.html">JOIN</a>, <a href="group-by-having.html">GROUP BY</a>) &middot; Expected: 6 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span> * <span class="sql-id">oi</span>.<span class="sql-id">unit_price</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">takings</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span>
 <span class="sql-kw">JOIN</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span> <span class="sql-kw">ON</span> <span class="sql-id">oi</span>.<span class="sql-id">order_id</span> = <span class="sql-id">o</span>.<span class="sql-id">id</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-23'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-29'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">day</span> <span class="sql-kw">BETWEEN</span> <span class="sql-str">'2026-03-09'</span> <span class="sql-kw">AND</span> <span class="sql-str">'2026-03-15'</span>
 <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">o</span>.<span class="sql-id">day</span>;</code></pre>
 <table class="result">
 <tr><th>day</th><th>takings</th></tr>
-<tr><td>2026-03-23</td><td>125.8</td></tr>
-<tr><td>2026-03-24</td><td>100.7</td></tr>
-<tr><td>2026-03-25</td><td>95.5</td></tr>
-<tr><td>2026-03-26</td><td>125.5</td></tr>
-<tr><td>2026-03-28</td><td>138.2</td></tr>
-<tr><td>2026-03-29</td><td>159.0</td></tr>
+<tr><td>2026-03-09</td><td>102.7</td></tr>
+<tr><td>2026-03-10</td><td>155.3</td></tr>
+<tr><td>2026-03-11</td><td>86.8</td></tr>
+<tr><td>2026-03-12</td><td>98.4</td></tr>
+<tr><td>2026-03-14</td><td>130.3</td></tr>
+<tr><td>2026-03-15</td><td>123.7</td></tr>
 </table>
-<p>The money of a line is its quantity times <code>unit_price</code>, the price paid on that line, so <code>product</code> is not needed. Friday 27 March is missing because the bakery is closed on Fridays and nobody ordered: a group needs rows. The <a href="ctes.html">CTE page</a> builds a calendar that shows such a day with zero, and exercise 22 uses one.</p>
+<p>The money of a line is its quantity times <code>unit_price</code>, the price paid on that line, so <code>product</code> is not needed. Friday 13 March is missing because the bakery is closed on Fridays and nobody ordered: a group needs rows. The <a href="ctes.html">CTE page</a> builds a calendar that shows such a day with zero, and exercise 22 uses one.</p>
 </details>
 
 <p class="exercise" id="the-price-rise"><b>11. The price rise.</b> On some order lines, the price paid differs from the product's current price in the catalogue. Which products, and for each, the price paid on those lines and the current price? Give one row per product and price paid. (<a href="joins.html">JOIN</a>, <a href="select-where.html">SELECT and WHERE</a>) &middot; Expected: 3 rows.</p>
@@ -431,7 +431,7 @@
 <p>The hour is the first two characters of the time. Keeping it as text is fine for grouping and sorting, because every hour has two digits; a <code>CAST</code> would only be needed for arithmetic. Two hours share a count, which is why the question says how to order them, and why <code>hour</code> follows <code>orders DESC</code> in the <code>ORDER BY</code>.</p>
 </details>
 
-<p class="exercise" id="referred-from-afar"><b>13. Referred from afar.</b> Among the customers who joined in 2026, list those who were referred by someone living in a different town, with both towns. (<a href="joins.html">Self-joins</a>) &middot; Expected: 4 rows.</p>
+<p class="exercise" id="referred-from-afar" data-need="0,1,3"><b>13. Referred from afar.</b> Among the customers who joined in 2026, list those who were referred by someone living in a different town, with both towns. (<a href="joins.html">Self-joins</a>) &middot; Expected: 4 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">newcomer</span>.<span class="sql-id">name</span>, <span class="sql-id">newcomer</span>.<span class="sql-id">town</span>, <span class="sql-id">referrer</span>.<span class="sql-id">name</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer</span>, <span class="sql-id">referrer</span>.<span class="sql-id">town</span> <span class="sql-kw">AS</span> <span class="sql-id">referrer_town</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">newcomer</span>
@@ -643,7 +643,7 @@
 <pre><code><span class="sql-kw">WITH</span> <span class="sql-kw">RECURSIVE</span> <span class="sql-fn">calendar</span>(<span class="sql-id">n</span>, <span class="sql-id">day</span>) <span class="sql-kw">AS</span> (
   <span class="sql-kw">SELECT</span> <span class="sql-num">2</span>, <span class="sql-str">'2026-03-02'</span>
   <span class="sql-kw">UNION</span> <span class="sql-kw">ALL</span>
-  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">RIGHT</span>(<span class="sql-str">'0'</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>), <span class="sql-num">2</span>)
+  <span class="sql-kw">SELECT</span> <span class="sql-id">n</span> + <span class="sql-num">1</span>, <span class="sql-str">'2026-03-'</span> || <span class="sql-kw">CASE</span> <span class="sql-kw">WHEN</span> <span class="sql-id">n</span> + <span class="sql-num">1</span> &lt; <span class="sql-num">10</span> <span class="sql-kw">THEN</span> <span class="sql-str">'0'</span> <span class="sql-kw">ELSE</span> <span class="sql-str">''</span> <span class="sql-kw">END</span> || (<span class="sql-id">n</span> + <span class="sql-num">1</span>)
   <span class="sql-kw">FROM</span> <span class="sql-id">calendar</span>
   <span class="sql-kw">WHERE</span> <span class="sql-id">n</span> &lt; <span class="sql-num">29</span>
 )

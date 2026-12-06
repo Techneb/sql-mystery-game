@@ -80,6 +80,7 @@
       <li><a href="#several-sort-keys">Plusieurs clés de tri</a></li>
       <li><a href="#keeping-the-first-rows-limit">Garder les premières lignes : LIMIT</a></li>
       <li><a href="#ties-and-limit">Égalités et LIMIT</a></li>
+      <li><a href="#select-distinct">Chaque valeur une fois : DISTINCT</a></li>
       <li><a href="#distinct-order">Grammaire : DISTINCT et ORDER BY</a></li>
       <li><a href="#limit-offset">Grammaire : LIMIT et OFFSET</a></li>
       <li><a href="#order-of-clauses">Ordre des clauses</a></li>
@@ -183,6 +184,19 @@
 <h2 id="ties-and-limit">Égalités et LIMIT</h2>
 <p>Prenez garde quand deux lignes peuvent être à égalité juste à l'endroit où <code>LIMIT</code> coupe la liste : la dernière ligne gardée et la première ligne écartée peuvent avoir la même valeur. Si deux produits coûtent le même prix et que vous demandez <code>LIMIT 1</code>, vous en obtenez un, et lequel n'est pas défini. Dans la boulangerie, le Pain de seigle, les Petits pains aux graines et le Flan pâtissier coûtent tous 3.80, et les deux religieuses 2.80. Quand la question est « quel produit est le moins cher », il vaut la peine de vérifier si la deuxième ligne a le même prix que la première : retirez la limite, ou portez-la à cinq, et lisez le haut de la liste de vos propres yeux. Ajouter une deuxième clé de tri, comme le nom ou l'id, donne au moins la même réponse à chaque exécution.</p>
 <p>Les valeurs NULL (un NULL marque une valeur manquante, voir la <a href="nulls.html">page NULL</a>) demandent aussi un peu d'attention : dans SQLite, elles se rangent avant toutes les autres valeurs en ordre croissant, et après elles en ordre décroissant. PostgreSQL fait l'inverse (en dernier en ordre croissant, en premier en ordre décroissant) ; écrivez <code>NULLS FIRST</code> ou <code>NULLS LAST</code> après la clé de tri pour dire ce que vous voulez, et les deux s'accordent. Si une colonne peut être vide, le haut d'une liste triée peut être rempli de NULL plutôt que des plus petites valeurs réelles ; écartez-les avec <code>WHERE ... IS NOT NULL</code> quand ils n'ont pas leur place dans la réponse.</p>
+
+<h2 id="select-distinct">Chaque valeur une fois : DISTINCT</h2>
+<p><code>SELECT DISTINCT</code> garde un seul exemplaire de chaque ligne différente du résultat. Les quarante clients n'habitent que trois villes, donc cette requête renvoie trois lignes :</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">DISTINCT</span> <span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">town</span>;</code></pre>
+<table class="result">
+<tr><th>town</th></tr>
+<tr><td>Hauteville</td></tr>
+<tr><td>Le Vieux Bourg</td></tr>
+<tr><td>Rivebelle</td></tr>
+</table>
+<p>Sans <code>DISTINCT</code>, la même requête renvoie quarante lignes, une par client. Avec plusieurs colonnes, une ligne ne compte comme un doublon que si toutes ses colonnes sont identiques.</p>
 
 <h2 id="distinct-order" class="rule">Grammaire : DISTINCT et ORDER BY</h2>
 <p>Une requête bordée de rouge est une requête que le terminal du jeu refuse : la réponse placée dessous est celle du terminal, et la requête qui suit est la version correcte.</p>

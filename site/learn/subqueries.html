@@ -83,7 +83,7 @@
   <li><a href="case-when.html">10. CASE</a></li>
   <li class="here"><span aria-current="page">11. Subqueries</span>
     <ol>
-      <li><a href="#a-query-in-brackets">A query in brackets</a></li>
+      <li><a href="#a-query-in-brackets">A query in parentheses</a></li>
       <li><a href="#one-value-the-scalar-subquery">One value: the scalar subquery</a></li>
       <li><a href="#a-list-in">A list: IN</a></li>
       <li><a href="#is-there-one-exists-and-not-exists">Is there one? EXISTS and NOT EXISTS</a></li>
@@ -102,8 +102,8 @@
 <p class="game-label">Game: chapters <a href="../">VII</a> and <a href="../">VIII</a></p>
 <p class="lede">A query returns a table, a list or a single value, and each of those can be used inside another query. That is a <b>subquery</b>: a question asked in the middle of a bigger one.</p>
 
-<h2 id="a-query-in-brackets">A query in brackets</h2>
-<p>A subquery is a complete <code>SELECT</code> written between parentheses inside another statement. The database works it out and uses its result where the brackets stand. What you may do with it depends on the shape of that result:</p>
+<h2 id="a-query-in-brackets">A query in parentheses</h2>
+<p>A subquery is a complete <code>SELECT</code> written between parentheses inside another statement. The database works it out and uses its result where the parentheses stand. What you may do with it depends on the shape of that result:</p>
 <table class="result">
 <tr><th>The subquery returns</th><th>It can stand</th><th>Example</th></tr>
 <tr><td>one value (one row, one column)</td><td>wherever a value can: WHERE, SELECT, HAVING</td><td><code>price &gt; (SELECT AVG(price) FROM product)</code></td></tr>
@@ -257,7 +257,7 @@
 <p>Give the derived table an alias (<code>AS per_order</code>): PostgreSQL required one until version 16, and a name says what the step holds. The columns of the outer query are those the subquery selects, under the names it gives them, so <code>lines</code> exists out here only because the inner query wrote <code>AS lines</code>.</p>
 
 <h2 id="when-a-join-or-a-cte-reads-better">When a JOIN or a CTE reads better</h2>
-<p>Subqueries nest, and nesting is where they stop being pleasant: a derived table inside a derived table with an <code>IN</code> inside that is read from the inside out, which is the opposite of how people read. A <a href="ctes.html">CTE</a> (a named step, written at the top of the query with <code>WITH</code>) takes the same subquery out of the brackets, gives it a name and puts it first, so the query reads top to bottom. It also lets you use a step twice without writing it twice, and look at each step on its own while you build.</p>
+<p>Subqueries nest, and nesting is where they stop being pleasant: a derived table inside a derived table with an <code>IN</code> inside that is read from the inside out, which is the opposite of how people read. A <a href="ctes.html">CTE</a> (a named step, written at the top of the query with <code>WITH</code>) takes the same subquery out of the parentheses, gives it a name and puts it first, so the query reads top to bottom. It also lets you use a step twice without writing it twice, and look at each step on its own while you build.</p>
 <p>The category comparison above, rewritten with a CTE and a join, computes each category's average once and can show it next to each product, which the correlated version could not do without repeating itself.</p>
 <pre><code><span class="sql-kw">WITH</span> <span class="sql-id">category_average</span> <span class="sql-kw">AS</span> (
   <span class="sql-kw">SELECT</span> <span class="sql-id">category</span>, <span class="sql-fn">AVG</span>(<span class="sql-id">price</span>) <span class="sql-kw">AS</span> <span class="sql-id">average</span>

@@ -80,6 +80,7 @@
       <li><a href="#several-sort-keys">Varias claves de ordenación</a></li>
       <li><a href="#keeping-the-first-rows-limit">Quedarse con las primeras filas: LIMIT</a></li>
       <li><a href="#ties-and-limit">Los empates y LIMIT</a></li>
+      <li><a href="#select-distinct">Cada valor una vez: DISTINCT</a></li>
       <li><a href="#distinct-order">Gramática: DISTINCT y ORDER BY</a></li>
       <li><a href="#limit-offset">Gramática: LIMIT y OFFSET</a></li>
       <li><a href="#order-of-clauses">El orden de las cláusulas</a></li>
@@ -183,6 +184,19 @@
 <h2 id="ties-and-limit">Los empates y LIMIT</h2>
 <p>Ten cuidado cuando dos filas pueden empatar justo donde <code>LIMIT</code> corta la lista: la última fila conservada y la primera descartada pueden tener el mismo valor. Si dos productos cuestan lo mismo y pides <code>LIMIT 1</code>, recibes uno de ellos, y no está definido cuál. En la panadería, el Pan de centeno, los Panecillos de semillas y la Porción de tarta de queso cuestan 3.80, y los dos relámpagos, 2.80. Cuando la pregunta es «qué producto es el más barato», merece la pena comprobar si la segunda fila tiene el mismo precio que la primera: quita el límite, o súbelo a cinco, y lee el principio de la lista con tus propios ojos. Añadir una segunda clave de ordenación, como el nombre o el id, hace al menos que la respuesta sea la misma cada vez que ejecutas la consulta.</p>
 <p>Los valores NULL (un NULL marca un valor ausente, consulta la <a href="nulls.html">página de NULL</a>) también piden atención: en SQLite se ordenan antes que cualquier otro valor en orden ascendente, y después en orden descendente. PostgreSQL hace lo contrario (al final en ascendente, al principio en descendente); escribe <code>NULLS FIRST</code> o <code>NULLS LAST</code> después de la clave de ordenación para decir cuál quieres, y los dos coinciden. Si en una columna pueden faltar valores, el principio de una lista ordenada puede estar lleno de NULL en lugar de los valores reales más pequeños; fíltralos con <code>WHERE ... IS NOT NULL</code> cuando no formen parte de la respuesta.</p>
+
+<h2 id="select-distinct">Cada valor una vez: DISTINCT</h2>
+<p><code>SELECT DISTINCT</code> conserva una sola copia de cada fila distinta del resultado. Los cuarenta clientes viven en solo tres localidades, así que esta consulta devuelve tres filas:</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-kw">DISTINCT</span> <span class="sql-id">town</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">town</span>;</code></pre>
+<table class="result">
+<tr><th>town</th></tr>
+<tr><td>Casco Viejo</td></tr>
+<tr><td>La Ribera</td></tr>
+<tr><td>Las Lomas</td></tr>
+</table>
+<p>Sin <code>DISTINCT</code>, la misma consulta devuelve cuarenta filas, una por cliente. Con varias columnas, una fila solo cuenta como repetida cuando coinciden todas sus columnas.</p>
 
 <h2 id="distinct-order" class="rule">Gramática: DISTINCT y ORDER BY</h2>
 <p>Una consulta con el borde rojo es una que el terminal del juego rechaza: la respuesta que hay debajo es la del propio terminal, y la consulta que viene después es la versión correcta.</p>
