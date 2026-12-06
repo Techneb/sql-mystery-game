@@ -132,7 +132,7 @@ function parseSql(src, toks) {
   }
   function stringAlias() {
     const x = peek();
-    if (x.t === "str") refuse('syntax error at or near "' + x.v + '"', tr("A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or capitals.",
+    if (x.t === "str") refuse('syntax error at or near "' + x.v + '"', tr("A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or uppercase letters.",
       { bare: "AS " + x.v.slice(1, -1).replace(/\W+/g, "_"), quoted: "AS \"" + x.v.slice(1, -1) + "\"" }), "double-quotes");
   }
   function resultCol() {
@@ -241,7 +241,7 @@ function parseSql(src, toks) {
     while (eat("collate")) {
       const c = ident(true);
       if (!c.q && ["nocase", "rtrim", "binary"].includes(c.name)) refuse('collation "' + c.name + '" for encoding "UTF8" does not exist',
-        tr(c.name === "nocase" ? "{collate} is not standard SQL: to ignore case, compare {lower} with a lower-case value, or use ILIKE." :
+        tr(c.name === "nocase" ? "{collate} is not standard SQL: to ignore case, compare {lower} with a lowercase value, or use ILIKE." :
           c.name === "rtrim" ? "{collate} is not standard SQL: to ignore trailing spaces, use {rtrim} instead." :
           "{collate} is not standard SQL: text already compares exactly as written, so drop {collate}.",
           { collate: "COLLATE " + c.raw, lower: "lower(" + src.slice(e.from, e.to) + ")", rtrim: "rtrim(" + src.slice(e.from, e.to) + ")" }), "like-ilike");
@@ -355,7 +355,7 @@ function analyse(stmts, schema, src) {
         if (r && !r.unknown && !r.loose) return r.type;
         if (r && r.unknown) return null;
         const quoted = n.c.q || (n.t && n.t.q);
-        if (r && r.loose) refuse('column "' + n.c.name + '" does not exist', tr("Names in double quotes keep their exact case, and {name} matches nothing written that way: drop the quotes, or write the name in lower case.",
+        if (r && r.loose) refuse('column "' + n.c.name + '" does not exist', tr("Names in double quotes keep their exact case, and {name} matches nothing written that way: drop the quotes, or write the name in lowercase.",
           { name: text(n) }), "double-quotes");
         const alias = !n.t && cx.aliases && cx.aliases.get(n.c.name);
         if (alias) refuse('column "' + n.c.name + '" does not exist', tr(

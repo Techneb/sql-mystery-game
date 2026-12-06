@@ -200,21 +200,21 @@ export default {
     "En SQL, un nom se met entre guillemets doubles, pas entre accents graves ni entre crochets : écrivez {quoted}, ou le nom seul.",
   "{bad} is not standard SQL: write {good} (the row count first, then how many rows to skip).":
     "{bad} n'est pas du SQL standard : écrivez {good} (d'abord le nombre de lignes, puis combien de lignes sauter).",
-  "A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or capitals.":
+  "A column alias is a name, not a text value: write {bare}, or {quoted} in double quotes to keep spaces or uppercase letters.":
     "Un alias de colonne est un nom, pas un texte : écrivez {bare}, ou {quoted} entre guillemets doubles pour garder les espaces ou les majuscules.",
   "IS only goes with NULL, TRUE or FALSE: write {eq} to compare with {v}, or {nd} if NULLs must match too.":
     "IS ne s'emploie qu'avec NULL, TRUE ou FALSE : écrivez {eq} pour comparer à {v}, ou {nd} si les NULL doivent aussi correspondre.",
   "{op} is not standard SQL: match patterns with LIKE (case-sensitive, % for any run of characters, _ for one) or ILIKE (the same, ignoring case).":
     "{op} n'est pas du SQL standard : pour comparer à un motif, utilisez LIKE (sensible à la casse, % pour une suite quelconque de caractères, _ pour un seul) ou ILIKE (identique, mais sans tenir compte de la casse).",
   "nocase": "nocase",
-  "{collate} is not standard SQL: to ignore case, compare {lower} with a lower-case value, or use ILIKE.":
+  "{collate} is not standard SQL: to ignore case, compare {lower} with a lowercase value, or use ILIKE.":
     "{collate} n'est pas du SQL standard : pour ignorer la casse, comparez {lower} à une valeur en minuscules, ou utilisez ILIKE.",
   "rtrim": "rtrim",
   "{collate} is not standard SQL: to ignore trailing spaces, use {rtrim} instead.":
     "{collate} n'est pas du SQL standard : pour ignorer les espaces en fin de texte, utilisez plutôt {rtrim}.",
   "{collate} is not standard SQL: text already compares exactly as written, so drop {collate}.":
     "{collate} n'est pas du SQL standard : le texte se compare déjà tel qu'il est écrit, alors retirez {collate}.",
-  "Names in double quotes keep their exact case, and {name} matches nothing written that way: drop the quotes, or write the name in lower case.":
+  "Names in double quotes keep their exact case, and {name} matches nothing written that way: drop the quotes, or write the name in lowercase.":
     "Un nom entre guillemets doubles garde sa casse exacte, et rien ne s'appelle {name} écrit ainsi : retirez les guillemets, ou écrivez le nom en minuscules.",
   "SELECT": "SELECT",
   "{name} is a name given in SELECT, and one SELECT item cannot use another item's alias: repeat the expression itself, {expr}.":

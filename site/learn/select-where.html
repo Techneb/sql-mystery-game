@@ -106,7 +106,7 @@
 <p class="lede">Every SQL query starts here: say which columns you want, from which table, and which rows to keep.</p>
 
 <h2 id="reading-a-table">Reading a table</h2>
-<p>A relational database stores its data in <b>tables</b>. A table has named <b>columns</b>, and each <b>row</b> is one record: one customer, one product, one order. To read a table you write a <code>SELECT</code> <b>statement</b>: one complete instruction to the database, ending in a semicolon. A statement that reads data is also called a <b>query</b>. The words after <code>SELECT</code> name the columns you want back, and the word <code>FROM</code> names the table they come from. The star, <code>*</code>, means every column, in the order the table defines them. Words such as <code>SELECT</code> and <code>FROM</code> are <b>keywords</b>: they belong to SQL itself, and this handbook writes them in capitals so they stand out, though the database accepts them in any case.</p>
+<p>A relational database stores its data in <b>tables</b>. A table has named <b>columns</b>, and each <b>row</b> is one record: one customer, one product, one order. To read a table you write a <code>SELECT</code> <b>statement</b>: one complete instruction to the database, ending in a semicolon. A statement that reads data is also called a <b>query</b>. The words after <code>SELECT</code> name the columns you want back, and the word <code>FROM</code> names the table they come from. The star, <code>*</code>, means every column, in the order the table defines them. Words such as <code>SELECT</code> and <code>FROM</code> are <b>keywords</b>: they belong to SQL itself, and this handbook writes them in uppercase so they stand out, though the database accepts them in any case.</p>
 <p>The examples on this page, like every page of the handbook, run on the small bakery database, described on <a href="database.html">its own page</a>. Its <code>staff</code> table lists the six people who work there. Each example ends with <code>ORDER BY id</code>, which lists the rows in id order; without it the database may return them in any order, as the <a href="order-by-limit.html">ORDER BY page</a> explains.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">role</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">staff</span>
@@ -255,7 +255,7 @@
 <tr><td>Focaccia</td></tr>
 <tr><td>Walnut bread</td></tr>
 </table>
-<p>The same goes for aliases: an alias is a name, so write <code>AS total</code>, or <code>AS "Total"</code> to keep a capital or a space, never <code>AS 'total'</code>. Names are quoted with double quotes only, not with backticks or square brackets.</p>
+<p>The same goes for aliases: an alias is a name, so write <code>AS total</code>, or <code>AS "Total"</code> to keep an uppercase letter or a space, never <code>AS 'total'</code>. Names are quoted with double quotes only, not with backticks or square brackets.</p>
 
 <h2 id="double-equals" class="rule">Grammar: one equals sign</h2>
 <p>SQL compares with a single <code>=</code>. The double <code>==</code> belongs to programming languages, not to SQL.</p>
