@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
-<script>(function () { try { var m = localStorage.getItem("ritz.theme"); if (m === "day" || m === "night") document.documentElement.dataset.mood = m; } catch (e) {} })();</script>
+<script>(function () { try { var m = localStorage.getItem("ritz.theme"); if (m === "day" || m === "night") document.documentElement.dataset.mood = m; } catch (e) {} if (/[?&]season=/.test(location.search)) document.documentElement.dataset.season = ""; })();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js" integrity="sha384-DJiKBv+LC78e5InEB+MvFIAH079ynMK/ERTtFUCpDzXhH1Bht7aVfpg3yOVsuYl9" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -44,7 +44,6 @@
     <div class="mast-title">LE PETIT JOURNAL</div>
     <div class="mast-sub">PARIS &mdash; MAI 1912 &mdash; CINQ CENTIMES</div>
     <nav class="landing-nav muted"><span class="current" aria-current="page" title="Le jeu">L'Affaire du Ritz</span> &middot; <a href="../learn/fr/" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</a></nav>
-    <nav class="languages" aria-label="Langues"><a href="../" hreflang="en" lang="en">English</a> &middot; <span class="current" lang="fr" aria-current="page">Fran&ccedil;ais</span> &middot; <a href="../es/" hreflang="es" lang="es">Espa&ntilde;ol</a></nav>
     <h1>LE SAPHIR « LA LARME DU CIEL » DISPARAÎT DU RITZ</h1>
     <figure class="landing-photo">
       <img src="../landing-pillow.jpg" width="960" height="640" alt="Une carte de visite signée A. L., posée sur un oreiller de damas blanc à glands dorés">
@@ -109,6 +108,7 @@
   <button id="btn-reset" class="quiet reset-corner" title="Nouvelle enquête" aria-label="Nouvelle enquête"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M9.7 9.7L14.5 14.5M4.5 4V7M3 5.5H6"/></svg><span class="btn-text">Nouvelle enquête</span></button>
   <div id="chapter-menu" class="chapter-menu" hidden></div>
 </header>
+<nav class="lang-switch" aria-label="Langues" data-keep-query><a href="../" hreflang="en" lang="en" data-lang="en" title="English">EN</a> &middot; <span class="current" lang="fr" aria-current="page" title="Fran&ccedil;ais">FR</span> &middot; <a href="../es/" hreflang="es" lang="es" data-lang="es" title="Espa&ntilde;ol">ES</a></nav>
 
 <main class="columns">
   <aside class="col-erd">

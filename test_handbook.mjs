@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { strictCheck, STRICT_SECTIONS } from "./site/strict.js";
 import { strictHtml } from "./site/terminal.js";
-import { themeButtonHtml, erdButtonHtml, feedbackButtonHtml } from "./site/ui.js";
+import { themeButtonHtml, erdButtonHtml, feedbackButtonHtml, keepQuery } from "./site/ui.js";
 import { colourBlock, colourPage, bakerySchema, plainSql, sideMenuPage, buildPages, buildAll, sitemapXml, READING, CHAPTERS } from "./colour_learn.mjs";
 import { execFileSync } from "node:child_process";
 import { tablesNamed, startLevel, levelPick, levelId } from "./site/learn/exercises.js";
@@ -72,8 +72,8 @@ test("handbook languages: a page in two languages gets reciprocal hreflang alter
     assert.deepEqual(alts(en), want);
     assert.deepEqual(alts(fr), want, "reciprocal");
     assert.deepEqual(alts(out[root + "fr/index.html"]), ["en " + HANDBOOK, "fr " + HANDBOOK + "fr/", "x-default " + HANDBOOK]);
-    assert.match(en, /<nav class="languages" aria-label="Languages"><span class="current" lang="en" aria-current="page">English<\/span> &middot; <a href="fr\/like\.html" hreflang="fr" lang="fr">Fran&ccedil;ais<\/a><\/nav>/);
-    assert.match(fr, /<nav class="languages" aria-label="\[Languages\]"><a href="\.\.\/like\.html" hreflang="en" lang="en">English<\/a> &middot; <span class="current" lang="fr"/);
+    assert.match(en, /<nav class="lang-switch" aria-label="Languages"><span class="current" lang="en" aria-current="page" title="English">EN<\/span> &middot; <a href="fr\/like\.html" hreflang="fr" lang="fr" data-lang="fr" title="Fran&ccedil;ais">FR<\/a><\/nav>/);
+    assert.match(fr, /<nav class="lang-switch" aria-label="\[Languages\]"><a href="\.\.\/like\.html" hreflang="en" lang="en" data-lang="en" title="English">EN<\/a> &middot; <span class="current" lang="fr"/);
     assert.match(out[root + "fr/index.html"], /<a href="\.\.\/" hreflang="en"/);
     for (const f of ["select-where.html", "grammar.html"]) assert.equal(out[root + f], noLang(learnHtml[f]), f + ": English alone, neither block");
     assert.doesNotMatch(out[root + "select-where.html"], /alternates|languages:/);
@@ -760,7 +760,7 @@ function parityProblems(en, other) {
   const pick = (h) => ({
     ids: [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
     assets: [...h.matchAll(/<script[^>]*\bsrc="([^"]+)"|<link rel="stylesheet" href="([^"]+)"/g)].map((m) => (m[1] || m[2]).replace(/^(\.\.\/)+/, "")),
-    data: [...h.matchAll(/\b(data-[\w-]+)="([^"]*)"/g)].map((m) => m[1] + "=" + m[2]),
+    data: [...h.matchAll(/\b(data-[\w-]+)="([^"]*)"/g)].filter((m) => m[1] !== "data-lang").map((m) => m[1] + "=" + m[2]),   // the language switch names other languages
     blocks: (h.match(/<pre\b/g) || []).length,
     sql: [...h.matchAll(/<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => sqlShape(m[1])),
     tables: [...h.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => tableShape(m[0])),
@@ -811,9 +811,9 @@ function gamePageProblems(en, other, l) {
   const locs = [...other.matchAll(/<meta property="og:locale(?::alternate)?" content="(\w+)">/g)].map((m) => m[1]);
   if (JSON.stringify(locs) !== JSON.stringify([GAME_LOCALE[l], ...Object.values(GAME_LOCALE).filter((v) => v !== GAME_LOCALE[l])])) out.push("og:locale");
   try { if (JSON.parse(get(/<script type="application\/ld\+json">([^<]+)<\/script>/))["@graph"].some((g) => g.inLanguage !== l)) out.push("inLanguage"); } catch { out.push("inLanguage"); }
-  const sw = get(/<nav class="languages"[^>]*>(.*?)<\/nav>/);
+  const sw = get(/<nav class="lang-switch"[^>]*>(.*?)<\/nav>/);
   const links = sw ? [...sw.matchAll(/<a href="([^"]+)" hreflang="(\w+)"/g)].map((m) => [m[2], new URL(m[1], url).href]) : [];
-  if (!sw || !sw.includes(`<span class="current" lang="${l}" aria-current="page">`) || links.length !== 2 || links.some(([c, u]) => u !== GAME_URL_OF[c])) out.push("switcher");
+  if (!sw || !sw.includes(`<span class="current" lang="${l}" aria-current="page" title=`) || links.length !== 2 || links.some(([c, u]) => u !== GAME_URL_OF[c])) out.push("switcher");
   if (l !== "en" && JSON.stringify(classes(en)) !== JSON.stringify(classes(other))) out.push("classes");
   return l === "en" ? out : out.concat(parityProblems(en, other));
 }
@@ -833,7 +833,7 @@ test("game in French and Spanish: public (sitemap, reciprocal hreflang, switcher
     }
     // the check itself, on a broken copy
     const bad = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">').replace('class="landing-band"', 'class="band"')
-      .replace(/<link rel="alternate" hreflang="es"[^>]*>\n/, "").replace(/<a href="[^"]+" hreflang="en" lang="en">English<\/a> &middot; /, "");
+      .replace(/<link rel="alternate" hreflang="es"[^>]*>\n/, "").replace(/<a href="[^"]+" hreflang="en" lang="en" data-lang="en" title="English">EN<\/a> &middot; /, "");
     assert.deepEqual(gamePageProblems(en, bad, l), ["noindex", "hreflang", "switcher", "classes"]);
   }
 });
@@ -918,4 +918,33 @@ test("addresses: alephb.uk, the game and the handbook are defined once, in share
   for (const f of ["publish.mjs", "colour_learn.mjs", "site/endings.js", "site/state.js", "site/app.js"])
     assert.doesNotMatch(fs.readFileSync(f, "utf8"), lit, f + " names no alephb.uk URL literal");
   assert.doesNotMatch(fs.readFileSync("colour_learn.mjs", "utf8"), /move_handbook/);
+});
+
+test("language switch: EN . FR . ES on every page held in three languages (game, handbook, privacy), never on the desk or the board", () => {
+  const sw = (h) => (h.match(/<nav class="lang-switch"[^>]*>(.*?)<\/nav>/) || [])[1];
+  const resolve = (file, href) => path.normalize(path.join(path.dirname(file), href.endsWith("/") ? href + "index.html" : href));
+  const pages = ["site/index.html", "site/privacy.html", ...fs.readdirSync("site/learn").filter((f) => f.endsWith(".html")).map((f) => "site/learn/" + f)];
+  for (const en of pages) {
+    const files = { en, fr: en.replace(/^site\/(learn\/)?/, "site/$1fr/"), es: en.replace(/^site\/(learn\/)?/, "site/$1es/") };
+    for (const [l, f] of Object.entries(files)) {
+      const html = fs.readFileSync(f, "utf8"), s = sw(html);
+      assert.ok(s, f + ": a language switch");
+      assert.equal((html.match(/class="lang-switch"/g) || []).length, 1, f + ": one switch");
+      assert.match(s, new RegExp(`<span class="current" lang="${l}" aria-current="page" title="[^"]+">${l.toUpperCase()}</span>`), f);
+      const links = [...s.matchAll(/<a href="([^"]+)" hreflang="(\w+)" lang="\2" data-lang="\2" title="[^"]+">(\w+)<\/a>/g)];
+      assert.deepEqual(links.map((m) => m[2]), ["en", "fr", "es"].filter((c) => c !== l), f + ": the two other languages, in order");
+      for (const [, href, c, code] of links) {
+        assert.equal(code, c.toUpperCase());
+        assert.equal(resolve(f, href), files[c], f + " -> " + c);
+      }
+      assert.equal(/data-keep-query/.test(html), /index\.html$/.test(f) && !f.includes("/learn/"), f + ": only the game keeps the query and hash");
+    }
+  }
+  for (const f of ["admin", "monitor", "monitor-game", "monitor-handbook", "explore", "inbox", "leaderboard"])
+    assert.doesNotMatch(fs.readFileSync(`site/${f}.html`, "utf8"), /lang-switch|data-lang=/, f + ".html: no switch (English only)");
+  const css = fs.readFileSync("site/style.css", "utf8");
+  assert.match(css, /:root\[data-season\] \.lang-switch[^{]*\{ display: none !important; \}/, "hidden with a season link");
+  for (const l of ["", "fr/", "es/"]) assert.match(fs.readFileSync(`site/${l}index.html`, "utf8"), /if \(\/\[\?&\]season=\/\.test\(location\.search\)\) document\.documentElement\.dataset\.season = ""/, l + "index.html marks a season link before the first paint");
+  assert.equal(keepQuery("https://alephb.uk/ritz-affair/fr/", "?chapter=3", "#x"), "https://alephb.uk/ritz-affair/fr/?chapter=3#x");
+  assert.equal(keepQuery("https://alephb.uk/ritz-affair/?a=1#b", "", ""), "https://alephb.uk/ritz-affair/");
 });

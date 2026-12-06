@@ -120,12 +120,13 @@ export function alternatesHtml(f, langs) {
     .map(([c, dir]) => `<link rel="alternate" hreflang="${c}" href="${pageUrl(dir, f)}">\n`).join("") +
     `<link rel="alternate" hreflang="x-default" href="${pageUrl("", f)}">\n<!-- /alternates -->\n`;
 }
-// The switcher: the same page in every language holding it, the current one a span.
+// The switcher, EN . FR . ES in the top-left corner (style.css .lang-switch; owner, 2026-12-06): the same page in every
+// language holding it, the current one a span; data-lang lets ui.js wireLangSwitch remember the choice (ritz.lang).
 export function languagesHtml(f, lang, langs) {
   const up = lang === "en" ? "" : "../", file = f === "index.html" ? "" : f;
-  return `<!-- languages: colour_learn.mjs -->\n<nav class="languages" aria-label="${t("Languages")}">` + LANGS.filter(([c]) => langs.includes(c))
-    .map(([c, dir, name]) => c === lang ? `<span class="current" lang="${c}" aria-current="page">${name}</span>`
-      : `<a href="${up + dir + file || "./"}" hreflang="${c}" lang="${c}">${name}</a>`).join(" &middot; ") + "</nav>\n<!-- /languages -->\n";
+  return `<!-- languages: colour_learn.mjs -->\n<nav class="lang-switch" aria-label="${t("Languages")}">` + LANGS.filter(([c]) => langs.includes(c))
+    .map(([c, dir, name]) => c === lang ? `<span class="current" lang="${c}" aria-current="page" title="${name}">${c.toUpperCase()}</span>`
+      : `<a href="${up + dir + file || "./"}" hreflang="${c}" lang="${c}" data-lang="${c}" title="${name}">${c.toUpperCase()}</a>`).join(" &middot; ") + "</nav>\n<!-- /languages -->\n";
 }
 // Both blocks, written after the canonical link and after the menu row when f is held by two or more languages,
 // removed otherwise (a page in one language carries neither, not even the markers).

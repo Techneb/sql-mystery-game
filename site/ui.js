@@ -124,6 +124,19 @@ export function wireOverlays(doc = document) {
   sync();
 }
 
+// The EN . FR . ES switch (.lang-switch): a click on a language remembers it (ritz.lang); on a game page
+// ([data-keep-query]) the link carries the page's query and hash along. Called by app.js and learn/handbook.js.
+export const LANG_KEY = "ritz.lang";
+export const keepQuery = (href, search, hash) => href.split(/[?#]/)[0] + search + hash;
+export function wireLangSwitch(doc = document) {
+  doc.addEventListener("click", e => {
+    const a = e.target.closest?.("a[data-lang]");
+    if (!a) return;
+    try { localStorage.setItem(LANG_KEY, a.dataset.lang); } catch {}
+    if (a.closest("[data-keep-query]")) a.href = keepQuery(a.href, location.search, location.hash);
+  });
+}
+
 // Stories and endings carry **bold** and *italic* (plot.py); escaped first, so nothing else becomes markup.
 export function richText(s) {
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");

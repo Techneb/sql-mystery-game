@@ -5,12 +5,14 @@ import { initConsent, useFeature } from "../stats.js";
 import { wireFeedback } from "../feedback.js";
 import { startSync, wireAccount } from "../account.js";
 import { t, useLang } from "../i18n.js";
+import { wireLangSwitch } from "../ui.js";
 
 if (typeof document !== "undefined") await useLang(document.documentElement.lang);   // English needs no table
 
 if (typeof document !== "undefined") {
   initConsent(!!document.getElementById("press-box"));
   wireFeedback(() => useFeature("feedback"));
+  wireLangSwitch();   // EN . FR . ES remembers the choice (ritz.lang)
   startSync().then(() => wireAccount(() => location.reload()));   // the corner Sign in / Saved, as on the game
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a, button");
