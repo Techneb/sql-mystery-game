@@ -25,7 +25,8 @@ def normalise(s):
     """Same rules as normalise() in site/shared.js. Keep both in sync (fixture in chapters.json).
     Lowercase word/digit tokens; a lone letter glues to the digits after it (A-7, A 7, A7 -> a7) before stop words
     go (accents fold first: NFKD, marks dropped, oe/ae ligatures spelled out); a trailing STOP (telegram punctuation) goes when other tokens remain; all-digit answers drop leading zeros."""
-    s = unicodedata.normalize("NFKD", s.lower().replace("\u0153", "oe").replace("\u00e6", "ae"))
+    s = re.sub(r"\bn(?:\s*\.?\s*[\u00b0\u00ba]|\.o\b)", " ", s.lower(), flags=re.A)   # "n\u00b0 12", "n.\u00ba 12": the n is "number"
+    s = unicodedata.normalize("NFKD", s.replace("\u0153", "oe").replace("\u00e6", "ae"))
     s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))   # accents fold: "Opera" = "Op\u00e9ra"
     tokens = []
     for t in re.findall(r"[a-z0-9]+", s):
@@ -92,7 +93,7 @@ def ilike(pattern, value, escape=None):
 
 
 PG_TOKEN = re.compile(r"""(\s+|--[^\n]*|/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*')|("(?:[^"]|"")*")|(`[^`]*`|\[[^\]]*\])|"""
-                       r"""((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])""")
+                       r"""((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([^\W\d][\w$]*)|(<=|>=|<>|!=|==|\|\||::|[-+*/%(),.;=<>|&~?:@^!])|([\s\S])""")
 TOKEN_KINDS = (None, "str", "qid", "bq", "num", "word", "op", "bad")
 # site/strict.js RESERVED, SQLITE_TYPE
 RESERVED = set(("select from where group by having order limit offset union intersect except join inner left right full outer "
@@ -725,7 +726,7 @@ def plant_part1(conn, V, r):
         "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped "
         "out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door "
         "and took a motor-cab there. He says the plate began with {plate_prefix}, the rest he could not read. "
-        "The fellow tipped in English coins.".format(**V)))
+        "The fellow paid the driver before he climbed in, in English coins.".format(**V)))
     c.execute("DELETE FROM cab_ride WHERE date=? AND pickup='Place Vendome' AND time>=200 AND plate LIKE ?", (T, V["plate_prefix"] + "%"))
     c.execute("DELETE FROM cab_ride WHERE date=? AND currency='pound' AND plate LIKE ?", (T, V["plate_prefix"] + "%"))
     # decoys: same prefix that night from the Opera in francs, and paid in pounds from Vendome the evening before
@@ -930,7 +931,7 @@ def plant_part2(conn, V, r):
     c = conn.cursor()
     T = V["theft_date"]
     # --- the Part II code, hidden in a noise telegram (Egg Hunter)
-    c.execute("INSERT INTO telegram VALUES (9001,'Central',19120519,1512,'A. L.','TO THE CURIOUS CLERK',NULL,?)",
+    c.execute("INSERT INTO telegram VALUES (9001,'Central',19120519,1512,'A. L.','To the curious clerk',NULL,?)",
               ("%s STOP THE CODE IS THE FIRST FOUR WORDS STOP" % V["part2_code"],))
     # --- ch9: Ashcombe's trunks. Seven under his household's three tickets (his own, his valet's, his maid's, each in
     #     the holder's name, so an odd person_id is no tell); one under a ticket bought for cash by an unnamed regular
@@ -1255,8 +1256,10 @@ FIXTURE = [("  Phileas Fogg, Esq. ", "phileas fogg"), ("phileas   fogg", "philea
            ("Mr. Waldo", "waldo"), ("M. Dupont", "dupont"), ("Countess Smith", "smith"), ("Comtesse de Segur", "segur"),
            ("Trunk no B-3", "b3"), ("B 3", "b3"), ("B3", "b3"), ("WIRE 12 STOP", "12"),
            ("stop at the door stop", "stop at door"), ("STOP", "stop"),
-           ("Se\u00f1ora Ib\u00e1\u00f1ez", "ibanez"), ("Ch\u00e2teau d'If", "chateau d if"), ("\u0152uvre n\u00b0 5", "oeuvre n5"),
-           ("le rapport 12", "12"), ("la habitaci\u00f3n 305", "305")]
+           ("Se\u00f1ora Ib\u00e1\u00f1ez", "ibanez"), ("Ch\u00e2teau d'If", "chateau d if"), ("\u0152uvre n\u00b0 5", "oeuvre 5"),
+           ("le rapport 12", "12"), ("la habitaci\u00f3n 305", "305"),
+           ("compte n\u00b0 12", "12"), ("informe n.\u00ba 12", "12"), ("N\u00ba 12", "12"), ("n\u00fam. 12", "12"),
+           ("account number 12", "12"), ("Nr. 12", "12"), ("trunk number B-3", "b3")]
 
 # "How it's done" (learn only): each chapter's walkthrough ships encrypted under its own answer, stdlib on this side,
 # WebCrypto in site/howto.js. Per accepted form i (hashes' order): K_i = PBKDF2-HMAC-SHA256(form, salt_i, HOWTO_ITER);
@@ -1324,8 +1327,8 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 
 def date_forms(d):
     """The normalised spellings a date answer accepts (chapter I's step 1): 1912-05-18, 18/05/1912, 05/18/1912, 18/5,
-    18 May 1912, May 18th, the 18th, the night of the 18th, Saturday the 18th of May 1912, samedi 18 mai, la nuit du 18,
-    sabado 18 de mayo de 1912..., with or without the weekday, the month or the year. English, French and Spanish
+    18/05/12, 18 May 1912, May 18th, the 18th, 18, le 18, el dia 18, the night of the 18th, Saturday the 18th of May 1912,
+    samedi 18 mai, la nuit du 18, la madrugada del 18, sabado 18 de mayo de 1912..., with or without the weekday, the month or the year. English, French and Spanish
     (every page accepts any language's date, owner 2026-12-04; normalise folds the accents). Each is written as a
     player would and goes through normalise."""
     y, m, day = d // 10000, d // 100 % 100, d % 100
@@ -1334,13 +1337,14 @@ def date_forms(d):
     raw = {"%d%02d%02d" % (y, m, day)}
     for a, b in [(day, m), (m, day)]:
         for f in ["%d/%d", "%02d/%02d"]:
-            raw |= {f % (a, b), f % (a, b) + "/%d" % y}
+            raw |= {f % (a, b), f % (a, b) + "/%d" % y, f % (a, b) + "/%02d" % (y % 100)}
     raw |= {"%d-%d-%d" % (y, m, day), "%d-%02d-%02d" % (y, m, day)}
     for w in ["", WEEKDAYS[wd], JOURS[wd], DIAS[wd]]:
-        for night in ["", "the night of", "la nuit du", "la noche del"]:
+        for night in ["", "the night of", "la nuit du", "la noche del", "la madrugada del"]:
             raw.add(" ".join(x for x in [night, w, "the", nth] if x))
-            if night:   # "la nuit du 18", "la noche del 18"
-                raw.add(" ".join(x for x in [night, w, str(day)] if x))
+            # the bare day: "18", "le 18", "samedi 18", "la nuit du 18", "el dia 18", "la noche del 18"
+            raw.add(" ".join(x for x in [night, w, str(day)] if x))
+            raw.add(" ".join(x for x in [night, w, "dia", str(day)] if x))
             for dd in [str(day), nth]:
                 for mo in [MONTHS[m - 1], MOIS[m - 1], MESES[m - 1]]:
                     for shape in ["{d} {m}", "{d} of {m}", "{m} {d}", "{d} de {m}"]:
@@ -1409,7 +1413,7 @@ SQL_FUNCS = set("count sum avg min max abs round length lower upper substr trim 
     "strftime rank dense_rank row_number lag lead ntile first_value last_value printf cast".split(" "))
 JOIN_LEAD = {"left", "right", "inner", "full", "cross", "natural", "outer"}
 CLAUSES = {"from", "where", "group", "having", "order", "limit", "union", "intersect", "except", "window"}
-SQL_TOKEN = re.compile(r"""(\s+)|(--[^\n]*)|(/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*'?|"(?:[^"]|"")*"?)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])""")
+SQL_TOKEN = re.compile(r"""(\s+)|(--[^\n]*)|(/\*[\s\S]*?(?:\*/|$))|('(?:[^']|'')*'?|"(?:[^"]|"")*"?)|([^\W\d]\w*)|([\s\S])""")
 
 
 def format_sql(src):
@@ -1490,7 +1494,7 @@ def solution_sql(V):
         if ch["n"] == 8:   # between the parts: the telegram whose code, typed in the answer box, opens Part II
             out.append("\n".join([
                 "-- Part II: the code. Lupin mentioned a Chapter IX; a telegram is addressed to a curious clerk.",
-                format_sql("SELECT * FROM telegram WHERE recipient LIKE '%CURIOUS%';"),
+                format_sql("SELECT * FROM telegram WHERE recipient LIKE '%curious clerk%';"),
                 "-- Type the first four words of its text in the answer box.",
                 "-- Answer: %s" % V["part2_code"]]))
     return "\n\n".join(out) + "\n"
@@ -1551,16 +1555,22 @@ def check_like_traps(conn, V, P):
 def story_words(ch, prev_telegram, V):
     """The content words a student could LIKE: 5+ letters of the chapter's story, objective and the telegram before it."""
     text = " ".join([ch.get("story", ""), ch.get("objective", ""), prev_telegram]).format(**V)
-    return sorted({w.lower() for w in re.findall(r"[^\W\d_]{5,}", text)})
+    return sorted({fold(w) for w in re.findall(r"[^\W\d_]{5,}", text)})
+
+
+def fold(s):
+    """Lower case, accents dropped (normalise's first step): the telegram's LAISSE meets the data's laisse."""
+    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.category(c).startswith("M"))
 
 
 def check_like_sweep(conn, V, P, known=()):
     """The Shortcut check's LIKE step, automated: LIKE '%w%' on any text column, for each word the chapter offers,
-    never leaves one row holding the answer. Case-insensitive (the ILIKE twin is the stricter). known: (chapter, word)
+    never leaves one row holding the answer. Case- and accent-insensitive (a player adds the accent the upper-case
+    telegram drops; the ILIKE twin is the stricter). known: (chapter, word)
     pairs the English accepted before this check existed, listed in SWEEP_KNOWN with their reason."""
     cols = {}
     for t, c, v in text_cells(conn):
-        cols.setdefault((t, c), []).append(v.lower())
+        cols.setdefault((t, c), []).append(fold(v))
     rows = {t: conn.execute("SELECT * FROM %s" % t).fetchall() for (t, _) in cols}
     colidx = {(t, c): [r[1] for r in conn.execute("PRAGMA table_info(%s)" % t)].index(c) for (t, c) in cols}
     prev, bad = "", []
@@ -1571,7 +1581,7 @@ def check_like_sweep(conn, V, P, known=()):
                 joined = "\x00".join(vals)
                 if joined.count(w) == 0 or joined.count(w) > 3:
                     continue
-                hits = [r for r in rows[t] if isinstance(r[colidx[(t, c)]], str) and w in r[colidx[(t, c)]].lower()]
+                hits = [r for r in rows[t] if isinstance(r[colidx[(t, c)]], str) and w in fold(r[colidx[(t, c)]])]
                 if len(hits) == 1 and any(normalise(str(x)) == want for x in hits[0] if x is not None) and (ch["n"], w) not in known:
                     bad.append("chapter %d: LIKE '%%%s%%' on %s.%s leaves one row with the answer" % (ch["n"], w, t, c))
         prev = ch["telegram"]

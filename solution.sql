@@ -51,7 +51,7 @@ LIMIT 1;
 -- Answer: Lord Ashcombe
 
 -- 03. A Plate in the Dark (LIKE) -> the plate: 75-2041
--- Ashcombe: the plate began with 75-2, and the man tipped in English coins.
+-- Ashcombe: the plate began with 75-2, and the man paid in English coins.
 SELECT transcript
 FROM interview
 WHERE person_name = 'Lord Ashcombe';
@@ -211,7 +211,7 @@ WHERE floor = 2
 -- Part II: the code. Lupin mentioned a Chapter IX; a telegram is addressed to a curious clerk.
 SELECT *
 FROM telegram
-WHERE recipient LIKE '%CURIOUS%';
+WHERE recipient LIKE '%curious clerk%';
 -- Type the first four words of its text in the answer box.
 -- Answer: STOP READING THE NOISE
 
@@ -261,7 +261,7 @@ FROM lift_log
 WHERE date = 19120518
   AND time < '06:00'
 ORDER BY time;
--- Merge the night's three ledgers into one list of (suite, time); LAG gives each event the suite's previous one. The silent suite has an event at or before 02:05 followed by nothing until 03:10 or later. Velmont's suite is silent longer, 02:30 to 05:55, but only after the lift the porter heard.
+-- Merge the night's three ledgers into one list of (suite, time); LAG gives each event the suite's previous one. The silent suite has an event at or before 02:10, when the porter heard the lift, and nothing more until 03:10 or later, an hour on. Velmont's suite is silent longer, 02:30 to 05:55, but only after the lift the porter heard.
 -- The answer:
 WITH ev AS (
   SELECT suite, time
@@ -285,7 +285,7 @@ WITH ev AS (
 )
 SELECT suite
 FROM gaps
-WHERE prev <= '02:05'
+WHERE prev <= '02:10'
   AND time >= '03:10';
 -- Answer: 214
 

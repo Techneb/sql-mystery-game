@@ -43,7 +43,7 @@ RECIPIENTS = {
     "Le Figaro, Paris": "Le Figaro, Paris", "Maxim's, Paris": "Maxim's, Paris", "Opera, Vienna": "Opéra, Vienne",
     "Poste restante, Paris": "Poste restante, Paris", "Estancia Ortega, Buenos Aires": "Estancia Ortega, Buenos Aires",
     "Lazard Freres, London": "Lazard Frères, Londres", "Banque Mirabaud, Geneva": "Banque Mirabaud, Genève",
-    "Rothschild, Vienna": "Rothschild, Vienne", "TO THE CURIOUS CLERK": "AU GREFFIER CURIEUX"}
+    "Rothschild, Vienna": "Rothschild, Vienne", "To the curious clerk": "Au greffier curieux"}
 
 REPORTS = {
     # le vol, ses leurres et les rapports du Meurice
@@ -224,8 +224,8 @@ TRANSCRIPTS = {
     # les dépositions de l'affaire
     "I sat at my desk in the lobby all night, monsieur, from the evening of Friday the 17th of May 1912. At ten past two I heard the lift. That is after midnight, so for your files it was already Saturday, the 18th of May 1912. The inspector likes his dates exact.":
         "Je suis resté à mon bureau dans le hall toute la nuit, monsieur, depuis le soir du vendredi 17 mai 1912. À deux heures dix, j'ai entendu l'ascenseur. C'est après minuit : pour vos dossiers, on était donc déjà le samedi 18 mai 1912. L'inspecteur aime les dates exactes.",
-    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow tipped in English coins.":
-        "J'étais à l'Opéra jusqu'à une heure, puis rentré au Ritz et endormi avant deux heures. Mon valet de chambre, qui dort moins, était sorti fumer une cigarette sur la Place Vendôme quand un homme en pardessus anglais est sorti de l'hôtel par la porte de service et y a pris un taxi. Il dit que la plaque commençait par 75-2 ; le reste lui a échappé. L'individu a laissé un pourboire en pièces anglaises.",
+    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow paid the driver before he climbed in, in English coins.":
+        "J'étais à l'Opéra jusqu'à une heure, puis rentré au Ritz et endormi avant deux heures. Mon valet de chambre, qui dort moins, était sorti fumer une cigarette sur la Place Vendôme quand un homme en pardessus anglais est sorti de l'hôtel par la porte de service et y a pris un taxi. Il dit que la plaque commençait par 75-2 ; le reste lui a échappé. L'individu a payé le chauffeur avant de monter, en pièces anglaises.",
     "I came of my own accord, monsieur. A respectable man has nothing to hide. I mend watches, I pay my rent on the first of the month, and I sleep at night.":
         "Je suis venu de mon plein gré, monsieur. Un homme respectable n'a rien à cacher. Je répare des montres, je paie mon loyer le premier du mois, et la nuit je dors.",
     "I am the night manager of the Meurice, monsieur, and I found the damage myself. Write the night of the 11th of June, or a day either side: the Meurice clocks and the Prefecture's have not agreed since the Exposition. And whatever your constables call it, it was no disturbance.":

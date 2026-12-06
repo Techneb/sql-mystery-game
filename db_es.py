@@ -53,7 +53,7 @@ RECIPIENTS = Names({
     "Maxim's, Paris": "Maxim's, París", "Negresco, Nice": "Negresco, Niza", "Opera, Vienna": "Ópera, Viena",
     "Poste restante, Paris": "Lista de correos, París", "Ritz, London": "Ritz, Londres",
     "Rothschild, Vienna": "Rothschild, Viena", "Savoy, London": "Savoy, Londres",
-    "TO THE CURIOUS CLERK": "AL ESCRIBANO CURIOSO", "Waldorf-Astoria, New York": "Waldorf-Astoria, Nueva York"})
+    "To the curious clerk": "Al escribano curioso", "Waldorf-Astoria, New York": "Waldorf-Astoria, Nueva York"})
 
 REPORTS = {
     "A Welshman painted Pays de Galles independant on the Pont Alexandre III. Twice.":
@@ -285,8 +285,8 @@ INTERVIEWS = {
         "Yo era portero de noche como usted, monsieur. Hasta que me hirieron con una flecha en la rodilla.",
     "I was at the Moulin Rouge until the can-can ended. Then I was at the Moulin Rouge until it started again.":
         "Estuve en el Moulin-Rouge hasta que acabó el cancán. Luego estuve en el Moulin-Rouge hasta que volvió a empezar.",
-    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow tipped in English coins.":
-        "Estuve en la Opéra hasta la una, y antes de las dos ya dormía en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la matrícula empezaba por 75-2, y que del resto no distinguió nada. El individuo dio la propina en monedas inglesas.",
+    "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab there. He says the plate began with 75-2, the rest he could not read. The fellow paid the driver before he climbed in, in English coins.":
+        "Estuve en la Opéra hasta la una, y antes de las dos ya dormía en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la matrícula empezaba por 75-2, y que del resto no distinguió nada. El individuo le pagó al taxista antes de subir, en monedas inglesas.",
     "I was at the cinematograph. A train came straight at us. I have not recovered.":
         "Estaba en el cinematógrafo. Un tren se nos vino encima. Todavía no me he repuesto.",
     "I was counting the stars from the roof with Monsieur Flammarion. We got to eleven.":

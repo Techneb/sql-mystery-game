@@ -1706,12 +1706,13 @@ test("chapter I in two steps: the date (any usual spelling, never the 17th), the
   const data = JSON.parse(fs.readFileSync("site/chapters.json", "utf8")), ch1 = data.chapters[0], st = ch1.step1;
   assert.ok(st && data.chapters.slice(1).every(c => !c.step1), "only chapter I has a step");
   for (const t of ["1912-05-18", "19120518", "18/05/1912", "18.05.1912", "05/18/1912", "18 May 1912", "May 18, 1912", "18th May",
-                   "Saturday 18 May 1912", "Saturday, the 18th of May 1912", "samedi 18 mai 1912", "18 mai"])
+                   "Saturday 18 May 1912", "Saturday, the 18th of May 1912", "samedi 18 mai 1912", "18 mai",
+                   "18", "le 18", "samedi 18", "el 18", "el día 18", "sábado 18", "la madrugada del 18", "18/05/12"])
     assert.ok(st.answer_sha256.includes(await sha256(normalise(t))), "step 1 accepts " + t);
-  for (const t of ["1912-05-17", "17 May 1912", "Friday the 17th of May 1912", "19120519", "2127", "18"])
+  for (const t of ["1912-05-17", "17 May 1912", "Friday the 17th of May 1912", "19120519", "2127", "19"])
     assert.ok(!st.answer_sha256.includes(await sha256(normalise(t))), "step 1 refuses " + t);
   assert.ok(!("decoys" in st) && !JSON.stringify(st).includes("17 may"), "the 17th ships hashed only");
-  for (const t of ["17 May 1912", "1912-05-17", "19120517", "Friday the 17th of May 1912", "17th of May", "the night of the 17th"])
+  for (const t of ["17 May 1912", "1912-05-17", "19120517", "Friday the 17th of May 1912", "17th of May", "the night of the 17th", "17", "le 17", "el 17", "viernes 17"])
     assert.ok(st.eve_sha256.includes(await sha256(normalise(t))), "the 17th gets its own reply: " + t);
   for (const h of st.answer_sha256) assert.ok(!st.eve_sha256.includes(h), "no accepted spelling reads as the 17th");
   assert.ok(!/18|saturday|samedi/i.test(EVE_REPLY) && /17th/.test(EVE_REPLY), "the 17th's reply never gives the 18th");
@@ -2002,4 +2003,17 @@ test("i18n: t() is called only at display, never while a module loads (modules s
     for (const line of fs.readFileSync(f, "utf8").split("\n"))
       if (/^(export )?const [A-Z_]+ = /.test(line)) assert.ok(!/(?<![\w.$])tr?\(/.test(line.replace(/\/\/.*$/, "")), f + ": " + line.slice(0, 80));
   }
+});
+
+test("accented words: the strict checker, Ctrl+F, the colouring and the quote hint read them as words (R3-1..3)", () => {
+  const S = { hotel_register: [["id", "INTEGER", 1], ["guest_name", "TEXT", 0], ["price", "INTEGER", 0]] };
+  const check = q => strictCheck(q, S, true);   // debug: a parse failure throws instead of letting the query through
+  assert.equal(check("SELECT guest_name, COUNT(*) AS séjours FROM hotel_register").anchor, "group-by");
+  assert.equal(check("SELECT guest_name AS huésped FROM hotel_register WHERE price = '150'").anchor, "types");
+  assert.equal(check("SELECT price * 2 AS período FROM hotel_register WHERE período > 3").anchor, "aliases");
+  assert.equal(check("SELECT guest_name AS año FROM hotel_register"), null);
+  assert.equal(formatSql("select count(*) as días from policías"), "SELECT COUNT(*) AS días\nFROM policías");
+  assert.equal(highlightSql("as días"), '<span class="sql-kw">as</span> <span class="sql-id">días</span>\n');
+  assert.match(sqliteHelp('near "Ritz": syntax error', "SELECT * FROM r WHERE place = Hôtel Ritz", { r: ["place"] }).why, /'Hôtel Ritz'/);
+  assert.match(sqliteHelp('near "Vendôme": syntax error', "SELECT * FROM r WHERE pickup = Place Vendôme", { r: ["pickup"] }).why, /'Place Vendôme'/);
 });
