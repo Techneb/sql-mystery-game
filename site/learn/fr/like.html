@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 5. LIKE</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 5. LIKE</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -114,7 +114,7 @@
 <tr><td>Brioche</td><td>2.1</td></tr>
 <tr><td>Petite brioche de Pâques</td><td>1.5</td></tr>
 </table>
-<p>La Brioche et la Petite brioche de Pâques correspondent toutes les deux, alors que le mot est au début d'un nom et au milieu de l'autre, et qu'il porte une capitale dans l'un des deux : c'est à cela que sert le I de <code>ILIKE</code>. La section suivante l'explique.</p>
+<p>La Brioche et la Petite brioche de Pâques correspondent toutes les deux, alors que le mot est au début d'un nom et au milieu de l'autre, et qu'il porte une majuscule dans l'un des deux : c'est à cela que sert le I de <code>ILIKE</code>. La section suivante l'explique.</p>
 
 <div class="task">
 <p class="task-q"><b>À vous.</b> Quels produits ont un nom qui commence par un P majuscule ? Affichez le nom. &middot; Attendu : 6 lignes.</p>
@@ -136,7 +136,7 @@
 </div>
 
 <h2 id="case-like-and-ilike">La casse : LIKE et ILIKE</h2>
-<p>Le terminal du jeu suit PostgreSQL : <code>LIKE</code> est <b>sensible à la casse</b>, comme <code>=</code>, c'est-à-dire qu'une capitale et sa minuscule comptent pour deux lettres différentes : <code>'%brioche%'</code> trouve donc « Petite brioche de Pâques » mais pas « Brioche ». <code>ILIKE</code> fait la même comparaison en ignorant la casse. Employez <code>LIKE</code> quand vous savez comment le texte est écrit, <code>ILIKE</code> quand vous ne le savez pas. Dans SQLite seul, qui n'a pas <code>ILIKE</code>, écrivez <code>lower(name) LIKE '%brioche%'</code> à la place.</p>
+<p>Le terminal du jeu suit PostgreSQL : <code>LIKE</code> est <b>sensible à la casse</b>, comme <code>=</code>, c'est-à-dire qu'une majuscule et sa minuscule comptent pour deux lettres différentes : <code>'%brioche%'</code> trouve donc « Petite brioche de Pâques » mais pas « Brioche ». <code>ILIKE</code> fait la même comparaison en ignorant la casse. Employez <code>LIKE</code> quand vous savez comment le texte est écrit, <code>ILIKE</code> quand vous ne le savez pas. Dans SQLite seul, qui n'a pas <code>ILIKE</code>, écrivez <code>lower(name) LIKE '%brioche%'</code> à la place.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">LIKE</span> <span class="sql-str">'%brioche%'</span>
@@ -151,7 +151,7 @@
 <pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">GLOB</span> <span class="sql-str">'P*'</span>;</code></pre>
-<div class="refusal"><code>ERROR: syntax error at or near "GLOB"</code> GLOB n'est pas du SQL standard : pour comparer à un motif, utilisez LIKE (sensible à la casse, % pour une suite quelconque de caractères, _ pour un seul) ou ILIKE (le même, sans tenir compte de la casse).</div>
+<div class="refusal"><code>ERROR: syntax error at or near "GLOB"</code> GLOB n'est pas du SQL standard : pour comparer à un motif, utilisez LIKE (sensible à la casse, % pour une suite quelconque de caractères, _ pour un seul) ou ILIKE (identique, mais sans tenir compte de la casse).</div>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">LIKE</span> <span class="sql-str">'P%'</span>
@@ -191,7 +191,7 @@
 <p>Cela garde les clients inscrits dans les neuf premiers jours d'un mois, de janvier à septembre 2024. Toutes les valeurs de la colonne ont la même longueur : le motif se lit comme un gabarit.</p>
 
 <h2 id="combining-a-pattern-with-other-conditions">Combiner un motif avec d'autres conditions</h2>
-<p><code>LIKE</code> est une <b>condition</b> comme une autre (quelque chose de vrai ou de faux pour chaque ligne, comme dans <code>WHERE</code>) : elle se combine donc avec <code>AND</code>, <code>OR</code> et <code>NOT</code>. <code>NOT LIKE</code> garde les lignes qui ne correspondent pas. Une méthode courante consiste à chercher large, puis à resserrer avec une deuxième condition. Les e-mails de la boulangerie sont saisis tels que les clients les ont écrits, certains avec des capitales : <code>ILIKE</code> trouve tous les e-mails en mail.com quelle que soit leur casse, et <code>NOT LIKE</code> retire ensuite ceux qui sont écrits en minuscules.</p>
+<p><code>LIKE</code> est une <b>condition</b> comme une autre (quelque chose de vrai ou de faux pour chaque ligne, comme dans <code>WHERE</code>) : elle se combine donc avec <code>AND</code>, <code>OR</code> et <code>NOT</code>. <code>NOT LIKE</code> garde les lignes qui ne correspondent pas. Une méthode courante consiste à chercher large, puis à resserrer avec une deuxième condition. Les e-mails de la boulangerie sont saisis tels que les clients les ont écrits, certains avec des majuscules : <code>ILIKE</code> trouve tous les e-mails en mail.com quelle que soit leur casse, et <code>NOT LIKE</code> retire ensuite ceux qui sont écrits en minuscules.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">email</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">email</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%@mail.com'</span>
@@ -202,7 +202,7 @@
 <tr><td>Ben Okafor</td><td>Ben.Okafor@Mail.com</td></tr>
 <tr><td>Farid Haddad</td><td>FARID.HADDAD@MAIL.COM</td></tr>
 </table>
-<p>Lisez-la pas à pas : les e-mails en mail.com dans n'importe quelle casse, moins ceux en minuscules, il reste les deux qui ont été saisis avec des capitales. Un motif qui se termine sans <code>%</code> échoue aussi sur une espace en trop : l'e-mail d'Emma Novak finit par une espace, si bien que <code>email LIKE '%post.net'</code> le manque, alors que <code>trim(email) LIKE '%post.net'</code>, qui retire d'abord les espaces aux deux bouts, le trouve.</p>
+<p>Lisez-la pas à pas : les e-mails en mail.com dans n'importe quelle casse, moins ceux en minuscules, il reste les deux qui ont été saisis avec des majuscules. Un motif qui se termine sans <code>%</code> échoue aussi sur une espace en trop : l'e-mail d'Emma Novak finit par une espace, si bien que <code>email LIKE '%post.net'</code> le manque, alors que <code>trim(email) LIKE '%post.net'</code>, qui retire d'abord les espaces aux deux bouts, le trouve.</p>
 
 <h2 id="searching-more-than-one-word">Chercher plus d'un mot</h2>
 <p>Quand vous n'êtes pas sûr de l'orthographe, essayez plusieurs motifs reliés par <code>OR</code>, chacun court : un morceau de mot, comme <code>ILIKE '%choc%'</code>, attrape à la fois « Religieuse au chocolat » et « Pain au chocolat ». Les motifs courts trouvent plus de lignes, les longs en trouvent moins. Lancez un motif large, lisez ce qui revient, puis resserrez.</p>

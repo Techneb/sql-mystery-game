@@ -81,7 +81,7 @@ const item = (f, href, label) => (f === href ? `<span class="current" aria-curre
 // Exercises, Grammar, Glossary.
 export function menuHtml(f) {
   const i = CHAPTERS.findIndex((c) => c[0] === f);
-  const summary = i < 0 ? `<summary>${t("Learning chapters")}</summary>` : `<summary class="current">${t("Learning chapters")}: ${i + 1}. ${t(CHAPTERS[i][1])}</summary>`;
+  const summary = i < 0 ? `<summary>${t("Learning chapters")}</summary>` : `<summary class="current">${t("Learning chapters: {n}. {title}", { n: i + 1, title: t(CHAPTERS[i][1]) })}</summary>`;
   return `<nav class="learn-menu">${item(f, "index.html", t("Index"))} &middot;\n  <details class="learn-chapters">${summary}<ol>\n` +
     CHAPTERS.map(([href, label], j) => `    <li>${item(f, href, `${j + 1}. ${t(label)}`)}</li>\n`).join("") +
     `  </ol></details> &middot;\n  ${item(f, "exercises.html", t("Exercises"))} &middot;\n  ${item(f, "grammar.html", t("Grammar"))} &middot;\n  ${item(f, "glossary.html", t("Glossary"))}</nav>\n`;

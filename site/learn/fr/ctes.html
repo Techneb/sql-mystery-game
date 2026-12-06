@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 14. CTE</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 14. CTE</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -177,7 +177,7 @@
 <tr><td>Vera Bianchi</td><td>229.2</td><td>2.2</td><td>227.0</td></tr>
 <tr><td>Felix Bianchi</td><td>154.9</td><td>3.9</td><td>151.0</td></tr>
 </table>
-<p>Chaque étape additionne une table par client : ce qu'il a payé, d'après les lignes de commande, et ce qu'on lui a rendu, d'après <code>refund</code>. Les chiffres restent justes parce que les deux ne sont joints qu'à la fin. Dans une requête unique, où <code>orders</code> serait joint à la fois à <code>order_item</code> et à <code>refund</code>, chaque remboursement se répéterait une fois par ligne de sa commande et chaque ligne une fois par remboursement de sa commande : les remboursements de Chloe Martin, 5.10, totaliseraient 10.20, et ses paiements 129.60 au lieu de 120.60. Avec une ligne par client dans chaque étape, la jointure finale n'a rien à multiplier. Elle part de <code>refunded</code>, si bien que seuls les sept clients remboursés apparaissent ; un <code>LEFT JOIN</code> partant de <code>paid</code>, avec <code>COALESCE(r.refunded, 0)</code>, donnerait tous les clients qui ont commandé.</p>
+<p>Chaque étape additionne une table par client : ce qu'il a payé, d'après les lignes de commande, et ce qu'on lui a rendu, d'après <code>refund</code>. Les nombres restent justes parce que les deux ne sont joints qu'à la fin. Dans une requête unique, où <code>orders</code> serait joint à la fois à <code>order_item</code> et à <code>refund</code>, chaque remboursement se répéterait une fois par ligne de sa commande et chaque ligne une fois par remboursement de sa commande : les remboursements de Chloe Martin, 5.10, totaliseraient 10.20, et ses paiements 129.60 au lieu de 120.60. Avec une ligne par client dans chaque étape, la jointure finale n'a rien à multiplier. Elle part de <code>refunded</code>, si bien que seuls les sept clients remboursés apparaissent ; un <code>LEFT JOIN</code> partant de <code>paid</code>, avec <code>COALESCE(r.refunded, 0)</code>, donnerait tous les clients qui ont commandé.</p>
 <p>Pour déboguer une telle requête, remplacez le <code>SELECT</code> final par <code>SELECT * FROM paid</code> et regardez le résultat intermédiaire. Faites ensuite de même avec l'étape suivante. Une erreur se voit en général à la première étape dont les lignes paraissent fausses.</p>
 <p>Les CTE vont naturellement de pair avec les <a href="window-functions.html">fonctions de fenêtrage</a> : calculez un rang ou une valeur précédente dans une CTE, puis filtrez dessus à l'extérieur, puisqu'une fonction de fenêtrage ne peut pas figurer dans <code>WHERE</code> (voir <a href="grammar.html#order-of-execution">Ordre d'exécution</a>).</p>
 

@@ -50,7 +50,7 @@ TEXT = {
   telegram="MON CHER GANIMARD STOP LE TAXI SENTAIT LE CIGARE STOP LE CHAUFFEUR CONNAIT LE CHEMIN STOP IL M Y A DEJA CONDUIT STOP LISEZ SA SEMAINE STOP A L"),
  4: dict(
   title="La semaine du taxi",
-  story="**Ganimard** ricane en voyant la plaque. *« Un gentleman cambrioleur ne hèle pas les taxis, greffier. Il en garde un, avec un chauffeur payé pour oublier où il va. Mais la compagnie paie ce même chauffeur pour tout noter. »*\n\nLe carnet compte une soixantaine de courses pour ce taxi dans la semaine du vol, du 13 au 19 mai. *« Un voleur qui a un plan passe chez son receleur avant le coup. Trouvez-moi **l'adresse où ce taxi n'a cessé de retourner**. Je ne veux pas la liste. Je veux l'adresse. »*",
+  story="**Ganimard** ricane en voyant la plaque. *« Un gentleman-cambrioleur ne hèle pas les taxis, greffier. Il en garde un, avec un chauffeur payé pour oublier où il va. Mais la compagnie paie ce même chauffeur pour tout noter. »*\n\nLe carnet compte une soixantaine de courses pour ce taxi dans la semaine du vol, du 13 au 19 mai. *« Un voleur qui a un plan passe chez son receleur avant le coup. Trouvez-moi **l'adresse où ce taxi n'a cessé de retourner**. Je ne veux pas la liste. Je veux l'adresse. »*",
   objective="Où le taxi du chapitre 3 n'a-t-il cessé de retourner, la semaine du vol ?",
   answer_form="l'adresse",
   telegram="MON CHER GANIMARD STOP TROIS FOIS A LA MEME PORTE STOP L HABITUDE EST L ENNEMIE DE L ART STOP LA MAISON A CINQ PENSIONNAIRES ET L UN D EUX POSSEDE UNE LOUPE STOP A L"),
@@ -81,12 +81,13 @@ TEXT = {
  9: dict(
   title="La malle",
   story="**Ganimard** est rentré retrouver son chat : son prisonnier est sorti du *Dépôt* le 21, et le gendarme qui l'avait emmené reste introuvable. *Vous, vous n'êtes pas rentré.*\n\nLa Larme du ciel *« envoie ses amitiés de Londres »*. Le rapide de Calais a quitté la Gare du Nord le 19, et le pair d'Angleterre du chapitre 2 était à bord avec son valet de chambre, **Bertram Hobbs**, sa femme de chambre, **Ada Pringle**, et ses malles. Chacun des trois avait son billet. La *Compagnie du Nord* inscrit chaque malle sous un nom de propriétaire et un numéro de billet, et personne ne vérifie que les deux concordent.",
-  objective="Trouvez la malle étiquetée au nom du voisin qui a voyagé avec le billet de quelqu'un d'étranger à sa maison.",
+  objective="Parmi les malles étiquetées au nom du voisin, trouvez celle qui a voyagé avec le billet de quelqu'un d'étranger à sa maison.",
   answer_form="le numéro de la malle",
   telegram="MON CHER GREFFIER STOP SA SEIGNEURIE A PASSE LA PIERRE A LA DOUANE LA CONSCIENCE TRANQUILLE STOP LE BILLET A ETE ACHETE PAR UN HABITUE STOP VOUS NE NOUS AVEZ JAMAIS VUS ENSEMBLE STOP A L"),
  10: dict(
   title="Jamais vus ensemble",
-  story="Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre 8. Vous avez *un soupçon de l'espèce théâtrale* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
+  construct="Auto-jointure",
+  story="Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre 8. Il vous vient *un soupçon digne du théâtre* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
   objective="Trouvez l'habitué (six séjours ou plus) qui n'a jamais dormi au Ritz la même nuit que le gentleman du chapitre 8.",
   answer_form="le nom du client",
   telegram="MON CHER GREFFIER STOP BLAKENEY LES SEMAINES IMPAIRES GREY LES SEMAINES PAIRES STOP LE CONCIERGE N A RIEN REMARQUE STOP LA NUIT DU 17 MA SUITE A ETE TRES SILENCIEUSE PENDANT UNE HEURE STOP A L"),
@@ -113,7 +114,7 @@ BOARD = {
 STEP1 = dict(
   board="Date du vol", answer_form="la date",
   objective="M. Duroc sait quelle nuit. À quelle date le vol est-il classé ?",
-  where="Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit à quelle heure l'ascenseur est parti. Sur quelle date tombe cette heure ?")
+  where="Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit à quelle heure l'ascenseur est parti. À quelle date cette heure appartient-elle ?")
 
 WHERE = {
  1: "Vous avez la date. Cherchez maintenant dans `police_report` : le lieu, le type de délit et cette date ne laissent qu'un rapport.",
@@ -122,7 +123,7 @@ WHERE = {
  4: "Prenez la plaque du chapitre III et listez toutes les courses de ce taxi cette semaine-là. Une adresse de destination revient sans cesse : comptez donc les courses par adresse.",
  5: "L'adresse du chapitre IV a son propre id dans `address`. `person` y renvoie : l'une des personnes qui y habitent exerce un métier qui convient.",
  6: "Partez du compte du bijoutier dans `bank_account`, puis de ses paiements de mai dans `bank_transaction`. « En trois fois » veut dire trois paiements au même compte : groupez donc par le compte qui les a reçus.",
- 7: "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que la plupart des gens devinent. La fiche d'un suspect donne la lettre de la signature.",
+ 7: "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que l'on croit. La fiche d'un suspect donne la lettre de la signature.",
  8: "Relisez la dépêche du chapitre VII : elle nomme une boisson et une habitude. Numérotez les commandes du 18 de chaque suite par heure, et cherchez une suite dont la première commande correspond. Le registre nomme son client.",
  9: "Mettez chaque malle du voisin à côté du billet avec lequel elle a voyagé et du nom du titulaire de ce billet. Demandez-vous ensuite qui fait partie de sa maison et qui n'en fait pas partie.",
  10: "Trouvez d'abord les habitués, les clients qui comptent six séjours ou plus. Deux séjours partagent une nuit quand chacun commence avant que l'autre finisse : joignez donc `hotel_register` à elle-même sur cette condition.",
@@ -163,7 +164,7 @@ HOWTO = {
      "Ses paiements sont les lignes de `bank_transaction` dont account_id est ce compte ; le compte payé est `counterparty_id`. Gardez mai, du 1er au 31. La solution joint les trois tables en une seule requête ; trouver d'abord son numéro de compte, comme les requêtes ci-dessous, marche aussi.",
      "« En trois fois » veut dire trois paiements au même compte : GROUP BY counterparty_id, puis HAVING COUNT(*) = 3.",
      "Deux comptes ont été payés ainsi. Celui « qui a touché le plus » a le total le plus élevé, d'où ORDER BY SUM(amount) DESC LIMIT 1.",
-     "Sans ce décompte de trois, on tombe sur un leurre : le plus gros paiement isolé est un seul virement, et le plus gros total de mai fait quatre paiements à un autre compte."],
+     "Sans ce décompte de trois, on tombe sur un leurre : le plus gros paiement isolé est un seul virement, et le plus gros total de mai tient en quatre paiements à un autre compte."],
  7: ["Le télégramme de Lupin au chapitre VI dit qu'il a télégraphié depuis le bureau du Ritz « au plus calme ». L'histoire dit ce que calme veut dire : des quatre cases de Ganimard, celle qui compte le moins de dépêches du Ritz le 18.",
      "L'heure de chaque dépêche est dans `telegram.time`. CASE WHEN transforme une heure en sa case : avant 06:00 la nuit, avant 12:00 le matin, avant 18:00 l'après-midi, sinon le soir. Les WHEN sont essayés dans l'ordre : une dépêche de 09:30 échoue au premier test et tombe dans le matin.",
      "GROUP BY sur cette case et COUNT(*) donnent quatre nombres, un par case. Lisez-les avant de deviner. La nuit est chargée, et c'est l'après-midi qui compte le moins de dépêches, parce que Paris était aux courses à Longchamp.",
@@ -206,7 +207,7 @@ CAST = {
   notes=[[10, "Habitué du Ritz depuis janvier."],
          [11, "A dormi au Ritz la nuit du 11 janvier, comme Mr. Blakeney."]]),
  "Horace Velmont": dict(
-  bio="Peintre de portraits mondains. Peint surtout la nuit.",
+  bio="Portraitiste mondain. Peint surtout la nuit.",
   notes=[[11, "Rarement dans sa suite une fois la nuit tombée."],
          [12, "Sorti de 02:30 à 05:55 la nuit du vol, pour peindre la femme du préfet. Le préfet le confirme, deux fois."]]),
  "Raul Ortega": dict(
@@ -240,7 +241,7 @@ WRONG_SUSPECTS = {
 WRONG_DEFAULT = [
   "Ganimard lit votre note deux fois et allume sa pipe. « Non. »",
   "Le greffier qui vous a précédé a été renvoyé pour moins que cela. Recommencez.",
-  "Pas cela, mon petit. Regardez encore les données.",
+  "Pas cela, mon petit. Retournez aux données.",
 ]
 
 ENDINGS = dict(

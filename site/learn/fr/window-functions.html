@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 13. Fenêtres</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 13. Fenêtres</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -97,7 +97,7 @@
 <!-- /side menu -->
 <h1>Les fonctions de fenêtrage : RANK et LAG</h1>
 <p class="game-label">Jeu : chapitres <a href="../../">VIII</a> et <a href="../../">XI</a></p>
-<p class="lede">Une <b>fonction d'agrégation</b> comme <code>COUNT</code> ou <code>SUM</code> réduit plusieurs lignes à un seul chiffre. Une fonction de fenêtrage regarde elle aussi plusieurs lignes, mais elle garde chaque ligne et écrit sa réponse à côté.</p>
+<p class="lede">Une <b>fonction d'agrégation</b> comme <code>COUNT</code> ou <code>SUM</code> réduit plusieurs lignes à un seul nombre. Une fonction de fenêtrage regarde elle aussi plusieurs lignes, mais elle garde chaque ligne et écrit sa réponse à côté.</p>
 
 <h2 id="the-idea-of-a-window">L'idée d'une fenêtre</h2>
 <p>Supposons que vous vouliez numéroter les commandes de chaque client, première, deuxième, troisième, dans l'ordre des dates. <code>GROUP BY</code> ne le peut pas, parce qu'il réduit chaque client à une seule ligne. Une <b>fonction de fenêtrage</b> calcule une valeur pour chaque ligne à partir d'un ensemble de lignes apparentées, sa <b>fenêtre</b>, et laisse les lignes telles qu'elles sont.</p>

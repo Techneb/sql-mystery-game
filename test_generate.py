@@ -972,7 +972,9 @@ class Translated(unittest.TestCase):
         en = plot.localised()
         for lang, ov, P in self.langs:
             for a, b in zip(en.CHAPTERS, P.CHAPTERS):
-                self.assertLessEqual(set(ov.TEXT[a["n"]]), set(plot.LEARN_TEXT), "%s TEXT[%d]: compete stays English" % (lang, a["n"]))
+                self.assertLessEqual(set(ov.TEXT[a["n"]]), set(plot.LEARN_TEXT) | {"construct"}, "%s TEXT[%d]: compete stays English" % (lang, a["n"]))
+                # the Hint's tool: SQL keywords stay, a word in English is translated (review R7-1, "Self-join")
+                self.assertTrue(b["construct"] != a["construct"] or a["construct"].split()[0].isupper(), (lang, a["n"], b["construct"]))
                 for k in plot.LEARN_TEXT + ["where", "board"] + ["explain"] * bool(a.get("explain")):
                     self.assertEqual(runs(b[k]), runs(a[k]), "%s chapter %d %s" % (lang, a["n"], k))
                     b[k].format(**self.V)

@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 11. Sous-requêtes</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 11. Sous-requêtes</summary><ol>
     <li><a href="database.html">1. Base de données</a></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -199,7 +199,7 @@
 <p>Lisez-la comme elle est écrite : garder chaque client <code>c</code> pour lequel il n'existe pas de commande dont le <code>customer_id</code> vaut <code>c.id</code>. <code>NOT EXISTS</code> fait le même travail que le motif <code>LEFT JOIN ... IS NULL</code> de la <a href="joins.html">page JOIN</a>, et contrairement à <code>NOT IN</code> il ne se laisse jamais tromper par NULL : un NULL ne correspond tout simplement à rien, et n'empêche donc jamais une ligne d'être retenue.</p>
 
 <h2 id="correlated-subqueries">Les sous-requêtes corrélées</h2>
-<p>La sous-requête du dernier exemple ne peut pas s'exécuter seule : <code>c.id</code> appartient à la requête extérieure. Une telle sous-requête est <b>corrélée</b>, liée à la ligne qui se trouve à l'extérieur. En logique, elle est recalculée pour chaque ligne de la requête extérieure, avec les valeurs de cette ligne. (La base est libre de trouver un plan plus rapide, mais le résultat doit être le même que si elle l'avait fait.)</p>
+<p>La sous-requête du dernier exemple ne peut pas s'exécuter seule : <code>c.id</code> appartient à la requête extérieure. Une telle sous-requête est <b>corrélée</b>, liée à la ligne qui se trouve à l'extérieur. En principe, elle est recalculée pour chaque ligne de la requête extérieure, avec les valeurs de cette ligne. (La base est libre de trouver un plan plus rapide, mais le résultat doit être le même que si elle l'avait fait.)</p>
 <p>La corrélation répond aux questions qui comparent une ligne à son propre groupe. Quels produits coûtent plus que la moyenne de leur propre catégorie ? La requête intérieure emploie un second <b>alias</b> (un surnom donné à une table dans <code>FROM</code>), <code>q</code>, pour la même table, et sa condition la lie à la catégorie de la ligne extérieure <code>p</code>.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span>
@@ -221,7 +221,7 @@
 <tr><td>Brioche</td><td>viennoiserie</td><td>2.1</td></tr>
 <tr><td>Roulé à la cannelle</td><td>viennoiserie</td><td>2.6</td></tr>
 </table>
-<p>Une sous-requête corrélée dans <code>SELECT</code> calcule un chiffre par ligne. Compter ainsi les commandes de chaque client donne 0 pour un client qui n'est jamais venu, sans jointure et sans <code>COALESCE</code> : le <code>COUNT</code> d'aucune ligne vaut 0.</p>
+<p>Une sous-requête corrélée dans <code>SELECT</code> calcule un nombre par ligne. Compter ainsi les commandes de chaque client donne 0 pour un client qui n'est jamais venu, sans jointure et sans <code>COALESCE</code> : le <code>COUNT</code> d'aucune ligne vaut 0.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>,
        (<span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">FROM</span> <span class="sql-id">orders</span> <span class="sql-kw">AS</span> <span class="sql-id">o</span> <span class="sql-kw">WHERE</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span> = <span class="sql-id">c</span>.<span class="sql-id">id</span>) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">AS</span> <span class="sql-id">c</span>
@@ -245,7 +245,7 @@
 <p>Qualifiez toujours les colonnes à l'intérieur d'une sous-requête corrélée, c'est-à-dire écrivez l'alias devant chacune. Si la condition intérieure disait <code>WHERE q.category = category</code>, le <code>category</code> seul serait lu comme <code>q.category</code>, la table la plus proche qui en possède un, et la condition comparerait chaque ligne à elle-même : toujours vraie, aucune erreur, réponse fausse.</p>
 
 <h2 id="a-table-subqueries-in-from">Une table : les sous-requêtes dans FROM</h2>
-<p>Une sous-requête dans <code>FROM</code>, souvent appelée <b>table dérivée</b>, s'utilise comme une table : la requête extérieure la lit, la filtre, la joint. C'est la réponse classique à « l'agrégat d'un agrégat », un chiffre calculé à partir d'autres chiffres eux-mêmes comptés ou additionnés. Combien de lignes compte une commande, en moyenne ? Comptez d'abord les lignes de chaque commande, puis faites la moyenne de ces comptes.</p>
+<p>Une sous-requête dans <code>FROM</code>, souvent appelée <b>table dérivée</b>, s'utilise comme une table : la requête extérieure la lit, la filtre, la joint. C'est la réponse classique à « l'agrégat d'un agrégat », un nombre calculé à partir d'autres nombres eux-mêmes comptés ou additionnés. Combien de lignes compte une commande, en moyenne ? Comptez d'abord les lignes de chaque commande, puis faites la moyenne de ces comptes.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">orders</span>, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(<span class="sql-id">lines</span>), <span class="sql-num">2</span>) <span class="sql-kw">AS</span> <span class="sql-id">average_lines</span>, <span class="sql-fn">MAX</span>(<span class="sql-id">lines</span>) <span class="sql-kw">AS</span> <span class="sql-id">most_lines</span>
 <span class="sql-kw">FROM</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">order_id</span>, <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> <span class="sql-id">lines</span>
       <span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>
@@ -283,7 +283,7 @@
 <tr><td>Brioche</td><td>viennoiserie</td><td>2.1</td><td>1.9</td></tr>
 <tr><td>Roulé à la cannelle</td><td>viennoiserie</td><td>2.6</td><td>1.9</td></tr>
 </table>
-<p>Un guide approximatif. Prenez une sous-requête scalaire pour un nombre auquel vous comparez. Prenez <code>IN</code> ou <code>EXISTS</code> quand d'autres tables décident seulement des lignes à garder. Prenez une jointure quand vous avez besoin de leurs colonnes dans le résultat. Prenez une CTE dès qu'une sous-requête dépasse quelques lignes, apparaît deux fois, ou se trouverait à l'intérieur d'une autre. Toutes savent exprimer la plupart des questions ; choisissez celle qu'un lecteur comprendra le plus vite.</p>
+<p>Quelques repères. Prenez une sous-requête scalaire pour un nombre auquel vous comparez. Prenez <code>IN</code> ou <code>EXISTS</code> quand d'autres tables décident seulement des lignes à garder. Prenez une jointure quand vous avez besoin de leurs colonnes dans le résultat. Prenez une CTE dès qu'une sous-requête dépasse quelques lignes, apparaît deux fois, ou se trouverait à l'intérieur d'une autre. Toutes savent exprimer la plupart des questions ; choisissez celle qu'un lecteur comprendra le plus vite.</p>
 
 <h2 id="subqueries-common-mistakes" class="mistakes">Erreurs fréquentes</h2>
 <p>Une sous-requête scalaire qui peut renvoyer plusieurs lignes, que PostgreSQL refuse et que SQLite réduit sans rien dire à sa première ligne. <code>NOT IN</code> sur une colonne qui peut contenir NULL. Des colonnes non qualifiées dans une sous-requête corrélée, qui se rattachent à la table intérieure. Oublier l'alias d'une table dérivée, ou faire référence à l'extérieur à une colonne qu'elle n'a pas sélectionnée. Écrire <code>= (SELECT ...)</code> là où il fallait <code>IN (SELECT ...)</code>. Emboîter trois niveaux quand trois étapes nommées se liraient d'une traite.</p>

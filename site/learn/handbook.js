@@ -4,9 +4,9 @@
 import { initConsent, useFeature } from "../stats.js";
 import { wireFeedback } from "../feedback.js";
 import { startSync, wireAccount } from "../account.js";
-import { t, useLang } from "../i18n.js";
+import { t, useLang, typeset } from "../i18n.js";
 
-if (typeof document !== "undefined") await useLang(document.documentElement.lang);   // English needs no table
+if (typeof document !== "undefined") { await useLang(document.documentElement.lang); typeset(document.body); }   // English needs no table; French spaces (R7-24)
 
 if (typeof document !== "undefined") {
   initConsent(!!document.getElementById("press-box"));

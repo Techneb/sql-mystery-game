@@ -45,7 +45,7 @@
 </header>
 <!-- menu: colour_learn.mjs -->
 <nav class="learn-menu"><a href="./">Sommaire</a> &middot;
-  <details class="learn-chapters"><summary class="current">Leçons: 1. Base de données</summary><ol>
+  <details class="learn-chapters"><summary class="current">Leçons : 1. Base de données</summary><ol>
     <li><span class="current" aria-current="page">1. Base de données</span></li>
     <li><a href="schema.html">2. Schéma</a></li>
     <li><a href="select-where.html">3. SELECT</a></li>
@@ -92,7 +92,7 @@
 <p>La boulangerie vend vingt produits et tient six tables. Une <b>table</b> est une grille, comme une feuille de tableur : chaque <b>ligne</b> est une chose (un client, une commande), et chaque <b>colonne</b> est un fait à son sujet (un nom, un prix), avec un nom en tête. Les tables couvrent quatre semaines d'activité, du lundi 2 mars au dimanche 29 mars 2026 ; la boutique est fermée le vendredi.</p>
 <table class="result">
 <tr><th>Table</th><th>Colonnes</th><th>Une ligne, c'est</th></tr>
-<tr><td>customer</td><td>id, name, town, joined, referred_by, email</td><td>un client régulier ; <code>referred_by</code> est l'id du client qui a recommandé la boutique, ou NULL ; <code>email</code> est tel que le client l'a écrit (parfois en capitales ou avec une espace en trop), ou NULL</td></tr>
+<tr><td>customer</td><td>id, name, town, joined, referred_by, email</td><td>un client régulier ; <code>referred_by</code> est l'id du client qui a recommandé la boutique, ou NULL ; <code>email</code> est tel que le client l'a écrit (parfois en majuscules ou avec une espace en trop), ou NULL</td></tr>
 <tr><td>product</td><td>id, name, category, price</td><td>un article en vente : pain, viennoiserie ou pâtisserie, au prix du jour en euros</td></tr>
 <tr><td>staff</td><td>id, name, role, manager_id</td><td>une personne qui travaille à la boulangerie ; <code>manager_id</code> est l'id de son responsable, NULL pour la patronne</td></tr>
 <tr><td>orders</td><td>id, customer_id, day, time, staff_id</td><td>un passage au comptoir ; <code>day</code> s'écrit <code>AAAA-MM-JJ</code>, <code>time</code> s'écrit <code>HH:MM</code>, <code>staff_id</code> dit qui a servi</td></tr>

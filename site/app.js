@@ -15,7 +15,7 @@ import { prologueOn, tourOn, showPrologue, tourSteps } from "./onboarding.js";
 import { openHowto, howtoHtml } from "./howto.js";
 import { ROMAN, mastheadChapterHtml, crackedHtml, objectiveHtml, stepDoneHtml, currentObjectiveHtml, whereOpened, boardCardsHtml } from "./board.js";
 import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset } from "./ui.js";
-import { t, lang, useLang } from "./i18n.js";
+import { t, lang, useLang, typeset } from "./i18n.js";
 
 // Interface text goes through t() (i18n.js), except what only compete shows: compete is English only, and a French or
 // Spanish page sends a season link to the English game (seasonRedirect).
@@ -865,6 +865,7 @@ async function reopenHowto(ch) {
 async function boot() {
   importSaves();
   await useLang(document.documentElement.lang);   // English needs no table
+  typeset(document.body);   // French: no-break spaces before : ; ? ! (R7-24)
   const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only
   if (away) return location.replace(away);
   await startSync();   // signed in (account.js): the saved copy merged in first, 2 s at most; nothing while accounts are off

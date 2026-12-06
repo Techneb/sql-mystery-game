@@ -13,8 +13,11 @@
   try { chosen = localStorage.getItem(KEY); } catch (e) {}
   if (chosen === "day" || chosen === "night") root.dataset.mood = chosen;
   function mood() { return root.dataset.mood || (dark.matches ? "night" : "day"); }
+  // the labels of themeButtonHtml in each language (site/i18n/<lang>.js; this script imports nothing)
+  var LABELS = { fr: ["\u00c9dition de jour", "\u00c9dition de nuit"], es: ["Edici\u00f3n diurna", "Edici\u00f3n nocturna"] };
+  var L = LABELS[root.lang] || ["Day edition", "Night edition"];
   function paint(btn) {
-    var m = mood(), label = m === "night" ? "Day edition" : "Night edition";
+    var m = mood(), label = m === "night" ? L[0] : L[1];
     btn.innerHTML = ICON[m] + '<span class="btn-text">' + label + "</span>";
     btn.title = label; btn.setAttribute("aria-label", label);
   }

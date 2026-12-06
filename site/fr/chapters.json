@@ -146,7 +146,7 @@
    "cleared": 11,
    "nationality": "French",
    "meet": 11,
-   "bio": "Peintre de portraits mondains. Peint surtout la nuit.",
+   "bio": "Portraitiste mondain. Peint surtout la nuit.",
    "notes": [
     [
      11,
@@ -234,7 +234,7 @@
  "wrong_default": [
   "Ganimard lit votre note deux fois et allume sa pipe. « Non. »",
   "Le greffier qui vous a précédé a été renvoyé pour moins que cela. Recommencez.",
-  "Pas cela, mon petit. Regardez encore les données."
+  "Pas cela, mon petit. Retournez aux données."
  ],
  "chapters": [
   {
@@ -258,7 +258,7 @@
     "objective": "M. Duroc sait quelle nuit. À quelle date le vol est-il classé ?",
     "answer_form": "la date",
     "board": "Date du vol",
-    "where": "Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit à quelle heure l'ascenseur est parti. Sur quelle date tombe cette heure ?",
+    "where": "Lisez ce que le portier de nuit a dit à la police dans `interview`. Il dit à quelle heure l'ascenseur est parti. À quelle date cette heure appartient-elle ?",
     "answer_sha256": [
      "b25f5025ebdcec55c74e7c065d36ec15f6df53ea1f25c702d7b7de74d2438833",
      "4789f490018112bae73ff6caddc92470da772959e482cb2c0df7a68250b802a8",
@@ -1559,7 +1559,7 @@
   },
   {
    "title": "La semaine du taxi",
-   "story": "**Ganimard** ricane en voyant la plaque. *« Un gentleman cambrioleur ne hèle pas les taxis, greffier. Il en garde un, avec un chauffeur payé pour oublier où il va. Mais la compagnie paie ce même chauffeur pour tout noter. »*\n\nLe carnet compte une soixantaine de courses pour ce taxi dans la semaine du vol, du 13 au 19 mai. *« Un voleur qui a un plan passe chez son receleur avant le coup. Trouvez-moi **l'adresse où ce taxi n'a cessé de retourner**. Je ne veux pas la liste. Je veux l'adresse. »*",
+   "story": "**Ganimard** ricane en voyant la plaque. *« Un gentleman-cambrioleur ne hèle pas les taxis, greffier. Il en garde un, avec un chauffeur payé pour oublier où il va. Mais la compagnie paie ce même chauffeur pour tout noter. »*\n\nLe carnet compte une soixantaine de courses pour ce taxi dans la semaine du vol, du 13 au 19 mai. *« Un voleur qui a un plan passe chez son receleur avant le coup. Trouvez-moi **l'adresse où ce taxi n'a cessé de retourner**. Je ne veux pas la liste. Je veux l'adresse. »*",
    "objective": "Où le taxi du chapitre 3 n'a-t-il cessé de retourner, la semaine du vol ?",
    "answer_form": "l'adresse",
    "telegram": "MON CHER GANIMARD STOP TROIS FOIS A LA MEME PORTE STOP L HABITUDE EST L ENNEMIE DE L ART STOP LA MAISON A CINQ PENSIONNAIRES ET L UN D EUX POSSEDE UNE LOUPE STOP A L",
@@ -1641,8 +1641,8 @@
     "wraps": [
      "rDNPYSQ4K/lQnlK986nhqKWHPXTTaXEhM6LCbKmS/GbvYNzsf2sEj5IDaK468wHj"
     ],
-    "ct": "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",
-    "tag": "5WPEoFLiDO5SSb8y/BcWU4SgRUkqRGST7V9rtnw1yJE="
+    "ct": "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",
+    "tag": "kXHIcNqSRZTPfldi1fR2/j6UwXWNc84ZLZMl/5RgAS0="
    }
   },
   {
@@ -1660,7 +1660,7 @@
    "answer_sha256": [
     "c47e82e01e20ad22f816159eb3c3c048308ffca5b116cfc0c9aaaf012ee5b729"
    ],
-   "where": "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que la plupart des gens devinent. La fiche d'un suspect donne la lettre de la signature.",
+   "where": "Avant de choisir une case, comptez les dépêches du Ritz du 18 dans chacune des quatre cases de Ganimard, avec CASE WHEN dans un GROUP BY. La case la plus calme n'est pas celle que l'on croit. La fiche d'un suspect donne la lettre de la signature.",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1707,7 +1707,7 @@
   {
    "title": "La malle",
    "story": "**Ganimard** est rentré retrouver son chat : son prisonnier est sorti du *Dépôt* le 21, et le gendarme qui l'avait emmené reste introuvable. *Vous, vous n'êtes pas rentré.*\n\nLa Larme du ciel *« envoie ses amitiés de Londres »*. Le rapide de Calais a quitté la Gare du Nord le 19, et le pair d'Angleterre du chapitre 2 était à bord avec son valet de chambre, **Bertram Hobbs**, sa femme de chambre, **Ada Pringle**, et ses malles. Chacun des trois avait son billet. La *Compagnie du Nord* inscrit chaque malle sous un nom de propriétaire et un numéro de billet, et personne ne vérifie que les deux concordent.",
-   "objective": "Trouvez la malle étiquetée au nom du voisin qui a voyagé avec le billet de quelqu'un d'étranger à sa maison.",
+   "objective": "Parmi les malles étiquetées au nom du voisin, trouvez celle qui a voyagé avec le billet de quelqu'un d'étranger à sa maison.",
    "answer_form": "le numéro de la malle",
    "telegram": "MON CHER GREFFIER STOP SA SEIGNEURIE A PASSE LA PIERRE A LA DOUANE LA CONSCIENCE TRANQUILLE STOP LE BILLET A ETE ACHETE PAR UN HABITUE STOP VOUS NE NOUS AVEZ JAMAIS VUS ENSEMBLE STOP A L",
    "board": "La malle",
@@ -1735,14 +1735,14 @@
   },
   {
    "title": "Jamais vus ensemble",
-   "story": "Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre 8. Vous avez *un soupçon de l'espèce théâtrale* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
+   "story": "Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre 8. Il vous vient *un soupçon digne du théâtre* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
    "objective": "Trouvez l'habitué (six séjours ou plus) qui n'a jamais dormi au Ritz la même nuit que le gentleman du chapitre 8.",
    "answer_form": "le nom du client",
    "telegram": "MON CHER GREFFIER STOP BLAKENEY LES SEMAINES IMPAIRES GREY LES SEMAINES PAIRES STOP LE CONCIERGE N A RIEN REMARQUE STOP LA NUIT DU 17 MA SUITE A ETE TRES SILENCIEUSE PENDANT UNE HEURE STOP A L",
    "board": "Second nom d'emprunt",
    "n": 10,
    "tables": [],
-   "construct": "Self-join",
+   "construct": "Auto-jointure",
    "answer_sha256": [
     "67fc36385bb47db091a4d850d450021a8b7ba3b58615fc918808d4e636d8ad46"
    ],
