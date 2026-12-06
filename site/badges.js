@@ -9,7 +9,7 @@ export const BADGES = [
   ["Haystack", "A result too long to show. Two hundred rows is the clerk's limit.", c => c.event === "query" && c.rows > ROW_CAP],
   ["First JOIN", "Two ledgers, one question.", c => c.event === "query" && /\bjoin\b/i.test(c.sql)],
   ["Three's a Crowd", "Three tables in one query.", c => c.event === "query" && (c.sql.match(/\bjoin\b/gi) || []).length >= 2],
-  ["Early HAVING", "HAVING before chapter 4. Somebody has been reading ahead.", c => c.event === "query" && /\bhaving\b/i.test(c.sql) && c.chapter < 4],
+  ["Early HAVING", "HAVING before chapter IV. Somebody has been reading ahead.", c => c.event === "query" && /\bhaving\b/i.test(c.sql) && c.chapter < 4],
   ["Aliased", "AS. Ganimard approves of short names.", c => c.event === "query" && /\bas\b/i.test(c.sql)],
   ["Novelist", "A query of more than fifteen lines.", c => c.event === "query" && c.sql.split("\n").length > 15],
   ["Haiku", "A chapter solved in three lines or fewer.", c => c.event === "solve" && c.lines <= 3 && (c.state.queries[c.chapter] || 0) > 0],
@@ -22,7 +22,7 @@ export const BADGES = [
   ["Anagram", "Accused Paul Sernine. Lupin is vain, not stupid.", c => c.event === "answer" && c.norm === "paul sernine"],
   ["Wrong Frenchman", "Accused Horace Velmont. The Prefect's wife is unamused.", c => c.event === "answer" && c.norm === "horace velmont"],
   ["Gentleman", "Answered 'Arsene Lupin'. Yes. Under which name?", c => c.event === "answer" && c.norm === "arsene lupin"],
-  ["Window Shopper", "OVER ( before chapter 8.", c => c.event === "query" && /\bover\s*\(/i.test(c.sql) && c.chapter < 8],
+  ["Window Shopper", "OVER ( before chapter VIII.", c => c.event === "query" && /\bover\s*\(/i.test(c.sql) && c.chapter < 8],
   ["Recursive", "WITH RECURSIVE. Ganimard has never seen one and never will.", c => c.event === "query" && /with\s+recursive/i.test(c.sql)],
   ["Egg Hunter", "Found the telegram to the curious clerk.", c => c.event === "code"],
   ["Bouncer", "DISTINCT. Nobody gets in twice.", c => c.event === "query" && /\bdistinct\b/i.test(c.sql)],
@@ -36,7 +36,7 @@ export const BADGES = [
   ["Rosebud", "Found the man in the cape. The sledge was never recovered either.", c => c.event === "query" && c.text.includes("rosebud")],
   ["Film Buff", "Five films quoted in the archives. Cinema was invented in Paris, after all.", c => c.event === "query" && c.state.film.length >= 5],
   ["Time Traveller", "Searched for a date after 1912. The banknote from 2000 was a hint.", c => c.event === "query" && /\b(19(1[3-9]|[2-9]\d)|20\d\d)\d{4}\b/.test(c.sql)],
-  ["Paparazzo", "Opened the Suspects gallery. Faces, at last.", c => c.event === "suspects" && c.faces > 0],   // an empty gallery shows no face
+  ["Paparazzo", "Opened the Suspects file. Faces, at last.", c => c.event === "suspects" && c.faces > 0],   // an empty gallery shows no face
   ["Speed Reader", "A chapter solved within two minutes of opening it.", c => c.event === "solve" && c.elapsed < 120000 && (c.state.queries[c.chapter] || 0) > 0],
   ["Filed Under the 17th", "Filed the case under the wrong night. Duroc never sleeps, but he does count.",
     c => c.event === "answer" && c.chapter === 1 && ((c.decoy != null && c.norm === String(c.decoy)) || c.verdict === "eve")],

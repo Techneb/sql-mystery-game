@@ -33,8 +33,8 @@ new investigation to hunt for them. Keep this page in step with `BADGES` when a 
 | Wildcard | `LIKE` with a `%` in the pattern. |
 | Top of the Class | `ORDER BY ... DESC ... LIMIT 1`. |
 | Commentator | A comment (`--` or `/* */`) in a query. |
-| Early HAVING | `HAVING` before chapter 4. |
-| Window Shopper | A window function, `OVER (`, before chapter 8. |
+| Early HAVING | `HAVING` before chapter IV. |
+| Window Shopper | A window function, `OVER (`, before chapter VIII. |
 | Recursive | Any query with `WITH RECURSIVE` (chapter 12 needs one). |
 | Novelist | A query of more than fifteen lines. |
 | Archivist | Query `sqlite_master` (the list of tables). |
@@ -74,6 +74,6 @@ none of them out: the student has to search.
 
 | Badge | How to get it |
 |---|---|
-| Paparazzo | Open the Suspects gallery once it shows at least one suspect. |
+| Paparazzo | Open the Suspects file once it shows at least one suspect. |
 | Lamplighter | Switch between the Day and Night editions (top-right button). |
 | Insomniac | Run a query between midnight and five in the morning (the student's own clock). |

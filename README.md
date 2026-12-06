@@ -17,8 +17,9 @@ archive is a database you search in SQL.
 - **Nothing to install.** No sign-up either: the database is SQLite running in the page.
 - **Standard SQL.** The terminal follows PostgreSQL's rules, explains every query it refuses and links the lesson
   that covers it.
-- **The Clerk's Handbook** goes with it: fourteen short lessons and twenty-three graded exercises on a bakery database, and a glossary,
-  with a terminal on the exercises page. Also in French and Spanish.
+- **The Clerk's Handbook** goes with it: fourteen short lessons, a glossary and twenty-three graded exercises on
+  a bakery database, with a terminal on the exercises page.
+- The game and the handbook are also in French and Spanish (compete mode is English only).
 - Painted portraits and chapter icons, two closing films, 38 badges, and a day and a night edition.
 
 ### For teachers
@@ -56,7 +57,7 @@ Self-test (checks the normalisation fixture and that the database loaded): `http
 
 Jump straight to a chapter without solving the earlier ones: `?chapter=N` (1-12). Add `?admin` for a
 small panel to switch chapters live, in either mode, plus a link to the teacher's page. Both are gated
-behind a passphrase (`ADMIN_PASS_SHA256` in `site/shared.js`, hash only -- ask the course owner for the
+behind a passphrase (`site/shared.js` holds only its hash, `ADMIN_PASS_SHA256`; ask the course owner for the
 passphrase itself), asked once per page load. Neither touches `localStorage`, so it never disturbs
 real progress.
 
@@ -128,6 +129,6 @@ chapter on the same tables and construct. The deploy builds five of them; they a
 
 A teacher creates a season on the backend (a Google Apps Script, `apps_script.gs`, pasted into a
 standalone script project and deployed as a web app; see the comment at its top) and shares its link,
-`?season=<id>&board=<the deployment's /exec URL>`. Players join with a pseudo, wait for the teacher to
+`?season=<id>&board=<the deployment's /exec URL>`. Players join with a nickname, wait for the teacher to
 open the session, then race through Part I; answers are checked in the browser, so the game is
 honour-based. The `/exec` URL is never committed: it travels in links.

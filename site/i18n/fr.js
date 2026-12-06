@@ -47,7 +47,7 @@ export default {
   "Type the 6 digits from the email.": "Tapez les 6 chiffres reçus par e-mail.",
   "Signed in. Your progress in the game and on the handbook's exercises page is saved and follows you to any device where you sign in.":
     "Connexion réussie. Votre progression dans le jeu et sur la page d'exercices du manuel est enregistrée et vous suit sur tout appareil où vous vous connectez.",
-  "Delete the progress saved with your account? This browser keeps its own copy, and you are signed out.":
+  "Delete the progress saved with your account? This browser keeps its own copy, and you will be signed out.":
     "Supprimer la progression enregistrée avec votre compte ? Ce navigateur garde sa propre copie, et votre session sera fermée.",
   "Sign in to keep your progress in the game and on the exercises page on every device you use.":
     "Connectez-vous pour retrouver votre progression dans le jeu et sur la page d'exercices sur tous vos appareils.",
@@ -60,7 +60,7 @@ export default {
   "No more codes can be sent today. Try again tomorrow.": "Plus aucun code ne peut être envoyé aujourd'hui. Réessayez demain.",
 
   // --- app.js
-  "Start a new investigation? Progress, notes and badges are erased.": "Commencer une nouvelle enquête ? La progression, les notes et les médailles seront effacées.",
+  "Start a new investigation? Your progress, notes and badges will be erased.": "Commencer une nouvelle enquête ? La progression, les notes et les médailles seront effacées.",
   "Progress is not being saved in this browser.": "Ce navigateur n'enregistre pas votre progression.",
   "Not saved": "Non enregistré",
   "Next chapter: {n}": "Chapitre suivant : {n}",
@@ -399,7 +399,7 @@ export default {
   "Three's a Crowd": "Ménage à trois",
   "Three tables in one query.": "Trois tables dans une seule requête.",
   "Early HAVING": "HAVING précoce",
-  "HAVING before chapter 4. Somebody has been reading ahead.": "HAVING avant le chapitre 4. Quelqu'un a lu la suite.",
+  "HAVING before chapter IV. Somebody has been reading ahead.": "HAVING avant le chapitre IV. Quelqu'un a lu la suite.",
   "Aliased": "Nom d'emprunt",
   "AS. Ganimard approves of short names.": "AS. Ganimard approuve les noms courts.",
   "Novelist": "Romancier",
@@ -425,7 +425,7 @@ export default {
   "Gentleman": "Gentleman",
   "Answered 'Arsene Lupin'. Yes. Under which name?": "A répondu « Arsène Lupin ». Oui. Sous quel nom ?",
   "Window Shopper": "Lèche-vitrine",
-  "OVER ( before chapter 8.": "OVER ( avant le chapitre 8.",
+  "OVER ( before chapter VIII.": "OVER ( avant le chapitre VIII.",
   "Recursive": "Récursif",
   "WITH RECURSIVE. Ganimard has never seen one and never will.": "WITH RECURSIVE. Ganimard n'en a jamais vu et n'en verra jamais.",
   "Egg Hunter": "Chasseur d'œufs",
@@ -453,7 +453,7 @@ export default {
   "Time Traveller": "Voyageur du temps",
   "Searched for a date after 1912. The banknote from 2000 was a hint.": "A cherché une date postérieure à 1912. Le billet de banque de l'an 2000 était un indice.",
   "Paparazzo": "Paparazzo",
-  "Opened the Suspects gallery. Faces, at last.": "A ouvert la galerie des suspects. Des visages, enfin.",
+  "Opened the Suspects file. Faces, at last.": "A ouvert la galerie des suspects. Des visages, enfin.",
   "Speed Reader": "Lecture rapide",
   "A chapter solved within two minutes of opening it.": "Un chapitre résolu moins de deux minutes après son ouverture.",
   "Filed Under the 17th": "Classé au 17",

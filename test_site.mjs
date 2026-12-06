@@ -911,8 +911,8 @@ test("GA guards: once per key per page load, the first three failed runs, the le
 });
 
 test("New investigation asks in the #reset dialog: Cancel first and focused, erasing only on its own value", () => {
-  assert.equal(resetMessage("learn"), "Start a new investigation? Progress, notes and badges are erased.");
-  assert.match(resetMessage("compete"), /^Abandon the season\?.*erased/);
+  assert.equal(resetMessage("learn"), "Start a new investigation? Your progress, notes and badges will be erased.");
+  assert.match(resetMessage("compete"), /^Abandon the session\?.*erased/);
   const d = fs.readFileSync("site/index.html", "utf8").match(/<dialog id="reset"[^>]*aria-labelledby="reset-title"[^]*?<\/dialog>/);
   assert.ok(d, "#reset is a labelled native <dialog>");
   assert.match(d[0], /<button value="" class="quiet" autofocus>Cancel<\/button>\s*<button value="ok">/);

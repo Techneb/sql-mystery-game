@@ -53,24 +53,24 @@
     <p class="landing-kicker">You are <b>the clerk</b>. Your only weapon is <b>SQL</b>.</p>
     <div class="landing-buttons">
       <button id="btn-investigate" disabled>Investigate</button>
-      <button id="btn-compete" disabled title="Ask your teacher for the season link.">Compete</button>
+      <button id="btn-compete" disabled title="Ask your teacher for the session link.">Compete</button>
     </div>
     <p id="status" class="muted">Loading the archives...</p>
     <p class="landing-warmup"><strong>New to SQL?</strong> <a href="learn/exercises.html#meet-the-staff">Try a two-minute warm-up first&nbsp;&rarr;</a></p>
     <div id="compete-form" class="compete-form" hidden>
-      <div class="row"><span class="label">PSEUDO</span><input id="team" autocomplete="off" maxlength="40" placeholder="Your pseudo"><button id="btn-start">Join</button></div>
+      <div class="row"><span class="label">NICKNAME</span><input id="team" autocomplete="off" maxlength="40" placeholder="Your nickname"><button id="btn-start">Join</button></div>
       <p id="compete-note" class="muted"></p>
     </div>
     <div id="compete-wait" class="compete-form" hidden>
-      <div class="label">SEASON</div>
+      <div class="label">SESSION</div>
       <p><b id="wait-name"></b>, as <b id="wait-team"></b></p>
       <p class="muted">Waiting for the teacher to open the session. Keep this page open: the clock starts for everyone at once.</p>
     </div>
-    <p class="landing-intro">The Ritz Affair is a free detective game for learning SQL. Its twelve chapters run from your first <code>SELECT</code> to joins, window functions and recursive queries, and each answer moves Ganimard's case on. The archives are a real database that runs in your browser, so there is nothing to install and no account to make. Every construct has its lesson in <a href="learn/">the Clerk's Handbook</a>, and teachers can run a timed class session from <a href="admin.html">the Clerk's Desk</a>.</p>
+    <p class="landing-intro">The Ritz Affair is a free detective game for learning SQL. Its twelve chapters run from your first <code>SELECT</code> to joins, window functions and recursive queries, and each answer moves Ganimard's case on. The archives are a real database that runs in your browser, so there is nothing to install and no account to create. Every construct has its lesson in <a href="learn/">the Clerk's Handbook</a>, and teachers can run a timed class session from <a href="admin.html">the Clerk's Desk</a>.</p>
     <details class="landing-about">
       <summary class="label">ABOUT THIS GAME</summary>
-      <p><b>The Ritz Affair is a detective story you play by writing SQL.</b> Paris, May 1912: the Blue Star, a famous sapphire, has vanished from the Hotel Ritz, and Inspector Ganimard needs a clerk who can read his archives. The archives are a <b>SQLite database that runs in your browser</b>. There is nothing to install and no account needed, and in learning mode nothing you type is sent to a server unless you sign in to save your progress.</p>
-      <p>It is written for <b>students of a first SQL course</b>, and for <b>teachers</b> who want a graded or timed class session built on real queries instead of multiple-choice questions.</p>
+      <p><b>The Ritz Affair is a detective story you play by writing SQL.</b> Paris, May 1912: the Blue Star, a famous sapphire, has vanished from the Hotel Ritz, and Inspector Ganimard needs a clerk who can read his archives. The archives are a <b>SQLite database that runs in your browser</b>, and in learning mode nothing you type is sent to a server unless you sign in to save your progress.</p>
+      <p>It is written for <b>students of a first SQL course</b>, and for <b>teachers</b> who want a timed class session built on real queries instead of multiple-choice questions.</p>
       <p class="landing-sub"><b>How a chapter works</b></p>
       <p>You read the story and the objective, then query the archives: police reports, the hotel register, cab rides, telegrams, bank transfers. Your first query is already waiting in the terminal:</p>
       <pre class="landing-sql"><span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> <span class="sql-id">interview</span> <span class="sql-kw">LIMIT</span> <span class="sql-num">5</span>;</pre>
@@ -92,7 +92,7 @@
         <tr><td>XII. Follow the Money</td><td><a href="learn/ctes.html#with-recursive-following-a-chain"><code>WITH RECURSIVE</code></a></td></tr>
       </table>
       <p>After chapter VIII the paper switches to its <b>night edition</b>: Part II follows the case after dark through four more chapters and new tables.</p>
-      <p>In <b>compete mode</b> a teacher hands out a season link; each player picks a pseudo, the teacher starts every clock at once, and a class leaderboard ranks everyone by time.</p>
+      <p>In <b>compete mode</b> a teacher hands out a session link; each player picks a nickname, the teacher starts every clock at once, and a class leaderboard ranks everyone by time.</p>
       <p class="landing-sub"><b>Learn the SQL first</b></p>
       <p><a href="learn/">The Clerk's Handbook</a> explains every construct the chapters use, on a separate <a href="learn/database.html">bakery database</a>, with <a href="learn/exercises.html">twenty-three graded exercises</a> you can run in the page and <a href="learn/grammar.html">the grammar of SQL</a> in one place.</p>
       <p>The story borrows Arsene Lupin, Ganimard, the Comtesse de Cagliostro and the names Sernine and Velmont from Maurice Leblanc. Everyone else in the archives is invented, and every name, sum and timetable in the database is fictional. The jokes hidden among its rows are deliberate.</p>
@@ -104,7 +104,7 @@
 <header class="masthead">
   <div class="mast-title">LE PETIT JOURNAL</div>
   <div id="compete-info" class="mast-sub compete-info" hidden></div>
-  <nav class="landing-nav muted mast-nav"><span class="current" aria-current="page" title="The game">The Ritz Affair</span><span class="mast-chapter"> &mdash; <span id="masthead-chapter" class="chapter-menu-toggle">Chapter <b>I</b></span></span> &middot; <a href="learn/" title="Training content: SQL lessons and exercises">The Clerk's Handbook</a><button id="btn-back" class="quiet back-small" hidden>Back to investigation</button></nav>
+  <nav class="landing-nav muted mast-nav"><span class="current" aria-current="page" title="The game">The Ritz Affair</span><span class="mast-chapter"> &mdash; <span id="masthead-chapter" class="chapter-menu-toggle">Chapter <b>I</b></span></span> &middot; <a href="learn/" title="Training content: SQL lessons and exercises">The Clerk's Handbook</a><button id="btn-back" class="quiet back-small" hidden>Back to the investigation</button></nav>
   <button id="btn-reset" class="quiet reset-corner" title="New investigation" aria-label="New investigation"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M9.7 9.7L14.5 14.5M4.5 4V7M3 5.5H6"/></svg><span class="btn-text">New investigation</span></button>
   <div id="chapter-menu" class="chapter-menu" hidden></div>
 </header>

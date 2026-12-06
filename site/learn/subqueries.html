@@ -111,7 +111,7 @@
 <tr><td>any rows at all</td><td>after EXISTS or NOT EXISTS</td><td><code>EXISTS (SELECT 1 FROM orders WHERE ...)</code></td></tr>
 <tr><td>a whole table</td><td>in FROM, with an alias</td><td><code>FROM (SELECT ...) AS per_order</code></td></tr>
 </table>
-<p>The examples run on the bakery database from the <a href="database.html">bakery database page</a>.</p>
+<p>The examples run on the bakery database, described on <a href="database.html">its own page</a>.</p>
 
 <h2 id="one-value-the-scalar-subquery">One value: the scalar subquery</h2>
 <p>Which products cost more than the average product? The average is a fact about the whole table, while the filter works row by row, so one query on its own cannot do both: <code>WHERE price &gt; AVG(price)</code> is refused, because <code>WHERE</code> runs before any aggregate exists (see the <a href="group-by-having.html">GROUP BY page</a>). A subquery computes the average first and hands the number to the outer query.</p>

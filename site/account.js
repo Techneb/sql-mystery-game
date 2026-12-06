@@ -179,7 +179,7 @@ const signinHtml = () => `<form method="dialog" novalidate>
   <button value="" class="quiet">${t("Cancel")}</button>
 </form>`;
 const ACCOUNT_MSG = "Signed in. Your progress in the game and on the handbook's exercises page is saved and follows you to any device where you sign in.";
-const DELETE_ASK = "Delete the progress saved with your account? This browser keeps its own copy, and you are signed out.";
+const DELETE_ASK = "Delete the progress saved with your account? This browser keeps its own copy, and you will be signed out.";
 const SIGNIN_MSG = "Sign in to keep your progress in the game and on the exercises page on every device you use.";   // English keys, t() where shown
 
 function loadGis() {

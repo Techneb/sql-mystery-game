@@ -105,7 +105,7 @@
 
 <h2 id="why-rows-need-sorting">Why rows need sorting</h2>
 <p>A beginner often assumes that rows come back in the order they were inserted. Sometimes they do, by accident, but the SQL standard makes no such promise, and a database is free to return rows in whatever order is fastest for it. The moment a question contains a word like "cheapest", "latest", "first" or "top three", the query needs an <code>ORDER BY</code> <b>clause</b> (a clause is one part of a query, named after the keyword that starts it).</p>
-<p><code>ORDER BY</code> comes after <code>WHERE</code> and names one or more columns to sort by, the <b>sort keys</b>. Each column sorts <b>ascending</b> by default (<code>ASC</code>: smallest number, earliest date, A before Z); add <code>DESC</code> after a column to reverse it. The examples use the bakery database from the <a href="database.html">bakery database page</a>.</p>
+<p><code>ORDER BY</code> comes after <code>WHERE</code> and names one or more columns to sort by, the <b>sort keys</b>. Each column sorts <b>ascending</b> by default (<code>ASC</code>: smallest number, earliest date, A before Z); add <code>DESC</code> after a column to reverse it. The examples use the bakery database, described on <a href="database.html">its own page</a>.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'pastry'</span>

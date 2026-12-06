@@ -101,7 +101,7 @@
 
 <h2 id="with-naming-a-result">WITH: naming a result</h2>
 <p>A <b>common table expression</b>, or CTE, is a query given a name at the top of a statement with <code>WITH name AS (...)</code>. The rest of the statement can then use that name as if it were a table. Nothing is stored: the CTE exists only for the duration of the query. What it buys you is readability: instead of a <a href="subqueries.html">subquery</a> (a query inside another) buried three levels deep, you get a list of steps, each with a name that says what it holds.</p>
-<p>The examples use the bakery database from the <a href="database.html">bakery database page</a>. Here the first step computes the value of each order line, its quantity times <code>unit_price</code>, the price paid on that line, and the main query adds those values up per order and keeps the orders of 20 or more.</p>
+<p>The examples use the bakery database, described on <a href="database.html">its own page</a>. Here the first step computes the value of each order line, its quantity times <code>unit_price</code>, the price paid on that line, and the main query adds those values up per order and keeps the orders of 20 or more.</p>
 <pre><code><span class="sql-kw">WITH</span> <span class="sql-id">line</span> <span class="sql-kw">AS</span> (
   <span class="sql-kw">SELECT</span> <span class="sql-id">order_id</span>, <span class="sql-id">quantity</span> * <span class="sql-id">unit_price</span> <span class="sql-kw">AS</span> <span class="sql-id">amount</span>
   <span class="sql-kw">FROM</span> <span class="sql-id">order_item</span>

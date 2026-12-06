@@ -21,8 +21,8 @@ import { t, lang, useLang } from "./i18n.js";
 // Spanish page sends a season link to the English game (seasonRedirect).
 const NAMES_ASK = "Names for the certificate (both of you):";   // #names' label, and prompt()'s where <dialog> cannot open
 export function resetMessage(mode) {   // the New investigation question (#reset, or confirm() as the fallback)
-  return mode === "compete" ? "Abandon the season? The clock, notes and badges are erased; rows already on the leaderboard stay."
-                            : t("Start a new investigation? Progress, notes and badges are erased.");
+  return mode === "compete" ? "Abandon the session? The clock, your notes and your badges will be erased; rows already on the leaderboard stay."
+                            : t("Start a new investigation? Your progress, notes and badges will be erased.");
 }
 let key = storageKey("learn");
 function loadFrom(k) { try { return migrateSave(JSON.parse(localStorage.getItem(k) || "{}")); } catch { return freshState(); } }
@@ -160,7 +160,7 @@ function renderChapter() {
       "plus " + duration(PENALTY.wrong) + " per wrong answer.";
     $("objective").innerHTML = boardUrl
       ? 'Your result is on the class leaderboard: <a href="' + esc(resultsLink(boardUrl, state.season)) + '" target="_blank" rel="noopener">open it</a>.'
-      : "No leaderboard is connected to this season, so the result stays on this screen.";
+      : "No leaderboard is connected to this session, so the result stays on this screen.";
     $("btn-print").hidden = false;
   }
   let box = document.getElementById("rank-box");   // the compete finish only: in learn mode the extra edition gives the rank
@@ -561,7 +561,7 @@ let ticker = null;
 function tickClock() {
   const el = $("compete-info");
   el.hidden = false;
-  el.textContent = "Season: " + state.seasonName + " \u2014 " + state.team.toUpperCase() + " \u2014 " +
+  el.textContent = "Session: " + state.seasonName + " \u2014 " + state.team.toUpperCase() + " \u2014 " +
     fmtTime(clockMs(state)) + (boardUrl ? "" : " \u2014 NOT RECORDED") +
     (state.over ? " \u2014 THE SESSION IS OVER" : "");
 }
@@ -584,7 +584,7 @@ function showClosed() {
   state.closedSeen = true; save(state);
   const d = $("closed");
   if (!d.showModal) { typeTelegram(CLOSED_SLIP, "taunt"); return; }
-  d.querySelector(".closed-time").textContent = "Season: " + state.seasonName + " \u2014 " + state.team.toUpperCase() + " \u2014 " + fmtTime(clockMs(state));
+  d.querySelector(".closed-time").textContent = "Session: " + state.seasonName + " \u2014 " + state.team.toUpperCase() + " \u2014 " + fmtTime(clockMs(state));
   const a = d.querySelector("a");
   a.hidden = !boardUrl;
   if (boardUrl) a.href = resultsLink(boardUrl, state.season);
@@ -698,7 +698,7 @@ function waitForOpen() {
     if (gen !== waitGen) return;
     if (m === null || (m && m.state === "closed" && !m.openedAt)) {   // closed before it ever opened
       $("compete-wait").hidden = true;
-      $("status").textContent = m ? "This session is closed." : "This season does not exist.";
+      $("status").textContent = m ? "This session is closed." : "This session does not exist.";
       return;
     }
     if (!m || m.state === "created") { waiter = setTimeout(poll, 5000); return; }
@@ -708,8 +708,8 @@ function waitForOpen() {
   };
   waiter = setTimeout(poll, 5000);
 }
-const JOIN_REFUSED = { "pseudo taken": "Someone already plays this season under that pseudo. Pick another.",
-  "session closed": "This session is closed.", "no such season": "This season does not exist.",
+const JOIN_REFUSED = { "pseudo taken": "Someone in this session already uses that nickname. Pick another.",
+  "session closed": "This session is closed.", "no such season": "This session does not exist.",
   "busy, try again": "The archives are busy. Press Join again." };
 
 async function joinCompete() {
@@ -741,7 +741,7 @@ function offerCompete() {
   const b = $("btn-compete");
   if (!seasonId) return;   // no season link: Compete stays disabled
   if (!seasonMeta && !metaUnreachable) {
-    $("status").textContent = boardUrl ? "This season does not exist." : "This season link has no leaderboard: ask your teacher for the full link.";
+    $("status").textContent = boardUrl ? "This session does not exist." : "This session link has no leaderboard: ask your teacher for the full link.";
     return;
   }
   if (seasonMeta && seasonMeta.state === "closed") { $("status").textContent = "This session is closed."; return; }
@@ -750,13 +750,13 @@ function offerCompete() {
   b.onclick = async () => {
     if (!seasonMeta) {   // unreachable at boot: ask again
       try { seasonMeta = await fetchMeta(seasonId); } catch { $("status").textContent = UNREACHABLE; return; }
-      const no = !seasonMeta ? "This season does not exist." : seasonMeta.state === "closed" ? "This session is closed." : "";
+      const no = !seasonMeta ? "This session does not exist." : seasonMeta.state === "closed" ? "This session is closed." : "";
       $("status").textContent = no || "The archives are open.";
       if (no) { b.disabled = true; return; }
     }
-    $("compete-note").innerHTML = "Season: " + esc(seasonMeta.name) + ". Part I, chapters I to VIII, against the clock. " +
+    $("compete-note").innerHTML = "Session: " + esc(seasonMeta.name) + ". Part I, chapters I to VIII, against the clock. " +
       duration(seasonMeta.penalty) + " per wrong answer; queries are free. The clock starts when your teacher opens the session " +
-      'and stops when Lupin is named. Your pseudo and progress go to the class leaderboard (<a href="privacy.html" target="_blank">what is sent</a>).';
+      'and stops when Lupin is named. Your nickname and progress go to the class leaderboard (<a href="privacy.html" target="_blank">what is sent</a>).';
     $("compete-form").hidden = false; $("team").focus();
   };
   $("btn-start").onclick = joinCompete;

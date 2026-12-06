@@ -104,7 +104,7 @@
 
 <h2 id="two-wildcards">Two wildcards</h2>
 <p><code>column LIKE 'pattern'</code> is true when the text in the column fits the pattern. A <b>pattern</b> is ordinary text with two special characters, called <b>wildcards</b> because each stands in for text you do not spell out. The <b>percent sign</b>, <code>%</code>, stands for any run of characters, including none at all. The <b>underscore</b>, <code>_</code>, stands for exactly one character. Everything else in the pattern must match as written.</p>
-<p>So <code>'Choc%'</code> means "starts with Choc", <code>'%loaf'</code> means "ends with loaf", and <code>'%croissant%'</code> means "contains croissant anywhere". The examples use the bakery database from the <a href="database.html">bakery database page</a>.</p>
+<p>So <code>'Choc%'</code> means "starts with Choc", <code>'%loaf'</code> means "ends with loaf", and <code>'%croissant%'</code> means "contains croissant anywhere". The examples use the bakery database, described on <a href="database.html">its own page</a>.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%croissant%'</span>

@@ -1560,7 +1560,7 @@
   {
    "title": "La semaine du taxi",
    "story": "**Ganimard** ricane en voyant la plaque. *« Un gentleman cambrioleur ne hèle pas les taxis, greffier. Il en garde un, avec un chauffeur payé pour oublier où il va. Mais la compagnie paie ce même chauffeur pour tout noter. »*\n\nLe carnet compte une soixantaine de courses pour ce taxi dans la semaine du vol, du 13 au 19 mai. *« Un voleur qui a un plan passe chez son receleur avant le coup. Trouvez-moi **l'adresse où ce taxi n'a cessé de retourner**. Je ne veux pas la liste. Je veux l'adresse. »*",
-   "objective": "Où le taxi du chapitre 3 n'a-t-il cessé de retourner, la semaine du vol ?",
+   "objective": "Où le taxi du chapitre III n'a-t-il cessé de retourner, la semaine du vol ?",
    "answer_form": "l'adresse",
    "telegram": "MON CHER GANIMARD STOP TROIS FOIS A LA MEME PORTE STOP L HABITUDE EST L ENNEMIE DE L ART STOP LA MAISON A CINQ PENSIONNAIRES ET L UN D EUX POSSEDE UNE LOUPE STOP A L",
    "board": "Adresse du receleur",
@@ -1586,7 +1586,7 @@
   {
    "title": "La pension de famille",
    "story": "L'adresse est une pension de famille : cinq pensionnaires, et une logeuse qui *n'a rien vu depuis 1889*.\n\n**Ganimard** veut le bijoutier du lot. À Paris, tous les receleurs se disent bijoutiers.",
-   "objective": "Qui est le bijoutier à l'adresse du chapitre 4 ?",
+   "objective": "Qui est le bijoutier à l'adresse du chapitre IV ?",
    "answer_form": "le nom de la personne",
    "telegram": "MON CHER GANIMARD STOP GRIMAUD M A PAYE BIEN ET VITE STOP IL A SON COMPTE AU CREDIT LYONNAIS STOP IL PAIE BEAUCOUP DE MONDE STOP A L",
    "board": "Le receleur",
@@ -1619,7 +1619,7 @@
   {
    "title": "Suivez les francs",
    "story": "Le bijoutier a son compte au *Crédit lyonnais*, et **Ganimard** a un mandat : la banque ne cache rien. Son grand-livre porte une ligne par virement : le compte qui a payé, le compte qui a reçu, la somme et le jour.\n\n*« Un receleur paie un voleur en trois fois, greffier : une avant le coup, une pour le silence, une pour la route. La banque ne sourcille pas devant les petites sommes. Et de tous les hommes qu'il a payés ainsi en mai, **c'est le nôtre qui a touché le plus**. »*",
-   "objective": "Parmi les comptes que le bijoutier du chapitre 5 a payés en trois fois en mai, lequel a reçu le plus ?",
+   "objective": "Parmi les comptes que le bijoutier du chapitre V a payés en trois fois en mai, lequel a reçu le plus ?",
    "answer_form": "le numéro du compte",
    "telegram": "MON CHER GANIMARD STOP EN TROIS FOIS ET LA MEILLEURE PART STOP VOUS APPRENEZ STOP J AI ACCUSE RECEPTION PAR DEPECHE DEPUIS LE BUREAU DU TELEGRAPHE DU RITZ AU PLUS CALME STOP L EMPLOYE N Y LIT RIEN STOP A L",
    "board": "Compte écran",
@@ -1675,8 +1675,8 @@
   },
   {
    "title": "La première commande avant l'aube",
-   "story": "**Ganimard** lit à voix haute la dépêche que vous avez trouvée au chapitre 7 : *« comme toujours ma première commande avant l'aube »*. Elle nomme aussi la boisson.\n\n*« Un homme d'habitudes est un homme qui a un numéro de chambre, greffier. Et avant l'aube, à mon âge, cela veut dire avant six heures. »*",
-   "objective": "La dépêche du chapitre 7 décrit une habitude. Qui avait cette habitude, le 18 ?",
+   "story": "**Ganimard** lit à voix haute la dépêche que vous avez trouvée au chapitre VII : *« comme toujours ma première commande avant l'aube »*. Elle nomme aussi la boisson.\n\n*« Un homme d'habitudes est un homme qui a un numéro de chambre, greffier. Et avant l'aube, à mon âge, cela veut dire avant six heures. »*",
+   "objective": "La dépêche du chapitre VII décrit une habitude. Qui avait cette habitude, le 18 ?",
    "answer_form": "le nom du client",
    "telegram": "MON CHER GANIMARD STOP GARE DU NORD NEUF HEURES QUINZE STOP NE SOYEZ PAS EN RETARD STOP LA LARME DU CIEL ENVOIE SES AMITIES DE LONDRES STOP CHAPITRE IX SI VOUS OSEZ STOP A L",
    "board": "Nom d'emprunt de Lupin",
@@ -1706,7 +1706,7 @@
   },
   {
    "title": "La malle",
-   "story": "**Ganimard** est rentré retrouver son chat : son prisonnier est sorti du *Dépôt* le 21, et le gendarme qui l'avait emmené reste introuvable. *Vous, vous n'êtes pas rentré.*\n\nLa Larme du ciel *« envoie ses amitiés de Londres »*. Le rapide de Calais a quitté la Gare du Nord le 19, et le pair d'Angleterre du chapitre 2 était à bord avec son valet de chambre, **Bertram Hobbs**, sa femme de chambre, **Ada Pringle**, et ses malles. Chacun des trois avait son billet. La *Compagnie du Nord* inscrit chaque malle sous un nom de propriétaire et un numéro de billet, et personne ne vérifie que les deux concordent.",
+   "story": "**Ganimard** est rentré retrouver son chat : son prisonnier est sorti du *Dépôt* le 21, et le gendarme qui l'avait emmené reste introuvable. *Vous, vous n'êtes pas rentré.*\n\nLa Larme du ciel *« envoie ses amitiés de Londres »*. Le rapide de Calais a quitté la Gare du Nord le 19, et le pair d'Angleterre du chapitre II était à bord avec son valet de chambre, **Bertram Hobbs**, sa femme de chambre, **Ada Pringle**, et ses malles. Chacun des trois avait son billet. La *Compagnie du Nord* inscrit chaque malle sous un nom de propriétaire et un numéro de billet, et personne ne vérifie que les deux concordent.",
    "objective": "Trouvez la malle étiquetée au nom du voisin qui a voyagé avec le billet de quelqu'un d'étranger à sa maison.",
    "answer_form": "le numéro de la malle",
    "telegram": "MON CHER GREFFIER STOP SA SEIGNEURIE A PASSE LA PIERRE A LA DOUANE LA CONSCIENCE TRANQUILLE STOP LE BILLET A ETE ACHETE PAR UN HABITUE STOP VOUS NE NOUS AVEZ JAMAIS VUS ENSEMBLE STOP A L",
@@ -1735,8 +1735,8 @@
   },
   {
    "title": "Jamais vus ensemble",
-   "story": "Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre 8. Vous avez *un soupçon de l'espèce théâtrale* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
-   "objective": "Trouvez l'habitué (six séjours ou plus) qui n'a jamais dormi au Ritz la même nuit que le gentleman du chapitre 8.",
+   "story": "Le billet que personne ne détenait dans la maison de Sa Seigneurie a été payé comptant. L'employé du guichet ne se rappelle que *« un habitué, monsieur, anglais, excellent pardessus »*, ce qui décrit la moitié du deuxième étage du Ritz.\n\nParmi les habitués figurent la **Señora de Almagro**, **M. Sernine** et le gentleman du chapitre VIII. Vous avez *un soupçon de l'espèce théâtrale* : **deux noms, un seul homme**. Et un seul homme ne peut pas dormir dans deux suites la même nuit.",
+   "objective": "Trouvez l'habitué (six séjours ou plus) qui n'a jamais dormi au Ritz la même nuit que le gentleman du chapitre VIII.",
    "answer_form": "le nom du client",
    "telegram": "MON CHER GREFFIER STOP BLAKENEY LES SEMAINES IMPAIRES GREY LES SEMAINES PAIRES STOP LE CONCIERGE N A RIEN REMARQUE STOP LA NUIT DU 17 MA SUITE A ETE TRES SILENCIEUSE PENDANT UNE HEURE STOP A L",
    "board": "Second nom d'emprunt",
@@ -1789,8 +1789,8 @@
   },
   {
    "title": "Suivez l'argent",
-   "story": "Les quarante mille francs ne sont pas restés sur le compte écran du chapitre 6. Ils ont continué, par des comptes écrans dans trois autres banques, jusqu'en juin. Ce que sait **Ganimard** :\n\n| La route | |\n| Départ | du compte écran du chapitre 6, quarante mille francs |\n| Premier mouvement | le 20 mai, puis tous les trois jours environ |\n| À chaque porte | deux pour cent restent : le compte suivant reçoit quatre-vingt-dix-huit |\n| Une porte | a été payée en deux moitiés, le même jour |\n| Portes | sept |\n\nSuivez les quatre-vingt-dix-huit pour cent, et eux seuls, et **lisez le nom sur le dernier compte**. Ganimard n'aimera pas ça.",
-   "objective": "Suivez les quatre-vingt-dix-huit pour cent depuis le compte du chapitre 6, sur sept portes. À qui est le dernier compte ?",
+   "story": "Les quarante mille francs ne sont pas restés sur le compte écran du chapitre VI. Ils ont continué, par des comptes écrans dans trois autres banques, jusqu'en juin. Ce que sait **Ganimard** :\n\n| La route | |\n| Départ | du compte écran du chapitre VI, quarante mille francs |\n| Premier mouvement | le 20 mai, puis tous les trois jours environ |\n| À chaque porte | deux pour cent restent : le compte suivant reçoit quatre-vingt-dix-huit |\n| Une porte | a été payée en deux moitiés, le même jour |\n| Portes | sept |\n\nSuivez les quatre-vingt-dix-huit pour cent, et eux seuls, et **lisez le nom sur le dernier compte**. Ganimard n'aimera pas ça.",
+   "objective": "Suivez les quatre-vingt-dix-huit pour cent depuis le compte du chapitre VI, sur sept portes. À qui est le dernier compte ?",
    "answer_form": "le nom de la personne",
    "telegram": "MON CHER GANIMARD STOP L ASSURANCE PAIE TROIS CENT MILLE POUR UNE PIERRE QUI EN VAUT QUARANTE MILLE STOP L ARITHMETIQUE EST LE PLUS GRAND DES CRIMES STOP A L",
    "board": "Où est allé l'argent",

@@ -102,7 +102,7 @@
 
 <h2 id="union-one-list-from-two-queries">UNION: one list from two queries</h2>
 <p>Write two complete <code>SELECT</code> statements and put <code>UNION</code> between them: the result holds the rows of the first followed by the rows of the second, with <b>duplicates</b> (rows that are exactly alike) removed, so each distinct row appears once. Each half can read its own tables and use its own conditions, which is what makes it useful when one <code>WHERE</code> cannot say both things at once.</p>
-<p>The examples use the bakery database from the <a href="database.html">bakery database page</a>. Say the bakery wants to send a voucher to everyone Alice Turner brought to the shop (the customers whose <code>referred_by</code> is her id, 1), and to everyone who was given a refund. The first half reads one table, the second needs two joins.</p>
+<p>The examples use the bakery database, described on <a href="database.html">its own page</a>. Say the bakery wants to send a voucher to everyone Alice Turner brought to the shop (the customers whose <code>referred_by</code> is her id, 1), and to everyone who was given a refund. The first half reads one table, the second needs two joins.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
 <span class="sql-kw">UNION</span>
 <span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>

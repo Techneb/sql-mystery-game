@@ -111,7 +111,7 @@ export function seasonsTableHtml(seasons, counts, selected) {
 const num = (x, d = 1) => (x === null ? "-" : String(Math.round(x * 10 ** d) / 10 ** d));
 export function detailHtml(meta, rows) {
   const ranking = officialTime(rows, meta);
-  const players = ranking.length ? '<table class="detail"><thead><tr><th>Pseudo</th><th>Chapter</th><th>Solved</th><th>Time</th></tr></thead><tbody>' +
+  const players = ranking.length ? '<table class="detail"><thead><tr><th>Nickname</th><th>Chapter</th><th>Solved</th><th>Time</th></tr></thead><tbody>' +
     ranking.map(p => "<tr><td>" + esc(p.team) + "</td><td>" + (p.finished ? "done" : p.chapter) + "</td><td>" + p.solved + "</td><td>" +
       (p.finished ? fmtTime(p.ms) + (p.flagged ? ' <abbr title="Server and browser clocks differ by more than a minute">?</abbr>' : "") : "-") +
       "</td></tr>").join("") + "</tbody></table>" : '<p class="muted">Nobody has joined yet.</p>';

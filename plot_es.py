@@ -55,19 +55,19 @@ TEXT = {
  4: dict(
   title="La semana del taxi",
   story="**Ganimard** resopla al ver la matrícula. *«Un caballero ladrón no para taxis en la calle, escribano. Tiene uno, con un taxista pagado para olvidar adónde va. Pero la compañía paga al mismo taxista para que lo apunte todo.»*\n\nEl libro recoge unas sesenta carreras de ese taxi en la semana del robo, del 13 al 19 de mayo. *«Un ladrón con un plan visita a su perista antes del golpe. Encuéntreme **la dirección a la que ese taxi volvía una y otra vez**. No quiero la lista. Quiero la dirección.»*",
-  objective="¿Adónde iba una y otra vez el taxi del capítulo 3, la semana del robo?",
+  objective="¿Adónde iba una y otra vez el taxi del capítulo III, la semana del robo?",
   answer_form="la dirección",
   telegram="MI QUERIDO GANIMARD STOP TRES VECES A LA MISMA PUERTA STOP LA COSTUMBRE ES ENEMIGA DEL ARTE STOP LA CASA TIENE CINCO HUESPEDES Y UNO DE ELLOS TIENE UNA LUPA STOP A L"),
  5: dict(
   title="La casa de huéspedes",
   story="La dirección es una casa de huéspedes: cinco huéspedes y una patrona que *no ha visto nada desde 1889*.\n\n**Ganimard** quiere al joyero que hay entre ellos. En París, todo perista dice ser joyero.",
-  objective="¿Quién es el joyero de la dirección del capítulo 4?",
+  objective="¿Quién es el joyero de la dirección del capítulo IV?",
   answer_form="el nombre de la persona",
   telegram="MI QUERIDO GANIMARD STOP GRIMAUD ME PAGO BIEN Y SIN DEMORA STOP TIENE CUENTA EN EL CREDIT LYONNAIS STOP PAGA A MUCHISIMA GENTE STOP A L"),
  6: dict(
   title="Sigue los francos",
   story="El joyero tiene cuenta en el *Crédit lyonnais*, y **Ganimard** trae una orden judicial, así que el banco no esconde nada. Su libro mayor tiene una línea por transferencia: la cuenta que pagó, la cuenta que cobró, la suma y el día.\n\n*«Un perista paga a un ladrón en tres partes, escribano: una antes del golpe, una por el silencio y una para el camino. El banco ni pestañea ante sumas pequeñas. Y de todos los hombres a los que pagó así en mayo, **el nuestro fue el mejor pagado**.»*",
-  objective="De las cuentas a las que el joyero del capítulo 5 pagó en tres partes en mayo, ¿cuál recibió más?",
+  objective="De las cuentas a las que el joyero del capítulo V pagó en tres partes en mayo, ¿cuál recibió más?",
   answer_form="el número de cuenta",
   telegram="MI QUERIDO GANIMARD STOP TRES PARTES Y LA MEJOR TAJADA STOP VA USTED APRENDIENDO STOP CONFIRME LA RECEPCION POR CABLE DESDE LA OFICINA DE TELEGRAFOS DEL RITZ EN SU HORA MAS TRANQUILA STOP EL EMPLEADO DE ALLI NO LEE NADA STOP A L"),
  7: dict(
@@ -78,20 +78,20 @@ TEXT = {
   telegram="MI QUERIDO GANIMARD STOP LEYO USTED MI CABLE STOP COMO SIEMPRE MI PRIMER PEDIDO ANTES DEL ALBA STOP UN HOMBRE DE COSTUMBRES ES UN HOMBRE CON NUMERO DE HABITACION STOP A L"),
  8: dict(
   title="El primer pedido antes del alba",
-  story="**Ganimard** lee en voz alta el cable que encontraste en el capítulo 7: *«como siempre mi primer pedido antes del alba»*. También nombra la bebida.\n\n*«Un hombre de costumbres es un hombre con número de habitación, escribano. Y antes del alba, a mi edad, quiere decir antes de las seis.»*",
-  objective="El cable del capítulo 7 describe una costumbre. ¿De quién era, el 18?",
+  story="**Ganimard** lee en voz alta el cable que encontraste en el capítulo VII: *«como siempre mi primer pedido antes del alba»*. También nombra la bebida.\n\n*«Un hombre de costumbres es un hombre con número de habitación, escribano. Y antes del alba, a mi edad, quiere decir antes de las seis.»*",
+  objective="El cable del capítulo VII describe una costumbre. ¿De quién era, el 18?",
   answer_form="el nombre del huésped",
   telegram="MI QUERIDO GANIMARD STOP GARE DU NORD NUEVE Y QUINCE STOP NO LLEGUE TARDE STOP LA LAGRIMA DEL CIELO MANDA SALUDOS DESDE LONDRES STOP CAPITULO IX SI SE ATREVE STOP A L"),
  9: dict(
   title="El baúl",
-  story="**Ganimard** se ha ido a casa con su gato: su preso salió andando del *Depósito de la Prefectura* el 21, y al gendarme que se lo llevó no lo han encontrado. *Tú no te has ido a casa.*\n\nLa Lágrima del cielo *«manda saludos desde Londres»*. El expreso de Calais salió de la Gare du Nord el 19, y en él iba el par de Inglaterra del capítulo 2 con su ayuda de cámara, **Bertram Hobbs**, su doncella, **Ada Pringle**, y sus baúles. Cada uno de los tres tenía un billete. La *Compagnie du Nord* anota cada baúl con el nombre de un dueño y un número de billete, y nadie comprueba que los dos concuerden.",
+  story="**Ganimard** se ha ido a casa con su gato: su preso salió andando del *Depósito de la Prefectura* el 21, y al gendarme que se lo llevó no lo han encontrado. *Tú no te has ido a casa.*\n\nLa Lágrima del cielo *«manda saludos desde Londres»*. El expreso de Calais salió de la Gare du Nord el 19, y en él iba el par de Inglaterra del capítulo II con su ayuda de cámara, **Bertram Hobbs**, su doncella, **Ada Pringle**, y sus baúles. Cada uno de los tres tenía un billete. La *Compagnie du Nord* anota cada baúl con el nombre de un dueño y un número de billete, y nadie comprueba que los dos concuerden.",
   objective="Encuentra el baúl etiquetado a nombre del vecino que viajó con el billete de alguien ajeno a su casa.",
   answer_form="el número del baúl",
   telegram="MI QUERIDO ESCRIBANO STOP SU SENORIA PASO LA PIEDRA POR LA ADUANA CON LA CONCIENCIA LIMPIA STOP EL BILLETE LO COMPRO UN CLIENTE HABITUAL STOP NUNCA NOS HA VISTO JUNTOS STOP A L"),
  10: dict(
   title="Nunca vistos juntos",
-  story="El billete que no era de nadie de la casa de Su Señoría se pagó al contado. El empleado de la taquilla solo recuerda *«un cliente habitual, monsieur, inglés, un abrigo excelente»*, lo que describe a medio segundo piso del Ritz.\n\nEntre los clientes habituales están la **señora de Almagro**, **M. Sernine** y el caballero del capítulo 8. Tienes *una sospecha de las de teatro*: **dos nombres, un solo hombre**. Y un solo hombre no puede dormir en dos suites la misma noche.",
-  objective="Encuentra al cliente habitual (seis estancias o más) que nunca ha dormido en el Ritz la misma noche que el caballero del capítulo 8.",
+  story="El billete que no era de nadie de la casa de Su Señoría se pagó al contado. El empleado de la taquilla solo recuerda *«un cliente habitual, monsieur, inglés, un abrigo excelente»*, lo que describe a medio segundo piso del Ritz.\n\nEntre los clientes habituales están la **señora de Almagro**, **M. Sernine** y el caballero del capítulo VIII. Tienes *una sospecha de las de teatro*: **dos nombres, un solo hombre**. Y un solo hombre no puede dormir en dos suites la misma noche.",
+  objective="Encuentra al cliente habitual (seis estancias o más) que nunca ha dormido en el Ritz la misma noche que el caballero del capítulo VIII.",
   answer_form="el nombre del huésped",
   telegram="MI QUERIDO ESCRIBANO STOP BLAKENEY LAS SEMANAS IMPARES GREY LAS PARES STOP EL CONSERJE NUNCA SE DIO CUENTA STOP LA NOCHE DEL 17 MI SUITE ESTUVO MUY SILENCIOSA DURANTE UNA HORA STOP A L"),
  11: dict(
@@ -102,8 +102,8 @@ TEXT = {
   telegram="MI QUERIDO ESCRIBANO STOP UNA HORA Y CINCO MINUTOS STOP EL BALCON LA PIEDRA EL TAXI EL JOYERO Y DE VUELTA PARA EL CHAMPAN STOP Y LOS CUARENTA MIL FRANCOS STOP ADONDE CREE USTED QUE FUERON STOP A L"),
  12: dict(
   title="Sigue el dinero",
-  story="Los cuarenta mil francos no se quedaron en la cuenta fantasma del capítulo 6. Siguieron adelante, por cuentas fantasma de otros tres bancos, hasta entrado junio. Lo que sabe **Ganimard**:\n\n| El camino | |\n| Empieza | en la cuenta fantasma del capítulo 6, cuarenta mil francos |\n| Primer movimiento | el 20 de mayo, y después cada tres días más o menos |\n| En cada puerta | se queda un dos por ciento: la cuenta siguiente recibe noventa y ocho |\n| Una puerta | se pagó en dos mitades, el mismo día |\n| Puertas | siete |\n\nSigue el noventa y ocho por ciento, y solo el noventa y ocho por ciento, y **lee el nombre de la última cuenta**. A Ganimard no le va a gustar.",
-  objective="Sigue el noventa y ocho por ciento desde la cuenta del capítulo 6, siete puertas más allá. ¿De quién es la última cuenta?",
+  story="Los cuarenta mil francos no se quedaron en la cuenta fantasma del capítulo VI. Siguieron adelante, por cuentas fantasma de otros tres bancos, hasta entrado junio. Lo que sabe **Ganimard**:\n\n| El camino | |\n| Empieza | en la cuenta fantasma del capítulo VI, cuarenta mil francos |\n| Primer movimiento | el 20 de mayo, y después cada tres días más o menos |\n| En cada puerta | se queda un dos por ciento: la cuenta siguiente recibe noventa y ocho |\n| Una puerta | se pagó en dos mitades, el mismo día |\n| Puertas | siete |\n\nSigue el noventa y ocho por ciento, y solo el noventa y ocho por ciento, y **lee el nombre de la última cuenta**. A Ganimard no le va a gustar.",
+  objective="Sigue el noventa y ocho por ciento desde la cuenta del capítulo VI, siete puertas más allá. ¿De quién es la última cuenta?",
   answer_form="el nombre de la persona",
   telegram="MI QUERIDO GANIMARD STOP EL SEGURO PAGA TRESCIENTOS MIL POR UNA PIEDRA QUE VALE CUARENTA MIL STOP LA ARITMETICA ES EL MAYOR DE LOS CRIMENES STOP A L"),
 }
