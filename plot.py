@@ -5,7 +5,7 @@ STOP_WORDS = {"the", "a", "suite", "no", "trunk", "mr", "mrs", "esq", "lord", "s
               "m", "monsieur", "madame", "mme", "miss", "sir", "lady", "countess", "room", "id", "wire", "paris",
               # French and Spanish labels and articles, accents folded (plan 2026-12-04-french-spanish)
               "le", "la", "les", "el", "los", "las", "du", "del", "sr", "sra", "srta", "don", "dona", "condesa",
-              "chambre", "habitacion", "malle", "baul", "plaque", "matricula", "compte", "cuenta", "rapport", "informe",
+              "chambre", "habitacion", "malle", "baul", "plaque", "matricula", "placa", "compte", "cuenta", "rapport", "informe",
               "telegramme", "telegrama", "depeche", "cable", "numero",
               "number", "nr", "num", "nro"}
 

@@ -147,7 +147,7 @@
 <p>Falso AND cualquier cosa es falso, resulte ser lo que resulte lo desconocido; verdadero OR cualquier cosa es verdadero. Todas las demás mezclas se quedan en desconocido. La aritmética se comporta igual: <code>price + NULL</code> es NULL, y también lo es <code>'Sr. ' || NULL</code>.</p>
 
 <h2 id="asking-about-null-is-null-and-is-not-null">Preguntar por NULL: IS NULL e IS NOT NULL</h2>
-<p>Como una comparación con NULL nunca es verdadera, <code>referred_by = NULL</code> no conserva ninguna fila, ni siquiera aquellas en las que la columna es NULL. SQL tiene para eso una prueba específica: <code>IS NULL</code>, y su contraria <code>IS NOT NULL</code>. Estas dos responden siempre verdadero o falso, nunca desconocido, así que son seguras en cualquier sitio donde vaya una condición. Aquí encuentran a los clientes que entraron por su cuenta y dejaron un correo (<code>customer.email</code> es NULL para quienes no dieron ninguno).</p>
+<p>Como una comparación con NULL nunca es verdadera, <code>referred_by = NULL</code> no conserva ninguna fila, ni siquiera aquellas en las que la columna es NULL. SQL tiene para eso una prueba específica: <code>IS NULL</code>, y su contraria <code>IS NOT NULL</code>. Estas dos responden siempre verdadero o falso, nunca desconocido, así que son seguras en cualquier lugar donde vaya una condición. Aquí encuentran a los clientes que entraron por su cuenta y dejaron un correo (<code>customer.email</code> es NULL para quienes no dieron ninguno).</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> <span class="sql-kw">IS</span> <span class="sql-kw">NULL</span>
@@ -214,11 +214,11 @@
 <table class="result">
 <tr><th>name</th><th>pieces</th></tr>
 <tr><td>Tarta de limón</td><td>58</td></tr>
-<tr><td>Relámpago de chocolate</td><td>52</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>46</td></tr>
+<tr><td>Eclair de chocolate</td><td>52</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>46</td></tr>
 <tr><td>Porción de tarta de queso</td><td>39</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>51</td></tr>
-<tr><td>Relámpago de café</td><td>51</td></tr>
+<tr><td>Eclair de café</td><td>51</td></tr>
 <tr><td>Financier de pistacho</td><td>0</td></tr>
 </table>
 <p>Usa <code>COALESCE</code> para mostrar datos, o cuando un NULL signifique de verdad cero. No lo uses para esconder los NULL que significan «desconocido»: sustituir un precio desconocido por 0 antes de calcular una media la baja con precios que nadie cobró nunca. También existe la herramienta inversa: <code>NULLIF(a, b)</code> da NULL cuando <code>a</code> es igual a <code>b</code>, y así se evita dividir entre cero (<code>total / NULLIF(orders, 0)</code> es NULL en lugar de un error: PostgreSQL da un error al dividir entre cero, mientras que SQLite ya devuelve NULL).</p>

@@ -144,16 +144,16 @@
 <p>Casi nunca quieres la tabla entera. La <b>cláusula</b> <code>WHERE</code> fija una condición, y la base de datos se queda solo con las filas para las que la condición es verdadera. (Una cláusula es una parte de una sentencia, y recibe el nombre de la palabra clave que la abre: la cláusula <code>SELECT</code>, la cláusula <code>FROM</code>, la cláusula <code>WHERE</code>.) Una <b>condición</b> compara una columna con un valor o con otra columna, mediante <code>=</code>, <code>&lt;&gt;</code> (distinto; <code>!=</code> también funciona), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> y <code>&gt;=</code>. Los valores de texto van entre comillas simples; los números, no.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>, <span class="sql-id">price</span> * <span class="sql-num">2</span> <span class="sql-kw">AS</span> <span class="sql-id">two_of_them</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'bollería'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'repostería'</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>price</th><th>two_of_them</th></tr>
-<tr><td>Cruasán</td><td>1.4</td><td>2.8</td></tr>
-<tr><td>Napolitana de chocolate</td><td>1.6</td><td>3.2</td></tr>
-<tr><td>Cruasán de almendra</td><td>2.2</td><td>4.4</td></tr>
+<tr><td>Croissant</td><td>1.4</td><td>2.8</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>1.6</td><td>3.2</td></tr>
+<tr><td>Croissant de almendra</td><td>2.2</td><td>4.4</td></tr>
 <tr><td>Brioche</td><td>2.1</td><td>4.2</td></tr>
 <tr><td>Rollo de canela</td><td>2.6</td><td>5.2</td></tr>
-<tr><td>Empanadilla de manzana</td><td>1.9</td><td>3.8</td></tr>
+<tr><td>Empanada de manzana</td><td>1.9</td><td>3.8</td></tr>
 <tr><td>Bollo de Pascua</td><td>1.5</td><td>3.0</td></tr>
 </table>
 <p>Fíjate en que la base de datos lee primero <code>FROM</code>, después <code>WHERE</code> y solo al final <code>SELECT</code>. Por eso la condición puede usar cualquier columna de la tabla, aunque no la muestres. El ejemplo calcula además una columna nueva a partir de una <b>expresión</b>, <code>price * 2</code> (una expresión es un pequeño cálculo que da un valor por fila), y le pone nombre con <code>AS</code>: ese nombre es un <b>alias</b>, que rotula la columna en el resultado y no cambia nada en la tabla.</p>
@@ -188,12 +188,12 @@
 <tr><th>name</th><th>category</th><th>price</th></tr>
 <tr><td>Pan de centeno</td><td>pan</td><td>3.8</td></tr>
 <tr><td>Tarta de limón</td><td>pastel</td><td>3.9</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>pastel</td><td>3.2</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>pastel</td><td>3.2</td></tr>
 <tr><td>Panecillos de semillas</td><td>pan</td><td>3.8</td></tr>
 <tr><td>Focaccia</td><td>pan</td><td>3.6</td></tr>
 <tr><td>Porción de tarta de queso</td><td>pastel</td><td>3.8</td></tr>
 </table>
-<p>La Porción de bizcocho de zanahoria (3.2) y la Tarta de limón (3.9) están justo en los límites, y las dos se conservan.</p>
+<p>La Porción de pastel de zanahoria (3.2) y la Tarta de limón (3.9) están justo en los límites, y las dos se conservan.</p>
 <p>En SQLite las fechas suelen guardarse como texto con la forma <code>AAAA-MM-DD</code>. Como esa forma se ordena igual que el calendario, puedes comparar fechas como texto corriente: <code>day &gt;= '2026-03-05'</code> conserva todos los pedidos desde el cinco de marzo. Lo mismo vale para las horas escritas <code>HH:MM</code> con un cero delante; la <a href="dates-times.html">página de fechas y horas</a> explica por qué. La consulta de abajo conserva los pedidos del primer fin de semana, sábado 7 y domingo 8 de marzo, hechos antes de las nueve de la mañana.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
@@ -268,7 +268,7 @@
 <span class="sql-kw">WHERE</span> <span class="sql-id">id</span> = <span class="sql-num">4</span>;</code></pre>
 <table class="result">
 <tr><th>name</th></tr>
-<tr><td>Cruasán</td></tr>
+<tr><td>Croissant</td></tr>
 </table>
 <p>Distinto se escribe <code>&lt;&gt;</code> o <code>!=</code>; se aceptan los dos.</p>
 

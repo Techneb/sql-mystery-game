@@ -104,7 +104,7 @@
 
 <h2 id="two-wildcards">Dos comodines</h2>
 <p><code>columna LIKE 'patrón'</code> es verdadero cuando el texto de la columna encaja en el patrón. Un <b>patrón</b> es texto corriente con dos caracteres especiales, llamados <b>comodines</b> porque cada uno ocupa el lugar de un texto que no escribes. El <b>signo de porcentaje</b>, <code>%</code>, vale por cualquier serie de caracteres, incluida ninguna. El <b>guion bajo</b>, <code>_</code>, vale por exactamente un carácter. Todo lo demás del patrón debe coincidir tal como está escrito.</p>
-<p>Así, <code>'Pan%'</code> significa «empieza por Pan», <code>'%chocolate'</code> significa «termina en chocolate» y <code>'%tarta de%'</code> significa «contiene tarta de en cualquier sitio». Los ejemplos usan la base de datos de la <a href="database.html">página de la base de la panadería</a>.</p>
+<p>Así, <code>'Pan%'</code> significa «empieza por Pan», <code>'%chocolate'</code> significa «termina en chocolate» y <code>'%tarta de%'</code> significa «contiene tarta de en cualquier lugar». Los ejemplos usan la base de datos de la <a href="database.html">página de la base de la panadería</a>.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%tarta de%'</span>
@@ -127,7 +127,7 @@
 <tr><th>name</th></tr>
 <tr><td>Pan de masa madre</td></tr>
 <tr><td>Pan de centeno</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td></tr>
+<tr><td>Porción de pastel de zanahoria</td></tr>
 <tr><td>Panecillos de semillas</td></tr>
 <tr><td>Porción de tarta de queso</td></tr>
 <tr><td>Pan de nueces</td></tr>
@@ -160,7 +160,7 @@
 <tr><th>name</th></tr>
 <tr><td>Pan de masa madre</td></tr>
 <tr><td>Pan de centeno</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td></tr>
+<tr><td>Porción de pastel de zanahoria</td></tr>
 <tr><td>Panecillos de semillas</td></tr>
 <tr><td>Porción de tarta de queso</td></tr>
 <tr><td>Pan de nueces</td></tr>
@@ -205,28 +205,28 @@
 <p>Léelo paso a paso: los correos de mail.com escritos de cualquier manera, menos los que están en minúsculas, dejan los dos escritos con mayúsculas. Un patrón que termina sin <code>%</code> también falla por un espacio de más: el correo de Emma Novak termina con uno, así que <code>email LIKE '%post.net'</code> no lo encuentra, mientras que <code>trim(email) LIKE '%post.net'</code>, que quita antes los espacios de los dos extremos, sí.</p>
 
 <h2 id="searching-more-than-one-word">Buscar más de una palabra</h2>
-<p>Cuando no estés seguro de cómo se escribe algo, prueba varios patrones unidos con <code>OR</code>, cada uno corto: un trozo de palabra, como <code>ILIKE '%choc%'</code>, atrapa a la vez «Relámpago de chocolate» y «Napolitana de chocolate». Los patrones cortos encuentran más filas y los largos, menos. Ejecuta un patrón amplio, lee lo que vuelve y después ajústalo.</p>
+<p>Cuando no estés seguro de cómo se escribe algo, prueba varios patrones unidos con <code>OR</code>, cada uno corto: un trozo de palabra, como <code>ILIKE '%choc%'</code>, atrapa a la vez «Eclair de chocolate» y «Hojaldre de chocolate». Los patrones cortos encuentran más filas y los largos, menos. Ejecuta un patrón amplio, lee lo que vuelve y después ajústalo.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%choc%'</span> <span class="sql-kw">OR</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%porción%'</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>name</th></tr>
-<tr><td>Napolitana de chocolate</td></tr>
-<tr><td>Relámpago de chocolate</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td></tr>
+<tr><td>Hojaldre de chocolate</td></tr>
+<tr><td>Eclair de chocolate</td></tr>
+<tr><td>Porción de pastel de zanahoria</td></tr>
 <tr><td>Porción de tarta de queso</td></tr>
 </table>
 <p>Una búsqueda por patrón responde a la pregunta «¿qué filas mencionan esto?», pero una mención no es una prueba. Una fila que contiene una palabra puede tratar de otra cosa muy distinta, así que lee las filas que coinciden en lugar de contarlas a ciegas.</p>
 
 <h2 id="performance-briefly">El rendimiento, en breve</h2>
-<p>Una base de datos puede mantener un <b>índice</b> sobre una columna: una lista ordenada de sus valores, como el índice del final de un libro, que lleva derecho a las filas que tienen un valor. Un patrón que empieza por <code>%</code> obliga a la base de datos a leer todas las filas, porque una lista ordenada no le sirve para encontrar un texto que puede empezar en cualquier sitio. En una tabla pequeña no importa. Con millones de filas sí, y un patrón que empieza por un texto fijo, como <code>'Pan%'</code>, puede usar el índice y sale mucho más barato.</p>
+<p>Una base de datos puede mantener un <b>índice</b> sobre una columna: una lista ordenada de sus valores, como el índice del final de un libro, que lleva derecho a las filas que tienen un valor. Un patrón que empieza por <code>%</code> obliga a la base de datos a leer todas las filas, porque una lista ordenada no le sirve para encontrar un texto que puede empezar en cualquier lugar. En una tabla pequeña no importa. Con millones de filas sí, y un patrón que empieza por un texto fijo, como <code>'Pan%'</code>, puede usar el índice y sale mucho más barato.</p>
 
 <h2 id="like-common-mistakes" class="mistakes">Errores frecuentes</h2>
 <p>Usar <code>=</code> con un comodín: <code>name = '%tarta%'</code> busca un nombre que sea literalmente porcentaje-t-a-r-t-a-porcentaje, y no encuentra nada. Olvidar el <code>%</code> inicial, de modo que <code>'tarta%'</code> no encuentra «Porción de tarta de queso». Usar dentro de <code>LIKE</code> el comodín <code>*</code> de los nombres de archivo o de <code>GLOB</code>. Suponer que <code>LIKE</code> no distingue mayúsculas de minúsculas: en PostgreSQL y en el juego sí las distingue, y es <code>ILIKE</code> el que no. Fiarse de un patrón demasiado corto: <code>'%a%'</code> coincide con casi todo.</p>
 
-<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#every-croissant">Todos los cruasanes</a> y <a href="exercises.html#untidy-emails">Correos desordenados</a>, en la página de ejercicios.</p>
-<p class="in-game"><b>En el juego:</b> en el capítulo III, <i>Una matrícula en la oscuridad</i>, se practica <code>LIKE</code>.</p>
+<p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#every-croissant">Todos los croissants</a> y <a href="exercises.html#untidy-emails">Correos desordenados</a>, en la página de ejercicios.</p>
+<p class="in-game"><b>En el juego:</b> en el capítulo III, <i>Una placa en la oscuridad</i>, se practica <code>LIKE</code>.</p>
 <!-- pager: colour_learn.mjs -->
 <nav class="learn-pager"><a class="prev" href="order-by-limit.html">Anterior: ORDER BY y LIMIT</a><a class="next" href="dates-times.html">Siguiente: Fechas y horas guardadas como texto o como números</a></nav>
 <!-- /pager -->

@@ -102,7 +102,7 @@
 
 <h2 id="union-one-list-from-two-queries">UNION: una lista a partir de dos consultas</h2>
 <p>Escribe dos sentencias <code>SELECT</code> completas y pon <code>UNION</code> entre ellas: el resultado contiene las filas de la primera seguidas de las filas de la segunda, sin los <b>duplicados</b> (filas exactamente iguales), de modo que cada fila distinta aparece una vez. Cada mitad puede leer sus propias tablas y usar sus propias condiciones, y por eso resulta útil cuando un solo <code>WHERE</code> no puede decir las dos cosas a la vez.</p>
-<p>Los ejemplos usan la base de la panadería, descrita en la <a href="database.html">página de la base de la panadería</a>. Supón que la panadería quiere enviar un vale a todas las personas que Alice Turner trajo a la tienda (los clientes cuyo <code>referred_by</code> es su id, 1) y a todas las que recibieron un reembolso. La primera mitad lee una tabla; la segunda necesita dos combinaciones.</p>
+<p>Los ejemplos usan la base de la panadería, descrita en la <a href="database.html">página de la base de la panadería</a>. Supón que la panadería quiere enviar un cupón a todas las personas que Alice Turner trajo a la tienda (los clientes cuyo <code>referred_by</code> es su id, 1) y a todas las que recibieron un reembolso. La primera mitad lee una tabla; la segunda necesita dos combinaciones.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span> <span class="sql-kw">FROM</span> <span class="sql-id">customer</span> <span class="sql-kw">WHERE</span> <span class="sql-id">referred_by</span> = <span class="sql-num">1</span>
 <span class="sql-kw">UNION</span>
 <span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>

@@ -108,7 +108,7 @@
   <span class="sql-kw">WHEN</span> <span class="sql-id">condition_2</span> <span class="sql-kw">THEN</span> <span class="sql-id">value_2</span>
   <span class="sql-kw">ELSE</span> <span class="sql-id">other_value</span>
 <span class="sql-kw">END</span></code></pre>
-<p>La base de datos prueba las condiciones de arriba abajo y se detiene en la primera verdadera, así que el orden importa cuando las condiciones se solapan. Si ninguna se cumple, el resultado es el valor de <code>ELSE</code>, o NULL (la marca de un valor ausente) cuando no hay <code>ELSE</code>. Un <code>CASE</code> es una expresión, una parte de una consulta: va en cualquier sitio donde pueda ir un valor, en <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, o dentro de una <b>función de agregación</b> (una función como <code>COUNT</code> o <code>SUM</code> que convierte muchas filas en una sola cifra). Los ejemplos se ejecutan sobre la base de la panadería, descrita en la <a href="database.html">página de la base de la panadería</a>.</p>
+<p>La base de datos prueba las condiciones de arriba abajo y se detiene en la primera verdadera, así que el orden importa cuando las condiciones se solapan. Si ninguna se cumple, el resultado es el valor de <code>ELSE</code>, o NULL (la marca de un valor ausente) cuando no hay <code>ELSE</code>. Un <code>CASE</code> es una expresión, una parte de una consulta: va en cualquier lugar donde pueda ir un valor, en <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, o dentro de una <b>función de agregación</b> (una función como <code>COUNT</code> o <code>SUM</code> que convierte muchas filas en una sola cifra). Los ejemplos se ejecutan sobre la base de la panadería, descrita en la <a href="database.html">página de la base de la panadería</a>.</p>
 
 <h2 id="labelling-rows">Etiquetar filas</h2>
 <p>El uso más sencillo convierte un número en una palabra. Aquí cada uno de los diez productos con los que abrió la panadería (ids del 1 al 10) recibe una franja de precio. Como las condiciones se prueban en orden, la segunda no necesita decir «y al menos 2»: todo lo que está por debajo de 2 ya lo ha recogido la primera.</p>
@@ -124,11 +124,11 @@
 <table class="result">
 <tr><th>name</th><th>price</th><th>band</th></tr>
 <tr><td>Baguette</td><td>1.2</td><td>pequeño</td></tr>
-<tr><td>Cruasán</td><td>1.4</td><td>pequeño</td></tr>
-<tr><td>Napolitana de chocolate</td><td>1.6</td><td>pequeño</td></tr>
-<tr><td>Cruasán de almendra</td><td>2.2</td><td>mediano</td></tr>
-<tr><td>Relámpago de chocolate</td><td>2.8</td><td>mediano</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td><td>mediano</td></tr>
+<tr><td>Croissant</td><td>1.4</td><td>pequeño</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>1.6</td><td>pequeño</td></tr>
+<tr><td>Croissant de almendra</td><td>2.2</td><td>mediano</td></tr>
+<tr><td>Eclair de chocolate</td><td>2.8</td><td>mediano</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>3.2</td><td>mediano</td></tr>
 <tr><td>Pan de centeno</td><td>3.8</td><td>grande</td></tr>
 <tr><td>Panecillos de semillas</td><td>3.8</td><td>grande</td></tr>
 <tr><td>Tarta de limón</td><td>3.9</td><td>grande</td></tr>
@@ -146,11 +146,11 @@
 <table class="result">
 <tr><th>name</th><th>label</th></tr>
 <tr><td>Tarta de limón</td><td>caro</td></tr>
-<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Eclair de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>caro</td></tr>
 <tr><td>Porción de tarta de queso</td><td>caro</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
-<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Eclair de café</td><td>barato</td></tr>
 <tr><td>Financier de pistacho</td><td>barato</td></tr>
 </table>
 </details>
@@ -200,15 +200,15 @@
 <p>El pedido del lunes a las 12:00 en punto se cuenta después del mediodía, porque las dos condiciones se reparten en <code>&lt; '12:00'</code> y <code>&gt;= '12:00'</code>: cada pedido cae en una sola columna, y las dos suman <code>orders</code>. El viernes 13 de marzo no tiene ninguna fila: la tienda cierra los viernes, y <code>GROUP BY</code> solo forma grupos para los días que tienen pedidos. A esto se le suele llamar pivotar: valores que eran filas (antes del mediodía, después del mediodía) pasan a ser columnas. Es una forma compacta de comparar categorías sin ejecutar una consulta por categoría.</p>
 
 <h2 id="case-in-order-by">CASE en ORDER BY</h2>
-<p>A veces el orden natural de una columna no es el que quieres. El orden alfabético pone «bollería» antes que «pan» y «pan» antes que «pastel», pero el mostrador de la tienda enseña primero el pan. Un <code>CASE</code> en <code>ORDER BY</code> da a cada valor la posición que tú elijas: 1 para el pan, 2 para la bollería, 3 para los pasteles.</p>
+<p>A veces el orden natural de una columna no es el que quieres. El orden alfabético pone «pan» antes que «pastel» y «pastel» antes que «repostería», pero el mostrador de una tienda enseña primero la repostería. Un <code>CASE</code> en <code>ORDER BY</code> da a cada valor la posición que tú elijas: 1 para la repostería, 2 para el pan, 3 para los pasteles.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">category</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>
-<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-kw">CASE</span> <span class="sql-id">category</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'pan'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'bollería'</span> <span class="sql-kw">THEN</span> <span class="sql-num">2</span> <span class="sql-kw">ELSE</span> <span class="sql-num">3</span> <span class="sql-kw">END</span>;</code></pre>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-kw">CASE</span> <span class="sql-id">category</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'repostería'</span> <span class="sql-kw">THEN</span> <span class="sql-num">1</span> <span class="sql-kw">WHEN</span> <span class="sql-str">'pan'</span> <span class="sql-kw">THEN</span> <span class="sql-num">2</span> <span class="sql-kw">ELSE</span> <span class="sql-num">3</span> <span class="sql-kw">END</span>;</code></pre>
 <table class="result">
 <tr><th>category</th></tr>
+<tr><td>repostería</td></tr>
 <tr><td>pan</td></tr>
-<tr><td>bollería</td></tr>
 <tr><td>pastel</td></tr>
 </table>
 <p><code>GROUP BY</code> deja una fila por categoría, y el <code>CASE</code> solo usa la columna agrupada. (Con <code>SELECT DISTINCT</code>, en cambio, la ordenación sería un error: consulta <a href="order-by-limit.html#distinct-order">DISTINCT y ORDER BY</a>.) Esta es la forma corta, <code>CASE columna WHEN valor THEN ...</code>, que compara una columna con una lista de valores. No puede comprobar intervalos ni valores NULL: para eso hace falta la forma larga.</p>
@@ -225,11 +225,11 @@
 <table class="result">
 <tr><th>name</th><th>label</th></tr>
 <tr><td>Tarta de limón</td><td>caro</td></tr>
-<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Eclair de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>caro</td></tr>
 <tr><td>Porción de tarta de queso</td><td>caro</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
-<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Eclair de café</td><td>barato</td></tr>
 <tr><td>Financier de pistacho</td><td>barato</td></tr>
 </table>
 <table class="result">

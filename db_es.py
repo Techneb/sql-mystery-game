@@ -139,7 +139,7 @@ REPORTS = {
     "A pickpocket returned a wallet, apologised, and took the umbrella instead.":
         "Un carterista devolvió una cartera, pidió disculpas y se llevó el paraguas.",
     "A plumber in red overalls jumped on every mushroom at Les Halles. He says the princess is in another castle.":
-        "Un fontanero con mono rojo saltó sobre todas las setas de Les Halles. Dice que la princesa está en otro castillo.",
+        "Un plomero vestido de rojo saltó sobre todos los hongos de Les Halles. Dice que la princesa está en otro castillo.",
     "A racehorse named Blue Star was led through the lobby. The owner insists it had a reservation.":
         "A un caballo de carreras llamado Lágrima del cielo lo llevaron de la brida por el vestíbulo. El dueño insiste en que tenía reserva.",
     "A round yellow gentleman ate every cherry at the market and fled from four ghosts.":
@@ -161,7 +161,7 @@ REPORTS = {
     "A tenant has been playing the same four notes on the piano since Tuesday.":
         "Un inquilino toca las mismas cuatro notas al piano desde el martes.",
     "A tourist from Kansas lost her dog and her way. She keeps repeating there is no place like home.":
-        "Una turista de Kansas perdió a su perro y el camino. No deja de repetir que se está mejor en casa que en ningún sitio.",
+        "Una turista de Kansas perdió a su perro y el camino. No deja de repetir que no hay lugar como el hogar.",
     "A trunk of left boots was found. The right boots are being sought separately.":
         "Apareció un baúl lleno de botas izquierdas. Las derechas se buscan por separado.",
     "A wig was taken off the head of a judge in broad daylight. The judge saw nothing.":
@@ -286,7 +286,7 @@ INTERVIEWS = {
     "I was at the Moulin Rouge until the can-can ended. Then I was at the Moulin Rouge until it started again.":
         "Estuve en el Moulin-Rouge hasta que acabó el cancán. Luego estuve en el Moulin-Rouge hasta que volvió a empezar.",
     "I was at the Opera until one, and back at the Ritz and asleep before two. My valet, who sleeps less, had stepped out on the Place Vendome for a cigarette when a man in an English coat came out of the hotel by the service door and took a motor-cab in the square. He says the plate began with 75-2, the rest he could not read. The fellow paid the driver before he climbed in, in English coins.":
-        "Estuve en la Opéra hasta la una, y antes de las dos ya estaba dormido en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la matrícula empezaba por 75-2, y que del resto no distinguió nada. El individuo le pagó al taxista antes de subir, en monedas inglesas.",
+        "Estuve en la Opéra hasta la una, y antes de las dos ya estaba dormido en el Ritz. Mi ayuda de cámara, que duerme menos, había salido a la Place Vendôme a fumar un cigarrillo cuando un hombre con abrigo inglés salió del hotel por la puerta de servicio y tomó un taxi en la misma plaza. Dice que la placa empezaba por 75-2, y que del resto no distinguió nada. El individuo le pagó al taxista antes de subir, en monedas inglesas.",
     "I was at the cinematograph. A train came straight at us. I have not recovered.":
         "Estaba en el cinematógrafo. Un tren se nos vino encima. Todavía no me he repuesto.",
     "I was counting the stars from the roof with Monsieur Flammarion. We got to eleven.":
@@ -330,11 +330,11 @@ INTERVIEWS = {
     "One does not simply walk into the Ritz after midnight, monsieur. I tried.":
         "No se entra así como así en el Ritz después de medianoche, monsieur. Lo intenté.",
     "One of our cabs took a fare that night, the 18th of May in our book, and its driver has vanished. His night sheet is torn: the plate began with 75-9 and the figure before the last was a 7. The rest is gone.":
-        "Uno de nuestros taxis hizo una carrera esa noche, el 18 de mayo en nuestro libro, y su taxista ha desaparecido. Su hoja de noche está rota: la matrícula empezaba por 75-9 y la penúltima cifra era un 7. El resto se ha perdido.",
+        "Uno de nuestros taxis hizo una carrera esa noche, el 18 de mayo en nuestro libro, y su taxista ha desaparecido. Su hoja de noche está rota: la placa empezaba por 75-9 y la penúltima cifra era un 7. El resto se ha perdido.",
     "Pays de Galles independant! Pardon, monsieur, it slips out when I am tired.":
         "¡Pays de Galles indépendant! Perdón, monsieur, se me escapa cuando estoy cansado.",
     "Press F to pay respects, the waiter said. I do not know where F is. I paid in francs.":
-        "Pulse F para presentar sus respetos, dijo el camarero. No sé dónde está la F. Pagué en francos.",
+        "Presione F para presentar sus respetos, dijo el camarero. No sé dónde está la F. Pagué en francos.",
     "Say hello to my little friend, monsieur. He is a poodle. He saw nothing either.":
         "Salude a mi amiguito, monsieur. Es un caniche. Él tampoco vio nada.",
     "Show me the money and I will show you my memory. No? Then I remember nothing.":
@@ -412,7 +412,7 @@ CELLS = {
         "recipient": RECIPIENTS,
     },
     "room_service": {"item": {
-        "coffee": "café", "tea": "té", "croissants": "cruasanes", "omelette": "tortilla francesa",
+        "coffee": "café", "tea": "té", "croissants": "croissants", "omelette": "omelette",
         "consomme": "consomé", "sole meuniere": "lenguado a la meunière", "oysters": "ostras",
         "chateaubriand": "chateaubriand", "ice": "hielo", "cognac": "coñac", "Clicquot 1904": "Clicquot 1904",
         "Pommery 1906": "Pommery 1906"}},
@@ -427,7 +427,7 @@ CELLS = {
             "tea with three lumps": "té con tres terrones"},
         "pet": {
             "a canary that sings Offenbach": "un canario que canta Offenbach",
-            "a dachshund in a knitted jumper": "un teckel con suéter de punto",
+            "a dachshund in a knitted jumper": "un perro salchicha con suéter de punto",
             "a ferret, undeclared": "un hurón, sin declarar",
             "a goldfish in a travelling bowl": "un pez de colores en pecera de viaje",
             "a greyhound afraid of pigeons": "un galgo que teme a las palomas",
@@ -444,7 +444,7 @@ CELLS = {
             "keeps a diary in code": "lleva un diario en clave",
             "naps in the reading room": "duerme la siesta en la sala de lectura",
             "reads the menu like a novel": "lee la carta como una novela",
-            "rearranges the furniture": "cambia los muebles de sitio",
+            "rearranges the furniture": "cambia los muebles de lugar",
             "sleeps with the window open in January": "duerme con la ventana abierta en enero",
             "whistles in the corridors": "silba por los pasillos",
             "writes to the newspapers": "escribe a los periódicos"},
@@ -488,6 +488,6 @@ VOCAB = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ") | {tr for _, tr in NOISE_WORDS} | set(
     "CLICQUOT POMMERY KRUG".split())
 
 # The eggs' lines as this database quotes them (lowercase fragments, in the order of badges.js FILM_LINES).
-FILM_LINES = ["volveré", "rosebud", "oferta que no pudo rechazar", "mejor en casa que en ningún sitio",
+FILM_LINES = ["volveré", "rosebud", "oferta que no pudo rechazar", "no hay lugar como el hogar",
               "traje de hojalata", "me importa un bledo", "veo muertos", "houston", "elemental, inspector",
               "que la fuerza", "así como así", "mi amiguito", "me habla a mí", "no hay cuchara", "bond, jean bond"]
