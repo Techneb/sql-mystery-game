@@ -334,7 +334,8 @@ handbook review (Part 1) and bakery v2 with twenty exercises (Part 2) of `2026-1
 Since then (2026-10-21/25): Nick's video (2026-10-21), the GA monitoring desk (Global, Game, Handbook, Pivot table),
 GA on the handbook, the site's own dialogs, and the Strix audit and its fixes, and Tab completion in both terminals (2026-10-25: tables, columns and the strict terminal's functions, revealed tables only).
 
-**Open right now (2026-12-06).** Everything is deployed; the repo has only `main`. French and Spanish are done
+**Open right now (2026-12-06).** Everything is deployed; the repo has only `main`. The whole-site review of
+2026-12-06 is fixed and live (all 19 confirmed bugs, the seven shortcuts closed, the owner's decisions below). French and Spanish are done
 (P1-P5, 2026-12-04 to 2026-12-06): the handbook, the game's learn mode on its own database, the films' subtitles and
 the privacy notice, all public and indexed (canonical, reciprocal hreflang, sitemap). Ads are paused since 2026-12-04
 after AdSense's fifth refusal (2026-12-03); the sixth request waits for Search Console to show the new pages indexed: a
@@ -481,16 +482,17 @@ forgot-password test with a real account. Not verified end to end since the modu
 - **Site review decisions** (owner, 2026-12-06, after the whole-site review, `docs/superpowers/plans/2026-12-06-site-review.md`):
   the Part I and Part II badges, once earned, replay their film; Print certificate shows on phones; Cancel on the
   names box prints nothing (a Print without names button keeps that option); French and Spanish chapter references
-  keep Roman numerals; FR/ES house ads get their own repainted text (no paid generation); the French badge "Menage a
+  keep Roman numerals; FR/ES house ads get their own repainted text (no paid generation), the exercises line reading "23 exercices
+  corrigés." and "23 ejercicios resueltos." on one line; the French badge "Menage a
   trois" stays; " -- AlephB" stays in FR/ES titles; Spanish aims at neutral Spanish (Latin America and Spain);
   "uppercase"/"lowercase", "telegram" (not wire) and "dear" are the terms; "Common mistakes" stay fragments; the FR/ES
   film subtitles are re-rendered for the review's two fixes; Ashcombe's checkout date stays.
-- **Language switch everywhere** (owner, 2026-12-06): a visible EN / FR / ES switch on every page of the site.
+- ~~**Language switch everywhere**~~ (owner, 2026-12-06; done): a visible EN / FR / ES switch on every page of the site.
   Today only the game's landing card (`.languages`) and the handbook pages (`<!-- languages -->`) carry one; the
   game page once the landing card is gone, the privacy notices and the alephb.uk root pages have none. Decided (owner,
   2026-12-06): EN / FR / ES in the top-left corner of every game, handbook and privacy page; the last chosen language
-  is remembered (`ritz.lang`, one save for all languages); none on compete, the desk or the board. In progress
-  2026-12-06 (with the site-review fixes). The alephb.uk root pages are the Supermain's.
+  is remembered (`ritz.lang`, one save for all languages); none on compete, the desk or the board. Done and live
+  2026-12-06 (`.lang-switch`, see CLAUDE.md). The alephb.uk root pages are the Supermain's.
 - ~~Translate the site into multiple languages.~~ Dropped 2026-09-29, course owner: English only. Reopened by the
   owner 2026-12-04 and done 2026-12-06 in French and Spanish (see section 1, Language).
 - ~~Visual identity per chapter.~~ Implemented 2026-09-22, course owner's call ("do what you think
