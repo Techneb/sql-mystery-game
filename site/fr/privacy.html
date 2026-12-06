@@ -32,9 +32,9 @@
 </header>
 <main class="notice">
   <h1>Ce que le journal sait de vous</h1>
-  <p class="dateline muted">Confidentialité, dernière mise à jour le 4 décembre 2026</p>
+  <p class="dateline muted">Notice de confidentialité, dernière mise à jour le 4 décembre 2026</p>
 
-  <p>L'Affaire du Ritz est un jeu par navigateur pour apprendre SQL. Vous n'avez pas besoin de compte pour y jouer ; vous connecter avec Google, uniquement pour retrouver votre progression sur un autre appareil, est facultatif (voir Progression enregistrée). Tout le jeu, base de données
+  <p>L'Affaire du Ritz est un jeu par navigateur pour apprendre SQL. Vous n'avez pas besoin de compte pour y jouer ; la connexion avec Google est facultative et sert uniquement à retrouver votre progression sur un autre appareil (voir Progression enregistrée). Tout le jeu, base de données
   comprise, s'exécute dans votre navigateur. Il est servi depuis <a href="https://alephb.uk/ritz-affair/fr/">alephb.uk/ritz-affair/fr/</a>
   et son manuel, Le Manuel du greffier, depuis <a href="https://alephb.uk/learn/fr/">alephb.uk/learn/fr/</a> ; cette notice
   couvre les deux. Le site n'affiche pour l'instant aucune publicité d'autres sociétés (voir Publicité). Le jeu pose sa propre question
@@ -116,7 +116,7 @@
   </ul>
   <p>Les boutons de partage à la fin du jeu ouvrent X ou LinkedIn dans un nouvel onglet avec le texte à partager, et rien ne leur est envoyé tant que vous n'en pressez pas un. Copier le lien place seulement l'adresse dans votre presse-papiers.</p>
   <p>Jamais envoyés à Google : le nom de votre équipe ou votre pseudo, vos réponses, vos requêtes SQL, vos notes, tout ce que vous saisissez. Le formulaire Votre avis, ci-dessous, est la seule chose saisie par vous qui quitte la page, et seulement à destination du responsable du cours.</p>
-  <p>Pourquoi : pour améliorer le cours. Les chiffres montrent à quels chapitres les élèves abandonnent et combien de temps prend
+  <p>Finalité : améliorer le cours. Les chiffres montrent à quels chapitres les élèves abandonnent et combien de temps prend
   chacun, et ils servent à régler la difficulté et les rangs. Google Signals est désactivé, comme la personnalisation des annonces, et les données ne servent pas à la
   publicité. Google les traite pour le compte du responsable du cours, et peut le faire aux États-Unis dans le cadre du
   Cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework).</p>
@@ -150,7 +150,7 @@
   <h2>Votre avis</h2>
   <p>Le bouton Votre avis, en haut de chaque page, ouvre un petit formulaire. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer. La
   page envoie alors votre message, l'adresse e-mail si vous en avez donné une, et l'adresse de la page où vous étiez (son chemin,
-  par exemple /learn/fr/like.html, rien de ce qui suit). Les accompagnent quelques informations qui aident à corriger un problème : le type d'appareil,
+  par exemple /learn/fr/like.html, rien de ce qui suit). S'y ajoutent quelques informations qui aident à corriger un problème : le type d'appareil,
   son système et son navigateur avec leurs versions, s'il a un écran tactile, les dimensions de l'écran et de la fenêtre, la
   langue du navigateur, son fuseau horaire et son heure locale, l'édition de jour ou de nuit, et dans le jeu le chapitre, le mode et la
   partie où vous en êtes (jamais le nom de votre équipe, vos réponses ni vos requêtes). Elles vont à un Google Apps Script qui ajoute une ligne à la feuille Google Sheets du
@@ -180,13 +180,11 @@
   feuille. Chaque e-mail envoyé reste aussi dans le dossier Messages envoyés du Gmail du responsable. Ensuite, la connexion fonctionne comme avec Google :
   le même jeton de connexion et la même copie enregistrée.</p>
   <p>Quand vous vous connectez, le script renvoie aussi votre adresse e-mail à votre navigateur : celle que vous avez saisie, ou
-  celle que Google a confirmée pour votre compte. Votre navigateur la conserve dans <code>ritz.account</code>, pour le choix ci-dessous. Le
-  script n'en garde aucune copie du fait de la connexion.</p>
+  celle que Google a confirmée pour votre compte. Votre navigateur la conserve dans <code>ritz.account</code>, pour le choix ci-dessous. Lors de la connexion, le script n'en conserve aucune copie.</p>
 
   <h2>E-mails sur les nouveaux jeux et les mises à jour</h2>
   <p>C'est un choix distinct, désactivé tant que vous ne cochez pas la case <i>M'écrire à propos des nouveaux jeux et des mises à jour</i>, dans le formulaire qui
-  crée un compte avec votre adresse e-mail, et dans la boîte de dialogue sous le bouton <i>Enregistré</i> pour tout compte connecté. Seulement
-  si vous la cochez, le script écrit votre adresse e-mail, en clair, dans un onglet distinct de la feuille Google Sheets du responsable,
+  crée un compte avec votre adresse e-mail, et dans la boîte de dialogue sous le bouton <i>Enregistré</i> pour tout compte connecté. C'est seulement si vous la cochez que le script écrit votre adresse e-mail, en clair, dans un onglet distinct de la feuille Google Sheets du responsable,
   avec le code du compte, l'heure de votre accord, l'endroit où vous avez coché la case, et un code pour le lien de désinscription. Rien
   d'autre vous concernant n'y est conservé, et votre progression enregistrée ne contient jamais l'adresse. Le responsable ne s'en sert que pour écrire
   au sujet des nouveaux jeux et des mises à jour de L'Affaire du Ritz, une fois par mois environ, au plus. Aucun e-mail de ce genre n'a encore été envoyé, et
@@ -211,8 +209,7 @@
     <li>Le site est hébergé sur GitHub Pages qui, comme tout hébergeur web, peut enregistrer votre adresse IP.</li>
     <li>Les polices viennent de Google Fonts, et le moteur SQL (sql.js, pour le jeu, la page d'exercices du manuel, et une page de leçon une fois que vous avez appuyé sur Essayer ici) de cdnjs ; tous deux voient votre adresse IP quand votre navigateur va les chercher.</li>
     <li>Hors des fuseaux horaires européens à chaque visite, dans ces fuseaux seulement après votre Oui : le script de Google Analytics
-    depuis googletagmanager.com, et ses mesures envoyées à google-analytics.com (aucune une fois que vous avez
-    refusé).</li>
+    depuis googletagmanager.com, et ses mesures envoyées à google-analytics.com (aucune si vous répondez Non).</li>
     <li>Seulement quand vous envoyez un avis : le message du formulaire à script.google.com (voir Votre avis ci-dessus), qui voit votre adresse IP.</li>
     <li>Seulement quand vous appuyez sur <i>Se connecter avec Google</i> : le script et la fenêtre de connexion de Google depuis accounts.google.com. Seulement quand
     vous vous connectez avec votre adresse e-mail : l'adresse et le vérificateur du mot de passe à script.google.com. Et, tant que vous êtes connecté, vos sauvegardes vers et depuis script.google.com (voir Progression enregistrée), qui voit votre adresse IP.</li>
