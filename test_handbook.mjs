@@ -551,6 +551,17 @@ test("exercises: the level shown first and the question each level button select
   assert.match(fs.readFileSync("site/privacy.html", "utf8"), /ritz\.exercises\.history/);
 });
 
+// R5-14 (owner, 2026-12-06): the French and Spanish pages show the house ad repainted in their language
+test("house ad: the French and Spanish game and exercises pages use their own language's day and night prints", () => {
+  for (const lang of ["fr", "es"]) {
+    for (const f of ["handbook-ad.jpg", "handbook-ad-night.jpg"]) assert.ok(fs.statSync(`site/${lang}/${f}`).size > 50000, `site/${lang}/${f}`);
+    for (const [page, pre] of [[`site/${lang}/index.html`, ""], [`site/learn/${lang}/exercises.html`, `../../${lang}/`]]) {
+      const box = one(fs.readFileSync(page, "utf8"), /(<a class="press-notice"[\s\S]*?<\/a>)/, "house ad");
+      assert.deepEqual([...box.matchAll(/src="([^"]+)"/g)].map((m) => m[1]), [pre + "handbook-ad.jpg", pre + "handbook-ad-night.jpg"], page);
+    }
+  }
+});
+
 // alephb.uk serves the game at /ritz-affair/ and the handbook at /learn/ (publish.mjs, pushed to alephb-site by
 // .github/workflows/publish-alephb.yml); mystery.alephb.uk serves only the bridge (publish.mjs bridge).
 const SKIPPED = new Set(["robots.txt", "ads.txt", ".gitkeep", ".DS_Store"]);
