@@ -1916,12 +1916,12 @@
    }
   },
   {
-   "title": "Una matrícula en la oscuridad",
+   "title": "Una placa en la oscuridad",
    "story": "**Su Señoría**, despertado al alba, está disgustado pero resulta útil. *«Mi ayuda de cámara vio al hombre»*, dice, *«y ya le he contado a su inspector lo que vio. Léalo, si duda de la memoria de un par de Inglaterra.»*\n\nLa compañía de taxis apunta cada carrera en su libro de carreras. **Ganimard** quiere **el taxi que se llevó a nuestro hombre**.",
    "objective": "Lee lo que el vecino le contó a Ganimard y luego encuentra el taxi.",
-   "answer_form": "la matrícula",
+   "answer_form": "la placa",
    "telegram": "MI QUERIDO GANIMARD STOP EL TAXI OLIA A PUROS STOP EL TAXISTA CONOCE EL CAMINO STOP YA ME HA LLEVADO ALLI OTRAS VECES STOP LEA SU SEMANA STOP A L",
-   "board": "Matrícula",
+   "board": "Placa",
    "n": 3,
    "tables": [
     "cab_ride"
@@ -1930,7 +1930,7 @@
    "answer_sha256": [
     "27d6a6ca8995fb021b2bc928319ec3b3b3ab82d0744fc45077c5ca8175638ea5"
    ],
-   "where": "Lee lo que el vecino le contó a Ganimard en `interview`: su ayuda de cámara vio parte de la matrícula y cómo pagó el hombre. `cab_ride` tiene una columna para cada cosa, y otra para la fecha.",
+   "where": "Lee lo que el vecino le contó a Ganimard en `interview`: su ayuda de cámara vio parte de la placa y cómo pagó el hombre. `cab_ride` tiene una columna para cada cosa, y otra para la fecha.",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1939,24 +1939,24 @@
     "wraps": [
      "v1VveBdO5J/5z1WoJqyrij+CG60bJMUgwbDBZ/zlc9N2LlLFk8OJwwbecMXMGBUV"
     ],
-    "ct": "IazYbVKUmnqzMubN7WTuoZMFgUYmiR1N1zCRxmGkTfSp2dOEwSyfWux2S5CF+70XAAhLVla3hyt8xucA3FYyfwZhy+zwiiM4VH6nUoYO5DxlQweiJD3r/uGs+OtCtoymsKQ5WUuNAEtHK2ezdc0cn7qGs8Lndh3n16TAonRRu+5uR3oHH2mTlAIOVyuhukBW6Qsau5+v4DvR4l0yqtdQBQGiKYHwxkImROFg36soA24Kx6rnUGiAdRiXBEPN0ld4o2+MIt7g70VdNFPVFJ2XMiy7S5wNdSpJuDSo+Fsok10WGeCXov/NA2eJ4+F2vZvKo6qgwxgpS5Nn8vJgWi1eijF5sO1swqONWpGt/ZmArJcUmqitL3tHqMcGobULwi5CupmmhopjWow4XfW82ltYjODmgbxsDTg66TPzTXKDxgovwjNkAWWhRFSdxX84PkPrNnnoBmfuxCUGOrjAi5flLbULzH1HfxvtqfKUFB5MK2V+ohcI2Rpqs4kbbNlhIau6Y1ifflz0QlfWHVYtDUNMGfzXlzIdG8iIfxxC9brE+mCLGT8QL5XuiW4i0N+8sUIYvRYWXdDh7/x80Pab4PpHOnP5dyYV4CJioj7fHE+jvYU1MA7axtqRSIj2buvCcCx4/jsQdhDnS1oMw+gRSLijlQjnscXMXFYncegzxMqw6heIhIA45nNGZ/8eclsM0xu6NN7ZI+N5IkStYsc9+I7eROvZ7ywZlY9NLlrWeBG+5P8qG5mlybDuZjEt5jz9nEbb6PwWQb9id0zQ+mSJh5EDX9qBs/iE2cpvrs2bJL4+qbYLy58/4EhrVeRtaSx+OQsD04WmxufdzSPaUH6aD/kOYC93mPtjEF1hFm5kB6r6yVCeRanrVv9WMIGQRtSj7yDTuBeiLGlO7ASaBzBc6cpV9Ee00U7XCmV80zz5nQ+62LbQufOM21wMb79ZrKODnCi0z58Q5L9mLc2RBkS1TiOe5+4GO0bwdVy379I4WDM3erk7yYelucxoE+mCgTxtILTlc32/bWsEdP+1QzJAJX08EvfU13zpeoNKtztsDmYJG7wy+INgRaEX+h8aenx+LAACv/srdOTfnIIUTLSnY0OrHydHOGUqYeCwffAcAny6xc8NZWG0QbjAFU/8kEDTblh2vFrsNUewNGwzXBp40yzzEiA6eCBQ0VqSehfwNJlZ2GjydtarfS6hTh2VvWnAuA4QKezSJqayuyEokn4jDHPl2Q3G7zstkuKLd/H+gJmfhxgxuj0y4T7/cNBrJuL9/xnyggvjJ0ThG2q70Tu1Qhlq5odzxEwiZ1Wqh6jZrbGv7XMZOisaQ7ecvPXK3KdfYbE0he6WbATmUgghXu7EKCI9UvrFdc7/KrNaMO67sTuZW432NWnurVrdF2CQtSGd6HxBeAUkZJaw8YuxeA6VF1MA0rGZ5OxdrqUOFRh9uyNGpNYnOFi8DysQO9htAx3awAPCGQ2LM0ephDewPOhBLxxO09Wo1D75IzO+gL8muhbrbOjfv65NvfcejQKf4BqRGtL/UDQkY7ERsL3fG/5UIPqw0RaY41I/3E7llhj+hVNBNh/MsOrhLaII/q5r8WL8WeXWGzL7gKJt8YOH6pieYyBep+5RwBgc3flK3Sptlpz5EY14WJewnNEOmyCjW21EnUdNKAYAROhyYvb0hSjjCpeO+UR2o6VWkUJxmaJ3CDOjXJ8=",
-    "tag": "dNMSGkXRaS53Fg3/x184pezVClP44g2lu83qDQ3qvxc="
+    "ct": "IazYbVKUmnqzMubN7WTuoZMFgUYmiR1N1zCRxmGkTfSp2dOEwSyfWux2S5CF+70XAAhLVla3hyt8xucA3FYyfwZhy+zwiiM4VH6nUoYO5DxlQweiJD3r/uGs+OtCtoymsKQ5WUuNAEtHK2ezdc0cn7qGs8Lndh3n16TAonRRu+5uR3oHH2mTlAIOVyuhukBW6Qsau5+v4DvR4l0yqtdQBQGiKYHwxkImROFg36soA24Kx7fqRXki9FubSEeN0kY3q2HeL5Hh6BdIdVhzh82XOc98CoUIJipJ4Di1rFdnmFZSFfzZrvXLHCKT7PU0+sSL8uThjlpUWZli9c0yRyBehHQtrOZjh+CXWIXg8JfMqZsImqi+L21HqMAGsbsRhi9GucLyg5ojG5g+SKvu31ZOh/Kjlv91CXk3rDO5DFWj6mFMxVZsDXWhLV6XwgsSBXLNc3T+DTXm3yMMbqfUzpXkOvRH3HsCMhjiv7aYCFBAIWNh5w0HzVZ8pcgNP8l2aKysbgrRcFD4EBGdWhZzTEYucpuylR07Pq3dclMJ9avPrjdo3ClEOTMj2i0p2Nr5vFca9BAXSdCi5fd9n/Cc5+ACMWnoY2MP+zRi8WrcGV3w7YU1IE/Eh9+W7gXwdvfKZnZo5X5RYL46DB83YTdQTa5AXUrnwT5dRBIuMK0yi5Xtrg+EyJg4+mlNZvpfKxVVgAWjPprMYu5+LBXuLope7YvHDaaUrWhStYfq/BSVdBa//+4i+F+liPPzcSIy932m0mKXvP4WWL3A6gK15iuLxpayMUmc/OSEi4lzBA7YPrU35vUHytY15kJqXqV9JiY7fRoBzoK0lb6Z3W3PQiaQCbgDMjU5lOEvU0thEG5uVabgi1CuTbW5X+wXJcrTfdzh7y/b/R/nNiFfqUeWTjFX6dYG5V333Q/BHSBrwS6qzgn72qXSquCQlQ8MIe9UoqCDkjW4ioJV4aUkO8nCTwiqSjnNouZDKhSyOWTkqtt0STogIfdCmoeu7JM0XLyYwDdhZ7Lqe3e/fW9ccb7mUjJEf3h5Q+7Q12LqdptZ9mp8B2YGDaQ068IkRe1UWMcCf28/ZEVD/FTraqWdz5QHHbjrclHsTnESKzBoYfaje/8bAi/xibJHNyKpU7uRAU3650KwbkF58Q2uCyayGX57Txl00ijpVyErPTdQx0lxpxv3eM9MkDeuM9XqeiOhVh2K/yyQtUxdblZBY6/88yMqnmkiTXCk16ASozsw0/zKO7i6w7n6ojMVgng18iy/IZ85bcHM7zL3hGTadUzhHGy7ziKkaStC44B7tmBsY1Wqgq7ShYOg1158VU4df72cq7rl8KFdY7l23emKAja4FnNCaOqHKyY9RbLeM/bzaYkKB+fpvCHbSIy5JW3uolqPCGqMsTbcqXZLLAdlbJaw/4Wtbw+GVg1FnrOLoOASo6EYBg4vs3cBpNIneUbzEiEaeowhAxHPzUGfWlKLYnuC6FWfAap3B2g0uLfLok3fGgSPsfEBihnRY/TTpq5NqeczmgWY/H3dAayQRjZlLvNskZH3O4YiXab860Dfkxxb3UTk8zjLx3xfPg/MsOrwN6gXm+16/1z6VaH/Dhfp6MAIgY7Fo962aCAyr+tQwFtKnLFYxS0AwY3rYPYNQK+/yJRv6ESyASkE3xcScyNOWegUQNu2lDy2Q9C9x0A=",
+    "tag": "zWW8BeOfuSI77YSNPvRB/f5w8+cQoCrwasfCOT8nznA="
    }
   },
   {
    "title": "La semana del taxi",
-   "story": "**Ganimard** resopla al ver la matrícula. *«Un caballero ladrón no para taxis en la calle, escribano. Tiene uno, con un taxista pagado para olvidar adónde va. Pero la compañía paga al mismo taxista para que lo apunte todo.»*\n\nEl libro recoge unas sesenta carreras de ese taxi en la semana del robo, del 13 al 19 de mayo. *«Un ladrón con un plan visita a su perista antes del golpe. Encuéntreme **la dirección a la que ese taxi volvía una y otra vez**. No quiero la lista. Quiero la dirección.»*",
+   "story": "**Ganimard** resopla al ver la placa. *«Un caballero ladrón no para taxis en la calle, escribano. Tiene uno, con un taxista pagado para olvidar adónde va. Pero la compañía paga al mismo taxista para que lo apunte todo.»*\n\nEl libro recoge unas sesenta carreras de ese taxi en la semana del robo, del 13 al 19 de mayo. *«Un ladrón con un plan visita a su receptador antes del golpe. Encuéntreme **la dirección a la que ese taxi volvía una y otra vez**. No quiero la lista. Quiero la dirección.»*",
    "objective": "¿Adónde iba una y otra vez el taxi del capítulo III, la semana del robo?",
    "answer_form": "la dirección",
    "telegram": "MI QUERIDO GANIMARD STOP TRES VECES A LA MISMA PUERTA STOP LA COSTUMBRE ES ENEMIGA DEL ARTE STOP LA CASA TIENE CINCO HUESPEDES Y UNO DE ELLOS TIENE UNA LUPA STOP A L",
-   "board": "Dirección del perista",
+   "board": "Dirección del receptador",
    "n": 4,
    "tables": [],
    "construct": "GROUP BY / HAVING",
    "answer_sha256": [
     "6d71eb5495c5a18d933c60ee4d5e9999e9bef84fbf614721e3d3ac425287c4cb"
    ],
-   "where": "Toma la matrícula del capítulo III y lista todas las carreras que hizo esa semana. Una dirección de destino se repite, así que cuenta las carreras por dirección.",
+   "where": "Toma la placa del capítulo III y lista todas las carreras que hizo esa semana. Una dirección de destino se repite, así que cuenta las carreras por dirección.",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1965,17 +1965,17 @@
     "wraps": [
      "GAvOFfY0TDvT0oIXYwRT2kcECxCW+U3mEtALv6x+d4BSbdLF90yEOtGrQgC2tAVM"
     ],
-    "ct": "O72EbCkBkODpnCOKKVpQGXoQN5Gq0TFcEJuqMnGSstgbg7p0+cBKQRssKkKHNDGQNjE/VnZ8xYbVQIsk4ntJ51DKxbkjYKiVFXbKzAx2yGAQ8Mt+clmMQuMFxtMERwKx/634E+DyhMJ/xetrggAiPImP0t46CaBo7AOLyaVEy2SNyW6J2NuesArg2LCufMUDlt6W14UnR7E6h5qEC/PyVHbpxl0ooCmZWt8Yx1wl4pj2OmCFFT+XMSTU06fwb94F7zc9uyV1vcY/uIxLxLTQxP1mYTJxiKhaZOu1sXFfE9E8z6emaJ7PX2TVQcVkxjhXmRjpEHGhmA3lPJ5HKd5N6AsTBKxCJ+OVDQw7Dg8U1gHAcQh68crw85E27wZd2b3gKsJbAU7DrfGgORFHiYGjnOOMSc/cExq37iEyGYuGCQClzbXUcGf17lgUKIXxzUGhNEm14Zxfi+FRchyts0bSFveflzZIDdXsQzAUiRkxSvwUaMeAljoLesqf7Vd1RzsAwuyy8eslBJeivl6PZjeAm0AYdAeCuaWQAwHRz1Vy6LnJgeQCXlnsZSgucV5lilgJ0+1muelZEYnfgJ+bamJF4aSvKyTy5FUumpyNMUHP+RlmDYQp39wUXNaBVE1t9e0ICuKbmi5vrhvuHmRWw/IgR0eGK/petkFMeqZ5i4EBLty1p07m1XG/preyF/MpVuM5hviile11b8LYn0zGcoW6S+aPDLklVxMGEKHd2P9s+nVLyIeP6aCS2lIgRPUJgfu4cbHWoDtenCS2fo6jTczWl7NyII8PXLYEJvKAjDAabixTyXKbuTo8YSButocXEB5qLdJYtVe7f4ZCfIN0phqfHvwex8Yp27xrZXtc2kLl0XWMEn13Ss5EOI7kaUPYmDV6HJvzCeBfjfSxEf1ZMRE2aKtjIQqce12/9lAaMDrmdqQ6SwglxfFhfDjtqaLFsvqnNJL50m56GHNJiAHQqu4+nQox4CcCA08mrul+eL7/3eSGczIcgisx0rCL4QLhRsFH4L+iuoMvVnAi1deqWO6Itwn+ZdIcm4w9NmOaRByN5McYKqIm1p2miEZEviFwETmEL9nIJEYi3mL/W1Xd41RItQM6EfykR3hmKp/u1jn4qP9edoB3feX05QWnEvLCah1xrQB6V3oMmxhOoX4jb28/uWy3eZldyH3ABQ5LpU0JWRkbnaC/yB7bDN2trpl0oUz1L4mAqbxw0czhJSuydTehvx+0oowMqS3+JHgf0TfMMZmycN7RSfqMWn2FZi3Y/Y9lbc0EvFEGMIKLdXukAXzPqE0W5SaeWZUB8RpnggiyL7nK/UjV+I6oHRyabAfqPck/pjcfdpKMk8H4uUHn3ZoVCD1oWdqdBj7oBgw18dyBMqGHsNv56RxVHgxtPLu6AFpHPU9LHSlE25FuE1ZG/z/skbLbRIiLRggw2TP8cvcSZ8rZUP4rKMI10FhECNCAMw==",
-    "tag": "nEyaPGdM2klvkN//3okOsVrdWgN/I6vktKOXjfjZEQ0="
+    "ct": "O72EbCkBkODpnCOKKVpQGXoQN5Gq0TFcDZa/I9MfoNgSwv9r78oEUAcuNliWZjWNYjFzE3s90ClYV584TvZ023WFnNAOTKiAVDLciQ12hnJV7N91Mx2cF+NJgsBBTg/l4uS0FvHxiNMogOYnkwI7fYHKw4p7FKpoqSC38tIpzG/57USu5J7NvwzzyfWuMYpV356dvNRuR+cejJaEF/vwUnb0wUY0oC+SSMlWwFh25JfwKSWUFT7FMSXUgPTwcd5L/X5wvi558JUyvIVLxP3Bwe50YS51n7sWaf3wtnNfQJBp1KjnJ579Y0quMaJ00E1jyzXAX3O11xf/NIwGY8dC70pQCb9DYvKVDF4/XA0GkgHAdgBs9Yn38yDg4kkUYy7NSbdsdSWm0Z+YcEhOypingbeOEoieR1nIuc67X7uHr4miw6+RPGvpoB8KMoa+2RO3K0jmib5mrI9eEwmrqE+mfZLj+VxdB8/sVXgU1Ut9WrIaOtOKintOZoWfqFFsAicRzrX3/PAnR5epsFCFZjOA2FVKcQvHu7bZDQvN3QB987aakO1WXhvpamdmKR96ixATl/F6vapeETgJjdyT2bBZpKa6aiLl4kMumIuLJxKZ5VpsCtYxjJMEQcTeVE1t9eFeC+6NyXYqiA38ECFgkP9hAkTTIukKpxRNbb442YAHJ4yxo1jg1Cv8pLW8e7BFQ7EsmemuxekmKt2Z006HY5atS+LdCfxhXlJKH+7Q3/kk+zBDjZnA+aDelTlzYKYGzva/d/nW7H5G3Si+JoPmQ8icl7NgddwSE7MJOfXSjH5fTWNw0nGOpi88cH4r6c4KWRMrIt9R+VP1cZxMbIM+53jeIb0ZldconrkiYHtb0kWkwznNDDhkSsxZKp7qOxDEmXs+Hd63ro6TwPj0GLFIMw46LaIvMA+IIgT6/xwLNyDqN6sgWh52gfBoMH/lqr7Q+fbYRZ77g2xnVmtT8wGpxMN/zhw57CgNQgsnp6UqbafumOjCcjtQkykik73H8AriXJRc7/7mt5g4UHAof6d3Fq+ZphrpY9RZz4oqIDDMVxqL8poUJK4kp4uvgUBTymVmDCabJtmCKCUuxHnlJ1fe6jVaxk0II9SwWnoLaZ3t6xTjpf5nRLlocPLjgFW7H+fTLwBsqhB4T2UOnx1Y2kxtbw4wswjzfIxMjR/HFA1ZpUZnSBETnqK6zBzIbdKnyoh8qU/3Ko2IzI5ZxNH7IFvQbk7lqQKrvYUMkx/fOW4exkWuKuD8PrrQX+r0QwL0alah/YFpb7wStVgAJ/bPY2a7HnXPkn8+8TucNNYD8idKmQWzFovz4kXC7+v4ARGPfUL3IM4vpC8AdJaJhbrK90GG0pBxTDh9SJ//AS/rFAw+n82JOqKFtd/7+n1aFGh8NLO5Al9DNSp5NDxZwZQecU0/uynxjq3SRLK5YAEnxjT1FZQefdHDLPwoIdw2zUtMEa+AE3E=",
+    "tag": "t6tU5wqinTzO7jlaobQXMAaL4fjFr9LKUqfi8AzcX+U="
    }
   },
   {
    "title": "La casa de huéspedes",
-   "story": "La dirección es una casa de huéspedes: cinco huéspedes y una patrona que *no ha visto nada desde 1889*.\n\n**Ganimard** quiere al joyero que hay entre ellos. En París, todo perista dice ser joyero.",
+   "story": "La dirección es una casa de huéspedes: cinco huéspedes y una patrona que *no ha visto nada desde 1889*.\n\n**Ganimard** quiere al joyero que hay entre ellos. En París, todo receptador dice ser joyero.",
    "objective": "¿Quién es el joyero de la dirección del capítulo IV?",
    "answer_form": "el nombre de la persona",
    "telegram": "MI QUERIDO GANIMARD STOP GRIMAUD ME PAGO BIEN Y SIN DEMORA STOP TIENE CUENTA EN EL CREDIT LYONNAIS STOP PAGA A MUCHISIMA GENTE STOP A L",
-   "board": "El perista",
+   "board": "El receptador",
    "n": 5,
    "tables": [
     "person",
@@ -1998,13 +1998,13 @@
      "QixgXE02A7TnwxnjJ8Xy/snu+vglH8IRGbm8WFobf5AYKWNbxQRj9U4RuXOPCpHv",
      "ZgOSicelYllhj6rThamTedBrBexZEEwsBnPX9rR2NuWGSp1wz020Dx6EX53Qg/pw"
     ],
-    "ct": "e+5SHIvpQIbbESQ6t88qOhPqz67PjqjuqRgLMtazr8xxp35lktUxhDJ5v4EHt/hQJR7m/IaIv8ku/odOzS7zfiwjSwwzG5MeceR0JwOFQ1ZLWk9LkTWdbB2UT0xYXLcSfM27qm4eXkFlAtgq8+eOT9qxImIeOgQG0DlXvPd2N6aE6Zz7gSjJ/DEld88XY6vkOT8KYeHvLyXxuakBr9Lz/GMYJ03cSW5vpkCrIVszOLrJ61KeyeI29fO0EdLA0IfWJw202ri4fCSHXDJHclZpvbn9SUElBLS+GHC+GFymIic3LBlEx0uqevjJ4LA6UVbUUcKzY4VFK3EhrC4UMDbIM9WP008JkIYNst32kXxeKC8TN6KVUGqonRsFqxu5cz96sRmTwr129EDx6llVhi9NfFaU7e15di/7s3NvChsnm5Z2XK0a6DVlaUNUD27M3nct9OhmdANuLfqL7ngwpyCZKT8Y7W218T8kpGROV66NhoMUzaFfkd7a2guATYDimclW2tvOMmNa5O9yZRaI1KoqZD86ZHef+mZ8FxXBNX4Fhql/mL5HrDivN9aZVkda38c8srxmLJ2qxC4gbYdCF9jc2sW4yYdkS9mJZetWPjVPBfJL7mwk68sgl9NMrZ8qQdRRjxQOUxwMqNsl3GUxwgPCp5K8aGoQ3agIQflqENbSM+x5NVpVwXehx0RQCONll5QfROeGYw5UF7fkMPylLZA09mgi3rfVuA0fo/Gl/KfAxsUtpMb+f0MFKbxMzuIDxi/i287mR5qt9sds8WCGybXisXJqcbSH30KYHhLWAi6jztGZp7hr30S5s/7lV7HN4lCfo3J1BSjwVYsYou//TWQfQhgxa+c+L4l6Q+KI9pAhpIkzvVE1kvcsoGTxb895FoQLV7NZ/j+BfQvtTMcH/E+xTrof0Hc3bFmEJpbFs3BkTbrZWGPWxXfRMh0qzZQXVMEraJqLknzfLSpUvjXikHbyMpfp4nljuDJYBfBSamoUITJG9gcD1ZiRh9clC4L3BcRrmcV9pItNxLD+eglT3PsU9dONlqbSVrAJBwr+6ThWyBwpyx9GhgtD2OdSmNumyrtxfaa7wfUJ+wAMKNWzphulitrg9LChKkw+DNf9NoKwAN5D4v5quoMfesulE4w58/Yk2yxxlETtQseG/8x9uW113abPjuvD6FMb8W+8PNTvsEycjHbRiyvriAMVl/41j3zBCaK2x83xknOeKU23yDlzybQ6Q5HlQOyXHN6lwdRfwp4V0JIOu/saNswypGylZu3HJ+J1Iz3BVGRZPVKvOUB3VdH39CjAB7FdRVFQG3XQ+9X8SxuFbn7oAwqeTur0lbDIkdLmK6vlLSR1119Thbm6eOVhXwGS9iTPPSsQ4BaASfpOMVU0JKuvfedZpnxqyLECiLiQLoqo8sGGX9sG0IPrcSgVi5e+kDc3UJmrhOZ5lUVhBosJd1kS1HqzvtD87qROh2VzfBg2",
-    "tag": "8wqL0Rha2hXMPpnGqvrlPAURsbKA8qRSQN7d54/haBo="
+    "ct": "e+5SHIvpQIbbESQ6t88qOhPqz67PjqjuqRgLMtazr8xxp35lktUxhDJ5v4EHt/hQJR7m/IaIv8ku/odOzS7zfiwjSwwzG5MeceR0JwOFQ1ZLWk9LkTWdbB2UT0xYXLcSfM27qm4eXkFlAtgq8+eOT9qxImIeOgQG0DlXvPd2N6aE6Zz7gSjJ/DEld88XY6vkOT8KYeHvLyXxuakBr9Lz/GMYJ03cSW5vpkCrIVszOLrJ61KeyeI29fO0EdLA0IfWJw202ri4fCSHXDJHclZpvbn9SUElBLS+GHC+GFymIic3LBlEx0uqevjJ4LA6UVbUUcKzY4VFK3EhrC4UMDbIM9WP008JkIYNst32kXxeKC8TN6KVUGqonRsFqxu5cz96sRmTwr129EDx6llVhi9NfFaU7e15di/7s3NvChsnm5Z2XK0a6DVlaUNUD27M3nct9OhmdANuLfqL7ngwpyCZKT8Y7W218T8kpGROV66NhoEU3K1ckd6ElRbZDprxm8hP1MGHYC1ds6AsaguelvZlBn06T3TS9nt0VQPBNX8Tw+xkiF2GqotjIIaZQUdTzccitu9kPIupxSp9O8pMF6GSmbCl3cV0UdWZf+lRKnlTBbFGr2ot68MlxNNK/oY3AMJChBlVGRFD+9oxj3Yiix7VvJD5f2kQ0aAITPhqGNLSO+QrNFBEzddxwKeaRq9p0p8FAeyIMEJFAeXnOuC3Md428DEui6/e/B4etPCf5rC/ytItpMa7NBAsZu8gy/5QgjDjktPxXJa7pMVwv3Ccy7L2riZvZ7SC2AOTE1PQAi6nwJKUqPtvwqd17h8VVbOyvQHR8jk5fEnyS7wajuf/QGUfShwxY+9sLoNrT0JY8X2w5oczwjRbhPE0xU7BE8hbGKUAJZ1wuiyAagrUUeMT10q8K4YvnXsncxvcdITPzyxzMZW3PALr9SXHIxtvlcAQG5RpOouLwTj3P3htpjXlzj+jSIDr5HcQlmMrE+ocamxaKiilNwGwGY+EkZ9gDcC4UM5hmcR06IFSiLXiIwZOyrBEtt2N6cO8QLYRYifLpDMbhRZmiAVVhApa1v1nmfOo67ADQo7pwv8V1AE1PP62q36Wq57z9aegEFYpc4O5PuP+CKJ+h5J8vJt6UPvZFMhF24RL0F5fvQD+Q9CHxtEuxVQduKPC69fzpV8L7i3kbsblzBCL8DjR6kWP6T4lxegkiTmZXaX5ko+jg3PNbWWlmgBrybNkbYzrJ6DjC9yjz9YowJ5qtfwYveN/BbZ8tS+uW+7kKcN+UQLpBmdTIQGBBEBGWp/N5w/EaJl3AUJRDHSVyfX8a2jqQX7XY0uKBPn1grHyi8WZf++kPm1wpVhgkZK/dYBSNE+GtSjfImlIsgSKNaZZTXpaQMqAF7RM+mp7zvRa3L/fe8j648HVG/MUgrrzcS9LpYq57BhZNPiV7qlq2F9yBIoQeUNbhjS06Z+i4blYxSw+Bn5pyoOi",
+    "tag": "10DyTY8fy/QiXtMfvFsjXE/QJ+x0G1VRjYhqdK1puoE="
    }
   },
   {
    "title": "Sigue los francos",
-   "story": "El joyero tiene cuenta en el *Crédit lyonnais*, y **Ganimard** trae una orden judicial, así que el banco no esconde nada. Su libro mayor tiene una línea por transferencia: la cuenta que pagó, la cuenta que cobró, la suma y el día.\n\n*«Un perista paga a un ladrón en tres partes, escribano: una antes del golpe, una por el silencio y una para el camino. El banco ni pestañea ante sumas pequeñas. Y de todos los hombres a los que pagó así en mayo, **el nuestro fue el mejor pagado**.»*",
+   "story": "El joyero tiene cuenta en el *Crédit lyonnais*, y **Ganimard** trae una orden judicial, así que el banco no esconde nada. Su libro mayor tiene una línea por transferencia: la cuenta que pagó, la cuenta que cobró, la suma y el día.\n\n*«Un receptador paga a un ladrón en tres partes, escribano: una antes del golpe, una por el silencio y una para el camino. El banco ni pestañea ante sumas pequeñas. Y de todos los hombres a los que pagó así en mayo, **el nuestro fue el mejor pagado**.»*",
    "objective": "De las cuentas a las que el joyero del capítulo V pagó en tres partes en mayo, ¿cuál recibió más?",
    "answer_form": "el número de cuenta",
    "telegram": "MI QUERIDO GANIMARD STOP TRES PARTES Y LA MEJOR TAJADA STOP VA USTED APRENDIENDO STOP HE CONFIRMADO LA RECEPCION POR CABLE DESDE LA OFICINA DE TELEGRAFOS DEL RITZ EN SU HORA MAS TRANQUILA STOP EL EMPLEADO DE ALLI NO LEE NADA STOP A L",
@@ -2092,10 +2092,10 @@
   },
   {
    "title": "El baúl",
-   "story": "**Ganimard** se ha ido a casa con su gato: su preso salió andando del *Depósito de la Prefectura* el 21, y al gendarme que se lo llevó no lo han encontrado. *Tú no te has ido a casa.*\n\nLa Lágrima del cielo *«manda saludos desde Londres»*. El expreso de Calais salió de la Gare du Nord el 19, y en él iba el par de Inglaterra del capítulo II con su ayuda de cámara, **Bertram Hobbs**, su doncella, **Ada Pringle**, y sus baúles. Cada uno de los tres tenía un billete. La *Compagnie du Nord* anota cada baúl con el nombre de un dueño y un número de billete, y nadie comprueba que los dos concuerden.",
-   "objective": "Entre los baúles etiquetados a nombre del vecino, encuentra el que viajó con el billete de alguien ajeno a su casa.",
+   "story": "**Ganimard** se ha ido a casa con su gato: su preso salió andando del *Depósito de la Prefectura* el 21, y al gendarme que se lo llevó no lo han encontrado. *Tú no te has ido a casa.*\n\nLa Lágrima del cielo *«manda saludos desde Londres»*. El expreso de Calais salió de la Gare du Nord el 19, y en él iba el par de Inglaterra del capítulo II con su ayuda de cámara, **Bertram Hobbs**, su doncella, **Ada Pringle**, y sus baúles. Cada uno de los tres tenía un boleto. La *Compagnie du Nord* anota cada baúl con el nombre de un dueño y un número de boleto, y nadie comprueba que los dos concuerden.",
+   "objective": "Entre los baúles etiquetados a nombre del vecino, encuentra el que viajó con el boleto de alguien ajeno a su casa.",
    "answer_form": "el número del baúl",
-   "telegram": "MI QUERIDO ESCRIBANO STOP SU SENORIA PASO LA PIEDRA POR LA ADUANA CON LA CONCIENCIA LIMPIA STOP EL BILLETE LO COMPRO UN CLIENTE HABITUAL STOP NUNCA NOS HA VISTO JUNTOS STOP A L",
+   "telegram": "MI QUERIDO ESCRIBANO STOP SU SENORIA PASO LA PIEDRA POR LA ADUANA CON LA CONCIENCIA LIMPIA STOP EL BOLETO LO COMPRO UN CLIENTE HABITUAL STOP NUNCA NOS HA VISTO JUNTOS STOP A L",
    "board": "El baúl",
    "n": 9,
    "tables": [
@@ -2106,7 +2106,7 @@
    "answer_sha256": [
     "20377cec9f51f6bf5ba1fa64649f3b1614e4eee833fd0fc5893f24f6e0accbaf"
    ],
-   "where": "Pon cada baúl del vecino junto al billete con el que viajó y el nombre del titular de ese billete. Luego pregúntate quién es de su casa y quién no.",
+   "where": "Pon cada baúl del vecino junto al boleto con el que viajó y el nombre del titular de ese boleto. Luego pregúntate quién es de su casa y quién no.",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2115,13 +2115,13 @@
     "wraps": [
      "46EuIu/E1sG/6634OLFn6RCKnDOp0clLMwRjIdHONARfS94VwXJ8UZBFqjHy4Ehr"
     ],
-    "ct": "sspmehzMmABOSzd9tos8gmWes+/BGUU1uYiz64FTPtZMWEsl5xZ8P651gF0j6HKvaZGr+0A/NR0Czi8xw3Hoz8BBRgl0jbjoQXm/2I5okN8KZz9w+/636+an0pLtjBT40vcijRSe/BCs2TERMp6BVUzWN/l9Vxao+njm32ll5Za06zJHCQQm8GMCa4uQevKhhRrkohn7tKOqu8PKL3mEwkpltZBGs9tNgD+cpvX7BxeBx2RwOn9EgcbWPtjtkKPA+bSWewJfsp3bJnUYJe7/xU+x9M9tQXxgwH/n731KmqwihOeQI+OSO8Wrg5byHZ8mOXiqMZII16eahCosNMeDHivNTFULoZkD5Gkiu5J4EUbjQ4KViFi0sfeZXyfERvwou+lf9TV50AGjM9NSEF3HexT+ykVyhQiiOi7mZX3sYZIkJIS2hxZRqVUkGGD246nIomxOMAXZ8QDFuqJNdCslkkn91Ssr8Pt0iHsdtiObVnt+j1ct/lHhafX3YEoRqW1k98sBX90PIPw82vwx1k2EI3IOqamXQ2dQxlP2nUsDw2H8cTOe4RVOOd6xCBSB3uECH/vuK/AluTKuYPj7k5mtKoFV/maSPvTc5XhqrRD6WhhLjXtfLVLa9etmY0r7mxVWlqNwdeYhtcjaWHrjuqCzwUAQHqY54KG7x6SmDgRREhvC9Gvdqz7nrZ/KyVKLAdde5UAUzGzFfXWGNPbNNNPMOXoBIaRZVnvs9t6JIqaTS+nhwyaM0dmtLGg5qNMCHuU/6wwCfjWQye7I6T2vN5HU1eJaQ7mBFsSjCh9IxKyR9Q2AEBNQjj2fq05bIpdcsHl0LGnXKTp4TlAohkxB+9MTa/YPnPNSnqYSFib90eXUQNDJgYxGs+Zka/7PBmjyRLYjKBRyS4G/dyYnOPZarIZ1BN+X12eU0sNni5BGrUnTg71gnTe+bnZhF4anxz+bAP7SAA6GSK336yFbHocQ9SFz+jytmTKTmW7Agb1/vlNYcwI0i2zYM4RsXLikoBCk6MOXszrXNWOaCLy7VmseKtDmBBCELjl2Hqw3rZlmDs1WaVrsexb/b8QmRvPwcUhoBYMqLs1YdPi43JDFcnuq++CdtcXYxNUtgj/lv+oTYjex1jPGTan16kN/gLDYUnfOn77KbjrTPGLlukUR0Z2FRLG3AyQuU50OPxDfXG1g8hsupPNnU5VJ+AhWuM/S3K5GACXtN/dZCAkggvWNNr03xuL9xA+m9MKTHiBFGNzSKw/wQP35pcWIcGBvN+ea704CD/76DRcoMgr3n/XfaRHot65R5a9lmJaDgHaWiyu2U5uGYtNlTRYXKOtCjQwoUGjyY7o3DN5nJrwnH6e3zYcPPK9CshRBJsnmrFeGeRGv8NZ71kCi22tMv2I9lAONoiphwBtR5pgTOfQAQ7E8q9gsiwJcHJZxfLBadgX0GdPyPjehMF8KtRDB6sgzHL+7GGNNsQli/spXqvkx701IN401FhXSv3HvKe0L3kZw6s+7ISQmPxHPnr2Mwp0sm5jVJ6fFwG7q6EMHPrrsl7A0w/il7XYSM35OplXqXk3OTEB/scm2yyph5zp4KllfBAwKbPSZK8paTL3XEbEm6yj4peoldjP8I5+dFdmLK26oAHimgZ0ZiuKOEIZG3eRFkeFiAFR9x7OPQz/H80wykO/Qld4aEsWxURYXnDnynUwp4ujpq4BP/H5GweOK2XZBd7LuMdbRHlnUtojEmgv7/ckyx+MrAXIFlgsmOHSyt3zefVCI9XxIPep6Oe5P92Bre/yWTKKbrRhUdSm98PP7V5Rro08Rx78nJLNMlnB28FOLvEUwYkvw0ql9zO4rPQ5ZDfVZaM8Egv5IFZibZFozjwsZEqqb",
-    "tag": "4XxY+0fbYH/p3c2aCvJG5Ns8kLXxHAwYmO4jZtzU8NQ="
+    "ct": "sspmehzMmABOSzd9tos8gmWes+/BGUU1uYiz64FTPtZMWEsl5xZ8P651gF0j6HKvaZGr+0A/NR0Czi8xw3Hoz8BBRgl0jbjoQXm/2I5okN8KZz9w+/636+ah0pv8l1G73vZsyB3SrRS8nGcOOpUoJd/ef+1gXR6m61PQ0m0s4pjFz4QtxAEz4SZBZ4reNvG91ljnAGAtvbX5/tLXN32U019gvowV8poDgT2TtuK+QxaIizJjPHVDgImSP9Gh06HRStpPehtc/fTbVW9LOe+xikO6845hT3BioVPl4HZNle1hhuKVYqGRmbx9z9X+HNFmLX65OZU5/LqQjCQ9IIfTATafGEgBqZcSz18v854hSAPqD8CYjVGsu6OfECqLSKwtuf9C6Do3wE6hfNEXEkvaZiT58QA22UmgOnzrIHT7JIVoYYb5hBtOrgclXWiz++DIvnRaLkTPtAiAtO1DeDMm2R+02ytUpflEnCgf9yOVGChlkxIqrET3O/b9fFgN/SxEuMsBTz7tKk1OGO/eW1/dI2AC/KyPFmdUxlRQHEWhEG29enLN7RVZI5C2AhaO2qFOELijJ+0pvy+8JPLmk5mvKpZcsnWDPbuIxBkewxbgWj1q3jdBKxvf4aJrIhv33gBC07J/dfEuVhDXoeD56eGva5Javnp3o6u5x6OlQgNMEVfD5S6cozyypZbDnF+LT5FP5RITlyubPHnxdvaNAH5WNzux9KQWBXHuuY2ZbOSPUqz3xWbA2429bmgi4dIZUvAkvw8HbDPfn/LV/HL8LZPU1edQVfSBDM24S15KiKGdtALUGRwThopJqw1ChFZdsGd+fnaFMjA6X0x9jU9E9Mldb/5OxLL0SOpQE4Bn0aSQQZ/Lg8lOsOknePvCDSmkXrglJhRiS4PwMiloNLlTpdJ4TdeeknadnsYui5RZAoXf0ql2fvnrfm91Qoy31DLKEfKXHgDVDKy49G5JSoIV6XIy6jixgyTfi26WkLdg6FQZ1Ncrzn2X0HJvGbr/5XyjqcvCp2/adHnVFLmsGWoQNYDxGFKAMDl9AuEws9woBcVYO0ulawb/LsJhENuwMBg1VrIkNM9wXrbKid6+Sjie9a7ft2cGydUrhtweoKIUaHqSwHvPV6rj4EN0mf7OUjvKh/GIZDnReXPsulcL2p2WQfCstfIuXNQKOfMCE3ki5RIurvlmEZNFrBlftZ2G0b8TCTf6N/FTRAkniPnPJvEq1lUxjE6rsZOFsucBGNnCbgC/Tajhu5CZdTR5Lv+H71QEW+7lTDZ9fDayOTeQSKdlheeyOqk3KE7CzS+NhmrlQt7HeGWgQVcBLOcBIMRlQm+zK/U3Bpt4P/15UKy4iIgCP/QOux0TKojgqEiJcw2vs9t6ygO8wGEPpmc1d8HYpmYxwhP8IdkWOvpBAP9qnfUX7QART9xFWolwMzvzA8XzOCbkLnhY6CLEucghCtPWB1lN/XRTwPp6lYYzrhUaNs0uLAnO/D/EbvkywhU/wsKdCFgkalburZWkwrAK3JPoLuLFy3KDyj8dbPvPtqYOiu+86WtcLVkHsR7AZE3jMRRi8u2dnxkm93MmYUgFMgEyIumZCKx2eqSZXb8e1APPkpUnOTHubcfPbfuFNG+ofCvprp0GjKfoP4AM7ud0sYp7LSkB3ZK/YRHbyQMajNzsscxUHOq3dCs1s3zMmlY/4+747p5ormp0xNrl0WtBZovyCPb2cDj384qXuiv73bRi0rEXIDw70R9jdyet90rTRR7inUk0Ea5Weddm31cOFcPsAoq46BA9dhLv3Z2aDNtEo1AXgtl4bPdhnmBnpR7Gu086cl3xlOh9o8AtPl0uU7wQTscAhYcBXquhdQ==",
+    "tag": "Kk9Ud6OBIY1sN3CghVALPC0qZeYg1ITlzNK7uulJYQU="
    }
   },
   {
    "title": "Nunca vistos juntos",
-   "story": "El billete que no era de nadie de la casa de Su Señoría se pagó al contado. El empleado de la taquilla solo recuerda *«un cliente habitual, monsieur, inglés, un abrigo excelente»*, y esa descripción vale para la mitad del segundo piso del Ritz.\n\nEntre los clientes habituales están la **señora de Almagro**, **M. Sernine** y el caballero del capítulo VIII. Tienes *una sospecha de las de teatro*: **dos nombres, un solo hombre**. Y un solo hombre no puede dormir en dos suites la misma noche.",
+   "story": "El boleto que no era de nadie de la casa de Su Señoría se pagó al contado. El empleado de la taquilla solo recuerda *«un cliente habitual, monsieur, inglés, un abrigo excelente»*, y esa descripción vale para la mitad del segundo piso del Ritz.\n\nEntre los clientes habituales están la **señora de Almagro**, **M. Sernine** y el caballero del capítulo VIII. Tienes *una sospecha de las de teatro*: **dos nombres, un solo hombre**. Y un solo hombre no puede dormir en dos suites la misma noche.",
    "objective": "Encuentra al cliente habitual (seis estancias o más) que nunca ha dormido en el Ritz la misma noche que el caballero del capítulo VIII.",
    "answer_form": "el nombre del huésped",
    "telegram": "MI QUERIDO ESCRIBANO STOP BLAKENEY LAS SEMANAS IMPARES GREY LAS PARES STOP EL CONSERJE NUNCA SE DIO CUENTA STOP LA NOCHE DEL 17 MI SUITE ESTUVO MUY SILENCIOSA DURANTE UNA HORA STOP A L",
@@ -2141,8 +2141,8 @@
     "wraps": [
      "AHahxfQbAjKxPS+0d0cNCL6o8jaTCNq67KIYSNrOiONC/tfiuvsV5Sj+pBM/JGLV"
     ],
-    "ct": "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",
-    "tag": "s9ibGqH+cGlv2iNAa9UMZak8h2ym9rmasevS6YyGFHw="
+    "ct": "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",
+    "tag": "5MVK2I0uSDmLvdzHL2GSFDFSUmxOo/o6gdWkZnLnfH8="
    }
   },
   {
@@ -2219,7 +2219,7 @@
   "volveré",
   "rosebud",
   "oferta que no pudo rechazar",
-  "mejor en casa que en ningún sitio",
+  "no hay lugar como el hogar",
   "traje de hojalata",
   "me importa un bledo",
   "veo muertos",

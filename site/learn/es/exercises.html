@@ -75,10 +75,10 @@
 <details class="howto"><summary class="label">CÓMO USAR ESTA PÁGINA</summary>
 <ol>
 <li>Elige un nivel, <b>Calentamiento</b>, <b>Práctica</b> o <b>Reto</b>, y después una pregunta de la lista.</li>
-<li>Escribe tu consulta en el terminal y pulsa <b>Ejecutar</b> (Ctrl+Enter; Tab completa un nombre, Ctrl+F arregla el formato). El esquema muestra las tablas y sus claves; su botón lo amplía.</li>
+<li>Escribe tu consulta en el terminal y presiona <b>Ejecutar</b> (Ctrl+Enter; Tab completa un nombre, Ctrl+F arregla el formato). El esquema muestra las tablas y sus claves; su botón lo amplía.</li>
 <li>La página comprueba cada resultado: las mismas filas y valores que la solución, llames como llames a las columnas. El orden solo cuenta cuando la pregunta pide uno. Una pregunta resuelta recibe una marca, que se guarda en este navegador.</li>
 <li>¿Te has atascado? <b>Ver la solución</b> abre la respuesta explicada. Una consulta rechazada dice por qué y enlaza a la regla que incumplió: el terminal sigue las reglas de PostgreSQL.</li>
-<li>Para trabajar en otro sitio, la <a href="database.html">página de la base de la panadería</a> tiene el script que recrea los datos en cualquier herramienta de SQLite (allí escribe <code>lower(name) LIKE</code> en lugar de <code>ILIKE</code>).</li>
+<li>Para trabajar en otro lugar, la <a href="database.html">página de la base de la panadería</a> tiene el script que recrea los datos en cualquier herramienta de SQLite (allí escribe <code>lower(name) LIKE</code> en lugar de <code>ILIKE</code>).</li>
 </ol>
 </details>
 
@@ -267,11 +267,11 @@
 <table class="result">
 <tr><th>name</th><th>price</th></tr>
 <tr><td>Tarta de limón</td><td>3.9</td></tr>
-<tr><td>Relámpago de chocolate</td><td>2.8</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+<tr><td>Eclair de chocolate</td><td>2.8</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>3.2</td></tr>
 <tr><td>Porción de tarta de queso</td><td>3.8</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
-<tr><td>Relámpago de café</td><td>2.8</td></tr>
+<tr><td>Eclair de café</td><td>2.8</td></tr>
 <tr><td>Financier de pistacho</td><td>2.4</td></tr>
 </table>
 <p><code>WHERE</code> conserva solo las filas para las que su condición es verdadera. <code>'pastel'</code> es texto, así que va entre comillas simples, y tiene que coincidir exactamente con el valor guardado, minúsculas incluidas.</p>
@@ -286,10 +286,10 @@
 <table class="result">
 <tr><th>name</th><th>price</th></tr>
 <tr><td>Baguette</td><td>1.2</td></tr>
-<tr><td>Cruasán</td><td>1.4</td></tr>
+<tr><td>Croissant</td><td>1.4</td></tr>
 <tr><td>Bollo de Pascua</td><td>1.5</td></tr>
-<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
-<tr><td>Empanadilla de manzana</td><td>1.9</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>1.6</td></tr>
+<tr><td>Empanada de manzana</td><td>1.9</td></tr>
 </table>
 <p>El <code>id</code> después de <code>price</code> deshace los empates. Aquí no hay ninguno, pero una segunda clave no cuesta nada y mantiene fijo el orden si algún día un producto nuevo comparte precio con otro.</p>
 </details>
@@ -312,18 +312,18 @@
 <p>«Antes de junio» quiere decir antes del uno de junio, así que la comparación es un <code>&lt;</code> estricto con <code>'2024-06-01'</code>, escrito en el formato ISO de la propia columna. <code>joined &lt;= '2024-05-31'</code> da aquí las mismas filas.</p>
 </details>
 
-<p class="exercise" id="every-croissant" data-need="1"><b>6. Todos los cruasanes.</b> Busca los productos cuyo nombre contiene las letras cruasán en cualquier posición, solas o dentro de un nombre más largo, estén en mayúsculas o en minúsculas. (<a href="like.html">LIKE</a>) &middot; Resultado esperado: 2 filas.</p>
+<p class="exercise" id="every-croissant" data-need="1"><b>6. Todos los croissants.</b> Busca los productos cuyo nombre contiene las letras croissant en cualquier posición, solas o dentro de un nombre más largo, estén en mayúsculas o en minúsculas. (<a href="like.html">LIKE</a>) &middot; Resultado esperado: 2 filas.</p>
 <details class="solution"><summary>Solución</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%cruasán%'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">ILIKE</span> <span class="sql-str">'%croissant%'</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>id</th><th>name</th></tr>
-<tr><td>4</td><td>Cruasán</td></tr>
-<tr><td>6</td><td>Cruasán de almendra</td></tr>
+<tr><td>4</td><td>Croissant</td></tr>
+<tr><td>6</td><td>Croissant de almendra</td></tr>
 </table>
-<p><code>LIKE '%cruasán%'</code> no encontraría ninguno de los dos, porque ambos nombres empiezan por una C mayúscula que no coincide con una c minúscula: <code>LIKE</code> distingue mayúsculas de minúsculas (consulta <a href="like.html#like-ilike">LIKE e ILIKE</a>). El comodín del final es el que encuentra el de almendra.</p>
+<p><code>LIKE '%croissant%'</code> no encontraría ninguno de los dos, porque ambos nombres empiezan por una C mayúscula que no coincide con una c minúscula: <code>LIKE</code> distingue mayúsculas de minúsculas (consulta <a href="like.html#like-ilike">LIKE e ILIKE</a>). El comodín del final es el que encuentra el de almendra.</p>
 </details>
 
 <p class="exercise" id="untidy-emails"><b>7. Correos desordenados.</b> Algunos correos se escribieron con mayúsculas, o con un espacio de más al principio o al final. Muestra el nombre y el correo, exactamente como está guardado, de cada cliente cuyo correo no está escrito todo en minúsculas y sin espacios en los extremos. Los clientes sin correo quedan fuera. (<a href="like.html">LIKE</a>, <a href="nulls.html">NULL</a>) &middot; Resultado esperado: 6 filas.</p>
@@ -352,9 +352,9 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
 <table class="result">
 <tr><th>category</th><th>products</th><th>dearest</th></tr>
-<tr><td>bollería</td><td>7</td><td>2.6</td></tr>
 <tr><td>pan</td><td>6</td><td>4.5</td></tr>
 <tr><td>pastel</td><td>7</td><td>4.1</td></tr>
+<tr><td>repostería</td><td>7</td><td>2.6</td></tr>
 </table>
 <p>Pedir el <i>nombre</i> del producto más caro es una pregunta distinta y más difícil: <code>name</code> no está agrupada ni va dentro de una función de agregación, así que no se puede añadir sin más a este <code>SELECT</code>. El ejercicio 20 muestra el patrón, con una función de ventana.</p>
 </details>
@@ -501,12 +501,12 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">price</span> <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>category</th><th>price</th><th>average</th></tr>
-<tr><td>Rollo de canela</td><td>bollería</td><td>2.6</td><td>1.9</td></tr>
 <tr><td>Pan de masa madre</td><td>pan</td><td>4.5</td><td>3.52</td></tr>
 <tr><td>Pan de nueces</td><td>pan</td><td>4.2</td><td>3.52</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>pastel</td><td>4.1</td><td>3.29</td></tr>
 <tr><td>Tarta de limón</td><td>pastel</td><td>3.9</td><td>3.29</td></tr>
 <tr><td>Porción de tarta de queso</td><td>pastel</td><td>3.8</td><td>3.29</td></tr>
+<tr><td>Rollo de canela</td><td>repostería</td><td>2.6</td><td>1.9</td></tr>
 </table>
 <p>Una subconsulta correlacionada en <code>WHERE</code> encuentra los mismos productos, pero mostrar además la media obligaría a escribirla dos veces. Una CTE calcula la media de cada categoría una sola vez y la combina como una tabla.</p>
 </details>
@@ -524,10 +524,10 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">name</span>;</code></pre>
 <table class="result">
 <tr><th>name</th></tr>
+<tr><td>Eclair de café</td></tr>
 <tr><td>Financier de pistacho</td></tr>
-<tr><td>Relámpago de café</td></tr>
 </table>
-<p>Todos los productos, menos los que se vendieron ese fin de semana. La primera mitad lee solo <code>product</code>, así que el financier de pistacho, que nadie compró en todo el mes, también está en la respuesta; una combinación sola nunca podría mostrarlo. Se nombran los dos días: <code>o.day &gt;= '2026-03-21'</code> abarcaría también el último fin de semana, y el relámpago de café, vendido entonces, se caería de la lista. Comparar nombres funciona porque no hay dos productos que se llamen igual; con una columna que puede repetirse, compara los id. El ejercicio 18 hace el mismo tipo de pregunta con <code>NOT EXISTS</code>.</p>
+<p>Todos los productos, menos los que se vendieron ese fin de semana. La primera mitad lee solo <code>product</code>, así que el financier de pistacho, que nadie compró en todo el mes, también está en la respuesta; una combinación sola nunca podría mostrarlo. Se nombran los dos días: <code>o.day &gt;= '2026-03-21'</code> abarcaría también el último fin de semana, y el eclair de café, vendido entonces, se caería de la lista. Comparar nombres funciona porque no hay dos productos que se llamen igual; con una columna que puede repetirse, compara los id. El ejercicio 18 hace el mismo tipo de pregunta con <code>NOT EXISTS</code>.</p>
 </details>
 
 <h2 data-level="challenge">Reto</h2>
@@ -550,7 +550,7 @@
 <tr><td>Marco Costa</td></tr>
 <tr><td>Vera Tanaka</td></tr>
 </table>
-<p>La respuesta tentadora lo combina todo y filtra con <code>WHERE p.category &lt;&gt; 'pan'</code>, pero eso muestra a los clientes que compraron algo que no es pan, entre ellos compradores de pan que también se llevaron un cruasán, y deja fuera a Hugo Silva y a los demás que no compraron nada. La pregunta trata de la ausencia de una fila, que es lo que pregunta <code>NOT EXISTS</code>.</p>
+<p>La respuesta tentadora lo combina todo y filtra con <code>WHERE p.category &lt;&gt; 'pan'</code>, pero eso muestra a los clientes que compraron algo que no es pan, entre ellos compradores de pan que también se llevaron un croissant, y deja fuera a Hugo Silva y a los demás que no compraron nada. La pregunta trata de la ausencia de una fila, que es lo que pregunta <code>NOT EXISTS</code>.</p>
 </details>
 
 <p class="exercise" id="money-back"><b>19. Dinero devuelto.</b> Para cada día del lunes 16 al domingo 22 de marzo que tuvo pedidos, muestra cuánto sumaron las líneas de pedido de ese día (al precio pagado), los reembolsos pagados ese día (un reembolso cuenta en su propio día, sea cual sea el día de su pedido; 0 cuando no hubo ninguno) y lo que quedó. Redondea todos los importes a dos decimales. (<a href="ctes.html">CTE</a>, <a href="nulls.html#coalesce">COALESCE</a>) &middot; Resultado esperado: 6 filas.</p>
@@ -605,12 +605,12 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>;</code></pre>
 <table class="result">
 <tr><th>category</th><th>name</th><th>pieces</th></tr>
-<tr><td>bollería</td><td>Cruasán</td><td>58</td></tr>
-<tr><td>bollería</td><td>Rollo de canela</td><td>58</td></tr>
 <tr><td>pan</td><td>Baguette</td><td>87</td></tr>
 <tr><td>pastel</td><td>Tarta de limón</td><td>58</td></tr>
+<tr><td>repostería</td><td>Croissant</td><td>58</td></tr>
+<tr><td>repostería</td><td>Rollo de canela</td><td>58</td></tr>
 </table>
-<p>Tres pasos: suma las unidades por producto, clasifica los productos dentro de cada categoría, quédate con el primero. <code>RANK</code> da a los productos empatados el mismo puesto 1, así que aparecen los dos productos de bollería que vendieron lo mismo; <code>ROW_NUMBER</code> se quedaría con uno solo, elegido de forma arbitraria. El filtro tiene que ir fuera de la CTE, porque una función de ventana no puede aparecer en <code>WHERE</code>.</p>
+<p>Tres pasos: suma las unidades por producto, clasifica los productos dentro de cada categoría, quédate con el primero. <code>RANK</code> da a los productos empatados el mismo puesto 1, así que aparecen los dos productos de repostería que vendieron lo mismo; <code>ROW_NUMBER</code> se quedaría con uno solo, elegido de forma arbitraria. El filtro tiene que ir fuera de la CTE, porque una función de ventana no puede aparecer en <code>WHERE</code>.</p>
 </details>
 
 <p class="exercise" id="back-again" data-need="0,2"><b>21. De vuelta.</b> Pon en secuencia los pedidos de cada cliente por día y después por hora. Para cada pedido hecho el miércoles 4 de marzo que no sea el primero de su cliente, muestra el id del pedido y el día del pedido anterior de ese cliente en la secuencia. (<a href="window-functions.html">Funciones de ventana</a>, <a href="nulls.html">NULL</a>) &middot; Resultado esperado: 7 filas.</p>

@@ -179,9 +179,9 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
 <table class="result">
 <tr><th>category</th><th>top_price</th></tr>
-<tr><td>bollería</td><td>2.6</td></tr>
 <tr><td>pan</td><td>4.5</td></tr>
 <tr><td>pastel</td><td>4.1</td></tr>
+<tr><td>repostería</td><td>2.6</td></tr>
 </table>
 <p>Para obtener también el nombre, clasifica las filas con una función de ventana, como en la <a href="#windows-and-ctes-in-both">sección de funciones de ventana</a> de más abajo. La regla se expone en <a href="group-by-having.html#group-by">Gramática: agrupada o agregada</a>, y el orden en que se ejecutan las cláusulas está en <a href="grammar.html#order-of-execution">la página de gramática</a>.</p>
 
@@ -287,11 +287,11 @@
 <table class="result">
 <tr><th>name</th><th>band</th></tr>
 <tr><td>Tarta de limón</td><td>caro</td></tr>
-<tr><td>Relámpago de chocolate</td><td>barato</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>caro</td></tr>
+<tr><td>Eclair de chocolate</td><td>barato</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>caro</td></tr>
 <tr><td>Porción de tarta de queso</td><td>caro</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>caro</td></tr>
-<tr><td>Relámpago de café</td><td>barato</td></tr>
+<tr><td>Eclair de café</td><td>barato</td></tr>
 <tr><td>Financier de pistacho</td><td>barato</td></tr>
 </table>
 <p>Consulta <a href="case-when.html#iif">Gramática: CASE, no IIF</a>.</p>
@@ -306,16 +306,16 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>;</code></pre>
 <table class="result">
 <tr><th>category</th><th>avg_price</th></tr>
-<tr><td>bollería</td><td>1.9</td></tr>
 <tr><td>pan</td><td>3.52</td></tr>
 <tr><td>pastel</td><td>3.29</td></tr>
+<tr><td>repostería</td><td>1.9</td></tr>
 </table>
 <p>La conversión no cambia nada en SQLite y permite que la consulta se ejecute en PostgreSQL. <code>CAST(AVG(price) AS NUMERIC)</code> es lo mismo, escrito con todas las letras. Otras páginas de este manual redondean sin la conversión, porque sus ejemplos están escritos para el terminal; es lo primero que hay que añadir cuando lleves uno a un servidor PostgreSQL.</p>
 <p>La división funciona igual en un aspecto: las dos dividen dos enteros como enteros, así que <code>7 / 2</code> es 3. Escribe <code>7 / 2.0</code>, o convierte uno de los lados, para obtener 3.5. La división entre cero es distinta: SQLite devuelve NULL, PostgreSQL se detiene con <i>division by zero</i>. Los decimales también son distintos. En SQLite un número como <code>0.1</code> es de coma flotante, así que <code>0.1 + 0.2 = 0.3</code> es falso. En PostgreSQL ese mismo literal es <code>numeric</code>, que es exacto, y la comparación es verdadera; con valores <code>real</code> (<code>0.1::real</code>) vuelve a ser coma flotante. Para el dinero, usa el <code>numeric</code> de PostgreSQL; SQLite no trae ningún tipo decimal exacto.</p>
 
 <h2 id="returning-and-upserts">Cambiar datos: RETURNING y los upserts</h2>
 <p>Este manual solo lee datos, y su terminal no ejecuta <code>INSERT</code>, <code>UPDATE</code> ni <code>DELETE</code>. Aun así conviene conocer dos recursos para cambiar datos, porque las dos bases de datos los comparten ya, con la misma sintaxis.</p>
-<p><code>RETURNING</code> hace que un <code>INSERT</code>, un <code>UPDATE</code> o un <code>DELETE</code> devuelva las filas que ha tocado. El uso más común es obtener el id de una fila nueva: <code>INSERT INTO product (name, category, price) VALUES ('Rollo de higo', 'bollería', 2.3) RETURNING id</code>. PostgreSQL lo tiene desde hace muchos años; SQLite lo añadió en la versión 3.35.</p>
+<p><code>RETURNING</code> hace que un <code>INSERT</code>, un <code>UPDATE</code> o un <code>DELETE</code> devuelva las filas que ha tocado. El uso más común es obtener el id de una fila nueva: <code>INSERT INTO product (name, category, price) VALUES ('Rollo de higo', 'repostería', 2.3) RETURNING id</code>. PostgreSQL lo tiene desde hace muchos años; SQLite lo añadió en la versión 3.35.</p>
 <p>Un <b>upsert</b> inserta una fila, o la actualiza cuando su clave ya existe: <code>INSERT INTO product (id, name, category, price) VALUES (1, 'Baguette', 'pan', 1.3) ON CONFLICT (id) DO UPDATE SET price = excluded.price</code>. PostgreSQL lo tiene desde la 9.5, SQLite desde la 3.24. El <code>INSERT OR REPLACE</code> de SQLite, más antiguo, solo existe en SQLite y se comporta de otra manera: borra la fila antigua e inserta una nueva, de modo que cualquier columna que no hayas dado vuelve a su valor por defecto. PostgreSQL tiene también <code>MERGE</code>, desde la versión 15.</p>
 
 <h2 id="windows-and-ctes-in-both">Funciones de ventana y CTE: iguales en las dos</h2>
@@ -334,9 +334,9 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">category</span>, <span class="sql-id">name</span>;</code></pre>
 <table class="result">
 <tr><th>category</th><th>name</th><th>price</th></tr>
-<tr><td>bollería</td><td>Rollo de canela</td><td>2.6</td></tr>
 <tr><td>pan</td><td>Pan de masa madre</td><td>4.5</td></tr>
 <tr><td>pastel</td><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
+<tr><td>repostería</td><td>Rollo de canela</td><td>2.6</td></tr>
 </table>
 <p>A diferencia de la columna suelta, esta consulta no esconde los empates: dos productos que compartieran el precio más alto recibirían los dos el puesto 1, y los dos saldrían en la lista. Consulta <a href="window-functions.html#numbering-and-ranking">numerar y clasificar</a> y <a href="ctes.html#with-naming-a-result">WITH: dar nombre a un resultado</a>.</p>
 

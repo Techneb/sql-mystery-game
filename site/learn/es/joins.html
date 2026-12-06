@@ -98,7 +98,7 @@
 <!-- /side menu -->
 <h1>JOIN, LEFT JOIN y autocombinaciones</h1>
 <p class="game-label">Juego: capítulos <a href="../../">V</a>, <a href="../../">VI</a>, <a href="../../">IX</a> y <a href="../../">X</a></p>
-<p class="lede">Una buena base de datos guarda cada dato en un solo sitio, así que la mayoría de las preguntas reales necesitan dos o más tablas a la vez. Una <b>combinación</b> (JOIN) lee dos tablas a la vez y empareja cada fila de una con las filas de la otra que le corresponden.</p>
+<p class="lede">Una buena base de datos guarda cada dato en un solo lugar, así que la mayoría de las preguntas reales necesitan dos o más tablas a la vez. Una <b>combinación</b> (JOIN) lee dos tablas a la vez y empareja cada fila de una con las filas de la otra que le corresponden.</p>
 
 <h2 id="keys-how-tables-point-at-each-other">Claves: cómo se apuntan las tablas entre sí</h2>
 <p>En la base de la panadería (consulta la <a href="database.html">página de la base de la panadería</a>), un pedido no repite el nombre ni la localidad del cliente. Guarda <code>customer_id</code>, el id de una fila de <code>customer</code>. Una columna como <code>customer.id</code>, que identifica cada fila, es una <b>clave primaria</b>; una columna como <code>orders.customer_id</code>, que guarda la clave primaria de otra tabla, es una <b>clave foránea</b>. Una combinación sigue ese puntero.</p>

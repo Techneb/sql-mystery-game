@@ -104,24 +104,24 @@
 <p>La ventana se describe con <code>OVER (...)</code> justo después de la función. Dentro de los paréntesis, <code>PARTITION BY</code> reparte las filas en grupos separados, las <b>particiones</b> (una por cliente, por ejemplo), y <code>ORDER BY</code> fija el orden dentro de cada grupo. Las dos partes son opcionales: un <code>OVER ()</code> vacío quiere decir «todas las filas, sin ningún orden en particular». Las funciones de ventana necesitan SQLite 3.25 (2018) o posterior, que ya incluyen todas las herramientas actuales de SQLite y Python. Los ejemplos usan la base de la panadería, descrita en la <a href="database.html">página de la base de la panadería</a>.</p>
 
 <h2 id="numbering-and-ranking">Numerar y clasificar</h2>
-<p>Tres funciones dan posiciones. <code>ROW_NUMBER()</code> numera las filas 1, 2, 3, sin huecos ni empates. <code>RANK()</code> da a las filas <b>empatadas</b> (filas con el mismo valor en la columna de ordenación) el mismo puesto y después salta: 1, 1, 3. <code>DENSE_RANK()</code> da a los empates el mismo puesto sin saltar: 1, 1, 2. Solo se diferencian cuando el valor del <code>ORDER BY</code> empata, y aquí empata en cabeza: en las cuatro semanas la panadería vendió 58 cruasanes y 58 rollos de canela, así que la bollería tiene dos productos más vendidos. <code>RANK</code> y <code>DENSE_RANK</code> lo dicen, los dos con un 1; <code>ROW_NUMBER</code> tiene que poner uno primero de todos modos, y cuál de ellos no está definido a menos que añadas una segunda clave de ordenación, como hace el ejemplo con <code>p.name</code> (solo en la ventana de <code>ROW_NUMBER</code>, para que <code>RANK</code> y <code>DENSE_RANK</code> sigan mostrando el empate). Si preguntas por «el más vendido» con <code>ROW_NUMBER() = 1</code> obtienes uno de los dos, el que decida el alfabeto; si preguntas con <code>RANK() = 1</code> obtienes los dos.</p>
-<p>Aquí la ventana recorre un resultado agrupado: primero <code>GROUP BY</code> forma una fila por producto de bollería con su <code>SUM(oi.quantity)</code>, y después las funciones de ventana ordenan esas filas, y por eso el <code>OVER</code> puede ordenar por la función de agregación. El ejemplo se queda solo con la bollería mediante <code>WHERE</code>, así que una única ventana la cubre entera. Para clasificar cada categoría por separado en una sola consulta, escribe <code>OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity) DESC)</code> y agrupa también por la categoría: la numeración vuelve entonces a empezar en 1 en cada categoría.</p>
+<p>Tres funciones dan posiciones. <code>ROW_NUMBER()</code> numera las filas 1, 2, 3, sin huecos ni empates. <code>RANK()</code> da a las filas <b>empatadas</b> (filas con el mismo valor en la columna de ordenación) el mismo puesto y después salta: 1, 1, 3. <code>DENSE_RANK()</code> da a los empates el mismo puesto sin saltar: 1, 1, 2. Solo se diferencian cuando el valor del <code>ORDER BY</code> empata, y aquí empata en cabeza: en las cuatro semanas la panadería vendió 58 croissants y 58 rollos de canela, así que la repostería tiene dos productos más vendidos. <code>RANK</code> y <code>DENSE_RANK</code> lo dicen, los dos con un 1; <code>ROW_NUMBER</code> tiene que poner uno primero de todos modos, y cuál de ellos no está definido a menos que añadas una segunda clave de ordenación, como hace el ejemplo con <code>p.name</code> (solo en la ventana de <code>ROW_NUMBER</code>, para que <code>RANK</code> y <code>DENSE_RANK</code> sigan mostrando el empate). Si preguntas por «el más vendido» con <code>ROW_NUMBER() = 1</code> obtienes uno de los dos, el que decida el alfabeto; si preguntas con <code>RANK() = 1</code> obtienes los dos.</p>
+<p>Aquí la ventana recorre un resultado agrupado: primero <code>GROUP BY</code> forma una fila por producto de repostería con su <code>SUM(oi.quantity)</code>, y después las funciones de ventana ordenan esas filas, y por eso el <code>OVER</code> puede ordenar por la función de agregación. El ejemplo se queda solo con la repostería mediante <code>WHERE</code>, así que una única ventana la cubre entera. Para clasificar cada categoría por separado en una sola consulta, escribe <code>OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity) DESC)</code> y agrupa también por la categoría: la numeración vuelve entonces a empezar en 1 en cada categoría.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">p</span>.<span class="sql-id">name</span>, <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">AS</span> <span class="sql-id">sold</span>,
        <span class="sql-fn">ROW_NUMBER</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>) <span class="sql-kw">AS</span> <span class="sql-id">row_number</span>,
        <span class="sql-fn">RANK</span>()       <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">rank</span>,
        <span class="sql-fn">DENSE_RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-fn">SUM</span>(<span class="sql-id">oi</span>.<span class="sql-id">quantity</span>) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> <span class="sql-id">dense_rank</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">order_item</span> <span class="sql-kw">AS</span> <span class="sql-id">oi</span>
 <span class="sql-kw">JOIN</span> <span class="sql-id">product</span> <span class="sql-kw">AS</span> <span class="sql-id">p</span> <span class="sql-kw">ON</span> <span class="sql-id">p</span>.<span class="sql-id">id</span> = <span class="sql-id">oi</span>.<span class="sql-id">product_id</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">category</span> = <span class="sql-str">'bollería'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">p</span>.<span class="sql-id">category</span> = <span class="sql-str">'repostería'</span>
 <span class="sql-kw">GROUP</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">id</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">sold</span> <span class="sql-kw">DESC</span>, <span class="sql-id">p</span>.<span class="sql-id">name</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>sold</th><th>row_number</th><th>rank</th><th>dense_rank</th></tr>
-<tr><td>Cruasán</td><td>58</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>Croissant</td><td>58</td><td>1</td><td>1</td><td>1</td></tr>
 <tr><td>Rollo de canela</td><td>58</td><td>2</td><td>1</td><td>1</td></tr>
-<tr><td>Empanadilla de manzana</td><td>52</td><td>3</td><td>3</td><td>2</td></tr>
-<tr><td>Cruasán de almendra</td><td>49</td><td>4</td><td>4</td><td>3</td></tr>
-<tr><td>Napolitana de chocolate</td><td>41</td><td>5</td><td>5</td><td>4</td></tr>
+<tr><td>Empanada de manzana</td><td>52</td><td>3</td><td>3</td><td>2</td></tr>
+<tr><td>Croissant de almendra</td><td>49</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>41</td><td>5</td><td>5</td><td>4</td></tr>
 <tr><td>Brioche</td><td>38</td><td>6</td><td>6</td><td>5</td></tr>
 <tr><td>Bollo de Pascua</td><td>24</td><td>7</td><td>7</td><td>6</td></tr>
 </table>
@@ -160,9 +160,9 @@
 <tr><td>Tartaleta de frambuesa</td><td>4.1</td><td>1</td></tr>
 <tr><td>Tarta de limón</td><td>3.9</td><td>2</td></tr>
 <tr><td>Porción de tarta de queso</td><td>3.8</td><td>3</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td><td>4</td></tr>
-<tr><td>Relámpago de café</td><td>2.8</td><td>5</td></tr>
-<tr><td>Relámpago de chocolate</td><td>2.8</td><td>5</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>3.2</td><td>4</td></tr>
+<tr><td>Eclair de café</td><td>2.8</td><td>5</td></tr>
+<tr><td>Eclair de chocolate</td><td>2.8</td><td>5</td></tr>
 <tr><td>Financier de pistacho</td><td>2.4</td><td>7</td></tr>
 </table>
 </details>

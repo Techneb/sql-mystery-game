@@ -108,17 +108,17 @@
 <p><code>ORDER BY</code> va después de <code>WHERE</code> y nombra una o varias columnas por las que ordenar, las <b>claves de ordenación</b>. Cada columna se ordena de forma <b>ascendente</b> si no se indica otra cosa (<code>ASC</code>: el número más pequeño, la fecha más antigua, la A antes que la Z); añade <code>DESC</code> después de una columna para invertirla. Los ejemplos usan la base de datos de la <a href="database.html">página de la base de la panadería</a>.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">price</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
-<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'bollería'</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">category</span> = <span class="sql-str">'repostería'</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">price</span> <span class="sql-kw">DESC</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>price</th></tr>
 <tr><td>Rollo de canela</td><td>2.6</td></tr>
-<tr><td>Cruasán de almendra</td><td>2.2</td></tr>
+<tr><td>Croissant de almendra</td><td>2.2</td></tr>
 <tr><td>Brioche</td><td>2.1</td></tr>
-<tr><td>Empanadilla de manzana</td><td>1.9</td></tr>
-<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
+<tr><td>Empanada de manzana</td><td>1.9</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>1.6</td></tr>
 <tr><td>Bollo de Pascua</td><td>1.5</td></tr>
-<tr><td>Cruasán</td><td>1.4</td></tr>
+<tr><td>Croissant</td><td>1.4</td></tr>
 </table>
 
 <h2 id="several-sort-keys">Varias claves de ordenación</h2>
@@ -137,12 +137,12 @@
 <tr><td>pastel</td><td>Tartaleta de frambuesa</td><td>4.1</td></tr>
 <tr><td>pastel</td><td>Tarta de limón</td><td>3.9</td></tr>
 <tr><td>pastel</td><td>Porción de tarta de queso</td><td>3.8</td></tr>
-<tr><td>pastel</td><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+<tr><td>pastel</td><td>Porción de pastel de zanahoria</td><td>3.2</td></tr>
 </table>
 <p>Puedes ordenar por una columna que no muestras, por un cálculo como <code>price * 2</code> o por un <b>alias</b>, un nombre dado a una columna con <code>AS</code> en <code>SELECT</code>. La ordenación se hace después de elegir las filas, y por eso los alias funcionan aquí y no en <code>WHERE</code> (consulta <a href="grammar.html#order-of-execution">Orden de ejecución</a>).</p>
 
 <h2 id="keeping-the-first-rows-limit">Quedarse con las primeras filas: LIMIT</h2>
-<p><code>LIMIT n</code>, escrito al final del todo de la consulta, conserva solo las n primeras filas del resultado y descarta el resto. Por sí solo conserva las n filas con las que la base de datos se encuentre primero, lo que rara vez sirve de algo; combinado con <code>ORDER BY</code> responde a preguntas como «los tres pedidos más recientes» o «la pieza de bollería más barata». <code>OFFSET k</code> se salta las k primeras filas antes de contar, y así es como un sitio web muestra la segunda página de una lista.</p>
+<p><code>LIMIT n</code>, escrito al final del todo de la consulta, conserva solo las n primeras filas del resultado y descarta el resto. Por sí solo conserva las n filas con las que la base de datos se encuentre primero, lo que rara vez sirve de algo; combinado con <code>ORDER BY</code> responde a preguntas como «los tres pedidos más recientes» o «la pieza de repostería más barata». <code>OFFSET k</code> se salta las k primeras filas antes de contar, y así es como un sitio web muestra la segunda página de una lista.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">id</span>, <span class="sql-id">customer_id</span>, <span class="sql-id">day</span>, <span class="sql-id">time</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">orders</span>
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">day</span> <span class="sql-kw">DESC</span>, <span class="sql-id">time</span> <span class="sql-kw">DESC</span>
@@ -161,7 +161,7 @@
 <table class="result">
 <tr><th>name</th><th>price</th></tr>
 <tr><td>Bollo de Pascua</td><td>1.5</td></tr>
-<tr><td>Napolitana de chocolate</td><td>1.6</td></tr>
+<tr><td>Hojaldre de chocolate</td><td>1.6</td></tr>
 </table>
 <p>Son el tercer y el cuarto producto más baratos: los dos más baratos se saltan y los dos siguientes se conservan.</p>
 
@@ -182,7 +182,7 @@
 </div>
 
 <h2 id="ties-and-limit">Los empates y LIMIT</h2>
-<p>Ten cuidado cuando dos filas pueden empatar justo donde <code>LIMIT</code> corta la lista: la última fila conservada y la primera descartada pueden tener el mismo valor. Si dos productos cuestan lo mismo y pides <code>LIMIT 1</code>, recibes uno de ellos, y no está definido cuál. En la panadería, el Pan de centeno, los Panecillos de semillas y la Porción de tarta de queso cuestan 3.80, y los dos relámpagos, 2.80. Cuando la pregunta es «qué producto es el más barato», merece la pena comprobar si la segunda fila tiene el mismo precio que la primera: quita el límite, o súbelo a cinco, y lee el principio de la lista con tus propios ojos. Añadir una segunda clave de ordenación, como el nombre o el id, hace al menos que la respuesta sea la misma cada vez que ejecutas la consulta.</p>
+<p>Ten cuidado cuando dos filas pueden empatar justo donde <code>LIMIT</code> corta la lista: la última fila conservada y la primera descartada pueden tener el mismo valor. Si dos productos cuestan lo mismo y pides <code>LIMIT 1</code>, recibes uno de ellos, y no está definido cuál. En la panadería, el Pan de centeno, los Panecillos de semillas y la Porción de tarta de queso cuestan 3.80, y los dos eclairs, 2.80. Cuando la pregunta es «qué producto es el más barato», merece la pena comprobar si la segunda fila tiene el mismo precio que la primera: quita el límite, o súbelo a cinco, y lee el principio de la lista con tus propios ojos. Añadir una segunda clave de ordenación, como el nombre o el id, hace al menos que la respuesta sea la misma cada vez que ejecutas la consulta.</p>
 <p>Los valores NULL (un NULL marca un valor ausente, consulta la <a href="nulls.html">página de NULL</a>) también piden atención: en SQLite se ordenan antes que cualquier otro valor en orden ascendente, y después en orden descendente. PostgreSQL hace lo contrario (al final en ascendente, al principio en descendente); escribe <code>NULLS FIRST</code> o <code>NULLS LAST</code> después de la clave de ordenación para decir cuál quieres, y los dos coinciden. Si en una columna pueden faltar valores, el principio de una lista ordenada puede estar lleno de NULL en lugar de los valores reales más pequeños; fíltralos con <code>WHERE ... IS NOT NULL</code> cuando no formen parte de la respuesta.</p>
 
 <h2 id="select-distinct">Cada valor una vez: DISTINCT</h2>
@@ -212,7 +212,7 @@
 <table class="result">
 <tr><th>category</th></tr>
 <tr><td>pan</td></tr>
-<tr><td>bollería</td></tr>
+<tr><td>repostería</td></tr>
 <tr><td>pastel</td></tr>
 </table>
 <p><code>GROUP BY</code> también deja una fila por categoría, y permite ordenar las categorías por un <b>agregado</b>, una cifra que una función de agregación calcula sobre todas las filas de un grupo, aquí el precio de su producto más barato (consulta <a href="group-by-having.html">GROUP BY</a>).</p>

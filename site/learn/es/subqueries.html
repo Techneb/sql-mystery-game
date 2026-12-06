@@ -129,7 +129,7 @@
 <tr><td>Panecillos de semillas</td><td>3.8</td><td>0.93</td></tr>
 <tr><td>Porción de tarta de queso</td><td>3.8</td><td>0.93</td></tr>
 <tr><td>Focaccia</td><td>3.6</td><td>0.73</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td><td>0.33</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>3.2</td><td>0.33</td></tr>
 </table>
 <p>La misma subconsulta aparece dos veces, una para filtrar y otra para mostrar la diferencia; las dos dan el mismo 2.87. Una subconsulta <b>escalar</b> (escalar quiere decir un único valor) debe devolver como mucho una fila y una columna. Si no devuelve ninguna fila, da NULL. Si devuelve varias, PostgreSQL se detiene con un error («more than one row returned by a subquery used as an expression»), mientras que SQLite toma la primera fila sin avisar y sigue adelante, lo cual es peor: la consulta se ejecuta y la respuesta es incorrecta. Si una subconsulta puede llegar a devolver más de una fila, no debe ir después de <code>=</code> ni de <code>&gt;</code>.</p>
 
@@ -145,7 +145,7 @@
 <tr><td>Pan de masa madre</td><td>4.5</td></tr>
 <tr><td>Pan de centeno</td><td>3.8</td></tr>
 <tr><td>Tarta de limón</td><td>3.9</td></tr>
-<tr><td>Porción de bizcocho de zanahoria</td><td>3.2</td></tr>
+<tr><td>Porción de pastel de zanahoria</td><td>3.2</td></tr>
 <tr><td>Panecillos de semillas</td><td>3.8</td></tr>
 <tr><td>Focaccia</td><td>3.6</td></tr>
 <tr><td>Porción de tarta de queso</td><td>3.8</td></tr>
@@ -156,7 +156,7 @@
 </div>
 
 <h2 id="a-list-in">Una lista: IN</h2>
-<p><code>x IN (subconsulta)</code> es verdadero cuando <code>x</code> es igual a uno de los valores que devuelve la subconsulta. ¿Qué clientes compraron un Bollo de Pascua, la pieza de bollería que llegó a los estantes el lunes 16 de marzo? La subconsulta va de las líneas de pedido a los pedidos y reúne los id de los clientes; la consulta exterior muestra a esos clientes.</p>
+<p><code>x IN (subconsulta)</code> es verdadero cuando <code>x</code> es igual a uno de los valores que devuelve la subconsulta. ¿Qué clientes compraron un Bollo de Pascua, la pieza de repostería que llegó a los estantes el lunes 16 de marzo? La subconsulta va de las líneas de pedido a los pedidos y reúne los id de los clientes; la consulta exterior muestra a esos clientes.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">town</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">id</span> <span class="sql-kw">IN</span> (<span class="sql-kw">SELECT</span> <span class="sql-id">o</span>.<span class="sql-id">customer_id</span>
@@ -209,9 +209,6 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>category</th><th>price</th></tr>
-<tr><td>Cruasán de almendra</td><td>bollería</td><td>2.2</td></tr>
-<tr><td>Brioche</td><td>bollería</td><td>2.1</td></tr>
-<tr><td>Rollo de canela</td><td>bollería</td><td>2.6</td></tr>
 <tr><td>Pan de masa madre</td><td>pan</td><td>4.5</td></tr>
 <tr><td>Pan de centeno</td><td>pan</td><td>3.8</td></tr>
 <tr><td>Panecillos de semillas</td><td>pan</td><td>3.8</td></tr>
@@ -220,6 +217,9 @@
 <tr><td>Tarta de limón</td><td>pastel</td><td>3.9</td></tr>
 <tr><td>Porción de tarta de queso</td><td>pastel</td><td>3.8</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>pastel</td><td>4.1</td></tr>
+<tr><td>Croissant de almendra</td><td>repostería</td><td>2.2</td></tr>
+<tr><td>Brioche</td><td>repostería</td><td>2.1</td></tr>
+<tr><td>Rollo de canela</td><td>repostería</td><td>2.6</td></tr>
 </table>
 <p>Una subconsulta correlacionada en <code>SELECT</code> calcula una cifra por fila. Contar así los pedidos de cada cliente da 0 para un cliente que nunca vino, sin combinación y sin <code>COALESCE</code>: <code>COUNT</code> de ninguna fila es 0.</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">c</span>.<span class="sql-id">name</span>,
@@ -271,9 +271,6 @@
 <span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">p</span>.<span class="sql-id">category</span>, <span class="sql-id">p</span>.<span class="sql-id">id</span>;</code></pre>
 <table class="result">
 <tr><th>name</th><th>category</th><th>price</th><th>category_average</th></tr>
-<tr><td>Cruasán de almendra</td><td>bollería</td><td>2.2</td><td>1.9</td></tr>
-<tr><td>Brioche</td><td>bollería</td><td>2.1</td><td>1.9</td></tr>
-<tr><td>Rollo de canela</td><td>bollería</td><td>2.6</td><td>1.9</td></tr>
 <tr><td>Pan de masa madre</td><td>pan</td><td>4.5</td><td>3.52</td></tr>
 <tr><td>Pan de centeno</td><td>pan</td><td>3.8</td><td>3.52</td></tr>
 <tr><td>Panecillos de semillas</td><td>pan</td><td>3.8</td><td>3.52</td></tr>
@@ -282,6 +279,9 @@
 <tr><td>Tarta de limón</td><td>pastel</td><td>3.9</td><td>3.29</td></tr>
 <tr><td>Porción de tarta de queso</td><td>pastel</td><td>3.8</td><td>3.29</td></tr>
 <tr><td>Tartaleta de frambuesa</td><td>pastel</td><td>4.1</td><td>3.29</td></tr>
+<tr><td>Croissant de almendra</td><td>repostería</td><td>2.2</td><td>1.9</td></tr>
+<tr><td>Brioche</td><td>repostería</td><td>2.1</td><td>1.9</td></tr>
+<tr><td>Rollo de canela</td><td>repostería</td><td>2.6</td><td>1.9</td></tr>
 </table>
 <p>Una guía aproximada. Usa una subconsulta escalar para un número con el que comparas. Usa <code>IN</code> o <code>EXISTS</code> cuando otras tablas solo deciden qué filas se conservan. Usa una combinación cuando necesites sus columnas en el resultado. Usa una CTE en cuanto una subconsulta pase de unas pocas líneas, aparezca dos veces o tenga que ir dentro de otra. Todas sirven para expresar la mayoría de las preguntas; elige la que un lector vaya a entender antes.</p>
 
@@ -289,7 +289,7 @@
 <p>Una subconsulta escalar que puede devolver varias filas, que PostgreSQL rechaza y SQLite recorta sin avisar a su primera fila. <code>NOT IN</code> sobre una columna que puede contener NULL. Columnas sin calificar dentro de una subconsulta correlacionada, que se asocian a la tabla interior. Olvidar el alias de una tabla derivada, o hacer referencia fuera de ella a una columna que no seleccionó. Escribir <code>= (SELECT ...)</code> donde hacía falta <code>IN (SELECT ...)</code>. Anidar a tres niveles de profundidad cuando tres pasos con nombre se leerían de una pasada.</p>
 
 <p class="try-it"><b>Pruébalo:</b> <a href="exercises.html#above-their-category">Por encima de su categoría</a>, <a href="exercises.html#no-bread-thank-you">Sin pan, gracias</a> y <a href="exercises.html#shutters-down">Persianas bajadas</a>, en la página de ejercicios.</p>
-<p class="in-game"><b>En el juego:</b> en el capítulo VII, <i>La hora más tranquila</i>, y en el capítulo VIII, <i>El primer pedido antes del alba</i>, una subconsulta, o la CTE en que puede convertirse, se gana su sitio.</p>
+<p class="in-game"><b>En el juego:</b> en el capítulo VII, <i>La hora más tranquila</i>, y en el capítulo VIII, <i>El primer pedido antes del alba</i>, una subconsulta, o la CTE en que puede convertirse, se gana su lugar.</p>
 <!-- pager: colour_learn.mjs -->
 <nav class="learn-pager"><a class="prev" href="case-when.html">Anterior: CASE WHEN</a><a class="next" href="set-operations.html">Siguiente: UNION, INTERSECT y EXCEPT</a></nav>
 <!-- /pager -->

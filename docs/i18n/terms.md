@@ -80,8 +80,8 @@ Two things to keep in mind when translating. In Argentina and Uruguay "escribano
 | ledger (the Ritz's night ledgers) | cahier | libro | |
 | book (the cab company's) | carnet de courses | libro de carreras | In French never "livre" in chapter III: it is the word for pound. |
 | cab / cab driver / fare | taxi / chauffeur / course | taxi / taxista / carrera | The cabs have plates, so they are motor taxis. |
-| plate | plaque | matrícula | |
-| fence | receleur | perista | Spain's word. Latin America says reducidor; see open questions. |
+| plate | plaque | placa | Neutral Spanish (owner, 2026-12-06): Spain's matrícula became placa; both are stop words. |
+| fence | receleur | receptador | Neutral Spanish (owner, 2026-12-06): the legal word, read everywhere; Spain's perista and Latin America's reducidor are regional. |
 | jeweller / loupe | bijoutier / loupe | joyero / lupa | |
 | shell account | compte écran | cuenta fantasma | |
 | suite / floor / room number | suite / étage / numéro de chambre | suite / piso / número de habitación | |
@@ -103,7 +103,7 @@ Two things to keep in mind when translating. In Argentina and Uruguay "escribano
 | pillow | oreiller | almohada | Clue word. |
 | the Depot | le Dépôt | el Depósito | First mention in Spanish: el Depósito de la Prefectura. |
 | boat train | rapide de Calais | expreso de Calais | See open questions. Data value: Rapide de Calais 9:15 / Expreso de Calais 9:15. |
-| trunk / ticket / label / customs | malle / billet / étiquette / douane | baúl / billete / etiqueta / aduana | |
+| trunk / ticket / label / customs | malle / billet / étiquette / douane | baúl / boleto / etiqueta / aduana | Neutral Spanish (owner, 2026-12-06): boleto, not Spain's billete (a banknote in Latin America). |
 | household | sa maison | su casa | |
 | paid cash | payé comptant | pagado al contado | |
 | box (Ganimard's four) | case | casilla | |
@@ -154,7 +154,7 @@ Sentence case in both languages. The landing table and the handbook's "In the ga
 |---|---|---|---|
 | I | The Night of the 17th | La nuit du 17 | La noche del 17 |
 | II | The Neighbouring Suite | La suite voisine | La suite vecina |
-| III | A Plate in the Dark | Une plaque dans le noir | Una matrícula en la oscuridad |
+| III | A Plate in the Dark | Une plaque dans le noir | Una placa en la oscuridad |
 | IV | The Cab's Week | La semaine du taxi | La semana del taxi |
 | V | The Boarding House | La pension de famille | La casa de huéspedes |
 | VI | Follow the Francs | Suivez les francs | Sigue los francos |
@@ -305,7 +305,7 @@ Notes on the choices:
 - "PAIEMENT A " and "PAGO EN LA " are both eleven characters, like "PAYMENT TO ", so the chapter VI trap's `substr(text, 12, 5)` still reads the account number. A shorter Spanish phrase ("PAGO A") would need its own offset.
 - Spanish has a word for each of Ganimard's boxes that English lacks: the hours before six are the madrugada, and "noche" is the evening box. Every line about the wrong guess ("a thief sends his telegrams at night") must say madrugada. "La noche del 17" and "edición nocturna" are not affected.
 - "café", "thé" and "té" carry an accent because no other natural word exists.
-- Other categorical values, no puzzle depends on them. `police_report.type`: theft, burglary, assault, fraud, lost property, disturbance, vandalism become vol, cambriolage, agression, fraude, objet perdu, tapage, vandalisme and robo, allanamiento, lesiones, estafa, objeto perdido, alboroto, vandalismo. `suite.view`: Place Vendôme, jardin, cour and Place Vendôme, jardín, patio. `person.nationality` takes the form of an identity paper, agreeing with "nationalité" and "nacionalidad", which settles the gender question for five thousand random names: française, anglaise, allemande, italienne, espagnole, américaine, argentine and francesa, inglesa, alemana, italiana, española, estadounidense, argentina. `person.occupation`: employé, couturière, chauffeur, serveur, banquier, bijoutier, actrice, étudiant, ingénieur, avocat, marchand, concierge, journaliste, peintre, gentleman and oficinista, costurera, taxista, camarero, banquero, joyero, actriz, estudiante, ingeniero, abogado, tendero, conserje, periodista, pintor, caballero; the cast's own: pair, rentier, magnat du bétail, portier de nuit, inspecteur, chat, valet, bonne and par, rentista, ganadero, portero de noche, inspector, gato, ayuda de cámara, doncella. Room service: croissants, omelette, consommé, sole meunière, huîtres, chateaubriand, glace and cruasanes, tortilla francesa, consomé, lenguado a la meunière, ostras, chateaubriand, hielo.
+- Other categorical values, no puzzle depends on them. `police_report.type`: theft, burglary, assault, fraud, lost property, disturbance, vandalism become vol, cambriolage, agression, fraude, objet perdu, tapage, vandalisme and robo, allanamiento, lesiones, estafa, objeto perdido, alboroto, vandalismo. `suite.view`: Place Vendôme, jardin, cour and Place Vendôme, jardín, patio. `person.nationality` takes the form of an identity paper, agreeing with "nationalité" and "nacionalidad", which settles the gender question for five thousand random names: française, anglaise, allemande, italienne, espagnole, américaine, argentine and francesa, inglesa, alemana, italiana, española, estadounidense, argentina. `person.occupation`: employé, couturière, chauffeur, serveur, banquier, bijoutier, actrice, étudiant, ingénieur, avocat, marchand, concierge, journaliste, peintre, gentleman and oficinista, costurera, taxista, camarero, banquero, joyero, actriz, estudiante, ingeniero, abogado, tendero, conserje, periodista, pintor, caballero; the cast's own: pair, rentier, magnat du bétail, portier de nuit, inspecteur, chat, valet, bonne and par, rentista, ganadero, portero de noche, inspector, gato, ayuda de cámara, doncella. Room service: croissants, omelette, consommé, sole meunière, huîtres, chateaubriand, glace and croissants, omelette, consomé, lenguado a la meunière, ostras, chateaubriand, hielo.
 
 ### Telegram vocabulary
 
@@ -340,13 +340,13 @@ Clues
 - A story never quotes an earlier chapter's answer. Keep "the plate you found in chapter III", "the gentleman from chapter VIII".
 - A translated story is new text: after translating a chapter, run LIKE on each of its content words against the translated data, as the Shortcut check does for English.
 - Easter-egg lines keep one fixed fragment per language, the line as the dubbed film says it.
-- Words that label an answer (rapport, dépêche, télégramme, compte, plaque, malle, chambre; informe, cable, telegrama, cuenta, matrícula, baúl, habitación, condesa, señor, señora) need adding to the normaliser's stop words in P1.
+- Words that label an answer (rapport, dépêche, télégramme, compte, plaque, malle, chambre; informe, cable, telegrama, cuenta, matrícula, placa, baúl, habitación, condesa, señor, señora) need adding to the normaliser's stop words in P1.
 
 Register
 
 - Period, plain, short sentences. Ganimard is curt and dry; Lupin is courteous and pleased with himself. The jokes are deadpan in English and stay deadpan.
 - French: vous throughout, in the fiction and in the interface.
-- Spanish (approved by the owner, 2026-12-04): characters inside the fiction (Ganimard, Lupin, witnesses) say usted, as men of 1912 would to a subordinate or a rival. The game and the handbook, when they speak to the player (titles, hints, walkthroughs, lessons, buttons), say tú, which is how Spanish-language courses and software address a learner; usted there reads like a bank form. Neutral Spanish: no vosotros, no regional words where a common one exists.
+- Spanish (approved by the owner, 2026-12-04): characters inside the fiction (Ganimard, Lupin, witnesses) say usted, as men of 1912 would to a subordinate or a rival. The game and the handbook, when they speak to the player (titles, hints, walkthroughs, lessons, buttons), say tú, which is how Spanish-language courses and software address a learner; usted there reads like a bank form. Neutral Spanish (owner, 2026-12-06): the Spanish reads naturally wherever Spanish is spoken. No vosotros, no leísmo, no Spain-only or Latin-America-only words where a common one exists: computadora (not ordenador), presiona (not pulsa), lugar (not sitio for a place), tomar (not coger), and in the bakery croissant, hojaldre, eclair, empanada, pastel, repostería (not cruasán, napolitana, relámpago, empanadilla, bizcocho, bollería).
 - French words the English text keeps as French (monsieur, madame, mon petit, gendarme) stay French in the Spanish text.
 - Quotations use « » in both languages (with non-breaking spaces in French), inside the italic run. French puts a non-breaking space before : ; ? !. The sources and the database keep a plain space; the French pages add the no-break spaces at display (`site/i18n.js` `typeset`, from `app.js` and `learn/handbook.js`; review R7-24, 2026-12-06). `privacy.html` runs no script and keeps plain spaces. Dates read "le 18 mai 1912" and "el 18 de mayo de 1912", months in lower case.
 
@@ -365,7 +365,7 @@ Settled on 2026-12-04: the game's names, French place names kept in the Spanish 
 2. French capitals on place names in prose (place Vendôme or Place Vendôme), given that students copy them into case-sensitive filters.
 3. Cities in Spanish (París, Londres, Viena): kept Spanish here, since the decision named Paris places.
 4. Boat train: "rapide de Calais" and "expreso de Calais" drop the boat. The period French term, "train de marée", now reads as a fish train; the literal "train-bateau" and "tren-barco" are possible.
-5. "perista" (Spain) for fence, "matrícula" for plate, "camarero" for waiter: Spain's words. Say so if the Spanish should lean Latin American.
+5. Settled 2026-12-06 (owner): neutral Spanish, read across Latin America and Spain. Fence is receptador, plate placa, ticket boleto; camarero stays (understood everywhere, no common alternative: mesero and mozo are regional too). See the neutral Spanish rule in section 6.
 6. Arsène or Arsenio Lupin in Spanish.
 7. "combinación" for join in Spanish; many courses leave it as "JOIN".
 8. ANNONCES and ANUNCIOS for the ad box's title: AdSense's policy names the English labels, and I did not check its French and Spanish wording.
