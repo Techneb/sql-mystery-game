@@ -6,7 +6,7 @@ import { normalise, sha256, ADMIN_PASS_SHA256, fmtTime, resultsLink, askDialog }
 import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
-import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn } from "./state.js";
+import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect, rememberLang } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
@@ -49,10 +49,14 @@ export function eventPayload(state, event, chapter, now = Date.now()) {
            wrong: s.wrong, queries: s.queries, clientAt: now,
            elapsedMs: (state.finishedAt || now) - state.startedAt };
 }
-// The masthead clock: frozen at the finish, or when the session closed (stoppedAt), else running.
+// The masthead clock: frozen at the finish or when the session closed (stoppedAt), whichever came first, else running.
 export function clockMs(state, now = Date.now()) {
-  return (state.finishedAt || state.stoppedAt || now) - state.startedAt;
+  const ends = [state.finishedAt, state.stoppedAt].filter(Boolean);
+  return (ends.length ? Math.min(...ends) : now) - state.startedAt;
 }
+// Chapter VIII solved after the teacher closed the session: the backend refused that finish (lateFinish), or the
+// close was already known.
+export const lateFinish = state => !!(state.lateFinish || (state.stoppedAt && state.finishedAt > state.stoppedAt));
 // The teacher's Open on this browser's clock: the backend sends its own clock (meta.now) with the record, so a
 // browser clock that runs fast or slow cancels out of every elapsed time.
 export function clockStart(meta, now = Date.now()) {
@@ -97,10 +101,12 @@ export const FIRST_QUERY = "SELECT * FROM interview LIMIT 5";
 export const starterSql = state => !state.queries[1] && !state.solved.length ? FIRST_QUERY : "";
 let syncSql = () => {};   // the query box's redraw, once boot has wired it (wireEditor)
 function clearTerminal() { $("sql").value = starterSql(state); syncSql(); $("results").innerHTML = ""; $("run-info").textContent = ""; }
-function reviewChapter(n) { reviewing = n; clearTerminal(); renderChapter(); }
+// Reviewing a solved chapter keeps the query being written (R1-7); only Next chapter clears the terminal.
+function reviewChapter(n) { reviewing = n; renderChapter(); }
 function backToInvestigation() {
-  if (nextPending) $("reply").textContent = "";   // the solved chapter's "Correct" stays behind
-  reviewing = null; nextPending = 0; clearTerminal(); renderChapter();
+  const next = nextPending;
+  if (next) $("reply").textContent = "";   // the solved chapter's "Correct" stays behind
+  reviewing = null; nextPending = 0; if (next) clearTerminal(); renderChapter();
   if (pendingReveal.length) { renderErd(pendingReveal); pendingReveal = []; }
 }
 // Scroll the page to the schema box, then the box to table t, and flash its outline for a moment.
@@ -114,10 +120,11 @@ function showTable(t) {
 
 function renderChapter() {
   markSuspects(); markBadges();
+  $("btn-print").hidden = !part1Done(state);   // the certificate, from Part I's close on (after a reload in Part II too)
   const total = state.part2 ? 12 : 8;
   // Speed Reader: when the current chapter was first put in front of the player
   if (reviewing == null) { const n = currentChapter(state, data.chapters).n; if (!state.opened[n]) { state.opened[n] = Date.now(); save(state); track("chapter_open", { chapter: n, mode: state.mode }); } }
-  document.querySelector(".answer-row").hidden = reviewing != null || competeDone(state);
+  document.querySelector(".answer-row").hidden = reviewing != null || competeDone(state) || state.solved.includes(12);
   const pendingHere = nextPending && reviewing === nextPending;
   $("btn-back").hidden = reviewing == null || pendingHere;
   $("btn-next").hidden = !pendingHere;
@@ -147,7 +154,6 @@ function renderChapter() {
   if (awaitingCode(state)) {
     $("story").innerHTML = '<img class="portrait" src="' + portraitSrc("Rupert Blakeney") + '" alt="">' + richText(data.endings.part1);   // the unmasking: his face, only now
     $("objective").textContent = t("Part I is closed. Lupin mentioned a Chapter IX. Somewhere in the archives a telegram is addressed to a curious clerk; its code, typed in the answer box...");
-    $("btn-print").hidden = false;
   }
   // The ending stays in the story column after the Part II extra edition (showExtra2, which also has the film) is closed.
   if (state.solved.includes(12)) {
@@ -156,9 +162,10 @@ function renderChapter() {
   }
   if (competeDone(state)) {
     $("story").textContent = "Case closed. Lupin is in irons, Ganimard is taking the credit, and the clock has stopped. " +
-      "Your side of the clock read " + fmtTime(state.finishedAt - state.startedAt) + "; the leaderboard keeps the official time, " +
+      "Your side of the clock read " + fmtTime(clockMs(state)) + "; the leaderboard keeps the official time, " +
       "plus " + duration(PENALTY.wrong) + " per wrong answer.";
-    $("objective").innerHTML = boardUrl
+    $("objective").innerHTML = lateFinish(state) ? "The session had closed: this finish is not on the leaderboard."
+      : boardUrl
       ? 'Your result is on the class leaderboard: <a href="' + esc(resultsLink(boardUrl, state.season)) + '" target="_blank" rel="noopener">open it</a>.'
       : "No leaderboard is connected to this session, so the result stays on this screen.";
     $("btn-print").hidden = false;
@@ -173,8 +180,10 @@ function renderChapter() {
 
 // Every run counts (ranks, badges, GA, the board's rows); a query that errors (a strict refusal or SQLite's own
 // error) is kept out of History, so the list only holds queries worth re-running (owner, 2026-10-16).
+// A chapter's count stops at its solve: the Part II code hunt (VIII stays current) or a finished game never moves the
+// rank already shown (R1-6); totalQueries keeps counting.
 export function recordQuery(state, chapter, sql, error) {
-  state.queries[chapter] = (state.queries[chapter] || 0) + 1;
+  if (!state.solved.includes(chapter)) state.queries[chapter] = (state.queries[chapter] || 0) + 1;
   state.totalQueries++;
   state.lastQueryLines = sql.split("\n").length;
   if (error) { state.errorStreak++; return; }
@@ -259,8 +268,13 @@ export const TAUNTS = [
 // Chapter I's step 1 answered with the 17th (any spelling, `step1.eve_sha256`): still a wrong answer, with its own line.
 export const EVE_REPLY = "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.";
 
-export function judgeWrong(norm, data, state, met) {
-  if (Object.hasOwn(data.wrong_suspects, norm) && (!met || met.includes(norm))) return data.wrong_suspects[norm];
+// A name with its own reply (plot.WRONG_SUSPECTS), matched in full or by its last word ("Senor Ortega", "Lupin"): a
+// suspect's (cast, normalised) only once met (met; none given, no gate), Grey's only from chapter X on (it says a Mr.
+// Grey exists), Lupin's and Ganimard's whenever typed.
+export function judgeWrong(norm, data, state, met, cast = (data.cast || []).map(s => normalise(s.name))) {
+  const ws = data.wrong_suspects, last = s => s.split(" ").pop();
+  const k = Object.hasOwn(ws, norm) ? norm : Object.keys(ws).find(k => last(k) === last(norm));
+  if (k && (cast.includes(k) ? !met || met.includes(k) : k !== "grey" || state.solved.length >= 9)) return ws[k];
   return data.wrong_default[state.wrongStreak % data.wrong_default.length];
 }
 
@@ -296,13 +310,14 @@ function award(list) {
 
 // Seconds per wrong answer on the board; a compete game takes its season record's penalty.
 export const PENALTY = { wrong: 10 };
-export function duration(s) { return s && s % 60 === 0 ? s / 60 + (s === 60 ? " minute" : " minutes") : s + " seconds"; }
+export function duration(s) { s = Number(s) || 0;   // a season record read from any ?board= URL: never markup
+  return s && s % 60 === 0 ? s / 60 + (s === 60 ? " minute" : " minutes") : s + " seconds"; }
 
 function ctx(extra) {
   return { event: "query", sql: "", rows: 0, error: false, chapter: currentChapter(state, data.chapters).n, state,
            cols: 0, allTables: Object.keys(tableSizes), revealed: visibleTables(data.chapters, state),
            norm: "", text: "", lines: state.lastQueryLines, hour: new Date().getHours(),
-           elapsed: Date.now() - (state.opened[currentChapter(state, data.chapters).n] || Date.now()),
+           elapsed: Date.now() - (state.opened[(extra && extra.chapter) || currentChapter(state, data.chapters).n] || Date.now()),   // a solve: its own chapter (the next is not opened yet)
            decoy: data.decoys ? data.decoys[currentChapter(state, data.chapters).n] : undefined,
            ...extra };
 }
@@ -346,7 +361,7 @@ function openSuspects() {
 async function askReset() {
   const msg = resetMessage(state.mode);
   if (await askDialog($("reset"), msg, () => confirm(msg) ? "ok" : "") === "ok") {
-    state = freshState(); save(state);
+    state = { ...freshState(), game: Date.now() }; save(state);   // the stamp: a device holding the old game cannot bring it back
     if (key === storageKey("learn")) pushSaves({ beacon: true, replace: [key] });   // signed in: the saved copy starts afresh too
     location.reload();
   }
@@ -404,7 +419,14 @@ let visBefore = new Set();
 // step_solve's and chapter_solve's shared params: time since the chapter opened, its queries and wrong answers.
 const solveParams = ch => ({ chapter: ch.n, mode: state.mode, seconds: Math.round((Date.now() - (state.opened[ch.n] || Date.now())) / 1000),
                              queries: state.queries[ch.n] || 0, wrong: state.wrong[ch.n] || 0 });
+// One answer at a time: a second Submit or Enter while one is checked (HOW IT'S DONE's PBKDF2) does nothing.
+let answering = false;
 async function submitAnswer() {
+  if (answering) return;
+  answering = true;
+  try { await checkAnswer(); } finally { answering = false; }
+}
+async function checkAnswer() {
   const raw = $("answer").value; const norm = normalise(raw);
   if (!norm) return;
   visBefore = new Set(visibleTables(data.chapters, state));
@@ -415,6 +437,7 @@ async function submitAnswer() {
     else { $("reply").textContent = t("That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read."); }
     $("answer").value = ""; save(state); return;
   }
+  if (state.solved.includes(ch.n)) return;   // after XII: nothing left to answer
   const verdict = answerVerdict(hash, ch, state);
   switch (verdict) {
     case "step":   // chapter I's step 1, the date: the report is asked next
@@ -610,18 +633,26 @@ function queueEvent(event, chapter) {
   save(state);
   flushOutbox();
 }
+// The backend's own refusals (apps_script.gs post_): the row can never be accepted, so it is dropped. Any other
+// {ok:false} (a Sheets hiccup, "busy, try again") stays in the outbox and is sent again, like a network failure.
+export const REFUSALS = ["not JSON", "not an object", "bad team or season", "bad fields", "no such season", "session closed",
+  "session not open", "no token: join first", "finish before the seven progress rows"];
 let flushing = false;
 async function flushOutbox() {
   // Oldest first, one at a time, in order; a failure leaves the row in the outbox and retries in 30 s.
-  // A refusal drops the row; a closed session says so beside the clock and the game stays playable.
+  // A refusal (REFUSALS) drops the row; a closed session says so beside the clock and the game stays playable.
   if (!boardUrl || flushing || !state.outbox.length) return;
   flushing = true;
   try {
     while (state.outbox.length) {
       const j = await postBoard({ ...state.outbox[0], token: state.token || "" });
+      if (!j.ok && !REFUSALS.includes(j.error)) throw new Error(j.error || "refused");
       if (!j.ok) {
         console.warn("leaderboard refused a row:", j.error, state.outbox[0]);
-        if (j.error === "session closed") sessionClosed();
+        if (j.error === "session closed") {
+          if (state.outbox[0].event === "finish") state.lateFinish = true;   // the finish screen must not promise the board
+          sessionClosed(); if (competeDone(state)) renderChapter();
+        }
       }
       state.outbox.shift();
       save(state);
@@ -864,6 +895,13 @@ async function reopenHowto(ch) {
 
 async function boot() {
   importSaves();
+  if (document.documentElement.lang === "en") {   // the language last picked in the switcher (never synced, never in compete)
+    let stored = null; try { stored = localStorage.getItem(LANG_KEY); } catch {}
+    const c = loadFrom(storageKey("compete"));
+    const to = langRedirect(stored, location.search, location.hash, c.mode === "compete" && !!c.team && !part1Done(c) && !c.over);
+    if (to) return location.replace(to);
+  }
+  document.addEventListener("click", e => rememberLang(e.target));
   await useLang(document.documentElement.lang);   // English needs no table
   const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only
   if (away) return location.replace(away);

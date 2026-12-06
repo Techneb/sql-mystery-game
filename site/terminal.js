@@ -264,7 +264,7 @@ export function sqliteHelp(message, sql, tables) {
   if (/unrecognized token: "'/.test(message)) return { type: "unterminated", why: t("A text value opens with ' and never closes: end it with a second ', as in 'Paris'.") };
   if (/incomplete input/.test(message)) return { type: "incomplete", why: t("The query ends before it is finished: look for a missing closing parenthesis or quote, or an unfinished clause.") };
   if ((m = message.match(/no such table: (?:main\.)?(\S+)/))) {
-    const x = m[1].toLowerCase(), next = (bare.match(new RegExp("\\b" + x + "\\s+([A-Za-z_]\\w*)", "i")) || [])[1];
+    const x = m[1].toLowerCase(), next = (bare.match(new RegExp("\\b" + reEscape(x) + "\\s+([A-Za-z_]\\w*)", "i")) || [])[1];
     const near = names.find(t => next && t === x + "_" + next.toLowerCase()) || names.find(t => t === x.replace(/e?s$/, "") || t + "s" === x || t.replace(/_/g, "") === x.replace(/_/g, ""));
     return { type: "no_table", why: near ? t(near.includes("_") && next ? "The table is called {table}, written with an underscore and no space." : "The table is called {table}.", { table: near }) :
       t("There is no table called {name}. The tables on the schema are: {tables}.", { name: m[1], tables: list(names) }) };

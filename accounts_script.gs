@@ -138,11 +138,16 @@ function pull_(b) {
   return out;
 }
 
-// A save's progress: chapters solved, then queries run (state.js importWrites' rule).
+// A save's progress: its game's start (New investigation's stamp, so an older game never comes back), then chapters
+// solved, then queries run (state.js importWrites' rule).
 function progress_(raw) {
-  try { var s = JSON.parse(raw) || {}; return [(s.solved || []).length, Number(s.totalQueries) || 0]; } catch (err) { return [-1, 0]; }
+  try { var s = JSON.parse(raw) || {}; return [Number(s.game) || 0, (s.solved || []).length, Number(s.totalQueries) || 0]; } catch (err) { return [-1, -1, 0]; }
 }
-function ahead_(a, b) { var x = progress_(a), y = progress_(b); return x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]); }
+function ahead_(a, b) {
+  var x = progress_(a), y = progress_(b);
+  for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
 function list_(raw) { try { var v = JSON.parse(raw); return Array.isArray(v) ? v : null; } catch (err) { return null; } }
 
 // The stored copy merged with a device's, by state.js importWrites' rule with the device as "this origin": the learn

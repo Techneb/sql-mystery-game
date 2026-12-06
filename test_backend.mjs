@@ -717,7 +717,7 @@ function accountsBackend() {
   const signin = sub => post({ action: "signin", idToken: "valid.google.id.token." + sub }).token;
   return { post, signin, props, tabs, cache, lock, fetched, ctx, mails, setInfo: f => { info = f; }, rows: () => tabs.get("Saves").rows };
 }
-const learnSave = (solved, totalQueries) => JSON.stringify({ solved, totalQueries, notes: "" });
+const learnSave = (solved, totalQueries, game) => JSON.stringify({ solved, totalQueries, notes: "", ...(game ? { game } : {}) });
 
 test("accounts script: signin checks Google's token (audience, issuer, expiry) and stores nothing about the person", () => {
   const b = accountsBackend();
@@ -800,12 +800,18 @@ test("accounts script: a push merges, never wipes: the save further along wins, 
 test("accounts script: the server's merge agrees with state.js importWrites", async () => {
   const { importWrites } = await import("./site/state.js");
   const b = accountsBackend();
-  const cases = [[learnSave([1, 2], 3), learnSave([1], 50)], [learnSave([1], 3), learnSave([1], 4)], [learnSave([1, 2, 3], 0), learnSave([1, 2], 99)], ["{}", learnSave([1], 0)]];
+  const cases = [[learnSave([1, 2], 3), learnSave([1], 50)], [learnSave([1], 3), learnSave([1], 4)], [learnSave([1, 2, 3], 0), learnSave([1, 2], 99)], ["{}", learnSave([1], 0)],
+    // R1-12: New investigation's stamp beats an older game's progress, whichever side holds it
+    [learnSave([1], 2, 5000), learnSave([1, 2, 3, 4, 5], 80)], [learnSave([1, 2, 3, 4, 5], 80), learnSave([1], 2, 5000)],
+    [learnSave([1, 2], 9, 5000), learnSave([1], 2, 7000)]];
+  const keeps = [learnSave([1], 2, 5000), learnSave([1], 2, 5000), learnSave([1], 2, 7000)];
   for (const [stored, device] of cases) {
     const server = JSON.parse(JSON.stringify(b.ctx.merge_({ "ritz.learn": stored }, { "ritz.learn": device }, [])))["ritz.learn"];
     const client = importWrites({ "ritz.learn": stored }, () => device)["ritz.learn"] || device;   // the device as "this origin"
     assert.equal(server, client, stored + " vs " + device);
   }
+  cases.slice(4).forEach(([stored, device], i) =>
+    assert.equal(b.ctx.merge_({ "ritz.learn": stored }, { "ritz.learn": device }, [])["ritz.learn"], keeps[i], "the later game wins"));
 });
 
 test("accounts script: a large save spans the cells; delete removes the row; busy lock and the rate limit", () => {

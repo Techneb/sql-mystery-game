@@ -59,6 +59,15 @@ export function pushBody(token, saves, now, replace) {
   return { body: JSON.stringify(b) };
 }
 
+// Sign out (owner, 2026-12-06): this browser's saves go to the account first (send(body) throws on failure, and then
+// nothing is removed), then the synced keys leave this browser, so the next person on a shared computer starts clean.
+export async function signOutSaves(token, store, send, now = Date.now()) {
+  const p = pushBody(token, localSaves(k => store.getItem(k)), now);
+  if (p.error) throw new Error(p.error);
+  await send(p.body);
+  for (const k of SYNC_KEYS) store.removeItem(k);
+}
+
 // Email and password (owner, 2026-11-14): the password never leaves the browser. It becomes a verifier, PBKDF2-SHA256
 // with VERIFIER_ITERATIONS rounds salted by the address, and the server keeps only an HMAC of that (accounts_script.gs).
 export const VERIFIER_ITERATIONS = 200000, PASSWORD_MIN = 8, EMAIL_MAX = 120;
@@ -224,7 +233,12 @@ export function wireAccount(onChange) {
       finally { box.disabled = false; }
     };
     const v = await askDialog(d, t(ACCOUNT_MSG), () => confirm(t("Sign out?")) ? "signout" : "");
-    if (v === "signout") { setAccount(null); useFeature("account_signout"); render(); }
+    if (v === "signout") {
+      try { await signOutSaves(account.token, localStorage, body => call(body)); }
+      catch { return render(t("That did not go through. Try again later.")); }   // still signed in: nothing lost
+      setAccount(null); useFeature("account_signout");
+      return onChange();   // the page reloads on an empty browser
+    }
     if (v !== "delete" || await askDialog(dialog("account-delete", confirmHtml()), t(DELETE_ASK), () => confirm(t(DELETE_ASK)) ? "delete" : "") !== "delete") return;
     try {
       await call(JSON.stringify({ action: "delete", token: account.token }));

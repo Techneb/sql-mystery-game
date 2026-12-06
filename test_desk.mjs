@@ -1031,3 +1031,14 @@ test("monitor: pages group by pagePath, each path named by its page, and paths o
   assert.deepEqual(p.series.map(s => [s.label, s.values]), [["The Clerk's Handbook", [2, 2]], ["The game", [0, 4]]]);
   assert.equal(await monitor.pageRows({ dimensions: ["country"] }, "same", report), "same", "other replies untouched");
 });
+
+test("every gated desk page offers Unlock after Cancel, and the pivot's controls stay hidden until then (R5-29)", () => {
+  for (const p of ["admin", "monitor", "monitor-game", "monitor-handbook", "explore", "inbox"])
+    assert.match(fs.readFileSync("site/" + p + ".html", "utf8"), /<div id="locked" hidden><p>The desk is locked\.<\/p><button id="btn-unlock">Unlock<\/button><\/div>/, p);
+  for (const m of ["admin", "monitor", "explore", "inbox"]) {
+    const js = fs.readFileSync("site/" + m + ".js", "utf8");
+    assert.match(js, /await deskUnlock\(\$\("passgate"\)\)/, m);
+    assert.ok(!/reload the page to try again/.test(js), m);
+  }
+  assert.match(fs.readFileSync("site/admin.css", "utf8"), /\.explore\[hidden\] \{ display: none; \}/);
+});

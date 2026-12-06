@@ -95,6 +95,16 @@ export async function deskPassphrase(d, store = globalThis.sessionStorage) {
     input.value = ""; d.returnValue = ""; d.showModal();
   });
 }
+// Every desk page's gate: after Cancel, #locked ("The desk is locked." and an Unlock button) until the passphrase is given.
+export async function deskUnlock(d, locked = document.getElementById("locked"), store = globalThis.sessionStorage) {
+  let key;
+  while (!(key = await deskPassphrase(d, store))) {
+    locked.hidden = false;
+    await new Promise(r => { locked.querySelector("button").onclick = r; });
+  }
+  locked.hidden = true;
+  return key;
+}
 
 // The desk's board URL: ?board= wins over localStorage BOARD_KEY; a link's board is saved there and taken out of the address
 // bar (other params and the hash kept), so desk URLs stay short. stored is false when storage is blocked; deskLinks then
