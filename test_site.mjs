@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { normalise, sha256, teamKey, fmtTime, resultsLink } from "./site/shared.js";
 import { freshState, migrateSave, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, stepOn, answerVerdict } from "./site/state.js";
-import { competeStats, eventPayload, clockStart, clockMs, watchOn, judgeWrong, TAUNTS, legendEntries, PENALTY, duration, recordQuery, queryMilestone, chapterLeave, resetMessage, FIRST_QUERY, starterSql, scanRun, solveRoute, winningQuery, EVE_REPLY } from "./site/app.js";
+import { competeStats, eventPayload, clockStart, clockMs, watchOn, judgeWrong, TAUNTS, legendEntries, PENALTY, duration, recordQuery, queryMilestone, chapterLeave, lateFinish, REFUSALS, resetMessage, FIRST_QUERY, starterSql, scanRun, solveRoute, winningQuery, EVE_REPLY } from "./site/app.js";
 import { mastheadChapterHtml, crackedHtml, objectiveHtml, currentObjectiveHtml, boardCardsHtml, whereOpened } from "./site/board.js";
 import { renderResults, ROW_CAP, LONG_CELL, pushHistory, highlightSql, formatSql, cartesian, SQL_KEYWORDS, strictHtml, sqliteHelp, errorHtml, dateArithmeticNote, suggestSql, SUGGEST_FUNCS, SUGGEST_KEYWORDS, SUGGEST_MAX, runSql, runHtml, columns, blankLiterals, straightQuotes } from "./site/terminal.js";
 import { strictCheck, SQLITE_FUNCS, toSqlite, ilike, ymd } from "./site/strict.js";
@@ -204,6 +204,15 @@ test("clockMs runs, then freezes at the finish or when the session closed", () =
   assert.equal(clockMs(s, 61000), 60000, "running");
   assert.equal(clockMs({ ...s, stoppedAt: 31000 }, 99000), 30000, "frozen when the session closed");
   assert.equal(clockMs({ ...s, finishedAt: 21000, stoppedAt: 31000 }, 99000), 20000, "a finish wins");
+  assert.equal(clockMs({ ...s, finishedAt: 41000, stoppedAt: 31000 }, 99000), 30000, "a finish after the close stays at the close (R1-15)");
+  assert.equal(lateFinish({ ...s, finishedAt: 41000, stoppedAt: 31000 }), true);
+  assert.equal(lateFinish({ ...s, finishedAt: 21000, stoppedAt: 31000 }), false);
+  assert.equal(lateFinish({ ...s, finishedAt: 21000, lateFinish: true }), true, "the backend refused the finish");
+});
+test("the outbox drops only the backend's own refusals (R1-14)", () => {
+  const gs = fs.readFileSync("apps_script.gs", "utf8");
+  for (const e of REFUSALS) assert.ok(gs.includes('"' + e + '"'), e);
+  assert.ok(!REFUSALS.includes("busy, try again"), "busy is retried");
 });
 test("watchOn: the close poll runs in an open compete game until the finish or the close", () => {
   const s = { ...freshState(), mode: "compete" };
@@ -558,6 +567,9 @@ test("track sends nothing after a No or without gtag", () => {
     assert.deepEqual(calls[0], ["event", "badge", { name: "x" }]);
     delete window.gtag;
     assert.equal(track("badge", { name: "x" }), false);   // consent but gtag.js never set up
+    delete store["ritz.consent"];
+    assert.equal(track("chapter_open", { chapter: 1 }), true);   // not answered, GA not loaded: kept for a Yes (R1-16)
+    assert.equal(calls.length, 2, "nothing sent before the Yes");
   } finally {
     delete globalThis.window;
     if (ls) Object.defineProperty(globalThis, "localStorage", ls); else delete globalThis.localStorage;
@@ -853,6 +865,9 @@ test("an errored query counts as a query but is not kept in History", () => {
   recordQuery(s, 1, "SELECT 3", null);
   assert.equal(s.errorStreak, 0);
   assert.deepEqual(s.history, ["SELECT 3", "SELECT 1"]);
+  s.solved.push(1); recordQuery(s, 1, "SELECT 4", null);
+  assert.equal(s.queries[1], 4, "a solved chapter's count (the rank) stays (R1-6)");
+  assert.equal(s.totalQueries, 5);
   const c = { ...freshState(), mode: "compete" };
   recordQuery(c, 2, "SELECT x", "error");
   assert.equal(competeStats(c).queries, 1, "compete rows count it too");
@@ -954,6 +969,7 @@ test("SQLite's errors get one plain line from the player's words and the tables 
   assert.match(h("no such column: Ritz", "SELECT * FROM police_report WHERE place = Ritz").why, /place = 'Ritz'/);
   assert.match(h("no such column: name", "SELECT * FROM interview WHERE name = 'x'").why, /columns are id, person_name\./);
   assert.equal(h("no such table: interviews", "SELECT * FROM interviews").why, "The table is called interview.");
+  for (const x of ["interview)", "c++", "(interview"]) assert.ok(h("no such table: " + x, "SELECT * FROM '" + x + "'"), x);   // never throws (R1-8)
   assert.match(h("no such table: police", "SELECT * FROM police report").why, /police_report, written with an underscore/);
   assert.equal(h("no such table: suspects", "SELECT * FROM suspects").why, "There is no table called suspects. The tables on the schema are: police_report, interview.");
   assert.equal(h("no such table: telegrams", "SELECT * FROM telegrams").why.includes("telegram,"), false, "a hidden table is never named");

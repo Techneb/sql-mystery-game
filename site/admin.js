@@ -4,7 +4,7 @@
 // passphrase stays in sessionStorage for the tab (shared.js deskPassphrase) and goes to the backend as `key` (apps_script.gs
 // compares it with ADMIN_KEY).
 import { wireFeedback } from "./feedback.js";
-import { BOARD_KEY, csvText as csv, downloadText, BOARD_SEALED, deskBoard, deskBoardOpened, deskLinks, deskPassphrase, openBoard, sealBoard, askDialog, officialTime, chapterSummary, fmtTime, escapeHtml as esc, resultsLink } from "./shared.js";
+import { BOARD_KEY, csvText as csv, downloadText, BOARD_SEALED, deskBoard, deskBoardOpened, deskLinks, deskUnlock, openBoard, sealBoard, askDialog, officialTime, chapterSummary, fmtTime, escapeHtml as esc, resultsLink } from "./shared.js";
 import { qrSvg } from "./qr.js";
 import { ICON_ATTRS } from "./ui.js";
 
@@ -227,10 +227,9 @@ async function main() {
   $("board-url").value = board;
   $("c-date").value = new Date().toLocaleDateString("sv");   // YYYY-MM-DD in the teacher's time zone
   $("qr").querySelector("button").onclick = () => $("qr").close();
-  $("btn-unlock").onclick = start;
   async function start() {
-    if (!(key = await deskPassphrase($("passgate")))) { $("locked").hidden = false; return; }
-    $("locked").hidden = true; $("desk").hidden = false;
+    key = await deskUnlock($("passgate"));
+    $("desk").hidden = false;
     if (!board) { setBoard((await deskBoardOpened({ board: "", stored: true }, key, BOARD_SEALED, localStorage, null)).board); $("board-url").value = board; }
     sealOffer();
     $("board-form").onsubmit = e => { e.preventDefault(); setBoard($("board-url").value); if (board) say("Board URL saved."); sealOffer(); selected = ""; $("detail").innerHTML = ""; loadSeasons(); };

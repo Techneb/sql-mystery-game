@@ -49,10 +49,14 @@ export function eventPayload(state, event, chapter, now = Date.now()) {
            wrong: s.wrong, queries: s.queries, clientAt: now,
            elapsedMs: (state.finishedAt || now) - state.startedAt };
 }
-// The masthead clock: frozen at the finish, or when the session closed (stoppedAt), else running.
+// The masthead clock: frozen at the finish or when the session closed (stoppedAt), whichever came first, else running.
 export function clockMs(state, now = Date.now()) {
-  return (state.finishedAt || state.stoppedAt || now) - state.startedAt;
+  const ends = [state.finishedAt, state.stoppedAt].filter(Boolean);
+  return (ends.length ? Math.min(...ends) : now) - state.startedAt;
 }
+// Chapter VIII solved after the teacher closed the session: the backend refused that finish (lateFinish), or the
+// close was already known.
+export const lateFinish = state => !!(state.lateFinish || (state.stoppedAt && state.finishedAt > state.stoppedAt));
 // The teacher's Open on this browser's clock: the backend sends its own clock (meta.now) with the record, so a
 // browser clock that runs fast or slow cancels out of every elapsed time.
 export function clockStart(meta, now = Date.now()) {
@@ -97,10 +101,12 @@ export const FIRST_QUERY = "SELECT * FROM interview LIMIT 5";
 export const starterSql = state => !state.queries[1] && !state.solved.length ? FIRST_QUERY : "";
 let syncSql = () => {};   // the query box's redraw, once boot has wired it (wireEditor)
 function clearTerminal() { $("sql").value = starterSql(state); syncSql(); $("results").innerHTML = ""; $("run-info").textContent = ""; }
-function reviewChapter(n) { reviewing = n; clearTerminal(); renderChapter(); }
+// Reviewing a solved chapter keeps the query being written (R1-7); only Next chapter clears the terminal.
+function reviewChapter(n) { reviewing = n; renderChapter(); }
 function backToInvestigation() {
-  if (nextPending) $("reply").textContent = "";   // the solved chapter's "Correct" stays behind
-  reviewing = null; nextPending = 0; clearTerminal(); renderChapter();
+  const next = nextPending;
+  if (next) $("reply").textContent = "";   // the solved chapter's "Correct" stays behind
+  reviewing = null; nextPending = 0; if (next) clearTerminal(); renderChapter();
   if (pendingReveal.length) { renderErd(pendingReveal); pendingReveal = []; }
 }
 // Scroll the page to the schema box, then the box to table t, and flash its outline for a moment.
@@ -156,9 +162,10 @@ function renderChapter() {
   }
   if (competeDone(state)) {
     $("story").textContent = "Case closed. Lupin is in irons, Ganimard is taking the credit, and the clock has stopped. " +
-      "Your side of the clock read " + fmtTime(state.finishedAt - state.startedAt) + "; the leaderboard keeps the official time, " +
+      "Your side of the clock read " + fmtTime(clockMs(state)) + "; the leaderboard keeps the official time, " +
       "plus " + duration(PENALTY.wrong) + " per wrong answer.";
-    $("objective").innerHTML = boardUrl
+    $("objective").innerHTML = lateFinish(state) ? "The session had closed: this finish is not on the leaderboard."
+      : boardUrl
       ? 'Your result is on the class leaderboard: <a href="' + esc(resultsLink(boardUrl, state.season)) + '" target="_blank" rel="noopener">open it</a>.'
       : "No leaderboard is connected to this season, so the result stays on this screen.";
   }
@@ -172,8 +179,10 @@ function renderChapter() {
 
 // Every run counts (ranks, badges, GA, the board's rows); a query that errors (a strict refusal or SQLite's own
 // error) is kept out of History, so the list only holds queries worth re-running (owner, 2026-10-16).
+// A chapter's count stops at its solve: the Part II code hunt (VIII stays current) or a finished game never moves the
+// rank already shown (R1-6); totalQueries keeps counting.
 export function recordQuery(state, chapter, sql, error) {
-  state.queries[chapter] = (state.queries[chapter] || 0) + 1;
+  if (!state.solved.includes(chapter)) state.queries[chapter] = (state.queries[chapter] || 0) + 1;
   state.totalQueries++;
   state.lastQueryLines = sql.split("\n").length;
   if (error) { state.errorStreak++; return; }
@@ -623,18 +632,26 @@ function queueEvent(event, chapter) {
   save(state);
   flushOutbox();
 }
+// The backend's own refusals (apps_script.gs post_): the row can never be accepted, so it is dropped. Any other
+// {ok:false} (a Sheets hiccup, "busy, try again") stays in the outbox and is sent again, like a network failure.
+export const REFUSALS = ["not JSON", "not an object", "bad team or season", "bad fields", "no such season", "session closed",
+  "session not open", "no token: join first", "finish before the seven progress rows"];
 let flushing = false;
 async function flushOutbox() {
   // Oldest first, one at a time, in order; a failure leaves the row in the outbox and retries in 30 s.
-  // A refusal drops the row; a closed session says so beside the clock and the game stays playable.
+  // A refusal (REFUSALS) drops the row; a closed session says so beside the clock and the game stays playable.
   if (!boardUrl || flushing || !state.outbox.length) return;
   flushing = true;
   try {
     while (state.outbox.length) {
       const j = await postBoard({ ...state.outbox[0], token: state.token || "" });
+      if (!j.ok && !REFUSALS.includes(j.error)) throw new Error(j.error || "refused");
       if (!j.ok) {
         console.warn("leaderboard refused a row:", j.error, state.outbox[0]);
-        if (j.error === "session closed") sessionClosed();
+        if (j.error === "session closed") {
+          if (state.outbox[0].event === "finish") state.lateFinish = true;   // the finish screen must not promise the board
+          sessionClosed(); if (competeDone(state)) renderChapter();
+        }
       }
       state.outbox.shift();
       save(state);

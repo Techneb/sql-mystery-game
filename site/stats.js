@@ -55,8 +55,17 @@ export function europeanZone(tz) {
 function timeZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ""; } }
 // Every analytics call goes through here. Never pass the pseudo, answers, query text or the board URL.
 // GA is loaded only after a Yes or outside Europe's time zones, and Consent Mode decides what a hit carries.
+// Before the banner is answered (GA not loaded: a European time zone), events wait in memory for this page load and go
+// out only after a Yes (setConsent); a No or leaving the page drops them. Otherwise a save would mark chapter I's
+// chapter_open as sent while nothing was (R1-16).
+const pending = [];
 export function track(name, params) {
-  if (quiet || typeof window === "undefined" || typeof window.gtag !== "function") return false;
+  if (quiet || typeof window === "undefined") return false;
+  if (typeof window.gtag !== "function") {
+    if (consent() || pending.length >= 50) return false;
+    pending.push([name, params]);
+    return true;
+  }
   if (cmpPath === "google" ? statsRefused : consent() === "no") return false;
   window.gtag("event", name, params);
   return true;
@@ -114,8 +123,10 @@ function setConsent(v) {
   try { localStorage.setItem(CONSENT_KEY, v); } catch {}
   $("consent").hidden = true;
   window["ga-disable-" + id] = v !== "yes";   // honoured by gtag.js: no more hits, cookieless pings included
-  if (v === "yes") { if (gaLoaded) window.gtag("consent", "update", { analytics_storage: "granted" }); else gaLoad(id); }   // gaLoad reads the stored yes
-  else { if (window.gtag) window.gtag("consent", "update", { analytics_storage: "denied" }); dropGaCookies(); }
+  if (v === "yes") {
+    if (gaLoaded) window.gtag("consent", "update", { analytics_storage: "granted" }); else gaLoad(id);   // gaLoad reads the stored yes
+    for (const [name, params] of pending.splice(0)) track(name, params);
+  } else { pending.length = 0; if (window.gtag) window.gtag("consent", "update", { analytics_storage: "denied" }); dropGaCookies(); }
 }
 function openBanner() { $("consent").hidden = false; $("consent-yes").focus(); }
 // The game's own question (#consent): the only one with ads off, the fallback with ads on.
