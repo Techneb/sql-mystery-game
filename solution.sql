@@ -36,7 +36,7 @@ WHERE place = 'Hotel Ritz'
 -- Answer: 2127
 
 -- 02. The Neighbouring Suite (ORDER BY / LIMIT) -> the guest's name: Lord Ashcombe
--- The report: the thief came from the neighbouring suite, the most expensive one on the floor, the night of the 17th.
+-- The report: the thief came from the neighbouring suite, the dearest one on the floor, the night of the 17th.
 SELECT description
 FROM police_report
 WHERE id = 2127;
@@ -138,20 +138,20 @@ LIMIT 1;
 
 -- 07. The Quietest Hour (CASE WHEN + GROUP BY) -> the telegram id: 2718
 -- Ganimard's four boxes, counted: the afternoon is the quietest (36), not the night.
-SELECT CASE WHEN time < '06:00' THEN 'night' WHEN time < '12:00' THEN 'morning' WHEN time < '18:00' THEN 'afternoon' ELSE 'evening' END AS period, COUNT(*) AS wires
+SELECT CASE WHEN time < '06:00' THEN 'night' WHEN time < '12:00' THEN 'morning' WHEN time < '18:00' THEN 'afternoon' ELSE 'evening' END AS period, COUNT(*) AS telegrams
 FROM telegram
 WHERE office = 'Ritz'
   AND date = 19120518
 GROUP BY period
-ORDER BY wires;
--- The quietest box is the afternoon (the races at Longchamp): thirty-six wires. Ortega's suspect card gives the letter, R.
+ORDER BY telegrams;
+-- The quietest box is the afternoon (the races at Longchamp): thirty-six telegrams. Ortega's suspect card gives the letter, R.
 SELECT id, time, sender
 FROM telegram
 WHERE office = 'Ritz'
   AND date = 19120518
   AND time >= '12:00'
   AND time < '18:00';
--- Four wires signed R. that day, one per box; three read alike. Only the afternoon one is in the quietest box.
+-- Four telegrams signed R. that day, one per box; three read alike. Only the afternoon one is in the quietest box.
 SELECT id, time, sender
 FROM telegram
 WHERE office = 'Ritz'
@@ -180,7 +180,7 @@ WHERE sender = 'R.'
 -- Answer: 2718
 
 -- 08. The First Order Before Dawn (RANK() OVER + CTE) -> the guest's name: Rupert Blakeney
--- The night wire names his first order before dawn: Clicquot 1904.
+-- The night telegram names his first order before dawn: Clicquot 1904.
 SELECT text
 FROM telegram
 WHERE id = 2718;

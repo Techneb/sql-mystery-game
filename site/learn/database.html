@@ -92,7 +92,7 @@
 <p>The bakery sells twenty products and keeps six tables. A <b>table</b> is a grid, like one sheet of a spreadsheet: each <b>row</b> is one thing (one customer, one order), and each <b>column</b> is one fact about it (a name, a price), with a name at the top. The tables record four weeks of trade, from Monday 2 March to Sunday 29 March 2026; the shop is closed on Fridays.</p>
 <table class="result">
 <tr><th>Table</th><th>Columns</th><th>One row is</th></tr>
-<tr><td>customer</td><td>id, name, town, joined, referred_by, email</td><td>a regular customer; <code>referred_by</code> is the id of the customer who recommended the shop, or NULL; <code>email</code> is as the customer wrote it (some in capitals or with a stray space), or NULL</td></tr>
+<tr><td>customer</td><td>id, name, town, joined, referred_by, email</td><td>a regular customer; <code>referred_by</code> is the id of the customer who recommended the shop, or NULL; <code>email</code> is as the customer wrote it (some in uppercase or with a stray space), or NULL</td></tr>
 <tr><td>product</td><td>id, name, category, price</td><td>something on sale: bread, pastry or cake, today's price in euros</td></tr>
 <tr><td>staff</td><td>id, name, role, manager_id</td><td>someone who works at the bakery; <code>manager_id</code> is the id of their manager, NULL for the owner</td></tr>
 <tr><td>orders</td><td>id, customer_id, day, time, staff_id</td><td>one visit to the counter; <code>day</code> is <code>YYYY-MM-DD</code>, <code>time</code> is <code>HH:MM</code>, <code>staff_id</code> who served it</td></tr>

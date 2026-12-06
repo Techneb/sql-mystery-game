@@ -73,8 +73,7 @@ Two things to keep in mind when translating. In Argentina and Uruguay "escribano
 | inspector / the Prefect / the Prefecture | inspecteur / le préfet / la Préfecture | inspector / el prefecto / la Prefectura | |
 | report (police) | rapport | informe | "filed under that date": classé à cette date / archivado con esa fecha. |
 | interview, statement | déposition | declaración | |
-| wire | dépêche | cable | English alternates wire and telegram; keep the alternation. |
-| telegram | télégramme | telegrama | |
+| telegram | télégramme | telegrama | One word everywhere (owner, 2026-12-06): the English text says telegram, never wire; French never dépêche, Spanish never cable. Telegram texts themselves (ALL CAPS data) are unchanged. |
 | telegraph desk | bureau du télégraphe | oficina de telégrafos | |
 | register (hotel) | registre | registro | |
 | ledger (bank) | grand-livre | libro mayor | |
@@ -108,7 +107,7 @@ Two things to keep in mind when translating. In Argentina and Uruguay "escribano
 | household | sa maison | su casa | |
 | paid cash | payé comptant | pagado al contado | |
 | box (Ganimard's four) | case | casilla | |
-| quietest / silent | la plus calme / silencieux | la más tranquila / silencioso | Keep the two apart: VII is about few wires, XI about no noise. |
+| quietest / silent | la plus calme / silencieux | la más tranquila / silencioso | Keep the two apart: VII is about few telegrams, XI about no noise. |
 | three pieces / two halves | en trois fois / en deux moitiés | en tres partes / en dos mitades | Not "versements" or "ingresos": those are the deposit type in the bank ledger. |
 | door / the road (chapter XII) | porte / la route | puerta / el camino | |
 | transfer / cheque / deposit | virement / chèque / versement | transferencia / cheque / ingreso | Data values of `bank_transaction.type`. |
@@ -304,7 +303,7 @@ Notes on the choices:
 
 - The stone (approved by the owner, 2026-12-04): **la Larme du ciel** in French, **la Lágrima del cielo** in Spanish, written with those capitals everywhere (the article in lower case, "ciel" and "cielo" in lower case). Rejected: l'Étoile bleue, l'Astre bleu, la Reine de la nuit, l'Étoile du soir, le Songe bleu, la Belle de minuit; la Estrella Azul. The name no longer says the stone is blue or a star, so the landing headline and the theft report must say "saphir" / "zafiro" beside it, as the English report already does. The decoy racehorse takes the same name. The coordinator handles the LIKE trap rule for this word.
 - "PAIEMENT A " and "PAGO EN LA " are both eleven characters, like "PAYMENT TO ", so the chapter VI trap's `substr(text, 12, 5)` still reads the account number. A shorter Spanish phrase ("PAGO A") would need its own offset.
-- Spanish has a word for each of Ganimard's boxes that English lacks: the hours before six are the madrugada, and "noche" is the evening box. Every line about the wrong guess ("a thief wires at night") must say madrugada. "La noche del 17" and "edición nocturna" are not affected.
+- Spanish has a word for each of Ganimard's boxes that English lacks: the hours before six are the madrugada, and "noche" is the evening box. Every line about the wrong guess ("a thief sends his telegrams at night") must say madrugada. "La noche del 17" and "edición nocturna" are not affected.
 - "café", "thé" and "té" carry an accent because no other natural word exists.
 - Other categorical values, no puzzle depends on them. `police_report.type`: theft, burglary, assault, fraud, lost property, disturbance, vandalism become vol, cambriolage, agression, fraude, objet perdu, tapage, vandalisme and robo, allanamiento, lesiones, estafa, objeto perdido, alboroto, vandalismo. `suite.view`: Place Vendôme, jardin, cour and Place Vendôme, jardín, patio. `person.nationality` takes the form of an identity paper, agreeing with "nationalité" and "nacionalidad", which settles the gender question for five thousand random names: française, anglaise, allemande, italienne, espagnole, américaine, argentine and francesa, inglesa, alemana, italiana, española, estadounidense, argentina. `person.occupation`: employé, couturière, chauffeur, serveur, banquier, bijoutier, actrice, étudiant, ingénieur, avocat, marchand, concierge, journaliste, peintre, gentleman and oficinista, costurera, taxista, camarero, banquero, joyero, actriz, estudiante, ingeniero, abogado, tendero, conserje, periodista, pintor, caballero; the cast's own: pair, rentier, magnat du bétail, portier de nuit, inspecteur, chat, valet, bonne and par, rentista, ganadero, portero de noche, inspector, gato, ayuda de cámara, doncella. Room service: croissants, omelette, consommé, sole meunière, huîtres, chateaubriand, glace and cruasanes, tortilla francesa, consomé, lenguado a la meunière, ostras, chateaubriand, hielo.
 

@@ -274,7 +274,7 @@
 <tr><td>Coffee eclair</td><td>2.8</td></tr>
 <tr><td>Pistachio financier</td><td>2.4</td></tr>
 </table>
-<p><code>WHERE</code> keeps only the rows for which its condition is true. <code>'cake'</code> is text, so it goes in single quotes, and it has to match the stored value exactly, small letters included.</p>
+<p><code>WHERE</code> keeps only the rows for which its condition is true. <code>'cake'</code> is text, so it goes in single quotes, and it has to match the stored value exactly, lowercase letters included.</p>
 </details>
 
 <p class="exercise" id="the-cheap-shelf" data-ordered><b>4. The cheap shelf.</b> List the name and price of every product that costs less than 2, cheapest first. (<a href="select-where.html">SELECT and WHERE</a>, <a href="order-by-limit.html">ORDER BY</a>) &middot; Expected: 5 rows.</p>
@@ -323,10 +323,10 @@
 <tr><td>4</td><td>Croissant</td></tr>
 <tr><td>6</td><td>Almond croissant</td></tr>
 </table>
-<p><code>LIKE '%croissant%'</code> would miss the plain Croissant, whose capital C does not match a small c: <code>LIKE</code> is case-sensitive (see <a href="like.html#like-ilike">LIKE and ILIKE</a>). The wildcard at the front is what finds the almond one.</p>
+<p><code>LIKE '%croissant%'</code> would miss the plain Croissant, whose uppercase C does not match a lowercase c: <code>LIKE</code> is case-sensitive (see <a href="like.html#like-ilike">LIKE and ILIKE</a>). The wildcard at the front is what finds the almond one.</p>
 </details>
 
-<p class="exercise" id="untidy-emails"><b>7. Untidy emails.</b> Some emails were typed with capital letters, or with a stray space at the start or the end. List the name and the email, exactly as stored, of every customer whose email is not written all in small letters with no space at either end. Customers with no email are left out. (<a href="like.html">LIKE</a>, <a href="nulls.html">NULL</a>) &middot; Expected: 6 rows.</p>
+<p class="exercise" id="untidy-emails"><b>7. Untidy emails.</b> Some emails were typed with uppercase letters, or with a stray space at the start or the end. List the name and the email, exactly as stored, of every customer whose email is not written all in lowercase with no space at either end. Customers with no email are left out. (<a href="like.html">LIKE</a>, <a href="nulls.html">NULL</a>) &middot; Expected: 6 rows.</p>
 <details class="solution"><summary>Solution</summary>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>, <span class="sql-id">email</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">customer</span>
@@ -341,7 +341,7 @@
 <tr><td>Tara Rossi</td><td>tara.rossi@webmail.org </td></tr>
 <tr><td>Yusuf Eriksen</td><td> yusuf.eriksen@mail.com</td></tr>
 </table>
-<p><code>trim</code> removes the spaces at both ends and <code>lower</code> the capitals, so a tidy email equals its own cleaned copy and an untidy one does not. A customer with no email has a NULL, and a comparison with NULL is never true, so those rows drop out without being asked: <code>WHERE email IS NOT NULL</code> would change nothing. Three <code>LIKE</code> tests (<code>email &lt;&gt; lower(email) OR email LIKE ' %' OR email LIKE '% '</code>) find the same six.</p>
+<p><code>trim</code> removes the spaces at both ends and <code>lower</code> turns uppercase letters into lowercase, so a tidy email equals its own cleaned copy and an untidy one does not. A customer with no email has a NULL, and a comparison with NULL is never true, so those rows drop out without being asked: <code>WHERE email IS NOT NULL</code> would change nothing. Three <code>LIKE</code> tests (<code>email &lt;&gt; lower(email) OR email LIKE ' %' OR email LIKE '% '</code>) find the same six.</p>
 </details>
 
 <p class="exercise" id="the-counter-by-category"><b>8. The counter by category.</b> For each category, show how many products it has and the price of the dearest one. (<a href="group-by-having.html">GROUP BY</a>) &middot; Expected: 3 rows.</p>

@@ -103,7 +103,7 @@
 
 <h2 id="like-ilike-and-case">LIKE, ILIKE and letter case</h2>
 <p>PostgreSQL's <code>LIKE</code> is case-sensitive: <code>'Almond croissant' LIKE '%Croissant%'</code> is false. For a match that ignores case, PostgreSQL adds <code>ILIKE</code>. SQLite's <code>LIKE</code> ignores case, but only for the 26 letters of plain English: <code>'Cake' LIKE 'cake'</code> is true, while <code>'CAF&Eacute;' LIKE 'caf&eacute;'</code> is false. SQLite has no <code>ILIKE</code>.</p>
-<p>This terminal follows PostgreSQL. With a capital C, <code>LIKE</code> finds the plain croissant only:</p>
+<p>This terminal follows PostgreSQL. With an uppercase C, <code>LIKE</code> finds the plain croissant only:</p>
 <pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
 <span class="sql-kw">WHERE</span> <span class="sql-id">name</span> <span class="sql-kw">LIKE</span> <span class="sql-str">'%Croissant%'</span>
@@ -186,7 +186,7 @@
 <p>To get the name as well, rank the rows with a window function, as in the <a href="#windows-and-ctes-in-both">window functions section</a> below. The rule is set out in <a href="group-by-having.html#group-by">Grammar: grouped or aggregated</a>, and the order the clauses run in is on <a href="grammar.html#order-of-execution">the grammar page</a>.</p>
 
 <h2 id="single-and-double-quotes">Single and double quotes</h2>
-<p>In standard SQL, PostgreSQL included, single quotes hold a value (<code>'cake'</code>) and double quotes hold a name, of a table or a column (<code>"category"</code>). You rarely need double quotes: only for a name with a space or capitals in it, or one that is also a keyword. PostgreSQL turns names without quotes into lowercase, so <code>Category</code> and <code>category</code> are the same column, while <code>"Category"</code> in quotes names a different one.</p>
+<p>In standard SQL, PostgreSQL included, single quotes hold a value (<code>'cake'</code>) and double quotes hold a name, of a table or a column (<code>"category"</code>). You rarely need double quotes: only for a name with a space or uppercase letters in it, or one that is also a keyword. PostgreSQL turns names without quotes into lowercase, so <code>Category</code> and <code>category</code> are the same column, while <code>"Category"</code> in quotes names a different one.</p>
 <p>SQLite accepts double quotes for names too, but when the quoted word matches no column, it quietly takes it as a text value. SQLite's own documentation lists this among its quirks, kept so that old programs keep working. So the query below runs in plain SQLite and finds the cakes. The trouble comes later: if a column named <code>cake</code> were ever added, the same query would quietly change meaning.</p>
 <pre class="wrong"><code><span class="sql-kw">SELECT</span> <span class="sql-id">name</span>
 <span class="sql-kw">FROM</span> <span class="sql-id">product</span>
