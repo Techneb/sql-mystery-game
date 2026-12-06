@@ -233,7 +233,7 @@ const indexed = () => SITEMAPS.flatMap(([sm, host, dir]) => {
 test("handbook: the sitemaps list the landing page and privacy, and every learn page on alephb.uk, and nothing missing", () => {
   const files = indexed().map((e) => e.f);
   for (const f of files) assert.ok(fs.existsSync(f), "sitemap entry exists: " + f);
-  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/fr/index.html", "site/es/index.html", "site/privacy.html",...learnPages.map((f) => "site/learn/" + f),
+  assert.deepEqual([...new Set(files)].sort(), ["site/index.html", "site/fr/index.html", "site/es/index.html", "site/privacy.html", "site/fr/privacy.html", "site/es/privacy.html", ...learnPages.map((f) => "site/learn/" + f),
     ...LANG_DIRS.flatMap((l) => heldPages[l].map((f) => `site/learn/${l}/${f}`))].sort(), "French and Spanish handbook pages are indexed (owner, 2026-12-04)");
   assert.equal(files.length, new Set(files).size, "each page once");
 });
@@ -247,7 +247,7 @@ test("search and previews: every indexed page has its own title, a description, 
     if (f.startsWith("site/learn/")) assert.ok(title.endsWith(" -- AlephB") && meta(/<meta property="og:title" content="([^"]+)">/) === title, f + " title and og:title end -- AlephB (owner, 2026-11-22)");
     titles.add(title);
     assert.equal(meta(/<link rel="canonical" href="([^"]+)">/), loc, f + " canonical is its sitemap URL");
-    if (rel === "privacy.html") continue;
+    if (rel.endsWith("privacy.html")) continue;
     assert.ok(meta(/<meta name="description" content="([^"]{50,})">/), f + " description");
     assert.ok(meta(/<meta property="og:title" content="([^"]+)">/), f + " og:title");
     assert.equal(meta(/<meta property="og:url" content="([^"]+)">/), loc, f + " og:url");
@@ -544,7 +544,7 @@ test("publish: alephb-site gets every file of site/, every local URL and import 
   const modules = new Map();   // module path -> the URLs it is reached by
   for (const [f, t] of Object.entries(out)) {
     if (typeof t !== "string") continue;
-    if (f !== "ritz-affair/privacy.html" && f !== "ritz-affair/shared.js") assert.doesNotMatch(t, /mystery\.alephb\.uk/, f + " names the new home");   // privacy tells of the bridge; shared.js OLD_ORIGIN, the only origin boot imports from
+    if (!/^ritz-affair\/(?:(?:fr|es)\/)?privacy\.html$/.test(f) && f !== "ritz-affair/shared.js") assert.doesNotMatch(t, /mystery\.alephb\.uk/, f + " names the new home");   // privacy tells of the bridge; shared.js OLD_ORIGIN, the only origin boot imports from
     const dir = path.posix.dirname(f);
     if (f.endsWith(".html")) {
       assert.equal(t.split(ADSENSE_META).length, 2, f + " carries the AdSense account tag once");
@@ -580,7 +580,7 @@ test("publish: alephb-site gets every file of site/, every local URL and import 
 
 test("publish: mystery.alephb.uk is named only by the bridge, the docs and test fixtures", () => {
   const named = execFileSync("git", ["grep", "-l", "mystery\\.alephb\\.uk"], { encoding: "utf8" }).split("\n").filter(Boolean);
-  const allowed = (f) => f === "publish.mjs" || f === "site/shared.js" || f === "site/privacy.html" || f === "CLAUDE.md" || f === "README.md" || f.startsWith("docs/") || /^test_\w+\.(mjs|py)$/.test(f) || f.startsWith(".github/workflows/");
+  const allowed = (f) => f === "publish.mjs" || f === "site/shared.js" || /^site\/(?:(?:fr|es)\/)?privacy\.html$/.test(f) || f === "CLAUDE.md" || f === "README.md" || f.startsWith("docs/") || /^test_\w+\.(mjs|py)$/.test(f) || f.startsWith(".github/workflows/");
   assert.deepEqual(named.filter((f) => !allowed(f)), [], "the site and the scripts name alephb.uk");
 });
 
@@ -654,6 +654,51 @@ test("privacy: the notice lives with the game on alephb.uk and says the game and
   assert.match(h, /<link rel="canonical" href="https:\/\/alephb\.uk\/ritz-affair\/privacy\.html">/);
   assert.match(h, /One answer, kept in <code>ritz\.consent<\/code>, covers\s+the game and the handbook/);
   assert.match(h, /the handbook, the Clerk's Desk and the leaderboard read and write the same day\/night choice/);
+});
+
+// The French and Spanish notices (P5, 2026-12-06) are legal text copied from privacy.html: same structure, so a change to the
+// English notice fails here until both translations follow.
+test("privacy in French and Spanish: self canonical, reciprocal hreflang, the language's chrome, the English notice's shape, and each language's pages link its own notice", () => {
+  const url = (l) => `https://alephb.uk/ritz-affair/${l === "en" ? "" : l + "/"}privacy.html`;
+  const read = (l) => fs.readFileSync(l === "en" ? "site/privacy.html" : `site/${l}/privacy.html`, "utf8");
+  const alternates = [["en", "en"], ["fr", "fr"], ["es", "es"], ["x-default", "en"]].map(([h, l]) => `<link rel="alternate" hreflang="${h}" href="${url(l)}">\n`).join("");
+  const count = (h, re) => (h.match(re) || []).length;
+  const shape = (h) => ({
+    ids: [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
+    sections: count(h, /<h2\b/g), lists: count(h, /<ul\b/g), items: count(h, /<li\b/g), paragraphs: count(h, /<p\b/g), links: count(h, /<a\b/g),
+    code: [...h.matchAll(/<code>([^<]*)<\/code>/g)].map((m) => m[1]),   // storage keys, event names and fixed categories stay as they are sent
+    outside: [...h.matchAll(/<a [^>]*href="((?:https?|mailto):[^"]+)"/g)].map((m) => m[1]).filter((u) => !/alephb\.uk\/(ritz-affair|learn)\//.test(u)),
+  });
+  const en = read("en"), labels = (h) => [...h.matchAll(/<a href="[^"]+"(?: id="[^"]+")?>([^<]*)<\/a>/g)].map((m) => m[1]);
+  assert.ok(en.includes(`<link rel="canonical" href="${url("en")}">\n` + alternates), "English: the alternates after the canonical");
+  for (const l of ["fr", "es"]) {
+    const h = read(l), at = `site/${l}/privacy.html`;
+    assert.ok(h.startsWith(`<!DOCTYPE html>\n<html lang="${l}">`), at + " lang");
+    assert.ok(h.includes(`<link rel="canonical" href="${url(l)}">\n` + alternates), at + ": self canonical, then en, fr, es and x-default");
+    assert.ok((h.match(/<meta name="description" content="([^"]{50,})">/) || [])[1], at + " description");
+    assert.deepEqual(shape(h), shape(en), at + " keeps the English notice's ids, sections, lists, paragraphs, links and code");
+    assert.doesNotMatch(h, / |&nbsp;|[‘’“”]/, at + ": plain spaces and straight quotes");
+    assert.equal(h, h.normalize("NFC"), at + " is NFC");
+    // the language's handbook chrome: its header nav (neither section current), its footer without Statistics, the notice or the desk
+    const index = fs.readFileSync(`${LEARN}${l}/index.html`, "utf8"), nav = one(h, /<nav class="landing-nav muted">([\s\S]*?)<\/nav>/, at + " nav");
+    assert.deepEqual(navItems(nav), navItems(one(index, /<nav class="learn-nav muted">([\s\S]*?)<\/nav>/, l + " index nav")), at + " nav");
+    assert.deepEqual(navCurrent(nav), []);
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["./", `../learn/${l}/`], at + ": its own game and handbook");
+    const foot = labels(one(index, /<footer class="learn-foot muted">([\s\S]*?)<\/footer>/, l + " index footer"));
+    assert.equal(foot.length, 6, l + " footer: notice, statistics, desk, AlephB, About, Contact");
+    assert.deepEqual(labels(one(h, /<p class="muted landing-foot">([\s\S]*?)<\/p>/, at + " footer")), foot.slice(3), at + " footer: AlephB, About, Contact");
+    assert.ok(h.includes('<header class="masthead">\n<a class="home-link" href="https://alephb.uk/">&larr; AlephB</a>\n'), at + ": the back link");
+    // every page of the language links its own notice, in the footer and in the consent banner
+    const game = fs.readFileSync(`site/${l}/index.html`, "utf8");
+    assert.equal(count(game, /href="privacy\.html"/g), 2, l + " game: footer and banner");
+    assert.doesNotMatch(game, /href="\.\.\/privacy\.html"/, l + " game: never the English notice");
+    for (const f of fs.readdirSync(LEARN + l).filter((f) => f.endsWith(".html"))) {
+      const page = fs.readFileSync(`${LEARN}${l}/${f}`, "utf8");
+      assert.equal(page.split(`href="../../${l}/privacy.html"`).length - 1, 2, `learn/${l}/${f}: footer and banner`);
+      assert.ok(!page.includes('href="../../privacy.html"'), `learn/${l}/${f}: never the English notice`);
+    }
+  }
+  for (const f of ["site/index.html", "site/learn/index.html"]) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /(fr|es)\/privacy\.html/, f + ": English pages keep the English notice");
 });
 
 // --- The move to alephb.uk: the import rules, the bridge, publish.mjs's guards and the deploys -----------------------

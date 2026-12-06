@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Affaire du Ritz -- Confidentialité</title>
+<meta name="description" content="Ce que L'Affaire du Ritz et son manuel de SQL envoient depuis votre navigateur : vos avis, la progression enregistrée, les inscriptions aux compétitions et, après votre accord, des statistiques.">
+<link rel="canonical" href="https://alephb.uk/ritz-affair/fr/privacy.html">
+<link rel="alternate" hreflang="en" href="https://alephb.uk/ritz-affair/privacy.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/ritz-affair/fr/privacy.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/ritz-affair/es/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/ritz-affair/privacy.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Translated from ../privacy.html: change the two together (a parity test compares them). */
+  .notice { max-width: 640px; margin: 24px auto 48px; padding: 0 16px; }
+  .notice h1 { font: 700 26px/1.15 "Playfair Display", serif; text-align: center; margin: 20px 0 4px; }
+  .notice h2 { font: 700 18px/1.2 "Playfair Display", serif; margin: 28px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  .notice p, .notice li { font-size: 17px; }
+  .notice .dateline { text-align: center; }
+</style>
+</head>
+<body>
+<header class="masthead">
+<a class="home-link" href="https://alephb.uk/">&larr; AlephB</a>
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">PARIS &mdash; L'AFFAIRE DU RITZ &mdash; <a href="./">RETOUR À L'ENQUÊTE</a></div>
+  <nav class="landing-nav muted"><a href="./" title="Le jeu">L'Affaire du Ritz</a> &middot; <a href="../learn/fr/" title="Pour apprendre : leçons et exercices de SQL">Le Manuel du greffier</a></nav>
+</header>
+<main class="notice">
+  <h1>Ce que le journal sait de vous</h1>
+  <p class="dateline muted">Notice de confidentialité, dernière mise à jour le 4 décembre 2026</p>
+
+  <p>L'Affaire du Ritz est un jeu par navigateur pour apprendre SQL. Vous n'avez pas besoin de compte pour y jouer ; la connexion avec Google est facultative et sert uniquement à retrouver votre progression sur un autre appareil (voir Progression enregistrée). Tout le jeu, base de données
+  comprise, s'exécute dans votre navigateur. Il est servi depuis <a href="https://alephb.uk/ritz-affair/fr/">alephb.uk/ritz-affair/fr/</a>
+  et son manuel, Le Manuel du greffier, depuis <a href="https://alephb.uk/learn/fr/">alephb.uk/learn/fr/</a> ; cette notice
+  couvre les deux. Le site n'affiche pour l'instant aucune publicité d'autres sociétés (voir Publicité). Le jeu pose sa propre question
+  sur des statistiques d'utilisation anonymes ; dans l'Espace économique européen, au Royaume-Uni et en Suisse, elles sont désactivées
+  tant que vous n'avez pas dit oui, et ailleurs elles sont activées par défaut et vous pouvez les refuser (ci-dessous). Le jeu lui-même ne dépose aucun
+  cookie.</p>
+
+  <h2>Enquêter (mode apprentissage)</h2>
+  <p>Votre progression, vos notes, vos requêtes, vos médailles et votre choix d'édition de jour ou de nuit sont enregistrés dans le stockage local de votre navigateur
+  (<code>ritz.learn</code>, <code>ritz.compete</code>, <code>ritz.theme</code>) pour que vous puissiez reprendre là où vous vous êtes
+  arrêté ; le manuel, le Greffe et le classement lisent et écrivent le même choix d'édition
+  (<code>ritz.theme</code>). Vous seul pouvez les voir ; effacer les données de ce site dans votre navigateur les supprime. Rien de tout cela n'est envoyé
+  où que ce soit, sauf si vous vous connectez (voir Progression enregistrée).</p>
+  <p>Jusqu'au 31 octobre 2026, le jeu se trouvait à l'adresse mystery.alephb.uk. Cette adresse ne fait plus que vous rediriger ici. Au
+  passage, sa page lit ce que votre navigateur avait conservé pour elle (les clés commençant par <code>ritz.</code> citées dans cette
+  notice) et les remet au jeu dans la partie de l'adresse située après <code>#</code>, que votre navigateur n'envoie jamais
+  à aucun serveur. Le jeu copie alors chacune d'elles dans le stockage de ce site, sauf si ce site détient déjà
+  cette clé (une partie enregistrée n'est remplacée que par une partie plus avancée), puis la retire de l'adresse.</p>
+  <p>La page d'exercices du manuel fonctionne de la même façon : vos requêtes s'exécutent dans votre navigateur, et la liste des
+  questions que vous avez résolues ainsi que son propre historique de requêtes sont conservés dans son stockage local (<code>ritz.exercises</code>,
+  <code>ritz.exercises.history</code>, distincts de ceux du jeu), jamais envoyés sauf si vous vous connectez (voir Progression enregistrée). Chaque page du manuel pose la question du jeu sur les statistiques d'utilisation et
+  les charge selon les mêmes règles (voir Statistiques d'utilisation). Une seule réponse, conservée dans <code>ritz.consent</code>, vaut pour
+  le jeu et pour le manuel.</p>
+
+  <h2>Votre consentement</h2>
+  <p>La page indique aux balises de Google un réglage par défaut pour chaque finalité (Google Consent Mode : stockage publicitaire, données utilisateur
+  à des fins publicitaires, personnalisation des annonces et stockage pour les statistiques). Les finalités publicitaires sont refusées partout. Les statistiques
+  d'utilisation sont d'abord refusées dans l'Espace économique européen, au Royaume-Uni et en Suisse, et accordées
+  partout ailleurs.</p>
+  <p>Une courte question du jeu, en bas de la page, demande à chaque visiteur qui n'y a pas encore répondu
+  s'il accepte des statistiques d'utilisation anonymes (Oui ou Non). Votre réponse est conservée dans le stockage local de votre navigateur
+  (<code>ritz.consent</code>).</p>
+  <p><b>Depuis un navigateur réglé sur un fuseau horaire européen</b> (la page ne peut pas voir votre pays, le fuseau horaire
+  en tient donc lieu), rien n'est envoyé à Google Analytics avant votre Oui : son script n'est même pas chargé.</p>
+  <p>Vous pouvez changer d'avis à tout moment : le lien <i>Statistiques</i>, en bas de la première page du jeu et
+  des pages du manuel, rouvre la question. Si vous répondez Non, la page cesse d'envoyer des statistiques et supprime les
+  cookies <code>_ga</code>. Vous pouvez aussi utiliser le
+  <a href="https://tools.google.com/dlpage/gaoptout">module complémentaire de désactivation de Google Analytics</a> proposé par Google, ou la protection
+  contre le pistage de votre navigateur.</p>
+
+  <h2>Statistiques d'utilisation</h2>
+  <p>Le jeu et le manuel chargent <b>Google Analytics 4</b> immédiatement hors des fuseaux horaires européens. Dans un fuseau horaire
+  européen, il n'est chargé qu'après votre Oui (ci-dessus) : jusque-là, rien du tout ne parvient à Google Analytics. Si
+  votre fuseau horaire est hors d'Europe mais que Google vous situe en Europe, le réglage par défaut des statistiques y est le refus :
+  tant que vous n'avez pas consenti, il ne dépose aucun cookie et n'envoie que des signaux sans cookie (la page vue et les événements du jeu
+  ci-dessous, sans identifiant qui les relie à vous), dont Google se sert pour estimer des chiffres d'ensemble.
+  Quand les statistiques sont activées (votre Oui en Europe, le réglage par défaut ailleurs) :</p>
+  <ul>
+    <li>Il dépose les cookies internes <code>_ga</code> et <code>_ga_&lt;id&gt;</code>, que Google conserve
+    jusqu'à 13 mois par défaut. Les données collectées elles-mêmes sont conservées 14 mois, puis supprimées.</li>
+    <li>Google reçoit les pages vues : l'adresse de la page et la page d'origine, ainsi que votre navigateur, le modèle de votre appareil et votre position
+    approximative (pays, région, ville) tels que Google Analytics les déduit de la connexion. Google Analytics 4 ne consigne ni ne stocke les adresses IP.</li>
+    <li>Et ces événements du jeu, avec ces seuls champs :
+      <ul>
+        <li><code>chapter_open</code> : numéro du chapitre, mode (apprentissage ou compétition) ;</li>
+        <li><code>chapter_solve</code> : numéro du chapitre, mode, durée en secondes, nombre de requêtes, nombre de mauvaises réponses, et la façon dont vous êtes arrivé à la réponse sous forme de catégorie fixe : <code>same_result</code> (une de vos requêtes de ce chapitre l'a renvoyée sur une seule ligne), <code>found</code> (une requête l'a affichée parmi d'autres lignes) ou <code>unseen</code> (aucune ne l'a affichée). Vos requêtes et la réponse ne sont jamais envoyées ;</li>
+        <li><code>chapter_queries</code> : numéro du chapitre, mode, et un compte (1, 5 ou 20), envoyé une fois quand vous atteignez ce nombre de requêtes dans un chapitre que vous n'avez pas encore résolu. Les requêtes elles-mêmes ne sont jamais envoyées ;</li>
+        <li><code>game_finish</code> : partie, mode ;</li>
+        <li><code>badge</code> : nom de la médaille ;</li>
+        <li><code>chapter_leave</code> : numéro du chapitre, mode, secondes écoulées depuis l'ouverture du chapitre et nombre de requêtes, envoyé une fois quand vous masquez ou fermez la page avant de l'avoir résolu ;</li>
+        <li><code>query_fail</code> : numéro du chapitre, mode, si la requête a échoué ou a été refusée, le nom de la règle qu'elle enfreint (par exemple <code>group-by</code>) et le type d'erreur (par exemple <code>syntax</code> ou <code>no_table</code>, une catégorie fixe, jamais la requête ni un nom que vous avez saisi), pour les trois premières requêtes en échec d'un chapitre ;</li>
+        <li><code>answer_wrong</code> : numéro du chapitre, mode, et 1 ou 3, envoyé à votre première et à votre troisième mauvaise réponse dans un chapitre. La réponse elle-même n'est jamais envoyée ;</li>
+        <li><code>step_solve</code> : numéro du chapitre, mode, étape, durée en secondes, nombre de requêtes et nombre de mauvaises réponses, envoyé quand vous trouvez la date du chapitre I. La date que vous avez saisie n'est jamais envoyée ;</li>
+        <li><code>hint_open</code> : numéro du chapitre, mode, envoyé la première fois que vous ouvrez l'Indice d'un chapitre ;</li>
+        <li><code>hint_where</code> : numéro du chapitre, mode (et, au chapitre I, l'étape), envoyé la première fois que vous ouvrez Où chercher dans un Indice ;</li>
+        <li><code>landing_begin</code> : mode, quand vous appuyez sur Enquêter ou sur Join sur la première page ;</li>
+        <li><code>feature_use</code> : le nom d'une fonction que vous avez utilisée et le numéro du chapitre (et la partie, pour un film), une fois par visite : agrandir le schéma, ouvrir les suspects, reprendre une requête de l'Historique, suivre le lien Grammaire d'un refus, lancer ou terminer un film, ouvrir À propos du jeu sur la première page, passer du jour à la nuit, terminer ou passer le premier matin du greffier (la page d'entraînement avant le chapitre I), terminer ou passer la courte visite guidée du chapitre I, cliquer sur l'annonce maison pour le manuel ou sur le lien d'échauffement de la première page, rouvrir un chapitre résolu depuis le tableau d'enquête, envoyer un message avec le formulaire Votre avis, et appuyer sur un bouton de partage à la fin du jeu (avec lequel : X, LinkedIn, Copier le lien ou le Partager de votre appareil).</li>
+      </ul>
+    </li>
+    <li>Et ces événements du manuel, avec ces seuls champs :
+      <ul>
+        <li><code>exercise_run</code> : le nom de l'exercice, son niveau, et si l'exécution a réussi, a échoué ou a été refusée, pour la première exécution de chaque exercice au cours d'une visite ;</li>
+        <li><code>exercise_solve</code> : le nom de l'exercice, son niveau et le nombre de fois où vous y avez exécuté une requête pendant cette visite ;</li>
+        <li><code>exercise_level</code> : le niveau dont vous avez pressé le bouton ;</li>
+        <li><code>query_fail</code> : le nom de l'exercice, si la requête a échoué ou a été refusée, le nom de la règle et le type d'erreur (une catégorie fixe, comme ci-dessus), pour les trois premières requêtes en échec d'un exercice au cours d'une visite ;</li>
+        <li><code>feature_use</code> : le nom d'une fonction que vous avez utilisée, une fois par visite : agrandir le schéma, reprendre une requête de l'Historique, suivre un lien Grammaire, ouvrir Mode d'emploi de cette page ou une solution, suivre un lien Essayez (avec le nom de l'exercice), appuyer sur Essayer ici dans une page de leçon, passer du jour à la nuit, terminer ou passer la courte visite guidée de la page d'exercices, cliquer sur l'annonce du manuel pour lui-même, envoyer un message avec le formulaire Votre avis.</li>
+      </ul>
+    </li>
+  </ul>
+  <p>Les boutons de partage à la fin du jeu ouvrent X ou LinkedIn dans un nouvel onglet avec le texte à partager, et rien ne leur est envoyé tant que vous n'en pressez pas un. Copier le lien place seulement l'adresse dans votre presse-papiers.</p>
+  <p>Jamais envoyés à Google : le nom de votre équipe ou votre pseudo, vos réponses, vos requêtes SQL, vos notes, tout ce que vous saisissez. Le formulaire Votre avis, ci-dessous, est la seule chose saisie par vous qui quitte la page, et seulement à destination du responsable du cours.</p>
+  <p>Finalité : améliorer le cours. Les chiffres montrent à quels chapitres les élèves abandonnent et combien de temps prend
+  chacun, et ils servent à régler la difficulté et les rangs. Google Signals est désactivé, comme la personnalisation des annonces, et les données ne servent pas à la
+  publicité. Google les traite pour le compte du responsable du cours, et peut le faire aux États-Unis dans le cadre du
+  Cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework).</p>
+
+  <h2>Publicité</h2>
+  <p>Le site n'affiche pour l'instant aucune publicité d'autres sociétés. L'encadré sous le schéma, à côté du jeu et sur
+  la page d'exercices du manuel, ne montre que l'annonce du site pour son propre manuel, une image chargée depuis
+  ce site. Le site a déposé une demande auprès de Google AdSense ; tant que Google ne l'a pas approuvée, la page ne charge aucun script AdSense
+  et aucun cookie publicitaire n'est déposé. Cette notice sera mise à jour avant l'apparition de toute annonce Google.</p>
+
+  <h2>Concourir</h2>
+  <p>Quand votre enseignant vous donne un lien de saison, la page demande au classement de la classe le nom
+  et l'état de cette saison, et le redemande toutes les 5 secondes pendant que vous attendez que l'enseignant ouvre la séance. Quand vous
+  appuyez sur <i>Join</i>, elle envoie votre pseudo, l'identifiant de la saison et l'heure de l'horloge de votre navigateur. Après
+  chaque chapitre et à l'arrivée, elle envoie :</p>
+  <ul>
+    <li>votre pseudo et l'identifiant de la saison,</li>
+    <li>le chapitre que vous avez résolu,</li>
+    <li>le nombre de requêtes que vous avez exécutées et de mauvaises réponses que vous avez données,</li>
+    <li>l'heure de l'horloge de votre navigateur et le temps écoulé depuis l'ouverture de la séance selon cette horloge.</li>
+  </ul>
+  <p>Vos réponses sont vérifiées dans votre navigateur et ne sont jamais envoyées. Le classement ajoute l'heure à laquelle il a
+  reçu chaque message et donne à votre navigateur un code lié à votre pseudo, pour que personne d'autre ne puisse ensuite publier
+  sous ce pseudo. Il ne reçoit jamais vos requêtes ni vos notes. C'est une feuille Google Sheets appartenant à
+  l'enseignant du cours, atteinte par l'intermédiaire de Google Apps Script : Google la traite donc selon ses propres conditions.
+  Toute personne détenant un lien de saison ou de classement peut lire les pseudos, les chapitres et les temps de cette saison ; les
+  autres saisons ne sont lisibles que par l'enseignant. Les lignes restent jusqu'à ce que l'enseignant les supprime (supprimer une saison efface toutes ses lignes). Cela est distinct des statistiques d'utilisation
+  et ne dépend pas de votre réponse à la demande de consentement.</p>
+  <p><b>Choisissez un pseudo qui ne soit pas votre nom complet.</b> Un prénom ou un nom de guerre suffit.</p>
+
+  <h2>Votre avis</h2>
+  <p>Le bouton Votre avis, en haut de chaque page, ouvre un petit formulaire. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer. La
+  page envoie alors votre message, l'adresse e-mail si vous en avez donné une, et l'adresse de la page où vous étiez (son chemin,
+  par exemple /learn/fr/like.html, rien de ce qui suit). S'y ajoutent quelques informations qui aident à corriger un problème : le type d'appareil,
+  son système et son navigateur avec leurs versions, s'il a un écran tactile, les dimensions de l'écran et de la fenêtre, la
+  langue du navigateur, son fuseau horaire et son heure locale, l'édition de jour ou de nuit, et dans le jeu le chapitre, le mode et la
+  partie où vous en êtes (jamais le nom de votre équipe, vos réponses ni vos requêtes). Elles vont à un Google Apps Script qui ajoute une ligne à la feuille Google Sheets du
+  responsable du cours, avec l'heure d'arrivée, et envoie le même message par e-mail à la boîte de réception du responsable. Seul le responsable le lit, hormis le brouillon de réponse décrit ci-dessous. L'adresse e-mail sert au responsable à
+  vous répondre, et elle reçoit un court message automatique de contact@alephb.uk indiquant que votre message est arrivé ; laissez-la vide si vous ne
+  voulez pas de réponse. Si vous avez donné une adresse e-mail, votre message et les informations ci-dessus (jamais l'adresse e-mail) sont aussi envoyés à
+  l'API Claude d'Anthropic pour préparer un brouillon de réponse ; le responsable lit et corrige chaque brouillon, et rien ne vous est envoyé tant que le
+  responsable n'a pas appuyé sur Envoyer. Merci de ne pas mettre d'autres données personnelles dans le message.
+  Pour faire supprimer un message, écrivez à l'adresse ci-dessous.</p>
+
+  <h2>Progression enregistrée (connexion)</h2>
+  <p>La connexion est facultative et ne concerne que le mode apprentissage : elle conserve une copie de votre progression pour que vous puissiez continuer sur
+  un autre appareil. La première page du jeu et le bouton <i>Se connecter</i>, en haut à droite du jeu et des pages du manuel, la proposent. Le script de connexion de Google
+  (depuis accounts.google.com) n'est chargé que lorsque vous appuyez sur l'un d'eux, et Google vous demande alors de choisir votre compte.
+  La page reçoit de Google un jeton qui indique quel compte Google s'est connecté, et l'envoie une seule fois à un Google
+  Apps Script du responsable du cours. Le script le vérifie auprès de Google et n'en garde qu'une chose, un code calculé
+  à partir de l'identifiant Google de votre compte avec une clé secrète. Ce code ne permet pas de retrouver votre identifiant, et la connexion ne conserve jamais
+  votre adresse e-mail ni votre nom. Le script répond avec son propre jeton de connexion, valable 60 jours, que votre navigateur
+  conserve dans son stockage local (<code>ritz.account</code>) et envoie dès lors à la place de celui de Google.</p>
+  <p>Vous pouvez aussi vous connecter avec une adresse e-mail et un mot de passe au lieu de Google. Votre mot de passe ne quitte jamais votre
+  navigateur : la page le transforme en vérificateur (PBKDF2-SHA256, 200 000 itérations, combiné à votre adresse) et n'envoie que
+  celui-ci. Pour créer un compte ou réinitialiser un mot de passe, la page envoie votre adresse au même script, qui lui envoie par e-mail un
+  code à 6 chiffres depuis contact@alephb.uk, par le Gmail du responsable. L'adresse sert à envoyer cet e-mail et n'est
+  pas conservée (sauf si vous demandez des nouvelles, ci-dessous). Pendant qu'un code est en attente, 15 minutes au plus, le script ne détient qu'un code calculé à partir de lui. La ligne du compte
+  contient un code calculé à partir de votre adresse avec la clé secrète, à la place de l'adresse, et un code calculé à partir du
+  vérificateur avec un sel aléatoire, à la place du mot de passe. Personne ne peut retrouver votre adresse ni votre mot de passe en lisant la
+  feuille. Chaque e-mail envoyé reste aussi dans le dossier Messages envoyés du Gmail du responsable. Ensuite, la connexion fonctionne comme avec Google :
+  le même jeton de connexion et la même copie enregistrée.</p>
+  <p>Quand vous vous connectez, le script renvoie aussi votre adresse e-mail à votre navigateur : celle que vous avez saisie, ou
+  celle que Google a confirmée pour votre compte. Votre navigateur la conserve dans <code>ritz.account</code>, pour le choix ci-dessous. Lors de la connexion, le script n'en conserve aucune copie.</p>
+
+  <h2>E-mails sur les nouveaux jeux et les mises à jour</h2>
+  <p>C'est un choix distinct, désactivé tant que vous ne cochez pas la case <i>M'écrire à propos des nouveaux jeux et des mises à jour</i>, dans le formulaire qui
+  crée un compte avec votre adresse e-mail, et dans la boîte de dialogue sous le bouton <i>Enregistré</i> pour tout compte connecté. C'est seulement si vous la cochez que le script écrit votre adresse e-mail, en clair, dans un onglet distinct de la feuille Google Sheets du responsable,
+  avec le code du compte, l'heure de votre accord, l'endroit où vous avez coché la case, et un code pour le lien de désinscription. Rien
+  d'autre vous concernant n'y est conservé, et votre progression enregistrée ne contient jamais l'adresse. Le responsable ne s'en sert que pour écrire
+  au sujet des nouveaux jeux et des mises à jour de L'Affaire du Ritz, une fois par mois environ, au plus. Aucun e-mail de ce genre n'a encore été envoyé, et
+  l'adresse n'est jamais vendue ni transmise à qui que ce soit. Si un service d'envoi est utilisé plus tard pour ces e-mails, cette
+  notice le nommera d'abord.</p>
+  <p>Pour arrêter, décochez la case, utilisez le lien de désinscription en bas de n'importe lequel de ces e-mails (sans connexion), choisissez
+  <i>Supprimer ma progression enregistrée</i>, ou écrivez à contact@alephb.uk. Chacun de ces moyens retire immédiatement l'adresse de
+  l'onglet. L'onglet ne garde que le code du compte et l'heure de votre désinscription.</p>
+  <p>Tant que vous êtes connecté, la page envoie une copie de votre sauvegarde du mode apprentissage (<code>ritz.learn</code> : progression,
+  réponses, notes, requêtes et médailles) ainsi que la liste des questions résolues et l'historique de la page d'exercices (<code>ritz.exercises</code>,
+  <code>ritz.exercises.history</code>) à ce script après que vous avez résolu un chapitre ou un exercice, obtenu une médaille, ou
+  quitté la page, et la relit à l'ouverture d'une page. La progression en compétition, votre choix sur les statistiques et tout le reste ne sont jamais envoyés.
+  Le script garde une ligne par compte dans la feuille Google Sheets du responsable : le code ci-dessus, la date de création de la ligne et celle de sa
+  dernière mise à jour, l'heure de l'horloge de votre navigateur à la dernière mise à jour, et les sauvegardes. Quand deux appareils diffèrent, la sauvegarde la plus
+  avancée est conservée, de sorte qu'un appareil en retard n'efface jamais votre progression ; <i>Nouvelle enquête</i> repart aussi de zéro pour la copie enregistrée.</p>
+  <p><i>Se déconnecter</i> (sous le bouton <i>Enregistré</i>, en haut à droite du jeu et des pages du manuel)
+  oublie la connexion sur cet appareil. <i>Supprimer ma progression enregistrée</i>, au même endroit, retire immédiatement votre ligne de la
+  feuille et vous déconnecte ; la copie dans votre navigateur reste jusqu'à ce que vous l'effaciez.</p>
+
+  <h2>Ce que la page charge depuis d'autres sites</h2>
+  <ul>
+    <li>Le site est hébergé sur GitHub Pages qui, comme tout hébergeur web, peut enregistrer votre adresse IP.</li>
+    <li>Les polices viennent de Google Fonts, et le moteur SQL (sql.js, pour le jeu, la page d'exercices du manuel, et une page de leçon une fois que vous avez appuyé sur Essayer ici) de cdnjs ; tous deux voient votre adresse IP quand votre navigateur va les chercher.</li>
+    <li>Hors des fuseaux horaires européens à chaque visite, dans ces fuseaux seulement après votre Oui : le script de Google Analytics
+    depuis googletagmanager.com, et ses mesures envoyées à google-analytics.com (aucune si vous répondez Non).</li>
+    <li>Seulement quand vous envoyez un avis : le message du formulaire à script.google.com (voir Votre avis ci-dessus), qui voit votre adresse IP.</li>
+    <li>Seulement quand vous appuyez sur <i>Se connecter avec Google</i> : le script et la fenêtre de connexion de Google depuis accounts.google.com. Seulement quand
+    vous vous connectez avec votre adresse e-mail : l'adresse et le vérificateur du mot de passe à script.google.com. Et, tant que vous êtes connecté, vos sauvegardes vers et depuis script.google.com (voir Progression enregistrée), qui voit votre adresse IP.</li>
+  </ul>
+
+  <h2>Des questions, ou faire retirer vos lignes</h2>
+  <p>Écrivez à <a href="mailto:contact@alephb.uk">contact@alephb.uk</a> : pour demander ce qui est conservé au sujet de
+  votre pseudo, ou pour faire retirer vos lignes du classement. Votre progression enregistrée, vous pouvez la supprimer vous-même (voir Progression enregistrée).</p>
+  <p class="muted landing-foot"><a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">À propos</a> &middot; <a href="mailto:contact@alephb.uk">Contact</a></p>
+</main>
+</body>
+</html>
