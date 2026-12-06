@@ -41,7 +41,7 @@ export const howtoIn = (state, n, code) => (state.howto[n] || {})[code] || null;
 // A season link on a French or Spanish page: the English game's address (one folder up), query and hash kept; "" to stay.
 export const seasonRedirect = (code, search, hash = "") => code !== "en" && new URLSearchParams(search).has("season") ? "../" + search + hash : "";
 
-// The last language picked in a .languages switcher (game or handbook), ritz.lang: one save whatever the language,
+// The last language picked in the EN . FR . ES switch (ui.js wireLangSwitch stores it), ritz.lang: one save whatever the language,
 // only the choice is remembered (never synced). langRedirect: where the English game page goes at boot, "" to stay:
 // fr/ or es/ (query and hash kept) when that was the last pick, never for a season, debug or admin link nor while a
 // compete game is under way. A crawler keeps no storage, so it always gets the English page.
@@ -49,11 +49,6 @@ export const LANG_KEY = "ritz.lang";
 export function langRedirect(stored, search, hash = "", competeLive = false) {
   const p = new URLSearchParams(search);
   return ["fr", "es"].includes(stored) && !competeLive && !["season", "chapter", "admin"].some(k => p.has(k)) ? stored + "/" + search + hash : "";
-}
-// A click on a switcher's link: stores its language (English too, which ends the redirect).
-export function rememberLang(target, store = globalThis.localStorage) {
-  const a = target && target.closest && target.closest(".languages a[hreflang]");
-  if (a) try { store.setItem(LANG_KEY, a.getAttribute("hreflang")); } catch {}
 }
 
 // Badges earned since the player last opened the Badges panel (the count on its button).

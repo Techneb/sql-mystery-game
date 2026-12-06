@@ -6,7 +6,7 @@ import { normalise, sha256, ADMIN_PASS_SHA256, fmtTime, resultsLink, askDialog }
 import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
-import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect, rememberLang } from "./state.js";
+import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
@@ -14,7 +14,7 @@ import { showExtra, showExtra2, part2Ending, certificateHtml } from "./endings.j
 import { prologueOn, tourOn, showPrologue, tourSteps } from "./onboarding.js";
 import { openHowto, howtoHtml } from "./howto.js";
 import { ROMAN, mastheadChapterHtml, crackedHtml, objectiveHtml, stepDoneHtml, currentObjectiveHtml, whereOpened, boardCardsHtml } from "./board.js";
-import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset } from "./ui.js";
+import { esc, btnLike, erdButtonHtml, themeButtonHtml, setIconButton, showCallouts, richText, NARROW, PHONE, revealOnPhone, asset, wireOverlays, wireLangSwitch } from "./ui.js";
 import { t, lang, useLang, typeset } from "./i18n.js";
 
 // Interface text goes through t() (i18n.js), except what only compete shows: compete is English only, and a French or
@@ -901,7 +901,7 @@ async function boot() {
     const to = langRedirect(stored, location.search, location.hash, c.mode === "compete" && !!c.team && !part1Done(c) && !c.over);
     if (to) return location.replace(to);
   }
-  document.addEventListener("click", e => rememberLang(e.target));
+  wireOverlays(); wireLangSwitch();   // Escape and focus on the full-window panels; the game inert under the landing card; EN . FR . ES remembers the language (ui.js)
   await useLang(document.documentElement.lang);   // English needs no table
   typeset(document.body);   // French: no-break spaces before : ; ? ! (R7-24)
   const away = seasonRedirect(lang(), location.search, location.hash);   // compete is English only

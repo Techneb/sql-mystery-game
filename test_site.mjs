@@ -11,7 +11,7 @@ import { renderResults, ROW_CAP, LONG_CELL, pushHistory, highlightSql, formatSql
 import { strictCheck, SQLITE_FUNCS, toSqlite, ilike, ymd } from "./site/strict.js";
 import { detectBadges, BADGES, rank, FILM_LINES, seenFilms, eggText, EGG_ROWS } from "./site/badges.js";
 import { metSuspects, foundSuspects, suspectsOn, boardSuspects, cardPicture } from "./site/suspects.js";
-import { richText, themeButtonHtml, erdButtonHtml, calloutLeft, showCallouts, offScreen } from "./site/ui.js";
+import { richText, themeButtonHtml, erdButtonHtml, calloutLeft, showCallouts, offScreen, trapTarget } from "./site/ui.js";
 import { track, GA_ID, consentDefaults, CONSENT_REGIONS, ADS_ON, ADS_CLIENT, AD_SLOT, adSlotHtml, adOutcome, AD_WAIT_MS, europeanZone, cmpLive, consentPath, googleStats, CMP_WAIT_MS, firstTime, trackOnce, useFeature, queryFail, QUERY_FAILS } from "./site/stats.js";
 import * as onb from "./site/onboarding.js";
 import { shareText, shareLinks, shareHtml, SHARE_URL } from "./site/endings.js";
@@ -1604,9 +1604,28 @@ test("phones: scroll only to what is off screen; long cells wrap, short ones do 
   const html = renderResults({ columns: ["id", "date", "text"], values: [[2127, "1912-05-18", "x".repeat(LONG_CELL + 1)]] });
   assert.equal((html.match(/<td class="long">/g) || []).length, 1);
   const css = fs.readFileSync("site/style.css", "utf8"), phone = css.slice(css.indexOf("@media (max-width: 900px) {\n  .masthead"));
-  assert.match(phone, /\.results td\.long \{ white-space: normal/);
-  assert.doesNotMatch(css.slice(0, css.indexOf("@media")), /td\.long/, "desktop cells stay on one line");
+  assert.match(phone, /\.results td\.long \{ white-space: normal; min-width: 22ch/, "a phone cell is no two-word ribbon (R5-5)");
+  assert.match(css, /^\.results td\.long \{ white-space: normal; min-width: 24ch; \}$/m, "a long cell wraps on a desktop too (R5-4)");
   assert.match(css, /@media \(max-width: 900px\), \(pointer: coarse\) \{\n  #sql, #prologue-sql, \.task-sql, \.sql-hl \{ font-size: 16px; \}/, "box and overlay grow together");
+});
+test("layout review R5: mid widths, corners, links, night first paint, overlays", () => {
+  const css = fs.readFileSync("site/style.css", "utf8");
+  const block = q => { const i = css.indexOf("@media " + q + " {"); assert.ok(i >= 0, q); return css.slice(i, css.indexOf("\n}", i)); };
+  assert.match(block("(min-width: 901px) and (max-width: 1199px)"), /grid-template-areas: "term story" "erd story"/, "two columns between the phone and the desktop (R5-1)");
+  assert.match(block("(min-width: 901px) and (max-width: 1050px)"), /\.feedback-corner \.btn-text.*display: none/, "icon-only corners over the masthead title (R5-2)");
+  assert.match(block("(min-width: 901px) and (max-width: 1320px)"), /#landing:not\(\[hidden\]\)/, "and on the landing card (R5-2)");
+  assert.match(css, /^a \{ color: inherit; \}$/m, "no browser blue (R5-11)");
+  assert.doesNotMatch(css.slice(0, css.indexOf("a { color: inherit")), /transition: background \.8s, color \.8s/, "no text fade behind the surfaces (R5-13)");
+  for (const f of ["site/index.html", "site/fr/index.html", "site/es/index.html"]) {
+    const head = fs.readFileSync(f, "utf8").split("</head>")[0];
+    assert.match(head, /<script>\(function \(\) \{ try \{ var m = localStorage\.getItem\("ritz\.theme"\)/, f + ": the stored edition before the first paint (R5-13)");
+  }
+  assert.equal((fs.readFileSync("site/endings.js", "utf8").match(/el\.hidden = false; el\.scrollTop = 0;/g) || []).length, 2, "both extra editions open at the top (R5-3)");
+  assert.match(fs.readFileSync("site/app.js", "utf8"), /\n  wireOverlays\(\);/, "boot wires the panels (R5-7, R5-8)");
+  // Tab inside an open panel: wraps at either end, enters from outside, leaves the browser's own moves alone
+  assert.equal(trapTarget(2, 3, false), 0); assert.equal(trapTarget(-1, 3, false), 0); assert.equal(trapTarget(0, 3, false), null);
+  assert.equal(trapTarget(0, 3, true), 2); assert.equal(trapTarget(-1, 3, true), 2); assert.equal(trapTarget(1, 3, true), null);
+  assert.equal(trapTarget(-1, 0, false), null);
 });
 test("exercises tour: the game's callouts on the workbench, no solution, its GA features listed", async () => {
   const ex = await import("./site/learn/exercises.js"), monitor = await import("./site/monitor.js");
@@ -1954,17 +1973,12 @@ test("i18n: English needs no table; an unknown language falls back to English; {
 });
 
 test("i18n: the English game page opens in the language last picked, never for a season, debug or compete game", async () => {
-  const { langRedirect, rememberLang, LANG_KEY } = await import("./site/state.js");
+  const { langRedirect } = await import("./site/state.js");
   assert.equal(langRedirect("fr", "", ""), "fr/");
   assert.equal(langRedirect("es", "?x=1", "#h"), "es/?x=1#h");
   for (const s of [null, "en", "de", ""]) assert.equal(langRedirect(s, ""), "", String(s));   // no storage (a crawler), English, unknown
   for (const q of ["?season=a&board=b", "?chapter=3", "?admin"]) assert.equal(langRedirect("fr", q), "", q);
   assert.equal(langRedirect("fr", "", "", true), "", "a compete game under way");
-  const store = {}, st = { setItem: (k, v) => { store[k] = v; } };
-  const link = h => ({ closest: sel => sel === ".languages a[hreflang]" ? { getAttribute: () => h } : null });
-  rememberLang(link("es"), st); assert.equal(store[LANG_KEY], "es");
-  rememberLang(link("en"), st); assert.equal(store[LANG_KEY], "en", "English ends the redirect");
-  rememberLang({ closest: () => null }, st); assert.equal(store[LANG_KEY], "en");
 });
 
 test("French typography: no-break spaces before : ; ? ! and inside guillemets, at display only (R7-24)", () => {

@@ -6,7 +6,9 @@
 :root[data-mood="night"] { --rel: #e0806f; --paper: #131820; --ink: #e6dfcb; --card: #1d2531; --rule: #33404f; --shade: #232c39; --term: #0a0e14; --term-text: #9fc0ee; --accent: #3f6fb5;
   --sql-kw: #f0c46e; --sql-fn: #b9a8f2; --sql-str: #9fd69c; --sql-num: #e7a0c6; --sql-com: #8a98aa; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 "Cormorant Garamond", Georgia, serif; transition: background .8s, color .8s; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 "Cormorant Garamond", Georgia, serif; }   /* no colour fade: the surfaces switched at once while the text faded, dark on dark (R5-13) */
+/* a link without its own rule takes the text's colour, never the browser's blue, which vanished on the night paper (R5-11) */
+a { color: inherit; }
 button, a.btn { font: inherit; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 4px 12px; cursor: pointer; letter-spacing: 1px; border-radius: var(--r-box); }
 button.quiet { background: transparent; color: var(--ink); }
 a.btn { display: inline-block; text-decoration: none; }
@@ -69,10 +71,21 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 /* the section the page belongs to (the game or the handbook) in the red, bold, lightly underlined, like the desk menu's current item */
 .landing-nav .current, .learn-nav .current { color: var(--rel); font-weight: 700; text-decoration: underline 1px color-mix(in srgb, var(--rel) 45%, transparent); text-underline-offset: 4px; }
 .masthead .landing-nav { margin-top: 4px; }
-/* the language switcher: under the handbook's menu row (colour_learn.mjs, on a page held in two languages or more) and the game landing's nav */
-.languages { text-align: center; font: 12px "Special Elite", monospace; padding: 6px 16px 0; opacity: .8; }
-.languages a { color: inherit; }
-.languages .current { font-weight: 700; }
+/* EN . FR . ES (owner, 2026-12-06): the same page in another language, in the top-left corner, mirroring .corners on
+   the right, on every page held in more than one language (the game, the handbook through colour_learn.mjs, privacy).
+   Over the landing card it sits at the top left; on the game page under New investigation; on privacy under the
+   AlephB link. Under 900 px, where the corner squares hold the top corners, it is a centred line under the masthead
+   (the handbook: under the menu row) and stays in the top left only over the landing card. Hidden with a season link
+   (compete is English; the head script sets data-season) and behind the full-window panels. */
+.lang-switch { position: absolute; left: 16px; top: 12px; z-index: 21; font-size: 13px; line-height: 18px; letter-spacing: 1px; padding: 2px 10px;
+  border: 1px solid var(--ink); border-radius: var(--r-box); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.lang-switch a { color: inherit; text-decoration: none; opacity: .75; }
+.lang-switch a:hover, .lang-switch a:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.lang-switch .current { color: var(--rel); font-weight: 700; text-decoration: underline 1px color-mix(in srgb, var(--rel) 45%, transparent); text-underline-offset: 4px; }
+body:has(#landing:not([hidden])) .lang-switch { position: fixed; top: 12px; }
+body:has(#btn-reset) .lang-switch { top: 44px; }   /* the game page: under New investigation */
+body:has(.home-link) .lang-switch { top: 56px; }   /* privacy: under "<- AlephB" */
+:root[data-season] .lang-switch, body:has(.suspects:not([hidden]), .erd.large) .lang-switch { display: none !important; }
 .masthead .mast-nav { font-size: 16px; opacity: 1; }   /* full red on the section and chapter; the other link stays muted */
 .masthead .mast-nav a { opacity: .75; }
 #masthead-chapter { color: var(--rel); font-weight: 700; }   /* the chapter line in the section's red, its numeral bigger */
@@ -83,7 +96,7 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 .landing-about summary { cursor: pointer; }
 .landing-about p { text-align: justify; hyphens: none; font-size: 17px; line-height: 1.5; margin: 10px auto 0; max-width: 34em; }
 .landing-about .landing-sub { margin-top: 16px; text-align: left; }
-.landing-about a { color: var(--rel); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.landing-about a, .landing-intro a { color: var(--rel); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .landing-sql { text-align: left; max-width: 34em; margin: 8px auto 0; padding: 8px 12px; background: var(--term); color: var(--term-text); border-radius: var(--r-panel);
   font: 14px/1.4 "Special Elite", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .landing-chapters code { font-size: .9em; }
@@ -140,6 +153,10 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 .results table { border-collapse: collapse; width: 100%; }
 .results th { text-align: left; border-bottom: 1px solid var(--ink); padding: 2px 6px; font-weight: normal; letter-spacing: 1px; font-size: 11px; position: sticky; top: 0; background: var(--card); }
 .results td { padding: 2px 6px; border-bottom: 1px dotted var(--rule); white-space: nowrap; }
+/* a statement or report reads as prose on every width: a long cell wraps, at least 24 characters wide (R5-4); short
+   cells stay on one line, and so do the prologue's six short rows */
+.results td.long { white-space: normal; min-width: 24ch; }
+.prologue .results td.long { white-space: nowrap; min-width: 0; }
 .results .error { color: var(--red); padding: 8px; white-space: pre-wrap; }
 /* the strict terminal: PostgreSQL's error line, then why in plain English, then the handbook section */
 .results .error.strict { color: var(--ink); white-space: normal; }
@@ -165,7 +182,8 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 .next-chapter[hidden] { display: none; }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent } 50% { box-shadow: 0 0 0 6px var(--shade) } }
 #history { font: 12px "Special Elite", monospace; padding-left: 20px; }
-#history li { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#history li { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 4px; border-radius: var(--r-box); }
+#history li:hover, #history li:focus-visible { background: var(--shade); }
 
 /* ERD */
 .erd { background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-panel); overflow: auto; max-height: 55vh; position: relative; }
@@ -185,6 +203,10 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 :root[data-mood="night"] .press-notice .night { display: block; }
 .press-notice:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .erd.large { position: fixed; inset: 16px; z-index: 15; max-height: none; }
+/* Enlarge enlarges (R5-6): the drawing (two tables a row, about 460 px wide) fills the panel's width up to about
+   twice its size, scrolling down if it has to; on a phone at least its natural size, scrolling sideways as before.
+   !important beats fitErd's inline width, which is the natural size. */
+.erd.large svg { width: min(100%, 940px) !important; max-width: none !important; min-width: 460px; }
 /* enlarged, its Close sits in the overlay's top-right corner (clear of the scrollbar), like the panels' Close */
 #btn-erd { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 #btn-badges svg, #btn-suspects svg, #btn-account svg, #btn-run svg { vertical-align: -3px; margin-right: 5px; }
@@ -332,6 +354,11 @@ body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }
 .consent[hidden] { display: none; }
 .consent a { color: inherit; margin-left: 6px; font-size: 13px; }
 #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+/* while the banner asks (R5-9): the badge toasts rise above it, the landing card can scroll its footer clear of it,
+   and on a wide window the banner docks left of the card, off Investigate */
+body:has(#consent:not([hidden])) #toasts { bottom: 96px; z-index: 23; }
+body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
+@media (min-width: 1400px) { body:has(#landing:not([hidden])) .consent { right: auto; width: calc(50vw - 340px); } }
 .toast { background: var(--ink); color: var(--paper); padding: 8px 12px; border-left: 4px solid var(--gold); border-radius: var(--r-panel); animation: slidein .4s ease-out both; max-width: 320px; }
 .toast b { color: var(--gold); }
 
@@ -358,7 +385,7 @@ body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }
   .col-story > * { order: 1; } .col-erd > * { order: 2; } .col-terminal { order: 3; }
   .col-story > .board-row, #board, #taunt { order: 4; } .notepad { order: 5; } #press-box { order: 6; }
   .col-erd > .label-row, .col-terminal, .board-row, .notepad { margin-top: 16px; }
-  .results td.long { white-space: normal; min-width: 8ch; }
+  .results td.long { white-space: normal; min-width: 22ch; }   /* not a ribbon two words wide: the table scrolls sideways instead (R5-5) */
   #sql { min-height: 64px; }   /* about three lines; it grows as the query does (wireEditor) */
   .keys { display: none; }   /* keyboard shortcuts mean nothing on a phone (2026-11-03, owner) */
   .reply:empty { display: none; }   /* no empty reply slot under ANSWER until there is a reply */   /* Duroc's transcript wraps instead of running 1,700 px to the right */
@@ -377,6 +404,10 @@ body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }
      side above the card, the photograph is cropped shorter, the text is ragged-right, and what a lone visitor cannot
      use (Compete without a season link, the idle status line) is hidden */
   #landing { padding-top: 48px; }
+  /* the language switch: a centred line under the masthead (game, privacy) or the menu row (handbook), clear of the
+     corner squares; over the landing card, the top-left corner the squares leave free */
+  .lang-switch, body:has(#btn-reset) .lang-switch, body:has(.home-link) .lang-switch { position: static; display: block; width: fit-content; margin: 8px auto 0; }
+  body:has(#landing:not([hidden])) .lang-switch { position: fixed; top: 8px; left: 8px; margin: 0; }
   body:has(#landing:not([hidden])) .corners { flex-direction: row; }   /* up to four squares in a row (148 px), above the card */
   /* off the landing (the game, the handbook), with the account square (account.js): a grid over the masthead's top
      corners, Day/Night and Feedback down the right as before, Sign in / Saved on the left under New investigation, so
@@ -398,6 +429,31 @@ body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }
   #status.idle { display: none; }
   .landing-warmup strong { display: block; }   /* "New to SQL?" on its own line, the link under it (owner, 2026-11-03) */
 }
+/* 901 to 1199 px (an iPad in landscape, half a wide screen; R5-1): three columns left the terminal 156 to 400 px wide,
+   so two: the terminal on the left with the schema and the ad box under it, the story column on the right, beside both */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); grid-template-rows: auto 1fr; grid-template-areas: "term story" "erd story"; }
+  .col-terminal { grid-area: term; } .col-erd { grid-area: erd; } .col-story { grid-area: story; }
+}
+/* The corner buttons as icon-only squares in a row where their text met the title or the landing card (R5-2): the
+   game's and the handbook's masthead title up to 1050 px, the landing's 640 px card up to 1320 px (the French and
+   Spanish labels are longer: 1490 px) */
+@media (min-width: 901px) and (max-width: 1050px) {
+  .reset-corner, .theme-corner, .feedback-corner, .account-corner { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .theme-corner svg, .feedback-corner svg, .account-corner svg, .reset-corner svg { margin: 0; }
+  .reset-corner .btn-text, .theme-corner .btn-text, .feedback-corner .btn-text, .account-corner .btn-text { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1320px) {
+  body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) svg { margin: 0; }
+  body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) .btn-text { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1490px) {
+  :is(:lang(fr), :lang(es)) body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  :is(:lang(fr), :lang(es)) body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) svg { margin: 0; }
+  :is(:lang(fr), :lang(es)) body:has(#landing:not([hidden])) :is(.theme-corner, .feedback-corner, .account-corner) .btn-text { display: none; }
+}
+@media (min-width: 901px) and (max-width: 979px) { #landing { padding-top: 48px; } }   /* the squares above the card, as on a phone */
 /* iOS zooms into a focused field under 16 px: the SQL boxes and their highlight layer grow together (same metrics) */
 @media (max-width: 900px), (pointer: coarse) {
   #sql, #prologue-sql, .task-sql, .sql-hl { font-size: 16px; }
@@ -409,6 +465,16 @@ body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }
   .prologue .prologue-intro { display: none; }
   .consent { left: 8px; right: 8px; bottom: 8px; padding: 4px 10px; gap: 0 10px; font-size: 14px; line-height: 1.3; }
   .consent button { min-height: 44px; padding: 0 16px; }
+  /* thumb-sized targets for what is pressed most (R5-12); the corner squares (32 px) and Enlarge (28 px) keep their
+     owner-set sizes, links get a taller hit area without moving their text */
+  #btn-run, #btn-answer, #answer, #btn-badges, #btn-suspects, #prologue-run, .callout button, .task button { min-height: 44px; }
+  .landing-nav a, .lang-switch a, .landing-foot a, .learn-menu a, .learn-foot a, .learn-nav a { display: inline-block; padding: 6px 2px; }
+  #history li { padding: 8px 4px; }
+  /* the case board's row (R5-10): the buttons stay side by side and wrap together under a label too long to share
+     the line (French, Spanish) */
+  .board-row { flex-wrap: wrap; row-gap: 6px; }
+  .board-row > .label { white-space: nowrap; }
+  .board-row > span:last-child { display: flex; gap: 8px; margin-left: auto; }
 }
 .landing-story b, .landing-kicker b { font-weight: 700; }
 /* Part II ending: Lupin's photograph of the Blue Star (site/blue-star.jpg), set below the text like a news photo */

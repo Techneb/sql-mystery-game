@@ -5,16 +5,16 @@ import { initConsent, useFeature } from "../stats.js";
 import { wireFeedback } from "../feedback.js";
 import { startSync, wireAccount } from "../account.js";
 import { t, useLang, typeset } from "../i18n.js";
-import { rememberLang } from "../state.js";
+import { wireLangSwitch } from "../ui.js";
 
 if (typeof document !== "undefined") { await useLang(document.documentElement.lang); typeset(document.body); }   // English needs no table; French spaces (R7-24)
 
 if (typeof document !== "undefined") {
   initConsent(!!document.getElementById("press-box"));
   wireFeedback(() => useFeature("feedback"));
+  wireLangSwitch();   // EN . FR . ES remembers the choice (ritz.lang)
   startSync().then(() => wireAccount(() => location.reload()));   // the corner Sign in / Saved, as on the game
   document.addEventListener("click", e => {
-    rememberLang(e.target);   // the language switcher: the game page opens in that language next time
     const a = e.target.closest && e.target.closest("a, button");
     if (!a) return;
     if (a.id === "btn-theme") useFeature("theme_toggle");

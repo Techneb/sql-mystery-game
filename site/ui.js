@@ -83,6 +83,60 @@ export function showCallouts(steps, done) {
   step();
 }
 
+// The game's full-window panels that are not <dialog>s (R5-7): Suspects, Badges and the enlarged schema close on
+// Escape, take the focus to their Close (given back to the opener after) and keep Tab inside; and while the landing
+// card covers the game, the game under it is inert, out of the Tab order (R5-8). Called once by app.js boot.
+const FOCUSABLE = 'a[href], button:not([disabled]), input, textarea, select, summary, [tabindex]:not([tabindex="-1"])';
+export function overlayPanels(doc) {
+  const $ = id => doc.getElementById(id);
+  const panel = id => ({ open: () => !$(id).hidden, boxes: () => [$(id)], close: () => $(id).querySelector(".suspects-close"), button: () => $("btn-" + id) });
+  return [panel("suspects"), panel("badges"),
+    { open: () => $("erd").classList.contains("large"), boxes: () => [$("btn-erd"), $("erd")], close: () => $("btn-erd"), button: () => $("btn-erd") }];
+}
+// Where Tab goes inside an open panel: null when the browser's own move stays inside (i = the focused item's index, -1 outside)
+export const trapTarget = (i, n, back) => !n ? null : back ? (i <= 0 ? n - 1 : null) : (i < 0 || i === n - 1 ? 0 : null);
+export function wireOverlays(doc = document) {
+  const panels = overlayPanels(doc), current = () => panels.find(p => p.open()) || null;
+  let shown = null, opener = null;
+  const sync = () => {
+    const landing = doc.getElementById("landing"), cover = !!landing && !landing.hidden;
+    for (const el of doc.querySelectorAll("header.masthead, main.columns")) el.inert = cover;
+    const p = current();
+    if (p === shown) return;
+    if (p) { if (!shown) opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : p.button(); p.close()?.focus(); }
+    else if (opener?.isConnected) opener.focus();
+    shown = p;
+  };
+  const watch = new MutationObserver(sync);
+  for (const id of ["landing", "suspects", "badges", "erd"]) {
+    const el = doc.getElementById(id);
+    if (el) watch.observe(el, { attributes: true, attributeFilter: ["hidden", "class"] });
+  }
+  doc.addEventListener("keydown", e => {
+    const p = current();
+    if (!p || doc.querySelector("dialog[open]")) return;   // a native dialog over it handles its own keys
+    if (e.key === "Escape") { e.preventDefault(); p.close()?.click(); return; }
+    if (e.key !== "Tab") return;
+    const items = p.boxes().flatMap(b => [...(b.matches(FOCUSABLE) ? [b] : []), ...b.querySelectorAll(FOCUSABLE)]).filter(x => x.getClientRects().length);
+    const to = trapTarget(items.indexOf(doc.activeElement), items.length, e.shiftKey);
+    if (to !== null) { e.preventDefault(); items[to].focus(); }
+  });
+  sync();
+}
+
+// The EN . FR . ES switch (.lang-switch): a click on a language remembers it (ritz.lang); on a game page
+// ([data-keep-query]) the link carries the page's query and hash along. Called by app.js and learn/handbook.js.
+export const LANG_KEY = "ritz.lang";
+export const keepQuery = (href, search, hash) => href.split(/[?#]/)[0] + search + hash;
+export function wireLangSwitch(doc = document) {
+  doc.addEventListener("click", e => {
+    const a = e.target.closest?.("a[data-lang]");
+    if (!a) return;
+    try { localStorage.setItem(LANG_KEY, a.dataset.lang); } catch {}
+    if (a.closest("[data-keep-query]")) a.href = keepQuery(a.href, location.search, location.hash);
+  });
+}
+
 // Stories and endings carry **bold** and *italic* (plot.py); escaped first, so nothing else becomes markup.
 export function richText(s) {
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
