@@ -135,11 +135,11 @@ alternates and switcher; FR/ES footers link English privacy until P5. Two transl
 string-table owner per language, one integrator (colour_learn, generate_db, tests). Owner reviews FR; a Fable
 reviewer checks ES read-only.
 
-**P3. Game interface and story, published but hidden** Done 2026-12-05: live hidden at alephb.uk/ritz-affair/fr/ and /es/ over the English database (`chapters.json` `db: "../mystery"`), awaiting the owner's play-through. (`noindex`, no sitemap, no switcher): `site/{fr,es}/index.html`,
+**P3. Game interface and story, published but hidden** Done 2026-12-05: live hidden at alephb.uk/ritz-affair/fr/ and /es/ over the English database (`chapters.json` `db: "../mystery"`), awaiting the owner's play-through. Made public later on 2026-12-05 (owner): noindex lifted, canonical, hreflang, og:locale, the landing switcher and the sitemap; the prologue follows the page language. (`noindex`, no sitemap, no switcher): `site/{fr,es}/index.html`,
 game strings, `plot_{fr,es}.py`, `chapters.json` per language over the English database (needles fall back to English
 until P4). Owner plays at the URL.
 
-**P4. Database text, then public.** Database done 2026-12-05 (`db_fr.py`, `db_es.py`, own `site/<lang>/mystery.sqlite`, prologue per language, Shortcut check by hand per language; three new English ch1 shortcuts closed). Public switch ready (83c8e79, reverted), applied after the owner plays the French game. `db_{fr,es}.py` (cell maps, telegram phrases, LIKE map, film_lines), translated
+**P4. Database text, then public.** Database done 2026-12-05 (`db_fr.py`, `db_es.py`, own `site/<lang>/mystery.sqlite`, prologue per language, Shortcut check by hand per language; three new English ch1 shortcuts closed). Public since 2026-12-06 (owner): canonical, hreflang, sitemap, landing switcher. `db_{fr,es}.py` (cell maps, telegram phrases, LIKE map, film_lines), translated
 needles, Shortcut check by hand per language, then lift noindex, sitemaps, hreflang, switcher on the English landing.
 
 **P5. Privacy and films.** `site/{fr,es}/privacy.html` (owner review: legal text), footers switched;
