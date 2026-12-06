@@ -114,10 +114,11 @@ function showTable(t) {
 
 function renderChapter() {
   markSuspects(); markBadges();
+  $("btn-print").hidden = !part1Done(state);   // the certificate, from Part I's close on (after a reload in Part II too)
   const total = state.part2 ? 12 : 8;
   // Speed Reader: when the current chapter was first put in front of the player
   if (reviewing == null) { const n = currentChapter(state, data.chapters).n; if (!state.opened[n]) { state.opened[n] = Date.now(); save(state); track("chapter_open", { chapter: n, mode: state.mode }); } }
-  document.querySelector(".answer-row").hidden = reviewing != null || competeDone(state);
+  document.querySelector(".answer-row").hidden = reviewing != null || competeDone(state) || state.solved.includes(12);
   const pendingHere = nextPending && reviewing === nextPending;
   $("btn-back").hidden = reviewing == null || pendingHere;
   $("btn-next").hidden = !pendingHere;
@@ -147,7 +148,6 @@ function renderChapter() {
   if (awaitingCode(state)) {
     $("story").innerHTML = '<img class="portrait" src="' + portraitSrc("Rupert Blakeney") + '" alt="">' + richText(data.endings.part1);   // the unmasking: his face, only now
     $("objective").textContent = t("Part I is closed. Lupin mentioned a Chapter IX. Somewhere in the archives a telegram is addressed to a curious clerk; its code, typed in the answer box...");
-    $("btn-print").hidden = false;
   }
   // The ending stays in the story column after the Part II extra edition (showExtra2, which also has the film) is closed.
   if (state.solved.includes(12)) {
@@ -161,7 +161,6 @@ function renderChapter() {
     $("objective").innerHTML = boardUrl
       ? 'Your result is on the class leaderboard: <a href="' + esc(resultsLink(boardUrl, state.season)) + '" target="_blank" rel="noopener">open it</a>.'
       : "No leaderboard is connected to this season, so the result stays on this screen.";
-    $("btn-print").hidden = false;
   }
   let box = document.getElementById("rank-box");   // the compete finish only: in learn mode the extra edition gives the rank
   if (competeDone(state)) {
@@ -259,8 +258,13 @@ export const TAUNTS = [
 // Chapter I's step 1 answered with the 17th (any spelling, `step1.eve_sha256`): still a wrong answer, with its own line.
 export const EVE_REPLY = "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.";
 
-export function judgeWrong(norm, data, state, met) {
-  if (Object.hasOwn(data.wrong_suspects, norm) && (!met || met.includes(norm))) return data.wrong_suspects[norm];
+// A name with its own reply (plot.WRONG_SUSPECTS), matched in full or by its last word ("Senor Ortega", "Lupin"): a
+// suspect's (cast, normalised) only once met (met; none given, no gate), Grey's only from chapter X on (it says a Mr.
+// Grey exists), Lupin's and Ganimard's whenever typed.
+export function judgeWrong(norm, data, state, met, cast = (data.cast || []).map(s => normalise(s.name))) {
+  const ws = data.wrong_suspects, last = s => s.split(" ").pop();
+  const k = Object.hasOwn(ws, norm) ? norm : Object.keys(ws).find(k => last(k) === last(norm));
+  if (k && (cast.includes(k) ? !met || met.includes(k) : k !== "grey" || state.solved.length >= 9)) return ws[k];
   return data.wrong_default[state.wrongStreak % data.wrong_default.length];
 }
 
@@ -296,13 +300,14 @@ function award(list) {
 
 // Seconds per wrong answer on the board; a compete game takes its season record's penalty.
 export const PENALTY = { wrong: 10 };
-export function duration(s) { return s && s % 60 === 0 ? s / 60 + (s === 60 ? " minute" : " minutes") : s + " seconds"; }
+export function duration(s) { s = Number(s) || 0;   // a season record read from any ?board= URL: never markup
+  return s && s % 60 === 0 ? s / 60 + (s === 60 ? " minute" : " minutes") : s + " seconds"; }
 
 function ctx(extra) {
   return { event: "query", sql: "", rows: 0, error: false, chapter: currentChapter(state, data.chapters).n, state,
            cols: 0, allTables: Object.keys(tableSizes), revealed: visibleTables(data.chapters, state),
            norm: "", text: "", lines: state.lastQueryLines, hour: new Date().getHours(),
-           elapsed: Date.now() - (state.opened[currentChapter(state, data.chapters).n] || Date.now()),
+           elapsed: Date.now() - (state.opened[(extra && extra.chapter) || currentChapter(state, data.chapters).n] || Date.now()),   // a solve: its own chapter (the next is not opened yet)
            decoy: data.decoys ? data.decoys[currentChapter(state, data.chapters).n] : undefined,
            ...extra };
 }
@@ -404,7 +409,14 @@ let visBefore = new Set();
 // step_solve's and chapter_solve's shared params: time since the chapter opened, its queries and wrong answers.
 const solveParams = ch => ({ chapter: ch.n, mode: state.mode, seconds: Math.round((Date.now() - (state.opened[ch.n] || Date.now())) / 1000),
                              queries: state.queries[ch.n] || 0, wrong: state.wrong[ch.n] || 0 });
+// One answer at a time: a second Submit or Enter while one is checked (HOW IT'S DONE's PBKDF2) does nothing.
+let answering = false;
 async function submitAnswer() {
+  if (answering) return;
+  answering = true;
+  try { await checkAnswer(); } finally { answering = false; }
+}
+async function checkAnswer() {
   const raw = $("answer").value; const norm = normalise(raw);
   if (!norm) return;
   visBefore = new Set(visibleTables(data.chapters, state));
@@ -415,6 +427,7 @@ async function submitAnswer() {
     else { $("reply").textContent = t("That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read."); }
     $("answer").value = ""; save(state); return;
   }
+  if (state.solved.includes(ch.n)) return;   // after XII: nothing left to answer
   const verdict = answerVerdict(hash, ch, state);
   switch (verdict) {
     case "step":   // chapter I's step 1, the date: the report is asked next

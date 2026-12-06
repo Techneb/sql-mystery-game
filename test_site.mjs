@@ -90,6 +90,13 @@ test("wrong answers get suspect-specific or rotating default replies", () => {
   s.wrongStreak = 0; const a = judgeWrong("nobody", data, s);
   s.wrongStreak = 1; const b = judgeWrong("nobody", data, s);
   assert.notEqual(a, b);
+  // R1-5: Lupin and Ganimard always, by surname too; Grey only from chapter X; a cast surname once met
+  for (const n of ["arsene lupin", "lupin", "ganimard"]) assert.notEqual(judgeWrong(n, data, s, []), data.wrong_default[s.wrongStreak % 3], n);
+  assert.equal(judgeWrong("lupin", data, s, []), data.wrong_suspects["arsene lupin"]);
+  assert.equal(judgeWrong("grey", data, s, []), data.wrong_default[s.wrongStreak % 3], "no Mr. Grey before chapter X");
+  assert.equal(judgeWrong("grey", data, { ...s, solved: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, []), data.wrong_suspects.grey);
+  assert.equal(judgeWrong(normalise("Senor Ortega"), data, s, ["raul ortega"]), data.wrong_suspects["raul ortega"]);
+  assert.equal(judgeWrong(normalise("Senor Ortega"), data, s, []), data.wrong_default[s.wrongStreak % 3]);
   assert.equal(TAUNTS.length, 3);
   for (const t of TAUNTS) assert.match(t, /STOP/);
 });
@@ -227,6 +234,7 @@ test("penalty durations read naturally in the compete note", () => {
   assert.equal(duration(60), "1 minute");
   assert.equal(duration(10), "10 seconds");
   assert.equal(duration(0), "0 seconds");
+  assert.ok(!duration("<img src=x onerror=alert(1)>").includes("<"), "a season record is never markup (R1-13)");
 });
 
 test("terminal colouring: keywords, functions, names, strings, numbers, comments", () => {
