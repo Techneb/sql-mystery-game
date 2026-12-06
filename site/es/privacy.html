@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El caso del Ritz -- Privacidad</title>
+<meta name="description" content="Lo que El caso del Ritz y su manual de SQL envían desde tu navegador: comentarios, progreso guardado, inscripciones a la competición y, si lo aceptas, estadísticas.">
+<link rel="canonical" href="https://alephb.uk/ritz-affair/es/privacy.html">
+<link rel="alternate" hreflang="en" href="https://alephb.uk/ritz-affair/privacy.html">
+<link rel="alternate" hreflang="fr" href="https://alephb.uk/ritz-affair/fr/privacy.html">
+<link rel="alternate" hreflang="es" href="https://alephb.uk/ritz-affair/es/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://alephb.uk/ritz-affair/privacy.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Translated from ../privacy.html: change the two together (a parity test compares them). */
+  .notice { max-width: 640px; margin: 24px auto 48px; padding: 0 16px; }
+  .notice h1 { font: 700 26px/1.15 "Playfair Display", serif; text-align: center; margin: 20px 0 4px; }
+  .notice h2 { font: 700 18px/1.2 "Playfair Display", serif; margin: 28px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  .notice p, .notice li { font-size: 17px; }
+  .notice .dateline { text-align: center; }
+</style>
+</head>
+<body>
+<header class="masthead">
+<a class="home-link" href="https://alephb.uk/">&larr; AlephB</a>
+  <div class="mast-title">LE PETIT JOURNAL</div>
+  <div class="mast-sub">PARÍS &mdash; EL CASO DEL RITZ &mdash; <a href="./">VOLVER AL CASO</a></div>
+  <nav class="landing-nav muted"><a href="./" title="El juego">El caso del Ritz</a> &middot; <a href="../learn/es/" title="Material de aprendizaje: lecciones y ejercicios de SQL">El manual del escribano</a></nav>
+</header>
+<main class="notice">
+  <h1>Lo que el periódico sabe de ti</h1>
+  <p class="dateline muted">Privacidad, última actualización: 4 de diciembre de 2026</p>
+
+  <p>El caso del Ritz es un juego de navegador para aprender SQL. No necesitas cuenta para jugar; iniciar sesión con Google, solo para llevar tu progreso a otro dispositivo, es opcional (consulta Progreso guardado). Todo el juego, incluida la base de
+  datos, se ejecuta en tu navegador. Se sirve desde <a href="https://alephb.uk/ritz-affair/es/">alephb.uk/ritz-affair/es/</a>
+  y su manual, El manual del escribano, desde <a href="https://alephb.uk/learn/es/">alephb.uk/learn/es/</a>; este aviso
+  cubre los dos. Por ahora el sitio no muestra anuncios de otras empresas (consulta Publicidad). El juego hace su propia pregunta
+  sobre estadísticas de uso anónimas; en el Espacio Económico Europeo, el Reino Unido y Suiza están desactivadas
+  hasta que digas que sí, y en el resto del mundo están activadas por defecto y puedes rechazarlas (más abajo). El juego en sí no instala ninguna
+  cookie.</p>
+
+  <h2>Investigar (modo aprendizaje)</h2>
+  <p>Tu progreso, tus notas, tus consultas, tus insignias y tu elección de edición diurna o nocturna se guardan en el almacenamiento local de tu navegador
+  (<code>ritz.learn</code>, <code>ritz.compete</code>, <code>ritz.theme</code>) para que puedas seguir donde lo
+  dejaste; el manual, la Escribanía y la clasificación leen y escriben la misma elección de edición
+  (<code>ritz.theme</code>). Solo tú puedes verlos; si borras los datos de este sitio en tu navegador, se eliminan. Nada de eso se envía
+  a ningún sitio, salvo que inicies sesión (consulta Progreso guardado).</p>
+  <p>Hasta el 31 de octubre de 2026 el juego estaba en mystery.alephb.uk. Esa dirección ahora solo te reenvía aquí. Por el
+  camino, su página lee lo que tu navegador guardaba para ella (las claves que empiezan por <code>ritz.</code> citadas en este
+  aviso) y se las pasa al juego en la parte de la dirección que va después de <code>#</code>, que tu navegador nunca
+  envía a ningún servidor. El juego copia entonces cada una en el almacenamiento de este sitio, salvo que este sitio ya tenga
+  esa clave (una partida guardada solo se sustituye por otra más avanzada), y la quita de la dirección.</p>
+  <p>La página de ejercicios del manual funciona igual: tus consultas se ejecutan en tu navegador, y la lista de
+  preguntas que has resuelto y su propio historial de consultas se guardan en su almacenamiento local (<code>ritz.exercises</code>,
+  <code>ritz.exercises.history</code>, aparte de los del juego), y nunca se envían salvo que inicies sesión (consulta Progreso guardado). Cada página del manual hace la pregunta del juego sobre las estadísticas de uso y
+  las carga con las mismas reglas (consulta Estadísticas de uso). Una sola respuesta, guardada en <code>ritz.consent</code>, vale para
+  el juego y para el manual.</p>
+
+  <h2>Tu consentimiento</h2>
+  <p>La página indica a las etiquetas de Google un valor por defecto para cada finalidad (Google Consent Mode: almacenamiento de anuncios, datos de usuario
+  con fines publicitarios, personalización de anuncios y almacenamiento de estadísticas). Las finalidades publicitarias están denegadas en todas partes. Las estadísticas
+  de uso empiezan denegadas en el Espacio Económico Europeo, el Reino Unido y Suiza, y concedidas
+  en el resto del mundo.</p>
+  <p>Una pregunta breve del juego, en la parte inferior de la página, pide a cada visitante que aún no la ha contestado
+  que diga si permite estadísticas de uso anónimas (Sí o No). Tu respuesta se guarda en el almacenamiento local de tu navegador
+  (<code>ritz.consent</code>).</p>
+  <p><b>Desde un navegador configurado en una zona horaria europea</b> (la página no puede ver tu país, así que la zona horaria
+  hace sus veces), no se envía nada a Google Analytics antes de tu Sí: su script ni siquiera se carga.</p>
+  <p>Puedes cambiar de opinión en cualquier momento: el enlace <i>Estadísticas</i>, al pie de la portada del juego y
+  de las páginas del manual, vuelve a abrir la pregunta. Si dices No, la página deja de enviar estadísticas y borra las
+  cookies <code>_ga</code>. También puedes usar el
+  <a href="https://tools.google.com/dlpage/gaoptout">complemento de inhabilitación de Google Analytics</a>, de Google, o la protección
+  contra el rastreo de tu navegador.</p>
+
+  <h2>Estadísticas de uso</h2>
+  <p>El juego y el manual cargan <b>Google Analytics 4</b> de inmediato fuera de las zonas horarias europeas. En una zona horaria
+  europea solo se carga después de tu Sí (más arriba), así que hasta entonces no llega absolutamente nada a Google Analytics. Si
+  tu zona horaria está fuera de Europa pero Google te sitúa en Europa, el valor por defecto de las estadísticas allí es denegado:
+  hasta que consientas no instala ninguna cookie y solo envía señales sin cookies (la página vista y los eventos del juego
+  de más abajo, sin ningún identificador que los vincule contigo), que Google usa para estimar cifras globales.
+  Con las estadísticas activadas (tu Sí en Europa, el valor por defecto en el resto del mundo):</p>
+  <ul>
+    <li>Instala las cookies propias <code>_ga</code> y <code>_ga_&lt;id&gt;</code>, que Google conserva
+    hasta 13 meses por defecto. Los datos recogidos se conservan 14 meses y después se borran.</li>
+    <li>Google recibe las páginas vistas: la dirección de la página y la página de procedencia, y tu navegador, el modelo de tu dispositivo y tu ubicación
+    aproximada (país, región, ciudad) tal como Google Analytics los deduce de la conexión. Google Analytics 4 no registra ni almacena direcciones IP.</li>
+    <li>Y estos eventos del juego, solo con estos campos:
+      <ul>
+        <li><code>chapter_open</code>: número de capítulo, modo (aprendizaje o competición);</li>
+        <li><code>chapter_solve</code>: número de capítulo, modo, segundos empleados, número de consultas, número de respuestas incorrectas y cómo llegaste a la respuesta, como categoría fija: <code>same_result</code> (una de tus consultas de ese capítulo la devolvió en una sola fila), <code>found</code> (una la mostró entre otras filas) o <code>unseen</code> (ninguna la mostró). Tus consultas y la respuesta nunca se envían;</li>
+        <li><code>chapter_queries</code>: número de capítulo, modo y un recuento (1, 5 o 20), enviado una vez cuando llegas a ese número de consultas en un capítulo que aún no has resuelto. Las consultas en sí nunca se envían;</li>
+        <li><code>game_finish</code>: parte, modo;</li>
+        <li><code>badge</code>: nombre de la insignia;</li>
+        <li><code>chapter_leave</code>: número de capítulo, modo, segundos desde que se abrió el capítulo y número de consultas, enviado una vez cuando ocultas o cierras la página antes de resolverlo;</li>
+        <li><code>query_fail</code>: número de capítulo, modo, si la consulta falló o fue rechazada, el nombre de la regla que incumplió (por ejemplo <code>group-by</code>) y el tipo de error (por ejemplo <code>syntax</code> o <code>no_table</code>, una categoría fija, nunca la consulta ni un nombre que hayas escrito), para las tres primeras consultas fallidas de un capítulo;</li>
+        <li><code>answer_wrong</code>: número de capítulo, modo, y 1 o 3, enviado con tu primera y tu tercera respuesta incorrecta en un capítulo. La respuesta en sí nunca se envía;</li>
+        <li><code>step_solve</code>: número de capítulo, modo, paso, segundos empleados, número de consultas y número de respuestas incorrectas, enviado cuando encuentras la fecha del capítulo I. La fecha que escribiste nunca se envía;</li>
+        <li><code>hint_open</code>: número de capítulo, modo, enviado la primera vez que abres la Pista de un capítulo;</li>
+        <li><code>hint_where</code>: número de capítulo, modo (y, en el capítulo I, el paso), enviado la primera vez que abres Dónde buscar en una Pista;</li>
+        <li><code>landing_begin</code>: modo, cuando pulsas Investigar o Join en la portada;</li>
+        <li><code>feature_use</code>: el nombre de una función que has usado y el número de capítulo (y la parte, en el caso de una película), una vez por visita: ampliar el esquema, abrir los sospechosos, reutilizar una consulta del Historial, seguir el enlace Gramática de un rechazo, reproducir o terminar una película, abrir Acerca de este juego en la portada, cambiar entre día y noche, terminar u omitir la primera mañana del escribano (la página de práctica anterior al capítulo I), terminar u omitir el breve recorrido del capítulo I, hacer clic en el anuncio propio del manual o en el enlace de calentamiento de la portada, reabrir un capítulo resuelto desde el tablero del caso, enviar un mensaje con el formulario Comentarios, y pulsar un botón de compartir al final del juego (con cuál: X, LinkedIn, Copiar enlace o el Compartir de tu dispositivo).</li>
+      </ul>
+    </li>
+    <li>Y estos eventos del manual, solo con estos campos:
+      <ul>
+        <li><code>exercise_run</code>: el nombre del ejercicio, su nivel, y si la ejecución funcionó, falló o fue rechazada, para la primera ejecución de cada ejercicio en una visita;</li>
+        <li><code>exercise_solve</code>: el nombre del ejercicio, su nivel y cuántas veces ejecutaste una consulta en él durante esta visita;</li>
+        <li><code>exercise_level</code>: el nivel cuyo botón pulsaste;</li>
+        <li><code>query_fail</code>: el nombre del ejercicio, si la consulta falló o fue rechazada, el nombre de la regla y el tipo de error (una categoría fija, como arriba), para las tres primeras consultas fallidas de un ejercicio en una visita;</li>
+        <li><code>feature_use</code>: el nombre de una función que has usado, una vez por visita: ampliar el esquema, reutilizar una consulta del Historial, seguir un enlace Gramática, abrir Cómo usar esta página o una solución, seguir un enlace Pruébalo (con el nombre del ejercicio), pulsar Probar aquí en una página de lección, cambiar entre día y noche, terminar u omitir el breve recorrido de la página de ejercicios, hacer clic en el anuncio del propio manual, enviar un mensaje con el formulario Comentarios.</li>
+      </ul>
+    </li>
+  </ul>
+  <p>Los botones de compartir al final del juego abren X o LinkedIn en una pestaña nueva con el texto para compartir, y no se les envía nada hasta que pulsas uno. Copiar enlace solo pone la dirección en tu portapapeles.</p>
+  <p>Nunca se envían a Google: el nombre de tu equipo o tu seudónimo, tus respuestas, tus consultas SQL, tus notas, nada de lo que escribes. El formulario Comentarios, más abajo, es lo único que escribes y que sale de la página, y solo hacia el responsable del curso.</p>
+  <p>Para qué: para mejorar el curso. Las cifras muestran en qué capítulos abandonan los estudiantes y cuánto se tarda en
+  cada uno, y sirven para ajustar la dificultad y los rangos. Las señales de Google y la personalización de anuncios están desactivadas, y los datos no se usan con fines
+  publicitarios. Google los trata por cuenta del responsable del curso, y puede hacerlo en Estados Unidos al amparo del
+  Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework).</p>
+
+  <h2>Publicidad</h2>
+  <p>Por ahora el sitio no muestra anuncios de otras empresas. El recuadro bajo el esquema, junto al juego y en
+  la página de ejercicios del manual, solo muestra el anuncio del propio sitio para su manual, una imagen cargada desde
+  este sitio. El sitio ha presentado una solicitud a Google AdSense; hasta que Google la apruebe, la página no carga ningún script de AdSense
+  y no se instala ninguna cookie publicitaria. Este aviso se actualizará antes de que aparezca cualquier anuncio de Google.</p>
+
+  <h2>Competir</h2>
+  <p>Cuando tu docente te da un enlace de temporada, la página pide a la clasificación de la clase el nombre
+  y el estado de esa temporada, y vuelve a pedirlos cada 5 segundos mientras esperas a que el docente abra la sesión. Cuando
+  pulsas <i>Join</i>, envía tu seudónimo, el identificador de la temporada y la hora del reloj de tu navegador. Después de
+  cada capítulo y al terminar envía:</p>
+  <ul>
+    <li>tu seudónimo y el identificador de la temporada,</li>
+    <li>el capítulo que has resuelto,</li>
+    <li>cuántas consultas has ejecutado y cuántas respuestas incorrectas has dado,</li>
+    <li>la hora del reloj de tu navegador y el tiempo transcurrido desde que se abrió la sesión según ese reloj.</li>
+  </ul>
+  <p>Tus respuestas se comprueban en tu navegador y nunca se envían. La clasificación añade la hora en que
+  recibió cada mensaje y da a tu navegador un código ligado a tu seudónimo, para que nadie más pueda publicar
+  después con él. Nunca recibe tus consultas ni tus notas. Es una hoja de cálculo de Google Sheets que pertenece al
+  docente del curso, a la que se accede mediante Google Apps Script, de modo que Google la trata según sus propias condiciones.
+  Cualquiera que tenga un enlace de temporada o de clasificación puede leer los seudónimos, los capítulos y los tiempos de esa temporada; las
+  demás temporadas solo puede leerlas el docente. Las filas permanecen hasta que el docente las borra (borrar una temporada elimina todas sus filas). Esto es independiente de las estadísticas de uso
+  y no depende de tu respuesta al mensaje de consentimiento.</p>
+  <p><b>Elige un seudónimo que no sea tu nombre completo.</b> Basta con un nombre de pila o un nombre de guerra.</p>
+
+  <h2>Comentarios</h2>
+  <p>El botón Comentarios, en la parte superior de cada página, abre un pequeño formulario. No se envía nada hasta que pulsas Enviar. Entonces
+  la página envía tu mensaje, la dirección de correo si has dado una, y la dirección de la página en la que estabas (su ruta,
+  por ejemplo /learn/es/like.html, nada de lo que va detrás). Con ellos van algunos datos que ayudan a corregir un problema: el tipo de dispositivo,
+  su sistema y su navegador con sus versiones, si tiene pantalla táctil, los tamaños de la pantalla y de la ventana, el
+  idioma del navegador, su zona horaria y su hora local, la edición diurna o nocturna, y en el juego el capítulo, el modo y la
+  parte en que estás (nunca el nombre de tu equipo, tus respuestas ni tus consultas). Van a un Google Apps Script que añade una fila a la hoja de cálculo de Google Sheets del
+  responsable del curso, con la hora de llegada, y envía el mismo mensaje por correo a la bandeja de entrada del responsable. Solo lo lee el responsable, aparte del borrador de respuesta que se explica a continuación. El correo sirve para que el responsable pueda
+  contestarte, y recibe una breve nota automática de contact@alephb.uk que dice que tu mensaje ha llegado; déjalo vacío si no
+  quieres respuesta. Si has dado un correo, tu mensaje y los datos anteriores (nunca la dirección de correo) se envían también a
+  la API de Claude, de Anthropic, para redactar un borrador de respuesta; el responsable lee y corrige cada borrador, y no se te envía nada hasta que el
+  responsable pulsa Enviar. Por favor, no pongas otros datos personales en el mensaje.
+  Para que se borre un mensaje, escribe a la dirección que figura más abajo.</p>
+
+  <h2>Progreso guardado (inicio de sesión)</h2>
+  <p>Iniciar sesión es opcional y solo sirve para el modo aprendizaje: guarda una copia de tu progreso para que puedas continuar en
+  otro dispositivo. Lo ofrecen la portada del juego y el botón <i>Iniciar sesión</i>, arriba a la derecha en el juego y en las páginas del manual. El script de inicio de sesión de Google
+  (de accounts.google.com) solo se carga cuando pulsas uno de ellos, y Google te pide entonces que elijas tu cuenta.
+  La página recibe de Google un token que dice qué cuenta de Google ha iniciado sesión, y lo envía una sola vez a un Google
+  Apps Script del responsable del curso. El script lo comprueba con Google y conserva una sola cosa de él, un código calculado
+  a partir del identificador de Google de tu cuenta con una clave secreta. Ese código no permite recuperar tu identificador, y el inicio de sesión nunca conserva
+  tu dirección de correo ni tu nombre. El script responde con su propio token de sesión, válido 60 días, que tu navegador
+  guarda en su almacenamiento local (<code>ritz.account</code>) y envía a partir de entonces en lugar del de Google.</p>
+  <p>También puedes iniciar sesión con una dirección de correo y una contraseña en lugar de Google. Tu contraseña nunca sale de tu
+  navegador: la página la convierte en un verificador (PBKDF2-SHA256, 200 000 iteraciones, mezclado con tu dirección) y solo envía
+  eso. Para crear una cuenta o restablecer una contraseña, la página envía tu dirección al mismo script, que le manda por correo un
+  código de 6 dígitos desde contact@alephb.uk a través del Gmail del responsable. La dirección se usa para enviar ese correo y no
+  se conserva (salvo que pidas novedades, más abajo). Mientras un código está pendiente, 15 minutos como máximo, el script solo guarda un código calculado a partir de él. La fila de la cuenta
+  contiene un código calculado a partir de tu dirección con la clave secreta, en lugar de la dirección, y otro calculado a partir del
+  verificador con una sal aleatoria, en lugar de la contraseña. Nadie puede recuperar tu dirección ni tu contraseña leyendo la
+  hoja. Cada correo enviado queda además en la carpeta Enviados del Gmail del responsable. Después, el inicio de sesión funciona como con Google:
+  el mismo token de sesión y la misma copia guardada.</p>
+  <p>Cuando inicias sesión, el script devuelve además tu dirección de correo a tu navegador: la que escribiste, o
+  la que Google confirmó para tu cuenta. Tu navegador la guarda en <code>ritz.account</code>, para la opción de más abajo. El
+  script no conserva ninguna copia de ella por el inicio de sesión.</p>
+
+  <h2>Correos sobre juegos nuevos y novedades</h2>
+  <p>Es una opción aparte, desactivada salvo que marques la casilla <i>Quiero recibir correos sobre juegos nuevos y novedades</i>, en el formulario que
+  crea una cuenta con tu correo, y en el cuadro de diálogo bajo el botón <i>Guardado</i> para cualquier cuenta con sesión iniciada. Solo
+  si la marcas, el script escribe tu dirección de correo, en texto sin cifrar, en una pestaña aparte de la hoja de cálculo de Google Sheets del responsable,
+  con el código de la cuenta, la hora en que aceptaste, dónde marcaste la casilla, y un código para el enlace de baja. Allí no se guarda nada
+  más sobre ti, y tu progreso guardado nunca contiene la dirección. El responsable la usa solo para escribir
+  sobre juegos nuevos y novedades de El caso del Ritz, como mucho una vez al mes. Todavía no se ha enviado ningún correo de este tipo, y
+  la dirección nunca se vende ni se cede a nadie. Si más adelante se usa un servicio de envío para esos correos, este
+  aviso lo nombrará antes.</p>
+  <p>Para dejar de recibirlos, desmarca la casilla, usa el enlace de baja al pie de cualquiera de esos correos (sin iniciar sesión), elige
+  <i>Borrar mi progreso guardado</i>, o escribe a contact@alephb.uk. Cualquiera de estas vías quita la dirección de la pestaña
+  de inmediato. La pestaña solo conserva el código de la cuenta y la hora en que te diste de baja.</p>
+  <p>Mientras tienes la sesión iniciada, la página envía una copia de tu partida del modo aprendizaje (<code>ritz.learn</code>: progreso,
+  respuestas, notas, consultas e insignias) y la lista de preguntas resueltas y el historial de la página de ejercicios (<code>ritz.exercises</code>,
+  <code>ritz.exercises.history</code>) a ese script después de que resuelvas un capítulo o un ejercicio, ganes una insignia o
+  salgas de la página, y la vuelve a leer cuando se abre una página. El progreso de competición, tu elección sobre las estadísticas y todo lo demás nunca se envían.
+  El script guarda una fila por cuenta en la hoja de cálculo de Google Sheets del responsable: el código anterior, cuándo se creó la fila y cuándo se
+  actualizó por última vez, la hora del reloj de tu navegador en la última actualización, y las partidas guardadas. Cuando dos dispositivos no coinciden, se conserva la partida más
+  avanzada, de modo que un dispositivo atrasado nunca borra tu progreso; <i>Nueva investigación</i> también empieza de cero la copia guardada.</p>
+  <p><i>Cerrar sesión</i> (bajo el botón <i>Guardado</i>, arriba a la derecha en el juego y en las páginas del manual)
+  olvida el inicio de sesión en este dispositivo. <i>Borrar mi progreso guardado</i>, en el mismo sitio, quita tu fila de la
+  hoja de inmediato y cierra tu sesión; la copia de tu navegador permanece hasta que la borres.</p>
+
+  <h2>Lo que la página carga desde otros sitios</h2>
+  <ul>
+    <li>El sitio está alojado en GitHub Pages, que, como cualquier proveedor de alojamiento web, puede registrar tu dirección IP.</li>
+    <li>Las tipografías vienen de Google Fonts, y el motor SQL (sql.js, para el juego, la página de ejercicios del manual y una página de lección una vez que pulsas Probar aquí) de cdnjs; ambos ven tu dirección IP cuando tu navegador los descarga.</li>
+    <li>Fuera de las zonas horarias europeas en cada visita, y en ellas solo después de tu Sí: el script de Google Analytics
+    desde googletagmanager.com, y sus mediciones enviadas a google-analytics.com (ninguna una vez que te
+    niegas).</li>
+    <li>Solo cuando envías comentarios: el mensaje del formulario a script.google.com (consulta Comentarios más arriba), que ve tu dirección IP.</li>
+    <li>Solo cuando pulsas <i>Iniciar sesión con Google</i>: el script y la ventana de inicio de sesión de Google desde accounts.google.com. Solo cuando
+    inicias sesión con tu correo: la dirección y el verificador de la contraseña a script.google.com. Y, mientras tienes la sesión iniciada, tus partidas guardadas hacia y desde script.google.com (consulta Progreso guardado), que ve tu dirección IP.</li>
+  </ul>
+
+  <h2>Preguntas, o cómo retirar tus filas</h2>
+  <p>Escribe a <a href="mailto:contact@alephb.uk">contact@alephb.uk</a>: para preguntar qué se guarda sobre
+  tu seudónimo, o para que se retiren tus filas de la clasificación. Tu progreso guardado puedes borrarlo tú mismo (consulta Progreso guardado).</p>
+  <p class="muted landing-foot"><a href="https://alephb.uk">AlephB</a> &middot; <a href="https://alephb.uk/about.html">Acerca de</a> &middot; <a href="mailto:contact@alephb.uk">Contacto</a></p>
+</main>
+</body>
+</html>
