@@ -304,6 +304,9 @@ body:has(.erd.large) #btn-erd { position: fixed; top: 24px; right: 36px; z-index
 .part2 p { text-align: left; margin: 0 0 16px; }
 .part2 button, .part2 a.btn { padding: 8px 22px; }
 .part2.feedback-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; }
+.part2.replay { width: min(1100px, calc(100vw - 32px)); max-width: none; padding: 16px; }
+.replay .film-wrap { position: relative; left: 0; transform: none; width: 100%; margin: 0 0 12px; }
+.badge .badge-film { margin-top: 8px; padding: 4px 10px; font-size: 13px; }
 .feedback-dialog label { display: block; font-weight: 700; } .feedback-dialog textarea, .feedback-dialog input { width: 100%; margin-top: 4px; }
 .feedback-dialog .feedback-status:empty { display: none; } .feedback-dialog .feedback-status a { color: inherit; }
 #names-input { width: 100%; box-sizing: border-box; margin-top: 6px; }
@@ -366,10 +369,10 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
 #certificate { display: none; }
 @media print {
   body > *:not(#certificate) { display: none !important; }
-  #certificate { display: block; padding: 40px; text-align: center; font-size: 18px; }
+  #certificate { display: block; padding: 24px; text-align: center; font-size: 18px; }   /* one A4 page with all 38 badges and a short note (2026-12-06) */
   #certificate .mast-title { font-size: 40px; }
   #certificate h1 { font: 700 30px "Playfair Display", serif; }
-  #certificate .badges { columns: 2; text-align: left; }
+  #certificate .badges { columns: 3; text-align: left; font-size: 15px; }
 }
 
 @media (max-width: 900px) {

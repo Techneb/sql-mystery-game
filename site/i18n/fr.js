@@ -116,6 +116,8 @@ export default {
 
   // --- endings.js
   "Play": "Lecture",
+  "Watch the Part I film again": "Revoir le film de la première partie",
+  "Watch the Part II film again": "Revoir le film de la deuxième partie",
   "EXTRA EDITION &mdash; PARIS &mdash; 20 MAY 1912": "ÉDITION SPÉCIALE &mdash; PARIS &mdash; 20 MAI 1912",
   "LUPIN TAKEN AT THE GARE DU NORD": "LUPIN ARRÊTÉ À LA GARE DU NORD",
   "BADGE": "MÉDAILLE",

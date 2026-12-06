@@ -63,3 +63,8 @@ export function detectBadges(ctx, have) {
 
 const RANKS = [[30, "Ganimard himself"], [80, "Chief Inspector"], [130, "Inspector"], [Infinity, "Constable"]];  // owner 2026-10-25: 21 is the shortest path (spec, Rank)
 export function rank(queries) { return RANKS.find(([q]) => queries <= q)[1]; }
+
+// The two part badges replay their part's closing film from the Badges panel, once earned (owner, 2026-12-06):
+// the film's part (1 or 2), or 0 for any other badge and for one not yet earned.
+const FILM_BADGES = { "Gare du Nord": 1, "Ganimard": 2 };
+export const replayPart = (name, earned) => (earned.includes(name) && FILM_BADGES[name]) || 0;

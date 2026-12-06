@@ -8,9 +8,9 @@ import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
 import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
-import { BADGES, eggText, seenFilms, detectBadges, rank } from "./badges.js";
+import { BADGES, eggText, seenFilms, detectBadges, rank, replayPart } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
-import { showExtra, showExtra2, part2Ending, certificateHtml } from "./endings.js";
+import { showExtra, showExtra2, part2Ending, certificateHtml, replayFilm } from "./endings.js";
 import { prologueOn, tourOn, showPrologue, tourSteps } from "./onboarding.js";
 import { openHowto, howtoHtml } from "./howto.js";
 import { ROMAN, mastheadChapterHtml, crackedHtml, objectiveHtml, stepDoneHtml, currentObjectiveHtml, whereOpened, boardCardsHtml } from "./board.js";
@@ -402,11 +402,17 @@ function renderBadges() {
   const el = $("badges");
   el.innerHTML = '<button class="quiet suspects-close">' + t("Close") + '</button><h2 class="badges-title">' + t("Badges: {n} of {all}", { n: state.badges.length, all: BADGES.length }) +
     "</h2>" + BADGES.map(([name, text]) => state.badges.includes(name)
-      ? '<div class="badge"><b>' + esc(t(name)) + "</b><p>" + esc(t(text)) + "</p></div>"
+      ? '<div class="badge"><b>' + esc(t(name)) + "</b><p>" + esc(t(text)) + "</p>" + replayButton(name) + "</div>"
       : '<div class="badge locked"><b>???</b><p>' + t("Not yet earned.") + "</p></div>").join("");
   el.querySelector(".suspects-close").onclick = () => el.hidden = true;
+  el.querySelectorAll("[data-film]").forEach(b => b.onclick = () => replayFilm(+b.dataset.film, data, curChapter, b));
   state.badgesSeen = state.badges.length; save(state);
   markBadges();
+}
+// An earned part badge replays its closing film (replayPart, endings.js replayFilm).
+function replayButton(name) {
+  const part = replayPart(name, state.badges);
+  return part ? '<button class="quiet badge-film" data-film="' + part + '">&#9654; ' + t(part === 1 ? "Watch the Part I film again" : "Watch the Part II film again") + "</button>" : "";
 }
 // The Badges button carries a red count of the badges earned since the panel was last opened.
 function markBadges() {
@@ -1044,8 +1050,10 @@ async function boot() {
     if (!state.names) {
       const d = $("names"), input = d.querySelector("input");
       input.value = "";
-      const v = await askDialog(d, null, () => prompt(t(NAMES_ASK)) || "");
-      state.names = d.showModal ? (v === "ok" ? input.value.trim() : "") : v;
+      // Print (or Enter) with the names, Print without names, Cancel or Escape prints nothing (owner, 2026-12-06)
+      const v = await askDialog(d, null, () => { const s = prompt(t(NAMES_ASK)); if (s !== null) input.value = s; return s === null ? "" : "ok"; });
+      if (!v) return;
+      state.names = v === "ok" ? input.value.trim() : "";
       save(state);
     }
     $("certificate").innerHTML = certificateHtml(state);

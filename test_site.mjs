@@ -9,7 +9,7 @@ import { competeStats, eventPayload, clockStart, clockMs, watchOn, judgeWrong, T
 import { mastheadChapterHtml, crackedHtml, objectiveHtml, currentObjectiveHtml, boardCardsHtml, whereOpened } from "./site/board.js";
 import { renderResults, ROW_CAP, LONG_CELL, pushHistory, highlightSql, formatSql, cartesian, SQL_KEYWORDS, strictHtml, sqliteHelp, errorHtml, dateArithmeticNote, suggestSql, SUGGEST_FUNCS, SUGGEST_KEYWORDS, SUGGEST_MAX, runSql, runHtml, columns, blankLiterals, straightQuotes } from "./site/terminal.js";
 import { strictCheck, SQLITE_FUNCS, toSqlite, ilike, ymd } from "./site/strict.js";
-import { detectBadges, BADGES, rank, FILM_LINES, seenFilms, eggText, EGG_ROWS } from "./site/badges.js";
+import { detectBadges, BADGES, rank, FILM_LINES, seenFilms, eggText, EGG_ROWS, replayPart } from "./site/badges.js";
 import { metSuspects, foundSuspects, suspectsOn, boardSuspects, cardPicture } from "./site/suspects.js";
 import { richText, themeButtonHtml, erdButtonHtml, calloutLeft, showCallouts, offScreen, trapTarget } from "./site/ui.js";
 import { track, GA_ID, consentDefaults, CONSENT_REGIONS, ADS_ON, ADS_CLIENT, AD_SLOT, adSlotHtml, adOutcome, AD_WAIT_MS, europeanZone, cmpLive, consentPath, googleStats, CMP_WAIT_MS, firstTime, trackOnce, useFeature, queryFail, QUERY_FAILS } from "./site/stats.js";
@@ -1735,6 +1735,14 @@ test("Hint: learn nests a closed Where to look, escaped, table names as schema l
   const c = objectiveHtml("o", "A:", "v", compete);
   assert.ok(c.includes("chapter-tools") && !c.includes("hint-where") && !c.includes("Where to look"));
   assert.deepEqual(freshState().hintsWhere, [], "hint_where once per chapter, kept in the saved state");
+});
+
+test("replayPart: the two part badges replay their film once earned, no other badge, never an unearned one", () => {
+  assert.equal(replayPart("Gare du Nord", ["Gare du Nord"]), 1);
+  assert.equal(replayPart("Ganimard", ["Gare du Nord", "Ganimard"]), 2);
+  assert.equal(replayPart("Ganimard", ["Gare du Nord"]), 0);
+  for (const [name] of BADGES) if (name !== "Gare du Nord" && name !== "Ganimard") assert.equal(replayPart(name, BADGES.map(b => b[0])), 0, name);
+  assert.ok(BADGES.some(b => b[0] === "Gare du Nord") && BADGES.some(b => b[0] === "Ganimard"));
 });
 
 test("unseenBadges: badges earned since the panel was opened; an older save starts with none unseen", () => {
