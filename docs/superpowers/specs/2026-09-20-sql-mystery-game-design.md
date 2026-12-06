@@ -478,6 +478,13 @@ forgot-password test with a real account. Not verified end to end since the modu
   `shared.js` (F16), the desk's season actions as one table (F8, admin.js); owner decision for F7: Google's ad
   clicks left the FEATURE USE users chart for their own GOOGLE ADS chart beside it (clicks and impressions, GA's
   totals), on Game and Handbook.
+- **Site review decisions** (owner, 2026-12-06, after the whole-site review, `docs/superpowers/plans/2026-12-06-site-review.md`):
+  the Part I and Part II badges, once earned, replay their film; Print certificate shows on phones; Cancel on the
+  names box prints nothing (a Print without names button keeps that option); French and Spanish chapter references
+  keep Roman numerals; FR/ES house ads get their own repainted text (no paid generation); the French badge "Menage a
+  trois" stays; " -- AlephB" stays in FR/ES titles; Spanish aims at neutral Spanish (Latin America and Spain);
+  "uppercase"/"lowercase", "telegram" (not wire) and "dear" are the terms; "Common mistakes" stay fragments; the FR/ES
+  film subtitles are re-rendered for the review's two fixes; Ashcombe's checkout date stays.
 - **Language switch everywhere** (owner, 2026-12-06): a visible EN / FR / ES switch on every page of the site.
   Today only the game's landing card (`.languages`) and the handbook pages (`<!-- languages -->`) carry one; the
   game page once the landing card is gone, the privacy notices and the alephb.uk root pages have none. Decided (owner,
