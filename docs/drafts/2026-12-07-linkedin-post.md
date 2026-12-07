@@ -1,6 +1,6 @@
 # LinkedIn post (draft, 2026-12-07)
 
-Refresh of the 2026-11-01 draft. Approved by the owner on 2026-12-07; the owner posts it after AdSense approves alephb.uk. Links are Markdown hyperlinks here; in LinkedIn they go in the first comment (see the .txt). Figures: GA4, 1 Sep - 6 Dec 2026 (lower bounds). Image: retake once the flag dropdown replaces the EN . FR . ES line (see the .txt).
+Refresh of the 2026-11-01 draft. Approved by the owner on 2026-12-07; the owner posts it after AdSense approves alephb.uk. Links are Markdown hyperlinks here; in LinkedIn they go in the first comment (see the .txt). Figures: GA4, 1 Sep - 6 Dec 2026 (lower bounds).
 
 ---
 
