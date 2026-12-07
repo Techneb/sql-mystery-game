@@ -32,5 +32,6 @@ GA misses European visitors who declined the statistics banner and people with a
 
 ----- Before posting -----
 - Post only once AdSense has approved alephb.uk (owner, 2026-11-01 and 2026-12-07).
+- Retake the image once the flag dropdown ships (owner's redesign of the language switch, session "flag-dropdown"): the current one shows the old EN . FR . ES line. Same view: chapter I after the first query, day edition, 1280x800 at 2x.
 - Refresh the three figures in GA4 (Reports > Events, custom range from 1 Sep).
 - After pasting, replace "Nick Amato" with the @Nick Amato mention picked from LinkedIn's list.
