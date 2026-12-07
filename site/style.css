@@ -71,19 +71,28 @@ input, textarea { font: inherit; background: var(--card); color: var(--ink); bor
 /* the section the page belongs to (the game or the handbook) in the red, bold, lightly underlined, like the desk menu's current item */
 .landing-nav .current, .learn-nav .current { color: var(--rel); font-weight: 700; text-decoration: underline 1px color-mix(in srgb, var(--rel) 45%, transparent); text-underline-offset: 4px; }
 .masthead .landing-nav { margin-top: 4px; }
-/* EN . FR . ES (owner, 2026-12-06): the same page in another language, in the top-left corner, mirroring .corners on
-   the right, on every page held in more than one language (the game, the handbook through colour_learn.mjs, privacy).
-   Over the landing card it sits at the top left; on the game page under New investigation; on privacy under the
-   AlephB link. Under 900 px, where the corner squares hold the top corners, it is a centred line under the masthead
-   (the handbook: under the menu row) and stays in the top left only over the landing card. Hidden with a season link
-   (compete is English; the head script sets data-season) and behind the full-window panels. */
-.lang-switch { position: absolute; left: 16px; top: 12px; z-index: 21; font-size: 13px; line-height: 18px; letter-spacing: 1px; padding: 2px 10px;
-  border: 1px solid var(--ink); border-radius: var(--r-box); background: var(--paper); color: var(--ink); white-space: nowrap; }
-.lang-switch a { color: inherit; text-decoration: none; opacity: .75; }
-.lang-switch a:hover, .lang-switch a:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
-.lang-switch .current { color: var(--rel); font-weight: 700; text-decoration: underline 1px color-mix(in srgb, var(--rel) 45%, transparent); text-underline-offset: 4px; }
+/* The language dropdown (owner, 2026-12-07; colour_learn.mjs switchHtml): a native <details> in the top-left corner,
+   on every page held in more than one language (the game, the handbook, privacy), the current language's painted
+   flag and code on a button like New investigation, which sits right of it on the game page; the menu lists the
+   three languages, each with its flag and name. Over the landing card it is fixed at the top left. Under 900 px (and
+   up to 1050 px, with the other corner buttons) it is a 32 px square showing the flag alone. Hidden with a season
+   link (compete is English; the head script sets data-season) and behind the full-window panels. */
+.lang-switch { position: absolute; left: 16px; top: 12px; z-index: 22; font-size: 13px; line-height: 18px; letter-spacing: 1px; color: var(--ink); }
+.lang-switch summary { list-style: none; display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 84px; height: 24px; padding: 0 8px;
+  border: 1px solid var(--ink); border-radius: var(--r-box); background: var(--paper); cursor: pointer; white-space: nowrap; }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary::after { content: ""; margin-left: auto; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; }   /* the caret */
+.lang-switch details[open] summary::after { border-top: 0; border-bottom: 5px solid currentColor; }
+.lang-switch summary:hover, .lang-switch details[open] summary { background: var(--shade); }
+.lang-switch .flag { display: block; width: 24px; height: 16px; flex: none; }
+.lang-switch ul { position: absolute; left: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; min-width: 150px; background: var(--card);
+  border: 1px solid var(--ink); border-radius: var(--r-panel); box-shadow: 0 4px 12px rgba(0, 0, 0, .18); letter-spacing: .5px; }
+.lang-switch li > * { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-box); color: inherit; text-decoration: none; font-size: 15px; }
+.lang-switch a:hover, .lang-switch a:focus-visible { background: var(--shade); }
+.lang-switch .current { color: var(--rel); font-weight: 700; }
+body:has(.lang-switch) .reset-corner { left: 106px; }   /* the game page: New investigation right of the dropdown */
+:root[data-season] .reset-corner { left: 16px; }
 body:has(#landing:not([hidden])) .lang-switch { position: fixed; top: 12px; }
-body:has(#btn-reset) .lang-switch { top: 44px; }   /* the game page: under New investigation */
 body:has(.home-link) .lang-switch { top: 56px; }   /* privacy: under "<- AlephB" */
 :root[data-season] .lang-switch, body:has(.suspects:not([hidden]), .erd.large) .lang-switch { display: none !important; }
 .masthead .mast-nav { font-size: 16px; opacity: 1; }   /* full red on the section and chapter; the other link stays muted */
@@ -407,10 +416,11 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
      side above the card, the photograph is cropped shorter, the text is ragged-right, and what a lone visitor cannot
      use (Compete without a season link, the idle status line) is hidden */
   #landing { padding-top: 48px; }
-  /* the language switch: a centred line under the masthead (game, privacy) or the menu row (handbook), clear of the
-     corner squares; over the landing card, the top-left corner the squares leave free */
-  .lang-switch, body:has(#btn-reset) .lang-switch, body:has(.home-link) .lang-switch { position: static; display: block; width: fit-content; margin: 8px auto 0; }
-  body:has(#landing:not([hidden])) .lang-switch { position: fixed; top: 8px; left: 8px; margin: 0; }
+  /* the language dropdown: a 32 px square in the top-left corner, New investigation beside it */
+  .lang-switch { left: 8px; top: 8px; }
+  body:has(.lang-switch) .reset-corner { left: 46px; } :root[data-season] .reset-corner { left: 8px; }
+  /* two squares on the left now: the title (about 10 px wide per px of type) shrinks to clear them on narrow phones */
+  body:has(#btn-reset):has(.lang-switch) .mast-title { font-size: min(24px, calc((100vw - 170px) / 10.1)); }
   body:has(#landing:not([hidden])) .corners { flex-direction: row; }   /* up to four squares in a row (148 px), above the card */
   /* off the landing (the game, the handbook), with the account square (account.js): a grid over the masthead's top
      corners, Day/Night and Feedback down the right as before, Sign in / Saved on the left under New investigation, so
@@ -421,7 +431,7 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
   body:not(:has(#landing:not([hidden]))) .corners .account-corner { grid-area: 1 / 3; }
   body:not(:has(#landing:not([hidden]))) .corners .theme-corner { grid-area: 2 / 3; }
   body:not(:has(#landing:not([hidden]))) .corners .feedback-corner { grid-area: 2 / 1; }
-  body:not(:has(#landing:not([hidden]), #btn-reset)) .corners .feedback-corner { grid-area: 1 / 1; }   /* the handbook has no New investigation: take its top-left slot */
+  body:not(:has(#landing:not([hidden]), #btn-reset, .lang-switch)) .corners .feedback-corner { grid-area: 1 / 1; }   /* no New investigation nor language dropdown: take the top-left slot */
   body:has(.suspects:not([hidden]), .erd.large) .corners { display: none; }   /* again: the grid rule above outranks the first */
   .landing-card h1 { font-size: 22px; }
   .landing-photo { margin: 10px 0 12px; }
@@ -441,6 +451,14 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
 /* The corner buttons as icon-only squares in a row where their text met the title or the landing card (R5-2): the
    game's and the handbook's masthead title up to 1050 px, the landing's 640 px card up to 1320 px (the French and
    Spanish labels are longer: 1490 px) */
+/* the language dropdown as a 32 px square, the flag alone, wherever the corner buttons are squares (the code stays
+   in the menu and the button's name) */
+@media (max-width: 1050px) {
+  .lang-switch summary { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .lang-switch summary .lang-code, .lang-switch summary::after { display: none; }
+  .lang-switch summary .flag { width: 21px; height: 14px; }
+}
+@media (min-width: 901px) and (max-width: 1050px) { body:has(.lang-switch) .reset-corner { left: 54px; } :root[data-season] .reset-corner { left: 16px; } }
 @media (min-width: 901px) and (max-width: 1050px) {
   .reset-corner, .theme-corner, .feedback-corner, .account-corner { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
   .theme-corner svg, .feedback-corner svg, .account-corner svg, .reset-corner svg { margin: 0; }
@@ -471,7 +489,7 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
   /* thumb-sized targets for what is pressed most (R5-12); the corner squares (32 px) and Enlarge (28 px) keep their
      owner-set sizes, links get a taller hit area without moving their text */
   #btn-run, #btn-answer, #answer, #btn-badges, #btn-suspects, #prologue-run, .callout button, .task button { min-height: 44px; }
-  .landing-nav a, .lang-switch a, .landing-foot a, .learn-menu a, .learn-foot a, .learn-nav a { display: inline-block; padding: 6px 2px; }
+  .landing-nav a, .landing-foot a, .learn-menu a, .learn-foot a, .learn-nav a { display: inline-block; padding: 6px 2px; }
   #history li { padding: 8px 4px; }
   /* the case board's row (R5-10): the buttons stay side by side and wrap together under a label too long to share
      the line (French, Spanish) */

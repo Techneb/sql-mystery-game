@@ -120,13 +120,24 @@ export function alternatesHtml(f, langs) {
     .map(([c, dir]) => `<link rel="alternate" hreflang="${c}" href="${pageUrl(dir, f)}">\n`).join("") +
     `<link rel="alternate" hreflang="x-default" href="${pageUrl("", f)}">\n<!-- /alternates -->\n`;
 }
-// The switcher, EN . FR . ES in the top-left corner (style.css .lang-switch; owner, 2026-12-06): the same page in every
-// language holding it, the current one a span; data-lang lets ui.js wireLangSwitch remember the choice (ritz.lang).
+// The switcher (style.css .lang-switch; owner, 2026-12-07): a flag dropdown in the top-left corner, a native
+// <details> (ui.js wireLangSwitch adds Escape and a click outside), the current language's flag and code on the
+// button, the menu listing every language holding the page with its flag and name, the current one a span. The
+// links stay real <a href> with hreflang and data-lang (ui.js remembers the choice, ritz.lang). switchHtml is shared
+// with the game and privacy pages, which are written by hand: `node colour_learn.mjs` leaves them alone.
+export function switchHtml(lang, hrefs, flags, label, keep = false) {
+  const flag = (c) => `<img class="flag" src="${flags}flags/${c}.png" alt="" width="24" height="16">`;
+  const name = Object.fromEntries(LANGS.map(([c, , n]) => [c, n]));
+  return `<nav class="lang-switch" aria-label="${label}"${keep ? " data-keep-query" : ""}><details><summary aria-label="${name[lang]}" title="${label}">` +
+    `${flag(lang)}<span class="lang-code" lang="${lang}">${lang.toUpperCase()}</span></summary><ul>` +
+    LANGS.filter(([c]) => c === lang || hrefs[c] !== undefined).map(([c]) => c === lang
+      ? `<li><span class="current" lang="${c}" aria-current="page">${flag(c)}${name[c]}</span></li>`
+      : `<li><a href="${hrefs[c]}" hreflang="${c}" lang="${c}" data-lang="${c}">${flag(c)}${name[c]}</a></li>`).join("") + "</ul></details></nav>";
+}
 export function languagesHtml(f, lang, langs) {
   const up = lang === "en" ? "" : "../", file = f === "index.html" ? "" : f;
-  return `<!-- languages: colour_learn.mjs -->\n<nav class="lang-switch" aria-label="${t("Languages")}">` + LANGS.filter(([c]) => langs.includes(c))
-    .map(([c, dir, name]) => c === lang ? `<span class="current" lang="${c}" aria-current="page" title="${name}">${c.toUpperCase()}</span>`
-      : `<a href="${up + dir + file || "./"}" hreflang="${c}" lang="${c}" data-lang="${c}" title="${name}">${c.toUpperCase()}</a>`).join(" &middot; ") + "</nav>\n<!-- /languages -->\n";
+  const hrefs = Object.fromEntries(LANGS.filter(([c]) => c !== lang && langs.includes(c)).map(([c, dir]) => [c, up + dir + file || "./"]));
+  return "<!-- languages: colour_learn.mjs -->\n" + switchHtml(lang, hrefs, "../" + up, t("Languages")) + "\n<!-- /languages -->\n";
 }
 // Both blocks, written after the canonical link and after the menu row when f is held by two or more languages,
 // removed otherwise (a page in one language carries neither, not even the markers).

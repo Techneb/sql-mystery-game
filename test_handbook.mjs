@@ -72,8 +72,10 @@ test("handbook languages: a page in two languages gets reciprocal hreflang alter
     assert.deepEqual(alts(en), want);
     assert.deepEqual(alts(fr), want, "reciprocal");
     assert.deepEqual(alts(out[root + "fr/index.html"]), ["en " + HANDBOOK, "fr " + HANDBOOK + "fr/", "x-default " + HANDBOOK]);
-    assert.match(en, /<nav class="lang-switch" aria-label="Languages"><span class="current" lang="en" aria-current="page" title="English">EN<\/span> &middot; <a href="fr\/like\.html" hreflang="fr" lang="fr" data-lang="fr" title="Fran&ccedil;ais">FR<\/a><\/nav>/);
-    assert.match(fr, /<nav class="lang-switch" aria-label="\[Languages\]"><a href="\.\.\/like\.html" hreflang="en" lang="en" data-lang="en" title="English">EN<\/a> &middot; <span class="current" lang="fr"/);
+    const flag = (up, c) => `<img class="flag" src="${up}flags/${c}.png" alt="" width="24" height="16">`;
+    assert.ok(en.includes(`<nav class="lang-switch" aria-label="Languages"><details><summary aria-label="English" title="Languages">${flag("../", "en")}<span class="lang-code" lang="en">EN</span></summary><ul>` +
+      `<li><span class="current" lang="en" aria-current="page">${flag("../", "en")}English</span></li><li><a href="fr/like.html" hreflang="fr" lang="fr" data-lang="fr">${flag("../", "fr")}Fran&ccedil;ais</a></li></ul></details></nav>`), "the English dropdown");
+    assert.ok(fr.includes(`<nav class="lang-switch" aria-label="[Languages]"><details><summary aria-label="Fran&ccedil;ais" title="[Languages]">${flag("../../", "fr")}<span class="lang-code" lang="fr">FR</span></summary><ul><li><a href="../like.html" hreflang="en" lang="en" data-lang="en">`), "the French dropdown");
     assert.match(out[root + "fr/index.html"], /<a href="\.\.\/" hreflang="en"/);
     for (const f of ["select-where.html", "grammar.html"]) assert.equal(out[root + f], noLang(learnHtml[f]), f + ": English alone, neither block");
     assert.doesNotMatch(out[root + "select-where.html"], /alternates|languages:/);
@@ -835,7 +837,7 @@ const GAME_URL_OF = { en: "https://alephb.uk/ritz-affair/", fr: "https://alephb.
 const GAME_LOCALE = { en: "en_GB", fr: "fr_FR", es: "es_ES" };
 function gamePageProblems(en, other, l) {
   const out = [], url = GAME_URL_OF[l], get = (re) => (other.match(re) || [])[1];
-  const classes = (h) => [...h.matchAll(/\bclass="([^"]*)"/g)].map((m) => m[1]);
+  const classes = (h) => [...h.replace(/<nav class="lang-switch".*?<\/nav>/, "").matchAll(/\bclass="([^"]*)"/g)].map((m) => m[1]);   // the switch is checked below: its current item moves
   if (!other.includes(`<html lang="${l}"`)) out.push("lang");
   if (other.includes('name="robots"')) out.push("noindex");
   if (get(/<link rel="canonical" href="([^"]+)">/) !== url || get(/<meta property="og:url" content="([^"]+)">/) !== url) out.push("canonical");
@@ -846,7 +848,7 @@ function gamePageProblems(en, other, l) {
   try { if (JSON.parse(get(/<script type="application\/ld\+json">([^<]+)<\/script>/))["@graph"].some((g) => g.inLanguage !== l)) out.push("inLanguage"); } catch { out.push("inLanguage"); }
   const sw = get(/<nav class="lang-switch"[^>]*>(.*?)<\/nav>/);
   const links = sw ? [...sw.matchAll(/<a href="([^"]+)" hreflang="(\w+)"/g)].map((m) => [m[2], new URL(m[1], url).href]) : [];
-  if (!sw || !sw.includes(`<span class="current" lang="${l}" aria-current="page" title=`) || links.length !== 2 || links.some(([c, u]) => u !== GAME_URL_OF[c])) out.push("switcher");
+  if (!sw || !sw.includes(`<span class="current" lang="${l}" aria-current="page">`) || links.length !== 2 || links.some(([c, u]) => u !== GAME_URL_OF[c])) out.push("switcher");
   if (l !== "en" && JSON.stringify(classes(en)) !== JSON.stringify(classes(other))) out.push("classes");
   return l === "en" ? out : out.concat(parityProblems(en, other));
 }
@@ -866,7 +868,7 @@ test("game in French and Spanish: public (sitemap, reciprocal hreflang, switcher
     }
     // the check itself, on a broken copy
     const bad = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">').replace('class="landing-band"', 'class="band"')
-      .replace(/<link rel="alternate" hreflang="es"[^>]*>\n/, "").replace(/<a href="[^"]+" hreflang="en" lang="en" data-lang="en" title="English">EN<\/a> &middot; /, "");
+      .replace(/<link rel="alternate" hreflang="es"[^>]*>\n/, "").replace(/<li><a href="[^"]+" hreflang="en" lang="en" data-lang="en">.*?<\/li>/, "");
     assert.deepEqual(gamePageProblems(en, bad, l), ["noindex", "hreflang", "switcher", "classes"]);
   }
 });
@@ -953,9 +955,10 @@ test("addresses: alephb.uk, the game and the handbook are defined once, in share
   assert.doesNotMatch(fs.readFileSync("colour_learn.mjs", "utf8"), /move_handbook/);
 });
 
-test("language switch: EN . FR . ES on every page held in three languages (game, handbook, privacy), never on the desk or the board", () => {
+test("language switch: a flag dropdown on every page held in three languages (game, handbook, privacy), never on the desk or the board", () => {
   const sw = (h) => (h.match(/<nav class="lang-switch"[^>]*>(.*?)<\/nav>/) || [])[1];
   const resolve = (file, href) => path.normalize(path.join(path.dirname(file), href.endsWith("/") ? href + "index.html" : href));
+  const NAMES = { en: "English", fr: "Fran&ccedil;ais", es: "Espa&ntilde;ol" };
   const pages = ["site/index.html", "site/privacy.html", ...fs.readdirSync("site/learn").filter((f) => f.endsWith(".html")).map((f) => "site/learn/" + f)];
   for (const en of pages) {
     const files = { en, fr: en.replace(/^site\/(learn\/)?/, "site/$1fr/"), es: en.replace(/^site\/(learn\/)?/, "site/$1es/") };
@@ -963,11 +966,15 @@ test("language switch: EN . FR . ES on every page held in three languages (game,
       const html = fs.readFileSync(f, "utf8"), s = sw(html);
       assert.ok(s, f + ": a language switch");
       assert.equal((html.match(/class="lang-switch"/g) || []).length, 1, f + ": one switch");
-      assert.match(s, new RegExp(`<span class="current" lang="${l}" aria-current="page" title="[^"]+">${l.toUpperCase()}</span>`), f);
-      const links = [...s.matchAll(/<a href="([^"]+)" hreflang="(\w+)" lang="\2" data-lang="\2" title="[^"]+">(\w+)<\/a>/g)];
+      const flags = [...s.matchAll(/<img class="flag" src="([^"]+)" alt="" width="24" height="16">/g)].map((m) => resolve(f, m[1]));
+      assert.deepEqual(flags, [l, "en", "fr", "es"].map((c) => `site/flags/${c}.png`), f + ": the flags, the current one on the button");
+      for (const p of flags) assert.ok(fs.existsSync(p), p);
+      assert.match(s, new RegExp(`^<details><summary aria-label="${NAMES[l]}" title="[^"]+"><img [^>]+><span class="lang-code" lang="${l}">${l.toUpperCase()}</span></summary><ul>`), f + ": the button");
+      assert.match(s, new RegExp(`<li><span class="current" lang="${l}" aria-current="page"><img [^>]+>${NAMES[l]}</span></li>`), f);
+      const links = [...s.matchAll(/<li><a href="([^"]+)" hreflang="(\w+)" lang="\2" data-lang="\2"><img [^>]+>([^<]+)<\/a><\/li>/g)];
       assert.deepEqual(links.map((m) => m[2]), ["en", "fr", "es"].filter((c) => c !== l), f + ": the two other languages, in order");
-      for (const [, href, c, code] of links) {
-        assert.equal(code, c.toUpperCase());
+      for (const [, href, c, name] of links) {
+        assert.equal(name, NAMES[c]);
         assert.equal(resolve(f, href), files[c], f + " -> " + c);
       }
       assert.equal(/data-keep-query/.test(html), /index\.html$/.test(f) && !f.includes("/learn/"), f + ": only the game keeps the query and hash");

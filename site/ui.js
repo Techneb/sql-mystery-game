@@ -124,16 +124,26 @@ export function wireOverlays(doc = document) {
   sync();
 }
 
-// The EN . FR . ES switch (.lang-switch): a click on a language remembers it (ritz.lang); on a game page
-// ([data-keep-query]) the link carries the page's query and hash along. Called by app.js and learn/handbook.js.
+// The language dropdown (.lang-switch, a native <details>): a click on a language remembers it (ritz.lang); on a game
+// page ([data-keep-query]) the link carries the page's query and hash along. Escape or a click outside closes the
+// menu. Called by app.js and learn/handbook.js.
 export const LANG_KEY = "ritz.lang";
 export const keepQuery = (href, search, hash) => href.split(/[?#]/)[0] + search + hash;
 export function wireLangSwitch(doc = document) {
+  const menu = () => doc.querySelector(".lang-switch details[open]");
   doc.addEventListener("click", e => {
+    const m = menu();
+    if (m && !m.contains(e.target)) m.open = false;
     const a = e.target.closest?.("a[data-lang]");
     if (!a) return;
     try { localStorage.setItem(LANG_KEY, a.dataset.lang); } catch {}
     if (a.closest("[data-keep-query]")) a.href = keepQuery(a.href, location.search, location.hash);
+  });
+  doc.addEventListener("keydown", e => {
+    const m = menu();
+    if (e.key !== "Escape" || !m) return;
+    m.open = false;
+    m.querySelector("summary").focus();
   });
 }
 
