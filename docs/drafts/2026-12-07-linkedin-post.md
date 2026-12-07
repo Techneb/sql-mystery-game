@@ -8,7 +8,7 @@ I taught SQL to MSc students in Paris. Now they can get a working query from Cha
 
 So I made a game to train that: [The Ritz Affair](https://alephb.uk/ritz-affair/), a free detective story you play in SQL.
 
-Paris, May 1912. A sapphire has vanished from a suite at the Ritz, and Arsène Lupin took it. You are Inspector Ganimard's new clerk, digging through the police archive.
+Paris, May 1912. A sapphire has vanished from a suite at the Ritz, and everything points to Arsène Lupin. You are Inspector Ganimard's new clerk, digging through the police archive.
 
 Each of the twelve chapters teaches one SQL skill, from a first SELECT to a recursive CTE. Most of the time goes into reading the story and working out what the data should show. That's how you learn to spot a result that looks right and is wrong.
 

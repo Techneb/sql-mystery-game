@@ -2,7 +2,7 @@ I taught SQL to MSc students in Paris. Now they can get a working query from Cha
 
 So I made a game to train that: The Ritz Affair, a free detective story you play in SQL.
 
-Paris, May 1912. A sapphire has vanished from a suite at the Ritz, and Arsène Lupin took it. You are Inspector Ganimard's new clerk, digging through the police archive.
+Paris, May 1912. A sapphire has vanished from a suite at the Ritz, and everything points to Arsène Lupin. You are Inspector Ganimard's new clerk, digging through the police archive.
 
 Each of the twelve chapters teaches one SQL skill, from a first SELECT to a recursive CTE. Most of the time goes into reading the story and working out what the data should show. That's how you learn to spot a result that looks right and is wrong.
 
@@ -21,8 +21,8 @@ The handbook: https://alephb.uk/learn/
 Nick's video: https://www.instagram.com/p/DevB79KCKqt/
 
 ----- Image -----
-The chapter screenshot from the alephb.uk home page, day edition:
-/Users/techneb/Projects/2026 - AlephB site/img/ritz-chapter-day.jpg (1280x800; night version ritz-chapter-night.jpg beside it).
+Chapter I of the live game, day edition, taken 2026-12-07 (2560x1600, shows the EN . FR . ES switch, Sign in and the 23-exercise ad):
+docs/drafts/2026-12-07-linkedin-image-day.jpg (night edition beside it: 2026-12-07-linkedin-image-night.jpg).
 
 ----- Figures (GA4 property 557203749, 1 Sep - 6 Dec 2026, read 2026-12-07) -----
 - visitors: 9,280 total users
