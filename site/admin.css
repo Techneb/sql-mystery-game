@@ -111,6 +111,7 @@ button.key[aria-pressed="false"] { opacity: .45; text-decoration: line-through; 
 .explore .values .n { margin-left: auto; font: 11px "Special Elite", monospace; opacity: .7; }
 #pivot { overflow: auto; max-height: 75vh; border: 1px solid var(--rule); border-radius: var(--r-panel); }
 #pivot table { margin: 0; }
+#pivot.stale { opacity: .5; }   /* the choices changed since this report (explore.js) */
 #pivot th { position: sticky; top: 0; background: var(--paper); white-space: nowrap; }
 #pivot th button { all: unset; cursor: pointer; }
 #pivot th button:focus-visible { outline: 2px solid var(--rel); }

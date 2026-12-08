@@ -338,7 +338,11 @@ test("monitor: the chapter funnel from GA rows, devices, raw data, every value e
     { chapter: 1, opened: 474, q1: 300, q5: 200, q20: 40, solved: 127 },
     { chapter: 2, opened: 120, q1: 0, q5: 0, q20: 0, solved: 0 }]);
   const html = monitor.funnelHtml(rows);
-  assert.ok(html.includes("Finished a part: 9 users") && html.includes("<summary>Raw data</summary><button") && heads(html, "Chapter I") === 1);
+  assert.ok(!html.includes("Finished") && html.includes("<summary>Raw data</summary><button") && heads(html, "Chapter I") === 1);
+  // finished players: GA's own users per part and for either part, never the rows added (review L5, 2026-12-08)
+  const fin = monitor.finishHtml({ finish: { rows: [["1", 9], ["2", 4]], totals: [10] } });
+  assert.ok(fin.includes("Finished Part I: 9 users. Finished Part II: 4 users. Either part: 10 users"), fin);
+  assert.deepEqual(monitor.PANELS.game.finish.requests(monitor.context("game")).finish, { days: 7, dimensions: ["customEvent:part"], metrics: ["totalUsers"], filters: { eventName: ["game_finish"] } });
   assert.ok(html.includes("<td>I</td>") && html.includes("<td>II</td>") && html.includes("<th>Solve rate</th>") && html.includes('>27%<') && html.includes('>0%<'), "roman chapters, the solve rate in the raw data");
   assert.ok(html.includes("<th>Retention</th>") && html.includes('>100%<') && html.includes('>25%<'), "retention in the raw data: 120 of chapter I's 474");
   assert.ok(html.includes("Retention (right axis)") && !html.includes("Solve rate (right axis)"), "the legend names the line");
@@ -356,11 +360,10 @@ test("monitor: the chapter funnel from GA rows, devices, raw data, every value e
   const users = monitor.usersHtml([{ date: "20261022", users: 5 }, { date: "20261021", users: 10 }]);
   assert.ok(users.indexOf("2026-10-21") < users.indexOf("2026-10-22") && users.includes("width:100%") && users.includes("width:50%"));
   const dn = { devices: dnP({ rows: [["mobile", 1]] }), channels: dnP({ rows: [["Organic Search", 1]] }) };
-  const all = monitor.statsHtml({ users: [], chapters: [], countries: [{ country: "<script>", users: 3 }] }, 640, null, dn);
+  const all = monitor.statsHtml(640, null, { ...dn, countries: ctP({ rows: [["<script>", 3]] }) });
   assert.ok(!all.includes("<script>") && all.includes("Organic Search") && !all.includes("CHAPTER FUNNEL"), "Global has no funnel any more");
-  const full = monitor.statsHtml({ users: [{ date: "20261022", users: 5 }], chapters: rows,
-    countries: [{ country: "France", users: 3 }] }, 640, { land: "M0,0Z", centroids: { France: [2, 46] } },
-    { ...dn, countries: ctP({ rows: [["France", 3]], totals: [3] }), pages: { res: { Game: { totals: [5] }, Handbook: { totals: [3] }, Desk: { rows: [] }, Other: { totals: [1] }, all: { totals: [7] } } } });
+  const full = monitor.statsHtml(640, { land: "M0,0Z", centroids: { France: [2, 46] } },
+    { ...dn, users: { res: { total: { rows: [["20261022", 5]] } } }, countries: ctP({ rows: [["France", 3]], totals: [3] }), pages: { res: { Game: { totals: [5] }, Handbook: { totals: [3] }, Desk: { rows: [] }, Other: { totals: [1] }, all: { totals: [7] } } } });
   assert.equal(figsOf(full).length, 5, "users, the pages donut, map, two donuts");
   assert.ok(full.indexOf(">PAGES<") > full.indexOf("COUNTRIES") && full.includes("donuts three") && !full.includes("TOP PAGES"), "PAGES shares the donuts row, the top pages table is gone (owner, 2026-10-24)");
   assert.equal((full.match(/<summary>Raw data<\/summary><button[^>]*class="quiet csv"/g) || []).length, 5, "each with its raw data under it");
@@ -470,8 +473,9 @@ test("explore: the request from the side panel, the pivot table sorted with GA's
   const res = { dimensions: ["date", "country"], metrics: ["activeUsers", "averageSessionDuration"], rowCount: 5, totals: [1300, 61.25],
     rows: [["20261021", "France", 300, 50.5], ["20261020", "<b>UK", 900, 70], ["20261022", "Spain, \"north\"", 100, 12]] };
   const html = explore.pivotHtml(res);
-  assert.ok(html.indexOf("&#60;b&#62;UK") > 0 && html.indexOf("&#60;b&#62;UK") < html.indexOf("France") && html.indexOf("France") < html.indexOf("Spain"), "largest first metric first");
-  assert.ok(html.includes("2026-10-20") && html.includes("Active users &#9660;") && html.includes(">Avg session (s)<"));
+  assert.ok(html.indexOf("&#60;b&#62;UK") > 0 && html.indexOf("&#60;b&#62;UK") < html.indexOf("France") && html.indexOf("France") < html.indexOf("Spain"), "a report by Date opens by day (review U4, 2026-12-08)");
+  assert.ok(html.includes("2026-10-20") && html.includes("Date &#9650;") && html.includes(">Avg session (s)<"));
+  assert.deepEqual(explore.firstSort(["country", "date"]), { col: 2, desc: true }, "else the first metric, largest first");
   assert.ok(html.includes('<td colspan="2">Total (GA, each user once)</td><td class="num">1,300</td><td class="num">61.3</td>'));
   assert.ok(html.includes("Showing 3 of 5 rows"));
   assert.ok(!html.includes("<b>"));
@@ -549,21 +553,21 @@ test("monitor: users per day broken down by a dimension, the countries' N", () =
   assert.ok(gap.includes('<tfoot><tr><td>Average per day</td><td class="num">6</td><td class="num">3.5</td>'), "footer per column");
   const one = monitor.usersHtml([{ date: "20261021", users: 10 }, { date: "20261022", users: 5 }], 390);
   assert.ok(figsOf(one)[0].layout.shapes[0].y0 === 7.5 && one.includes("Average per day: 7.5") && one.includes("<td>Average per day</td><td class=\"num\">7.5</td>"), "users per day: line, note, footer");
-  const s = { users, chapters: [], devices: [], countries: [{ country: "France", users: 3 }], channels: [] };
-  assert.ok(monitor.statsHtml(s, 390, null).includes('<option value="" selected>None</option>'), "None by default, the single line");
-  assert.ok(monitor.statsHtml(s, 390, null, {}, { dim: "country" }).includes("Reading the breakdown"), "loading in place");
-  const err = monitor.statsHtml(s, 390, null, { users: { error: "<i>quota" } }, { dim: "country" });
+  const tot = { users: { res: { total: { rows: [["20261021", 10]] } } } };
+  assert.ok(monitor.statsHtml(390, null, tot).includes('<option value="" selected>None</option>'), "None by default, the single line");
+  assert.ok(monitor.statsHtml(390, null, tot, { dim: "country" }).includes("Reading the breakdown"), "loading in place");
+  const err = monitor.statsHtml(390, null, { users: { error: "<i>quota" } }, { dim: "country" });
   assert.ok(err.includes("Google Analytics said: &#60;i&#62;quota"), "GA's error, escaped");
-  assert.ok(monitor.statsHtml(s, 390, null, { users: { res: { total: null, split: { rows: [["20261021", "Chrome", 4]] } } } }, { dim: "browser" }).includes('<option value="browser" selected>Browser</option>'));
+  assert.ok(monitor.statsHtml(390, null, { users: { res: { total: { rows: [] }, split: { rows: [["20261021", "Chrome", 4]] } } } }, { dim: "browser" }).includes('<option value="browser" selected>Browser</option>'));
   // countries: always from ?report=
-  assert.ok(monitor.statsHtml(s, 390, null).includes("COUNTRIES (TOP 10)"));
+  assert.ok(monitor.statsHtml(390, null).includes("COUNTRIES (TOP 10)"));
   const res = { rows: [["France", 9], ["Spain", 4], ["<Narnia>", 1]] };
   assert.deepEqual(monitor.countriesFrom(res, 2), [{ country: "France", users: 9 }, { country: "Spain", users: 4 }]);
   assert.equal(monitor.countriesFrom(res, 0).length, 3, "0 = all");
   assert.deepEqual(monitor.countriesRequest(7), { days: 7, dimensions: ["country"], metrics: ["activeUsers"] });
-  const all = monitor.statsHtml(s, 390, null, { countries: ctP(res) }, { top: 0 });
+  const all = monitor.statsHtml(390, null, { countries: ctP(res) }, { top: 0 });
   assert.ok(all.includes("COUNTRIES (ALL)") && all.includes("&#60;Narnia&#62;") && !all.includes("<Narnia>"), "every row, escaped");
-  const t20 = monitor.statsHtml(s, 390, null, {}, { top: 20 });
+  const t20 = monitor.statsHtml(390, null, {}, { top: 20 });
   assert.ok(t20.includes("COUNTRIES (TOP 20)") && t20.includes("Reading the countries"));
 });
 
@@ -597,31 +601,30 @@ test("monitor donuts: each picks its metric, Visitors by default, loading and GA
   const back = fs.readFileSync("apps_script.gs", "utf8");
   for (const m of Object.values(monitor.COUNT_METRICS)) assert.ok(back.match(/var REPORT_METRICS = [^;]*/)[0].includes('"' + m.metric + '"'), m.metric);
   for (const d of [...Object.values(monitor.DONUTS).map(k => k.dim), "eventName"]) assert.ok(back.match(/var REPORT_DIMS = [^;]*/)[0].includes('"' + d + '"'), d);
-  const s = { users: [], chapters: [], countries: [] };
-  const html = monitor.statsHtml(s, 390, null);
+  const html = monitor.statsHtml(390, null);
   assert.ok(!html.includes('id="dn-') && !html.includes('id="count"'), "no per-donut select; the common one is in monitor.html");
   assert.ok(html.includes("Reading the devices") && html.includes("Reading the channels"), "loading in place");
-  const err = monitor.statsHtml(s, 390, null, { channels: { error: "<i>quota" } }, { m: "sessions" });
+  const err = monitor.statsHtml(390, null, { channels: { error: "<i>quota" } }, { m: "sessions" });
   assert.ok(err.includes("Google Analytics said: &#60;i&#62;quota"), "GA's error, escaped");
   assert.ok(monitor.donutNote("channels", "sessions").includes("two channels") && monitor.donutNote("devices", "visitors").includes("more than the people"));
   assert.ok(monitor.donutSection("devices", dnP({ rows: [] })).includes("var(--rule)"), "no rows: the empty ring");
 });
 
-test("monitor: one Count select drives users per day and both donuts; the five counts compared", () => {
+test("monitor: one Count select drives users per day and both donuts; the six counts compared", () => {
   assert.match(fs.readFileSync("site/monitor.html", "utf8"), /<span id="days"[^]*<label class="pick">Count <select id="count"><\/select><\/label>/, "one Count select beside the period buttons");
   assert.deepEqual(Object.values(monitor.COUNT_METRICS).map(d => d.short), ["Visitors", "Opened", "Solved", "Sessions", "Engaged", "Views"]);
   assert.deepEqual(monitor.countRequest(7, ["date"], "opened"), { days: 7, dimensions: ["date"], metrics: ["totalUsers"], filters: { eventName: ["chapter_open"] } });
   assert.deepEqual(monitor.breakdownRequest(30, "browser", "sessions"), { days: 30, dimensions: ["date", "browser"], metrics: ["sessions"] });
-  const s = { users: [{ date: "20261022", users: 5 }], chapters: [], countries: [] };
-  // users per day: Visitors draws ?stats' users at once, any other count waits for its [date] report
-  assert.equal(figsOf(monitor.statsHtml(s, 390, null))[0].layout.yaxis.title.text, "Visitors", "the axis title is the count");
-  assert.ok(monitor.statsHtml(s, 390, null, {}, { m: "sessions" }).includes("Reading the days"));
-  const ses = monitor.statsHtml(s, 390, null, { users: { res: { total: { rows: [["20261021", 30], ["20261022", 40]] } } } }, { m: "sessions" });
+  // users per day: every Count, Visitors too, waits for its [date] report (review L3, 2026-12-08: no ?stats on Global)
+  assert.ok(monitor.statsHtml(390, null).includes("Reading the days") && monitor.statsHtml(390, null).includes(">VISITORS PER DAY<"));
+  assert.equal(figsOf(monitor.statsHtml(390, null, { users: { res: { total: { rows: [["20261022", 5]] } } } }))[0].layout.yaxis.title.text, "Visitors", "the axis title is the count");
+  assert.ok(monitor.statsHtml(390, null, {}, { m: "sessions" }).includes("Reading the days"));
+  const ses = monitor.statsHtml(390, null, { users: { res: { total: { rows: [["20261021", 30], ["20261022", 40]] } } } }, { m: "sessions" });
   assert.ok(figsOf(ses)[0].layout.yaxis.title.text === "Sessions" && hasTip(ses, "2026-10-22", "40\tsessions") && ses.includes("<th>Sessions</th>"), "axis, tooltip and raw data follow the count");
-  const bdh = monitor.statsHtml(s, 390, null, { users: { res: { total: { rows: [["20261022", 9]] }, split: { rows: [["20261022", "France", 4]] } } } }, { m: "opened", dim: "country" });
+  const bdh = monitor.statsHtml(390, null, { users: { res: { total: { rows: [["20261022", 9]] }, split: { rows: [["20261022", "France", 4]] } } } }, { m: "opened", dim: "country" });
   assert.ok(bdh.includes("All players") && figsOf(bdh)[0].layout.yaxis.title.text === "Players who opened a chapter", "the breakdown's total and axis too");
   const dn = { devices: dnP({ rows: [["mobile", 3]] }) };
-  assert.ok(monitor.statsHtml(s, 390, null, dn, { m: "engaged" }).includes("3 sessions") && monitor.statsHtml(s, 390, null, dn, { m: "engaged" }).includes("Counts engaged sessions"), "the donuts follow the same count");
+  assert.ok(monitor.statsHtml(390, null, dn, { m: "engaged" }).includes("3 sessions") && monitor.statsHtml(390, null, dn, { m: "engaged" }).includes("Counts engaged sessions"), "the donuts follow the same count");
   // the comparison
   assert.deepEqual(monitor.compareRequests(7, "country").map(([m, q]) => [m, q.metrics[0], q.dimensions[0]]),
     [["visitors", "activeUsers", "country"], ["opened", "totalUsers", "country"], ["solved", "totalUsers", "country"], ["sessions", "sessions", "country"], ["engaged", "engagedSessions", "country"], ["views", "screenPageViews", "country"]]);
@@ -630,7 +633,7 @@ test("monitor: one Count select drives users per day and both donuts; the five c
   const st = monitor.stackData(res);
   assert.deepEqual(st.segs, ["desktop", "mobile", "<b>tablet"], "one order for every bar, by the sum over the bars");
   assert.deepEqual(st.bars.map(b => [b.m, b.values, b.total]), [["visitors", [60, 30, 0], 90], ["opened", [20, 25, 0], 45], ["solved", [0, 5, 0], 5], ["sessions", [90, 40, 2], 132], ["engaged", [50, 0, 0], 50], ["views", [0, 0, 0], 0]]);
-  assert.ok(monitor.donutNote("devices", "views").includes("each page view sits in one slice") && monitor.statsHtml(s, 390, null, dn, { m: "views" }).includes("3 page views"), "page views: own unit, no overlap");
+  assert.ok(monitor.donutNote("devices", "views").includes("each page view sits in one slice") && monitor.statsHtml(390, null, dn, { m: "views" }).includes("3 page views"), "page views: own unit, no overlap");
   const many = monitor.stackData({ visitors: { rows: ["a", "b", "c", "d", "e", "f", "g"].map((c, i) => [c, 10 - i]) } });
   assert.deepEqual(many.segs, ["a", "b", "c", "d", "e", "Other"]);
   assert.deepEqual(many.bars[0].values, [10, 9, 8, 7, 6, 9], "past six, the rest folds into Other");
@@ -644,7 +647,7 @@ test("monitor: one Count select drives users per day and both donuts; the five c
   const sec = monitor.compareSection({ res }, "country", 390);
   assert.ok(sec.includes("COUNT METRICS COMPARED") && sec.includes('<option value="country" selected>Country</option>') && sec.includes("do not share a unit"), "label, select, note");
   assert.ok(sec.includes('<i class="c3"></i>&#60;b&#62;tablet') && sec.includes("<td>Sessions</td>") && sec.includes('<td class="num">132</td>'), "legend and the metric x segment raw data");
-  assert.ok(monitor.compareSection({}, undefined, 390).includes('<option value="sessionDefaultChannelGroup" selected>Channel</option>') && monitor.compareSection({}, undefined, 390).includes("Reading the five counts"), "Channel by default, loading in place");
+  assert.ok(monitor.compareSection({}, undefined, 390).includes('<option value="sessionDefaultChannelGroup" selected>Channel</option>') && monitor.compareSection({}, undefined, 390).includes("Reading the six counts"), "Channel by default, loading in place");
   assert.ok(monitor.compareSection({ error: "<i>x" }, undefined, 390).includes("&#60;i&#62;x"));
   for (const d of Object.keys(monitor.STACKS)) assert.ok(fs.readFileSync("apps_script.gs", "utf8").match(/var REPORT_DIMS = [^;]*/)[0].includes('"' + d + '"'), d);
 });
@@ -672,7 +675,7 @@ test("monitor countries follow the Count: units, labels, the overlap note, GA's 
   const ses = monitor.countriesSection(world, ctP({ rows: [["France", 12], ["Spain", 4]] }), 10, "sessions");
   assert.ok(ses.includes("12 sessions") && ses.includes("<th>Sessions</th>") && ses.includes('aria-label="Sessions by country"') && !ses.includes(" users"), "units follow");
   assert.ok(ses.includes(monitor.overlapNote("in two countries", "sessions", "bubbles").slice(0, 30)) && ses.includes("one person&#39;s sessions"), "the donuts' note");
-  assert.ok(monitor.statsHtml(s, 390, world, {}, { m: "opened", top: 10 }).includes("Reading the countries"), "statsHtml passes the Count");
+  assert.ok(monitor.statsHtml(390, world, {}, { m: "opened", top: 10 }).includes("Reading the countries"), "statsHtml passes the Count");
 });
 
 test("a missing GA value reads (empty), never null or undefined", () => {
@@ -742,7 +745,7 @@ test("monitor charts for the new events: GA's numbers only, empty frames and zer
   const g = monitor.gameHtml(null, 390, emptyPanels("game"));
   assert.ok(!bad.test(visible(g)) && !bad.test(hovers(g).join()) && !g.includes("No data yet") && !g.includes("within about a day") && !g.includes("Nothing in this period"));
   assert.ok(g.includes("LEFT AN UNSOLVED CHAPTER") && g.includes("AVERAGE TIME BEFORE LEAVING") && g.includes("AVERAGE QUERIES BEFORE LEAVING") && g.includes("WRONG ANSWERS AND HINTS"));
-  assert.equal(heads(g, "Chapter XII"), 5, "chapters I-XII on the leave bars, its two average lines, wrong answers and hints, solve route");
+  assert.equal(heads(g, "Chapter XII"), 6, "chapters I-XII on the leave bars, its two average lines, wrong answers and hints, the prepared replies, solve route");
   assert.ok(g.includes("SOLVE ROUTE") && hasTip(g, "Unknown table", "0\terrors\tc2\n0\tusers") && g.includes("<td>Curly quotes</td>"), "the route grid and every error type at zero");
   assert.ok(hasTip(g, "Suspects opened", "0\tusers\tc3\n0\tuses"), "known features listed at zero");
   // Google's ads: their own chart beside FEATURE USE (owner, 2026-10-25), clicks and impressions, GA's totals, zero frame
@@ -761,13 +764,13 @@ test("monitor charts for the new events: GA's numbers only, empty frames and zer
   const wideG = monitor.gameHtml(null, 1000, emptyPanels("game"));
   assert.ok(wideG.includes('<div class="side-pair"><div>') && wideG.indexOf("FEATURE USE") < wideG.indexOf("ADSENSE") && !g.includes('class="side-pair"'), "side by side when wide, stacked at 390 px");
   assert.equal(emptyRings(g), 3, "the failure kind and both mode donuts: empty rings");
-  assert.ok(g.indexOf("USERS PER DAY") < g.indexOf("CHAPTER FUNNEL") && g.includes('<option value="customEvent:mode">Mode</option>') && !g.includes('value="pagePath"'), "users per day first, the game's breakdowns");
+  assert.ok(g.indexOf("VISITORS PER DAY") < g.indexOf("CHAPTER FUNNEL") && g.includes('<option value="customEvent:mode">Mode</option>') && !g.includes('value="pagePath"'), "users per day first, the game's breakdowns");
   const h = monitor.handbookHtml(390, emptyPanels("handbook", { m: "ran" }), { m: "ran" });
   assert.ok(!bad.test(visible(h)) && heads(h, "23. Word of mouth") === 2 && h.includes("<td>1. Meet the staff</td>"), "every exercise at zero");
   assert.ok(h.includes('value="pagePath"') && !h.includes('value="customEvent:mode"') && figsOf(h)[0].layout.yaxis.title.text === "Readers who ran an exercise", "the handbook's breakdowns and Count");
   assert.equal(emptyRings(h), 5, "pages, devices, channels, level and outcome donuts: empty rings");
   // Global's layout on /learn/: the countries map, then PAGES, devices and channels on one row, all following the Count
-  assert.ok(h.indexOf("USERS PER DAY") < h.indexOf("COUNTRIES (TOP 10)") && h.indexOf("COUNTRIES (TOP 10)") < h.indexOf('<div class="donuts three"><div>') &&
+  assert.ok(h.indexOf("VISITORS PER DAY") < h.indexOf("COUNTRIES (TOP 10)") && h.indexOf("COUNTRIES (TOP 10)") < h.indexOf('<div class="donuts three"><div>') &&
     h.indexOf('<div class="donuts three"><div>') < h.indexOf(">PAGES<") && h.indexOf("CHANNELS") < h.indexOf("EXERCISES"), "users, countries, the three donuts, then the exercises");
   assert.ok(h.includes("Counts the users who ran an exercise: a person on two devices"), "the donuts' overlap note follows the Count");
   for (const k of ["devices", "channels"]) {
@@ -889,11 +892,56 @@ test("monitor panels: each view's panels cover everything its renderer reads; on
     }
     for (const p of Object.values(monitor.PANELS[view])) assert.ok(Array.isArray(p.deps) && (typeof p.requests === "function" || typeof p.load === "function"));
   }
-  // users per day on Global with Visitors asks nothing: ?stats' users draw it
-  assert.deepEqual(monitor.PANELS.global.users.requests(monitor.context("global")), { total: null, split: null });
+  // users per day on Global: its own [date] report like the other views (review L3, 2026-12-08), no ?stats there
+  assert.deepEqual(monitor.PANELS.global.users.requests(monitor.context("global")), { total: { days: 7, dimensions: ["date"], metrics: ["activeUsers"] }, split: null });
+  assert.deepEqual(Object.entries(monitor.VIEWS).filter(([, v]) => v.stats).map(([k]) => k), ["game"], "only the Game reads ?stats (its funnel)");
+  assert.ok(!/devices:|countries:|channels:|users:/.test(fs.readFileSync("apps_script.gs", "utf8").match(/function stats_[\s\S]*?\n}/)[0]), "?stats asks GA for the chapters only");
   assert.ok(monitor.PANELS.game.users.requests(monitor.context("game")).total.filters.pagePath, "the game's own pages");
   assert.deepEqual(Object.keys(monitor.PANELS.global.pages.requests(monitor.context("global"))), ["Game", "Handbook", "Desk", "Other", "all"]);
   assert.equal(monitor.PANELS.handbook.fails.requests(monitor.context("handbook")).kind, null, "the handbook asks no kind");
+});
+
+test("monitor review 2026-12-08: empty days read 0, rates past 100% stay on the chart, day ticks, the report queue, prepared replies, rule labels", async () => {
+  // L1: GA sends no row for a day at 0; the period's days are filled, so the line touches 0 and the average divides by all
+  const now = new Date(2026, 11, 8, 12);
+  assert.deepEqual(monitor.fillDays([{ date: "20261206", users: 6 }, { date: "20261208", users: 8 }], 4, now),
+    [{ date: "20261205", users: 0 }, { date: "20261206", users: 6 }, { date: "20261207", users: 0 }, { date: "20261208", users: 8 }]);
+  assert.equal(monitor.fillDays([{ date: "20261130", users: 1 }], 2, now).length, 3, "a GA day outside the browser's window is kept");
+  const u = monitor.usersSection(390, { res: { total: { rows: [["20261206", 6], ["20261208", 8]] } } }, { m: "solved", days: 7, now });
+  assert.ok(u.includes("Average per day: 2 players") && u.includes("over the 7 days shown") && u.includes("<td>2026-12-07</td><td class=\"num\">0</td>") && u.includes(">PLAYERS WHO SOLVED A CHAPTER PER DAY<"), "7 days, the empty ones at 0; the label names the Count");
+  const bd = monitor.usersSection(390, { res: { total: { rows: [["20261208", 8]] }, split: { rows: [["20261208", "France", 3]] } } }, { dim: "country", days: 3, now });
+  assert.deepEqual(figsOf(bd)[0].data[1].y, [0, 0, 3], "the breakdown's lines too");
+  // U1: day ticks never show hours, one per day on short periods
+  const x7 = figsOf(u)[0].layout.xaxis, x30 = figures.lineFig(Array.from({ length: 30 }, (_, i) => ({ label: "2026-11-" + String(i + 1).padStart(2, "0"), value: i }))).layout.xaxis;
+  assert.ok(x7.tickformat === "%b %-d" && x7.dtick === 86400000 && x30.tickformat === "%b %-d" && !("dtick" in x30));
+  // L2: chapter_open counts once per save, so a short period can show more solves than opens: the axis grows, the dot stays
+  const over = [{ chapter: "1", event: "chapter_open", users: 10 }, { chapter: "2", event: "chapter_open", users: 4 }, { chapter: "2", event: "chapter_solve", users: 6 }, { chapter: "3", event: "chapter_open", users: 13 }];
+  const sr = figsOf(monitor.solveRateHtml(over))[0], fu = figsOf(monitor.funnelHtml(over))[0];
+  assert.ok(sr.data[0].y[1] === 150 && sr.layout.yaxis.range[1] > 150 && sr.layout.yaxis.ticktext.at(-1) === "150%", "solve rate 150%: on the chart");
+  assert.ok(fu.layout.yaxis2.range[1] > 130 && fu.layout.yaxis2.ticktext.at(-1) === "150%", "retention 130%: on the chart");
+  assert.deepEqual(figures.pctAxis([40, null, 100]), { range: [0, 105], tickvals: [0, 25, 50, 75, 100], ticktext: ["0%", "25%", "50%", "75%", "100%"] }, "the usual axis otherwise");
+  const game = monitor.gameHtml(null, 390);
+  assert.ok(game.includes("Learn and compete together") && game.includes("once per saved game") && game.indexOf("CHAPTER FUNNEL") < game.indexOf("Learn and compete together"), "the Game view says what its chapter panels count");
+  // L4: at most n reports in flight
+  let active = 0, peak = 0;
+  const turn = monitor.limiter(2), job = v => turn(async () => { peak = Math.max(peak, ++active); await new Promise(r => setTimeout(r, 5)); active--; if (v === 3) throw new Error("x"); return v; });
+  const done = await Promise.allSettled([1, 2, 3, 4, 5].map(job));
+  assert.ok(peak === 2 && done.map(d => d.status === "fulfilled" ? d.value : "err").join() === "1,2,err,4,5", "two at a time, a failure frees its turn");
+  assert.ok(monitor.panel("X", { error: "quota" }, () => "").includes('<button type="button" class="quiet retry">Retry</button>'), "a failed panel offers Retry");
+  // C1: answer_miss (2026-12-08): users per chapter from GA's own per-chapter row, one bar per reply, both as GA sent them
+  const mq = monitor.PANELS.game.misses.requests(monitor.context("game"));
+  assert.deepEqual(mq.kinds, { days: 7, dimensions: ["customEvent:chapter", "customEvent:kind"], metrics: ["totalUsers", "eventCount"], filters: { eventName: ["answer_miss"] } });
+  assert.deepEqual(mq.chapters.dimensions, ["customEvent:chapter"]);
+  const miss = monitor.missesHtml({ chapters: { rows: [["2", 5, 9]] }, kinds: { rows: [["2", "floor_only", 4, 6], ["2", "<shape_number>", 3, 3]] } }, 390);
+  assert.ok(hasTip(miss, "Chapter II", "5\tusers shown a prepared reply\tc2\n9\treplies shown") && hasTip(miss, "II: floor_only", "4\tusers\tc2\n6\ttimes shown"), "5 users in chapter II (not 4 + 3)");
+  assert.ok(miss.includes('<td>II</td><td>floor_only</td><td class="num">4</td><td class="num">6</td>') && !miss.includes("<shape_number>") && miss.includes("Data starts 2026-12-08"));
+  assert.ok(fs.readFileSync("apps_script.gs", "utf8").match(/var REPORT_DIMS = [^;]*/)[0].includes('"customEvent:kind"') && game.includes("WRONG-ANSWER REPLIES"));
+  // C6: a rule reads as the refusal's link names it, the slug stays in raw data
+  const fl = monitor.failsHtml({ rule: { rows: [["group-by", 4, 2], ["cartesian", 1, 1], ["new-rule", 1, 1]] }, split: { rows: [["group-by", "refused", "1", 4, 2]] } }, 390);
+  assert.ok(heads(fl, "GROUP BY") === 1 && heads(fl, "Comma join without a condition") === 1 && heads(fl, "new-rule") === 1 && fl.includes("<td>group-by</td>"));
+  // C5: the note sits over Raw data under the map, as under every other chart
+  const cs = monitor.countriesSection(null, ctP({ rows: [["France", 3]], totals: [3] }));
+  assert.ok(cs.indexOf("counts in both bubbles") > 0 && cs.indexOf("counts in both bubbles") < cs.indexOf("<summary>Raw data"));
 });
 
 test("desk: ?board= is stored and leaves the address bar, links stay bare unless storage is blocked; a stale passphrase is dropped", async () => {

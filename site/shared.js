@@ -264,7 +264,7 @@ export const DIMENSIONS = {
   "customEvent:mode": "Mode", "customEvent:part": "Part finished", "customEvent:name": "Badge", deviceCategory: "Device",
   operatingSystem: "Operating system", browser: "Browser", country: "Country", city: "City", language: "Language",
   sessionDefaultChannelGroup: "Channel", sessionSource: "Source", newVsReturning: "New or returning", pagePath: "Page path",
-  pageTitle: "Page title", "customEvent:kind": "Failure kind", "customEvent:rule": "Grammar rule", "customEvent:n": "Wrong answer #",
+  pageTitle: "Page title", "customEvent:kind": "Kind (failure or reply)", "customEvent:rule": "Grammar rule", "customEvent:n": "Wrong answer #",
   "customEvent:feature": "Feature", "customEvent:exercise": "Exercise", "customEvent:level": "Level", "customEvent:outcome": "Run outcome",
   "customEvent:type": "Error type", "customEvent:route": "Solve route", "customEvent:network": "Share network",
 };

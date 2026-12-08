@@ -89,7 +89,10 @@ const zeroY = (ys, t) => ({ title: title(t), rangemode: "tozero", ...(Math.max(0
 export const refLayout = ref => (!ref ? {} : {
   shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: ref.value, y1: ref.value, line: { color: "var(--ink)", width: 1, dash: "dash" }, opacity: 0.55 }],
   annotations: [{ xref: "paper", x: 1, y: ref.value, text: esc(ref.label), showarrow: false, xanchor: "right", yanchor: "bottom", font: { size: 11 } }] });
-const DAYX = { showspikes: true, spikemode: "across", spikesnap: "cursor", spikecolor: "var(--ink)", spikethickness: 1, spikedash: "solid", showgrid: false };
+// The day axis: ticks name days ("Dec 3"), never hours, one per day up to a fortnight.
+const DAY_MS = 86400000;
+const dayX = n => ({ showspikes: true, spikemode: "across", spikesnap: "cursor", spikecolor: "var(--ink)", spikethickness: 1, spikedash: "solid", showgrid: false,
+  tickformat: "%b %-d", ...(n <= 14 ? { dtick: DAY_MS } : {}) });
 
 // One series per day as a line (no legend, the label names it), the last value labelled at its end dot.
 export function lineFig(points, ytitle = "Users", unit = "users", ref = null) {
@@ -98,7 +101,7 @@ export function lineFig(points, ytitle = "Users", unit = "users", ref = null) {
     { type: "scatter", mode: "lines", x, y, line: { color: "var(--rel)", width: 2 }, hovertext: points.map(p => tipText(p.label, [[compact(p.value), unit]])), hovertemplate: HT },
     ...(n ? [{ type: "scatter", mode: "markers+text", x: [x[n - 1]], y: [y[n - 1]], text: [compact(y[n - 1])], textposition: "middle right", cliponaxis: false,
       marker: { color: "var(--rel)", size: 8, line: { color: "var(--paper)", width: 2 } }, hoverinfo: "skip" }] : [])],
-    layout: { height: 220, hovermode: "x", margin: { l: 8, r: 40, t: 10, b: 8 }, xaxis: DAYX, yaxis: zeroY(y, ytitle), ...refLayout(ref) } };
+    layout: { height: 220, hovermode: "x", margin: { l: 8, r: 40, t: 10, b: 8 }, xaxis: dayX(n), yaxis: zeroY(y, ytitle), ...refLayout(ref) } };
 }
 // One day's tooltip rows, the largest first: [value, label, key class].
 export const dayTip = (series, i) => series.map((s, j) => [s.values[i], s.label, s.cls, j]).sort((a, b) => b[0] - a[0]).map(([v, l, c, j]) => [compact(v), l, c, j]);
@@ -107,7 +110,7 @@ export function multiLineFig(labels, series, ytitle = "Users", ref = null) {
   return { aria: ytitle + " per day by value", data: series.map(s => ({ type: "scatter", mode: "lines", x: labels, y: s.values, line: { color: KEY(s.cls), width: 2 },
       opacity: s.cls === "total" ? 0.45 : 1, hoverinfo: "skip" }))
     .concat([carrier(labels, labels.map((_, i) => Math.max(0, ...series.map(s => s.values[i]))), labels, labels.map((_, i) => dayTip(series, i)))]),
-    layout: { height: 220, hovermode: "x", xaxis: DAYX, yaxis: zeroY(series.flatMap(s => s.values), ytitle), ...refLayout(ref) } };
+    layout: { height: 220, hovermode: "x", xaxis: dayX(labels.length), yaxis: zeroY(series.flatMap(s => s.values), ytitle), ...refLayout(ref) } };
 }
 
 // Grouped vertical bars on one count axis: per metric (x, its short name) one bar per segment in --c1..--c6, GA's total
@@ -125,8 +128,13 @@ export function groupFig(st) {
 
 // --- the chapter grid: every chapter chart shares one x layout (fixed side margins, no automargin), so they line up.
 const CHX = { type: "category", showgrid: false };
-// a 0-100% axis (with tickvals Plotly drops ticksuffix, so the texts are given)
-const PCT = { tickvals: [0, 25, 50, 75, 100], ticktext: ["0%", "25%", "50%", "75%", "100%"] };
+// a 0-100% axis (with tickvals Plotly drops ticksuffix, so the texts are given); a rate over 100% (a short period:
+// chapter_open counts once per save, monitor.js GAME_NOTE) stretches it, in steps of 50, so the dot stays on the chart.
+export const pctAxis = vals => {
+  const top = Math.max(100, Math.ceil(Math.max(0, ...vals.filter(v => v != null)) / 50) * 50), step = top > 100 ? 50 : 25;
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+  return { range: [0, top * 1.05], tickvals: ticks, ticktext: ticks.map(v => v + "%") };
+};
 const CHM = { l: 64, r: 52, t: 10, b: 30 };
 const chY = (ys, t) => ({ ...zeroY(ys, t), automargin: false });
 const chTip = c => "Chapter " + roman(c.chapter);
@@ -141,7 +149,7 @@ export function funnelFig(f) {
     carrier(x, f.map(c => Math.max(...STAGES.map(([k]) => c[k]))), f.map(chTip), f.map(c => STAGES.map(([k, name], j) => [c[k], name, "c" + (j + 1), j])
       .concat([[pctOf(ret(c)), "retention", "c6", STAGES.length], [pct(c.solved, c.opened), "solve rate"]])))]),
     layout: { height: 260, barmode: "group", bargap: 0.2, hovermode: "x", margin: CHM, xaxis: CHX, yaxis: chY(f.flatMap(c => STAGES.map(([k]) => c[k])), "Users"),
-      yaxis2: { title: title("Retention"), overlaying: "y", side: "right", range: [0, 105], ...PCT, showgrid: false, zeroline: false, automargin: false } } };
+      yaxis2: { title: title("Retention"), overlaying: "y", side: "right", ...pctAxis(f.map(ret)), showgrid: false, zeroline: false, automargin: false } } };
 }
 // The solve rate (solved / opened) per chapter on a 0-100% axis, in the funnel's columns; chapters nobody opened have no dot.
 export function solveRateFig(f) {
@@ -149,7 +157,7 @@ export function solveRateFig(f) {
   return { aria: "Solve rate per chapter", data: [{ type: "scatter", mode: "lines+markers", x, y: f.map(solveRate), line: { color: "var(--rel)", width: 2 },
     marker: { color: "var(--rel)", size: 8, line: { color: "var(--paper)", width: 2 } }, hoverinfo: "skip" },
   carrier(x, f.map(c => solveRate(c) ?? 0), f.map(chTip), f.map(c => [[c.solved + " of " + c.opened + " solved (" + pct(c.solved, c.opened) + ")"]]))],
-  layout: { height: 180, hovermode: "x", margin: CHM, xaxis: CHX, yaxis: { title: title("Solve rate"), range: [0, 105], ...PCT, automargin: false } } };
+  layout: { height: 180, hovermode: "x", margin: CHM, xaxis: CHX, yaxis: { title: title("Solve rate"), ...pctAxis(f.map(solveRate)), automargin: false } } };
 }
 // Grouped bars per chapter on one axis titled t; g: [{chapter, values, tip}], series: [[name, key class]].
 export function chapterBarsFig(g, series, t = "Users", fmt = compact) {
@@ -221,11 +229,12 @@ export function mapFig(placed, d, w = 640) {
     geo: { projection: { type: "natural earth" }, lataxis: { range: [-57, 84] }, resolution: 110, showframe: false, bgcolor: "rgba(0,0,0,0)",
       showland: true, landcolor: "var(--shade)", showcountries: true, countrycolor: "var(--rule)", showcoastlines: true, coastlinecolor: "var(--rule)", showocean: false, showlakes: false } } };
 }
-// d: what a bubble counts ({label, unit}); foot: raw data's total rows; world null (centroids not loaded): the table alone.
-export function mapHtml(countries, world, d = { label: "Visitors", unit: "visitors" }, foot = [], w = 640) {
+// d: what a bubble counts ({label, unit}); foot: raw data's total rows; world null (centroids not loaded): the table
+// alone; note: the panel's muted note (HTML), over Raw data as everywhere.
+export function mapHtml(countries, world, d = { label: "Visitors", unit: "visitors" }, foot = [], w = 640, note = "") {
   const list = countries.map(c => ({ label: gaText(c.country), value: Number(c.users) || 0 }));
   const placed = [], off = [];
   for (const c of list) { const ll = world && world.centroids[countryKey(c.label)]; (ll && c.value > 0 ? placed : off).push({ ...c, ll }); }
-  return (world ? plotHtml(mapFig(placed, d, w)) : "") + (world && off.length ? '<p class="muted">Not on the map: ' + off.map(c => esc(c.label) + " (" + c.value + ")").join(", ") + ".</p>" : "") +
+  return (world ? plotHtml(mapFig(placed, d, w)) : "") + (world && off.length ? '<p class="muted">Not on the map: ' + off.map(c => esc(c.label) + " (" + c.value + ")").join(", ") + ".</p>" : "") + note +
     raw("countries", barTable("Country", list.map(c => [c.label, c.value]), d.label, foot));
 }

@@ -42,7 +42,9 @@ export function sortRows(res, col, desc) {
 
 // The table: one column per dimension then per metric, every header a sort button, GA's own totals in the footer
 // (user counts do not add across rows; GA's TOTAL counts each user once).
-export function pivotHtml(res, sort = { col: res.dimensions.length, desc: true }) {
+// How a new report opens: by day when Date is its first dimension, else the first metric, largest first.
+export const firstSort = dims => (dims[0] === "date" ? { col: 0, desc: false } : { col: dims.length, desc: true });
+export function pivotHtml(res, sort = firstSort(res.dimensions)) {
   if (!res.rows.length) return '<p class="muted">No rows for this period and these filters.</p>';
   const heads = res.dimensions.map(d => label(d, DIMENSIONS)).concat(res.metrics.map(m => label(m, METRICS)));
   const nd = res.dimensions.length;
@@ -180,8 +182,11 @@ async function main() {
     for (const d in vals) delete vals[d];
     filters();
   };
+  // Any choice changed after a report: the table on screen is the old one until Run report.
+  const stale = () => { if (res && !$("pivot").classList.contains("stale")) { $("pivot").classList.add("stale"); say("The choices changed: Run report to read them."); } };
   document.querySelector("aside").addEventListener("change", e => {
     const t = e.target;
+    if (!t.classList.contains("ms-search")) stale();
     if (t.dataset.dim || t.dataset.metric) {
       const dim = !!t.dataset.dim, max = dim ? MAX_DIMS : MAX_METRICS;
       const next = toggleOrder(dim ? s.dims : s.metrics, t.dataset.dim || t.dataset.metric, t.checked, max);
@@ -202,7 +207,7 @@ async function main() {
     sort = { col, desc: sort && sort.col === col ? !sort.desc : col >= res.dimensions.length };
     draw();
   };
-  $("csv").onclick = () => downloadText("ga-pivot.csv", pivotCsv(res, sort));
+  $("csv").onclick = () => downloadText("ga-pivot-" + new Date().toISOString().slice(0, 10) + ".csv", pivotCsv(res, sort));
   $("run").onclick = async () => {
     if (!s.metrics.length) return say("Pick at least one metric.", true);
     const mine = ++gen;
@@ -210,7 +215,7 @@ async function main() {
     try {
       const req = buildRequest(s), r = await get(req);
       if (mine !== gen) return;
-      res = r; sort = { col: r.dimensions.length, desc: true }; draw(); $("csv").disabled = false;
+      res = r; sort = firstSort(r.dimensions); draw(); $("csv").disabled = false; $("pivot").classList.remove("stale");
       say(r.rows.length + " rows, " + (req.days ? "the last " + req.days + " days" : req.start + " to " + req.end) + ", from Google Analytics (cached 10 minutes).");
     } catch (e) { if (mine === gen) say("Google Analytics said: " + e.message, true); }
   };

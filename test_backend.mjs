@@ -218,14 +218,10 @@ test("?stats: the admin key gate, days clamped to 1-90, the report shapes, cache
   assert.equal(r.days, 7);
   assert.ok(b.reports.every(x => x.property === "properties/557203749"));
   assert.equal(b.reports[0].req.dateRanges[0].startDate, "6daysAgo");
-  assert.deepEqual(r.users, [{ date: "date-v", users: 10 }]);
   assert.deepEqual(r.chapters, [{ chapter: "customEvent:chapter-v", event: "eventName-v", count: "customEvent:count-v", users: 10, events: 11 }]);
-  assert.deepEqual([...b.reports[1].req.dimensionFilter.filter.inListFilter.values], ["chapter_open", "chapter_queries", "chapter_solve", "game_finish"]);
-  assert.deepEqual(r.devices, [{ device: "deviceCategory-v", event: "eventName-v", users: 10 }]);
-  assert.deepEqual([...b.reports[2].req.dimensionFilter.filter.inListFilter.values], ["chapter_open", "chapter_solve"]);
-  assert.deepEqual(r.countries, [{ country: "country-v", users: 10 }]);
-  assert.equal(b.reports[3].req.limit, 10);
-  assert.deepEqual(r.channels, [{ channel: "sessionDefaultChannelGroup-v", users: 10 }]);
+  assert.deepEqual([...b.reports[0].req.dimensionFilter.filter.inListFilter.values], ["chapter_open", "chapter_queries", "chapter_solve"]);
+  assert.deepEqual(Object.keys(r), ["ok", "days", "chapters"], "the Game's funnel only: one GA report (review L3, 2026-12-08)");
+  assert.equal(b.reports.length, 1);
   const n = b.reports.length;
   assert.deepEqual(b.get({ stats: "7", key: KEY }), r, "cached");
   assert.equal(b.reports.length, n, "the cache answers");

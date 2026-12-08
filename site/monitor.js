@@ -8,6 +8,7 @@
 // themselves are figures.js (Plotly figures, drawn by drawPlots below). Pure parts are exported for test_desk.mjs; the page wiring runs only in a browser.
 // The board URL comes from ?board=, localStorage ritz.admin.board or, after the gate, BOARD_SEALED, as on admin.html; the passphrase stays in sessionStorage for the tab (shared.js deskPassphrase).
 import { wireFeedback } from "./feedback.js";
+import { STRICT_SECTIONS } from "./strict.js";
 import { DIMENSIONS, deskBoard, deskBoardOpened, deskLinks, deskUnlock, downloadText, escapeHtml as esc, gaText, reportUrl } from "./shared.js";
 import { ROMAN, STAGES, barTable, chapterBarsFig, chapterLineFig, compact, donutHtml, fold, funnelFig, groupFig, hbarFig, legend, legendKeys, legendOf,
   lineFig, mapHtml, multiLineFig, pct, pctOf, plotHtml, r1, raw, retention, roman, shown, solveRateFig, tableCsv, tableHtml, themed } from "./figures.js";
@@ -31,6 +32,27 @@ const avgNote = (avg, n, unit) => (avg === null ? "" : '<p class="muted">Average
   " (the mean of the daily counts over the " + n + " days shown, the dashed line; a person active on several days counts on each).</p>");
 // A ?report= on [date] as usersHtml's [{date, users}].
 export const daysFrom = res => (res.rows || []).map(([date, users]) => ({ date, users }));
+// GA sends no row for a day whose count is 0: the period's n days (back from today), each with its count or 0, so the
+// line touches 0 and the average divides by every day.
+// ponytail: the browser's today stands for GA's (the property's time zone); near midnight the union with GA's own
+// dates can show one day more. The backend would have to send the property's date to do better.
+const ymd = d => String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+export function fillDays(users, n, now = new Date()) {
+  const by = new Map(users.map(u => [String(u.date), u.users]));
+  for (let i = 0; i < n; i++) { const d = new Date(now); d.setDate(d.getDate() - i); if (!by.has(ymd(d))) by.set(ymd(d), 0); }
+  return [...by].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, users]) => ({ date, users }));
+}
+// GA's error in a panel, with a Retry button (the page reloads every panel that failed).
+const gaError = msg => '<p class="status bad">Google Analytics said: ' + esc(msg) + ' <button type="button" class="quiet retry">Retry</button></p>';
+// At most n calls in flight, the rest waiting their turn: GA's Data API refuses more than 10 concurrent requests.
+export function limiter(n) {
+  let active = 0; const waiting = [];
+  return async fn => {
+    if (active >= n) await new Promise(r => waiting.push(r));
+    active++;
+    try { return await fn(); } finally { active--; const next = waiting.shift(); if (next) next(); }
+  };
+}
 
 // --- users per day broken down by one dimension (the select by its label): ?report= with dimensions [date, X] and
 // the page's Count metric, one line per value for the top TOP values by users summed over the days (a user active on two days
@@ -120,14 +142,14 @@ export function breakdownHtml(res, users, dim, w, m) {
 const optionsHtml = (pairs, cur) => pairs.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + esc(l) + "</option>").join("");
 const breakdownSelect = (cur, keys) => '<label class="pick">Breakdown <select id="bd-dim">' +
   optionsHtml([["", "None"], ...keys.map(k => [k, DIMENSIONS[k] || k])], cur) + "</select></label>";
-// p: the users panel ({res: {total, split}, error}): total the ?report= on [date] for the Count (Visitors on Global
-// uses ?stats' users instead; s null: always the report), split the [date, dim] breakdown; null while reading.
-// c: {m, dim} (the Count and the breakdown); keys: the view's breakdowns.
-export function usersSection(s, w, p = {}, c = {}, keys = VIEW_BREAKDOWNS.global) {
+// p: the users panel ({res: {total, split}, error}): total the ?report= on [date] for the Count, split the [date, dim]
+// breakdown; null while reading. c: {m, dim, days} (the Count, the breakdown, the period whose empty days read 0);
+// keys: the view's breakdowns. The label names the Count ("SESSIONS PER DAY").
+export function usersSection(w, p = {}, c = {}, keys = VIEW_BREAKDOWNS.global) {
   const m = c.m || "visitors", dim = c.dim || "", r = p.res || {};
-  const head = '<div class="label-row"><span class="label">USERS PER DAY</span>' + breakdownSelect(dim, keys) + "</div>";
-  if (p.error) return head + '<p class="status bad">Google Analytics said: ' + esc(p.error) + "</p>";
-  const total = r.total ? daysFrom(r.total) : s && metricOf(m) === COUNT_METRICS.visitors ? s.users || [] : null;
+  const head = '<div class="label-row"><span class="label">' + esc(metricOf(m).label.toUpperCase()) + " PER DAY</span>" + breakdownSelect(dim, keys) + "</div>";
+  if (p.error) return head + gaError(p.error);
+  const total = r.total ? (c.days ? fillDays(daysFrom(r.total), c.days, c.now) : daysFrom(r.total)) : null;
   if (!total) return head + '<p class="muted">Reading the days...</p>';
   if (!dim) return head + usersHtml(total, w, m);
   if (!r.split) return head + '<p class="muted">Reading the breakdown...</p>';
@@ -159,13 +181,13 @@ const topSelect = cur => '<label class="pick">Top <select id="top-n">' + options
 // top N's total reply (null while reading or when nothing is cut); n the Top; m the page's Count.
 export function countriesSection(world, p = {}, n = 10, m = "visitors", w = 640) {
   const head = '<div class="label-row"><span class="label">COUNTRIES (' + (n ? "TOP " + n : "ALL") + ")</span>" + topSelect(n) + "</div>";
-  if (p.error) return head + '<p class="status bad">Google Analytics said: ' + esc(p.error) + "</p>";
+  if (p.error) return head + gaError(p.error);
   const res = p.res && p.res.countries, sub = p.res && p.res.top;
   if (!res) return head + '<p class="muted">Reading the countries...</p>';
   const list = countriesFrom(res, n), cut = topTotalRequest({}, res, n);
   const foot = [...(cut && sub ? [["Top " + n + " (GA's total)", gaTotal(sub)]] : []), ["All countries (GA's total)", gaTotal(res)]];
-  return head + '<p>' + esc(countriesTotal(res, sub, n, m)) + "</p>" + mapHtml(list, world, metricOf(m), foot, w) +
-    (list.length ? '<p class="muted">' + esc(overlapNote("in two countries", m, "bubbles")) + "</p>" : "");
+  return head + '<p>' + esc(countriesTotal(res, sub, n, m)) + "</p>" +
+    mapHtml(list, world, metricOf(m), foot, w, list.length ? '<p class="muted">' + esc(overlapNote("in two countries", m, "bubbles")) + "</p>" : "");
 }
 
 // One line per chapter: opened, ran 1 / 5 / 20 queries (chapter_queries by count), solved, solved / opened.
@@ -193,14 +215,20 @@ export function solveRateHtml(rows, w) {
 }
 export function funnelHtml(rows, w) {
   const f = funnel12(rows);
-  const finished = rows.filter(r => r.event === "game_finish").reduce((s, r) => s + (Number(r.users) || 0), 0);
   const ret = retention(f);
   return legend(STAGES.map(s => s[1])) + plotHtml(funnelFig(f)) +
     raw("chapter-funnel", '<table class="detail stats"><thead><tr><th>Chapter</th><th>Opened</th><th>Ran 1 query</th><th>Ran 5</th><th>Ran 20</th><th>Solved</th><th>Retention</th><th>Solve rate</th></tr></thead><tbody>' +
     f.map(c => "<tr><td>" + roman(c.chapter) + "</td>" + STAGES.map(([k]) => '<td class="num">' + c[k] + "</td>").join("") +
-      '<td class="num">' + pctOf(ret(c)) + '</td><td class="num">' + pct(c.solved, c.opened) + "</td></tr>").join("") + "</tbody></table>") +
-    '<p class="muted">Finished a part: ' + finished + " users.</p>";
+      '<td class="num">' + pctOf(ret(c)) + '</td><td class="num">' + pct(c.solved, c.opened) + "</td></tr>").join("") + "</tbody></table>");
 }
+// finish: game_finish by part (GA's users per part; its total is the users who finished either).
+export const PARTS = { 1: "Part I", 2: "Part II" };
+export const finishHtml = ({ finish }) => '<p class="muted">' + fixedItems(finish, PARTS).map(p => "Finished " + esc(p.label) + ": " + p.value + " users").join(". ") +
+  ". Either part: " + gaTotal(finish) + " users (GA&#39;s own count).</p>";
+// What every chapter panel of the Game view counts (owner, 2026-12-08).
+const GAME_NOTE = '<p class="muted">Learn and compete together in every chapter panel of this page; only the onboarding above is learn alone. ' +
+  "Opened counts a chapter&#39;s first opening (once per saved game): a player who opened it before the period and solves it now counts under Solved only, " +
+  "so on a short period the solve rate and the retention read high and can pass 100%.</p>";
 
 // A fixed list of entities from rows [key, value...]: names' keys in order (key -> label), then any other key GA
 // reports; col: the metric's column.
@@ -260,7 +288,7 @@ export const overlapNote = (many, m, part = "slices") => {
 export function donutSection(kind, p = {}, m = "visitors") {
   const k = DONUTS[kind], d = metricOf(m), res = p.res && p.res.slices;
   const head = '<div class="label-row"><span class="label">' + k.label + "</span></div>";
-  if (p.error) return head + '<p class="status bad">Google Analytics said: ' + esc(p.error) + "</p>";
+  if (p.error) return head + gaError(p.error);
   if (!res) return head + '<p class="muted">Reading the ' + kind + "...</p>";
   const list = (res.rows || []).map(([label, v]) => ({ label: gaText(label), value: Number(v) || 0 }));
   const unique = res.totals ? Number(res.totals[0]) || 0 : 0;
@@ -296,8 +324,8 @@ export function compareSection(p = {}, stack, w) {
   const dim = stack in STACKS ? stack : "sessionDefaultChannelGroup";
   const head = '<div class="label-row"><span class="label">COUNT METRICS COMPARED</span><label class="pick">Stack by <select id="stack-dim">' +
     optionsHtml(Object.entries(STACKS), dim) + "</select></label></div>";
-  if (p.error) return head + '<p class="status bad">Google Analytics said: ' + esc(p.error) + "</p>";
-  if (!p.res) return head + '<p class="muted">Reading the five counts...</p>';
+  if (p.error) return head + gaError(p.error);
+  if (!p.res) return head + '<p class="muted">Reading the six counts...</p>';
   const st = stackData(p.res);
   return head + legendKeys(st.segs.map((s, j) => [s, "c" + (j + 1)])) + plotHtml(groupFig(st)) +
     '<p class="muted">Visitors and players are people, sessions are visits, page views are pages loaded: the bars do not share a unit. The number over a group is GA&#39;s own total; a person in two segments (two devices, say) counts in both, so a group&#39;s bars can add up to more than its total.</p>' +
@@ -305,10 +333,10 @@ export function compareSection(p = {}, stack, w) {
       st.bars.map(b => "<tr><td>" + esc(b.label) + "</td>" + b.values.map(v => '<td class="num">' + v + "</td>").join("") + '<td class="num">' + b.total + "</td></tr>").join("") + "</tbody></table></div>");
 }
 
-// The Global view (monitor.html). P: the panel states by id ({res: named replies | null, error}, see PANELS); c: the
+// The Global view (monitor.html), every number from ?report=. P: the panel states by id ({res: named replies | null, error}, see PANELS); c: the
 // page's choices {m, dim, stack, top}. PAGES, devices and channels share one row.
-export function statsHtml(s, w, world, P = {}, c = {}) {
-  return usersSection(s, w, P.users, c) + compareSection(P.compare, c.stack, w) +
+export function statsHtml(w, world, P = {}, c = {}) {
+  return usersSection(w, P.users, c) + compareSection(P.compare, c.stack, w) +
     countriesSection(world, P.countries, c.top ?? 10, c.m, w) + donutsRow(P, c.m);
 }
 // PAGES, devices and channels as three donuts on one row (Global and Handbook).
@@ -346,7 +374,7 @@ const avg = v => (Math.round(v * 10) / 10).toString();
 // A panel: its label row, GA's error or "Reading..." in place, else body(res) with res the panel's replies.
 const head = (label, extra = "") => '<div class="label-row"><span class="label">' + esc(label) + "</span>" + extra + "</div>";
 export function panel(label, p, body, extra = "") {
-  if (p && p.error) return head(label, extra) + '<p class="status bad">Google Analytics said: ' + esc(p.error) + "</p>";
+  if (p && p.error) return head(label, extra) + gaError(p.error);
   if (!p || !p.res) return head(label, extra) + '<p class="muted">Reading...</p>';
   return head(label, extra) + body(p.res);
 }
@@ -360,7 +388,7 @@ export const chapterGrid = (res, k = 1) => { const m = byFirst(res); return Arra
 export function pagesSection(p, m) {
   const d = metricOf(m);
   return panel("PAGES", p, res => donutBody(SECTIONS.map(([l]) => ({ label: l, value: gaTotal(res[l]) })), d.unit, d.label + " by section", res.all,
-    "Game is /, Handbook the /learn/ pages, Desk the teacher's pages (GA does not run there), Other the rest. The centre is GA's own count over every page; " +
+    "Game is the game page (/ritz-affair/, in English, French and Spanish), Handbook the /learn/ pages, Desk the teacher's pages (GA does not run there), Other the rest. The centre is GA's own count over every page; " +
       (isViews(d) ? "each page view sits in one section." : "a person can visit both the game and the handbook, so the slices may add up to more."),
     "pages", "Section", d.label, true));
 }
@@ -411,12 +439,12 @@ export const onboardingRequests = d => ({
 
 // --- panels: everything a view draws from ?report= is a panel, PANELS[view][id] = {deps, requests} or {deps, load}.
 // c is the page's context: {days, gen (one per period load), m (the Count), dim (the breakdown), stack (Stack by), top
-// (the countries' Top), scope (the view's pagePath filter), fromStats (Visitors per day comes from ?stats)}. requests(c)
+// (the countries' Top), scope (the view's pagePath filter)}. requests(c)
 // names the panel's replies ({name: request | null}; null asks nothing and reads null), fetched in parallel; load(c,
 // report, show) is for a panel whose second request needs the first reply (show draws a partial result). Every panel
 // reloads with the period, and with any choice its deps name; a late reply for an older context is dropped.
 const usersPanel = { deps: ["m", "dim"], requests: c => ({
-  total: c.fromStats && c.m === "visitors" ? null : scoped(countRequest(c.days, ["date"], c.m), c.scope),
+  total: scoped(countRequest(c.days, ["date"], c.m), c.scope),
   split: c.dim ? breakdownRequest(c.days, c.dim, c.m, c.scope) : null }) };
 const donutPanel = kind => ({ deps: ["m"], requests: c => ({ slices: scoped(donutRequest(c.days, kind, c.m), c.scope) }) });
 // The countries, then GA's total for the top N when the Top cuts the list; a new Top keeps the country reply (memo,
@@ -449,10 +477,13 @@ export const PANELS = {
   game: {
     users: usersPanel,
     onboarding: { deps: [], requests: c => onboardingRequests(c.days) },
+    finish: once("finish", d => ev(d, ["customEvent:part"], ["totalUsers"], { eventName: ["game_finish"] })),
     leave: once("leave", d => ev(d, ["customEvent:chapter"], ["totalUsers", "averageCustomEvent:seconds", "averageCustomEvent:queries"], { eventName: ["chapter_leave"] })),
     wrongHints: { deps: [], requests: c => ({ wrong: ev(c.days, ["customEvent:chapter", "customEvent:n"], ["totalUsers"], { eventName: ["answer_wrong"] }),
       hints: ev(c.days, ["customEvent:chapter"], ["totalUsers", "eventCount"], { eventName: ["hint_open"] }),
       where: ev(c.days, ["customEvent:chapter"], ["totalUsers"], { eventName: ["hint_where"] }) }) },
+    misses: { deps: [], requests: c => ({ chapters: ev(c.days, ["customEvent:chapter"], ["totalUsers", "eventCount"], { eventName: ["answer_miss"] }),
+      kinds: ev(c.days, ["customEvent:chapter", "customEvent:kind"], ["totalUsers", "eventCount"], { eventName: ["answer_miss"] }) }) },
     routes: once("routes", d => ev(d, ["customEvent:chapter", "customEvent:route"], ["totalUsers"], { eventName: ["chapter_solve"] })),
     fails: failsPanel("customEvent:chapter", true),
     modes: { deps: [], requests: c => ({ opened: ev(c.days, ["customEvent:mode"], ["totalUsers"], { eventName: ["chapter_open"] }),
@@ -478,9 +509,9 @@ export const PANELS = {
     tryIt: once("tryIt", d => ev(d, ["customEvent:exercise"], ["totalUsers", "eventCount"], { eventName: ["feature_use"], "customEvent:feature": ["try_it"] })),
   },
 };
-// The view's context for a period (tests and the page): the scope and where Visitors per day comes from.
+// The view's context for a period (tests and the page), with its scope.
 export const context = (view, c = {}) => ({ days: DAYS[0], gen: 0, m: "visitors", dim: "", stack: "sessionDefaultChannelGroup", top: 10,
-  scope: SCOPES[view], fromStats: view === "global", ...c });
+  scope: SCOPES[view], ...c });
 
 // leave: [chapter] totalUsers, avg seconds, avg queries of chapter_leave: the users who left as bars, then GA's two
 // averages per leave event as small aligned lines (no dot for a chapter nobody left: an average of nothing is no 0).
@@ -497,8 +528,10 @@ export function leaveHtml({ leave }, w) {
 // null): the kind as a donut of failures, the SQLite errors per type (ERROR_TYPES' order, zeros listed) and per rule
 // as bars of GA's own rows; the split as raw data. An empty rule is a plain SQL error (no Grammar section to link).
 const ruleText = r => (r == null || r === "" ? "SQL error" : String(r));
+// A rule as the player's refusal names it (strict.js STRICT_SECTIONS' label); the slug stays in raw data.
+const ruleLabel = r => (STRICT_SECTIONS[r] ? STRICT_SECTIONS[r][1] : r === "cartesian" ? "Comma join without a condition" : ruleText(r));
 export function failsHtml({ rule, split, type, kind }, w, where = "Chapter", name = "query-failures") {
-  const rows = ((rule && rule.rows) || []).map(([r, e, u]) => ({ label: ruleText(r), values: [Number(e) || 0], tip: [[Number(u) || 0, "users"]] }));
+  const rows = ((rule && rule.rows) || []).map(([r, e, u]) => ({ label: ruleLabel(r), values: [Number(e) || 0], tip: [[Number(u) || 0, "users"]] }));
   const cells = ((split && split.rows) || []).map(([r, k, c, e, u]) => [ruleText(r), gaText(k), where === "Chapter" && ROMAN[Number(c)] ? roman(Number(c)) : gaText(c), Number(e) || 0, Number(u) || 0]);
   const users = fixedItems(type, ERROR_TYPES, 2), types = fixedItems(type, ERROR_TYPES).map((t, i) => ({ ...t, values: [t.value], tip: [[users[i].value, "users"]] }));
   return (kind ? '<div class="label sub">BY KIND</div>' + donutBody(fixedItems(kind, KINDS), "failures", "Query failures by kind", kind, "", name + "-kind", "Kind", "Failures", true) : "") +
@@ -507,6 +540,18 @@ export function failsHtml({ rule, split, type, kind }, w, where = "Chapter", nam
     hbar(rows, [["failures", "c6"]], w, compact, "Query failures by grammar rule") +
     '<p class="muted">Failed or refused runs, the first 3 per ' + (where === "Chapter" ? "chapter" : "exercise") + " per page load; the rule is the Grammar section a refusal links; SQL error is a plain SQLite error, with no rule.</p>" +
     raw(name, tableHtml(["Rule", "Kind", where, "Failures", "Users"], cells));
+}
+// chapters: answer_miss by chapter (GA's users who were shown a prepared reply there, never a sum of kinds); kinds:
+// by chapter x kind (the miss id of plot.MISSES, or shape_number / shape_name): one bar per reply GA reports, most
+// users first, and the same rows as raw data. Learn only; the event starts 2026-12-08.
+export function missesHtml({ chapters, kinds }, w) {
+  const g = chapterGrid(chapters, 2).map(c => ({ chapter: c.chapter, values: [c.values[0]], tip: [[c.values[1], "replies shown"]] }));
+  const rows = ((kinds && kinds.rows) || []).map(([c, k, u, e]) => ({ chapter: ROMAN[Number(c)] ? roman(Number(c)) : gaText(c), kind: gaText(k), users: Number(u) || 0, shown: Number(e) || 0 }));
+  return plotHtml(chapterBarsFig(g, [["users shown a prepared reply", "c2"]], "Users")) +
+    '<div class="label sub">BY REPLY</div>' + hbar(rows.map(r => ({ label: r.chapter + ": " + r.kind, values: [r.users], tip: [[r.shown, "times shown"]] })), [["users", "c2"]], w, compact, "Prepared replies by chapter and kind") +
+    '<p class="muted">Learn mode: users whose wrong answer got a prepared reply (a foreseen miss, or a number where a name is asked and the reverse), counted once per chapter and reply per page load. ' +
+    "A user who got two replies in a chapter counts once in its column and in both bars. Data starts 2026-12-08.</p>" +
+    raw("wrong-answer-replies", tableHtml(["Chapter", "Reply", "Users", "Times shown"], rows.map(r => [r.chapter, r.kind, r.users, r.shown])));
 }
 // routes: chapter_solve by chapter x route: users per route per chapter, side by side on the funnel's grid.
 export function routesHtml({ routes }, w) {
@@ -607,12 +652,14 @@ export function modesHtml({ opened, begun, seen }) {
 // The Game view (monitor-game.html): s the ?stats reply (its chapters; null while reading), P and c as statsHtml's.
 export function gameHtml(s, w, P = {}, c = {}) {
   const ch = s ? s.chapters || [] : null, reading = '<p class="muted">Reading...</p>';
-  return usersSection(null, w, P.users, c, VIEW_BREAKDOWNS.game) +
+  return usersSection(w, P.users, c, VIEW_BREAKDOWNS.game) +
     panel("CHAPTER I ONBOARDING", P.onboarding, res => onboardingHtml(res, w)) +
-    '<div class="label">CHAPTER FUNNEL</div>' + (ch ? funnelHtml(ch, w) : reading) +
+    '<div class="label">CHAPTER FUNNEL</div>' + GAME_NOTE + (ch ? funnelHtml(ch, w) : reading) +
+    (P.finish && P.finish.error ? gaError(P.finish.error) : P.finish && P.finish.res ? finishHtml(P.finish.res) : reading) +
     '<div class="label">SOLVE RATE</div>' + (ch ? solveRateHtml(ch, w) : reading) +
     panel("LEFT AN UNSOLVED CHAPTER", P.leave, res => leaveHtml(res, w)) +
     panel("WRONG ANSWERS AND HINTS", P.wrongHints, res => wrongHintsHtml(res, w)) +
+    panel("WRONG-ANSWER REPLIES", P.misses, res => missesHtml(res, w)) +
     panel("SOLVE ROUTE", P.routes, res => routesHtml(res, w)) +
     panel("QUERY FAILURES", P.fails, res => failsHtml(res, w)) +
     (P.modes && P.modes.res ? modesHtml(P.modes.res) : panel("PLAYERS BY MODE", P.modes, () => "")) +
@@ -644,7 +691,7 @@ export function exercisesHtml({ ran, outcomes, solved }, w) {
   const series = [["ran a query", "c1"], ["solved", "c3"]];
   return legendOf(series) + hbar(rows, series, w, compact, "Exercises: ran and solved") +
     '<p class="muted">Users who ran a query on the exercise and who solved it; the solve rate is solved over ran, the runs to solve GA&#39;s average per solve event.</p>' +
-    raw("exercises", tableHtml(["Exercise", "Ran", "Solved", "Solve rate", "Avg runs to solve", "Ran: ok", "Ran: error", "Ran: refused"],
+    raw("exercises", tableHtml(["Exercise", "Ran", "Solved", "Solve rate", "Avg runs to solve", "Users: ran ok", "Users: SQLite error", "Users: refused"],
       rows.map(r => [r.label, r.values[0], r.values[1], pct(r.values[1], r.values[0]), r.values[1] ? avg(r.runs) : "-", ...["ok", "error", "refused"].map(o => out.get(r.key + "|" + o) || 0)])));
 }
 // The handbook's pages by path, each named (pageRows; top 5 + Other), the page's Count, GA's total in the centre.
@@ -669,7 +716,7 @@ export function tryItHtml({ tryIt }, w) {
 // Global's layout on the /learn/ pages: users per day, the countries map, then PAGES, devices and channels as three
 // donuts on one row, all following the Count. P and c as statsHtml's; world: the map outline.
 export function handbookHtml(w, P = {}, c = {}, world = null) {
-  return usersSection(null, w, P.users, c, VIEW_BREAKDOWNS.handbook) +
+  return usersSection(w, P.users, c, VIEW_BREAKDOWNS.handbook) +
     countriesSection(world, P.countries, c.top ?? 10, c.m, w) +
     donutsRow(P, c.m, (p, m) => panel("PAGES", p, res => handbookPagesHtml(res.pages, m))) +
     panel("EXERCISES", P.exercises, res => exercisesHtml(res, w)) +
@@ -679,12 +726,12 @@ export function handbookHtml(w, P = {}, c = {}, world = null) {
     panel("TRY IT LINKS", P.tryIt, res => tryItHtml(res, w));
 }
 
-// Each view: its renderer, whether it reads ?stats (stats) and draws nothing before it (wait), and whether it shows
-// the map (world.json, the countries' centroids).
+// Each view: its renderer, whether it reads ?stats (the Game's chapter funnel, nothing else) and whether it shows the
+// map (world.json, the countries' centroids).
 export const VIEWS = {
-  global: { html: (s, w, P, c, world) => statsHtml(s, w, world, P, c), stats: true, wait: true, map: true },
-  game: { html: (s, w, P, c) => gameHtml(s, w, P, c), stats: true, wait: false, map: false },
-  handbook: { html: (s, w, P, c, world) => handbookHtml(w, P, c, world), stats: false, wait: false, map: true },
+  global: { html: (s, w, P, c, world) => statsHtml(w, world, P, c), stats: false, map: true },
+  game: { html: (s, w, P, c) => gameHtml(s, w, P, c), stats: true, map: false },
+  handbook: { html: (s, w, P, c, world) => handbookHtml(w, P, c, world), stats: false, map: true },
 };
 
 // --- page wiring (browser only) ----------------------------------------------------------------
@@ -715,9 +762,17 @@ function plot(el, react = false) {
   window.Plotly[react ? "react" : "newPlot"](el, resolved(f.data, css), resolved(themed(f.layout, touch), css), CONFIG);
 }
 // Writes html into box, keeping each drawn plot whose figure is unchanged (no redraw while panels arrive one by one).
+// Raw data toggles the reader opened stay open (OPEN, by their Export CSV name: a panel that goes back to "Reading..."
+// has no toggle for a while), and the focus returns to the same control (its id, else its place among the box's controls).
+const CONTROLS = "button, summary, select", OPEN = new Set();
 function drawPlots(box, html) {
   const keep = new Map([...box.querySelectorAll(".plot")].map(el => [el.dataset.fig, el]));
+  for (const b of box.querySelectorAll("details > .csv")) OPEN[b.parentNode.open ? "add" : "delete"](b.dataset.csv);
+  const at = document.activeElement, focusId = at && at.id, focusAt = at && box.contains(at) ? [...box.querySelectorAll(CONTROLS)].indexOf(at) : -1;
   box.innerHTML = html;
+  for (const b of box.querySelectorAll("details > .csv")) if (OPEN.has(b.dataset.csv)) b.parentNode.open = true;
+  const back = (focusId && document.getElementById(focusId)) || (focusAt >= 0 && box.querySelectorAll(CONTROLS)[focusAt]);
+  if (back && back !== document.activeElement && (focusId || back.tagName === at.tagName)) back.focus({ preventScroll: true });
   for (const el of box.querySelectorAll(".plot")) {
     const was = keep.get(el.dataset.fig);
     if (was) { el.replaceWith(was); keep.delete(el.dataset.fig); } else plot(el);
@@ -754,6 +809,7 @@ async function main() {
   try { new URL(board); } catch { board = ""; }
   if (!board) { $("nob").hidden = false; return; }
   $("monitor").hidden = false;
+  $("status").title = "Numbers are cached 10 minutes; a period button reads them again.";
   wireCsv($("stats"));
   wireKeys($("stats"));
   new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mood"] });
@@ -769,16 +825,14 @@ async function main() {
   let last = null, wide = 0, world = null;
   const draw = () => {
     wide = $("stats").clientWidth;
-    if (!last && V.wait) return;
-    const focus = document.activeElement && document.activeElement.id;
     drawPlots($("stats"), V.html(last, Math.max(280, wide), P, c, world));
-    if (focus && $(focus)) $(focus).focus();
   };
-  const report = async req => {
+  const turn = limiter(6);
+  const report = req => turn(async () => {
     const r = await (await fetch(reportUrl(board, req, key), { signal: AbortSignal.timeout(40000) })).json();
     if (!r || !r.ok) throw new Error((r && r.error) || "no numbers");
     return r;
-  };
+  });
   // One loader for every panel: its named replies in parallel (or its own load), a reply by pagePath named per page
   // (pageRows); a reply for an older context (the
   // period load, or a choice the panel's deps name) is dropped.
@@ -794,6 +848,8 @@ async function main() {
   };
   // A choice changed: every panel that depends on it reloads.
   const choose = (k, v) => { c[k] = v; for (const id in panels) if (panels[id].deps.includes(k)) loadPanel(id); };
+  // Retry: every panel that failed reads again.
+  $("stats").addEventListener("click", e => { if (e.target.closest && e.target.closest("button.retry")) for (const id in panels) if (P[id] && P[id].error) loadPanel(id); });
   $("stats").addEventListener("change", e => {
     if (e.target.id === "stack-dim") choose("stack", e.target.value);
     if (e.target.id === "bd-dim") { try { localStorage.setItem(BD_KEY, e.target.value); } catch {} choose("dim", e.target.value); }

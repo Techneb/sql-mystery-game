@@ -217,9 +217,9 @@ function get_(e) {
   });
   return out;
 }
-// --- GA4 numbers for monitor.html -------------------------------------------------------------
+// --- GA4 numbers for monitor-game.html (the chapter funnel) -------------------------------------------------------------
 var GA_PROPERTY = "properties/557203749";
-var FUNNEL_EVENTS = ["chapter_open", "chapter_queries", "chapter_solve", "game_finish"];
+var FUNNEL_EVENTS = ["chapter_open", "chapter_queries", "chapter_solve"];
 
 // The last <days> days (1-90, default 7), cached 10 minutes per days value: the GA Data API has a daily quota.
 function stats_(p) {
@@ -237,17 +237,8 @@ function stats_(p) {
       return r.dimensionValues.map(function (v) { return v.value; }).concat(r.metricValues.map(function (v) { return Number(v.value); }));
     });
   };
-  var top = function (metric, limit) { return {orderBys: [{metric: {metricName: metric}, desc: true}], limit: limit}; };
-  var out = {
-    ok: true, days: days,
-    users: run(["date"], ["activeUsers"], {orderBys: [{dimension: {dimensionName: "date"}}]})
-      .map(function (r) { return {date: r[0], users: r[1]}; }),
-    chapters: chapters_(run),
-    devices: run(["deviceCategory", "eventName"], ["totalUsers"], events_(["chapter_open", "chapter_solve"]))
-      .map(function (r) { return {device: r[0], event: r[1], users: r[2]}; }),
-    countries: run(["country"], ["activeUsers"], top("activeUsers", 10)).map(function (r) { return {country: r[0], users: r[1]}; }),
-    channels: run(["sessionDefaultChannelGroup"], ["activeUsers"], top("activeUsers", 20)).map(function (r) { return {channel: r[0], users: r[1]}; })
-  };
+  // Only the Game view's chapter funnel: everything else the desk draws comes from ?report= (2026-12-08).
+  var out = {ok: true, days: days, chapters: chapters_(run)};
   cache.put(ck, JSON.stringify(out), 600);
   return out;
 }
