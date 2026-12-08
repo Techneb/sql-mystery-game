@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The bakery example database (SQLite script) -- AlephB</title>
-<meta name="description" content="The small bakery database (customers, products, staff, orders, order lines and refunds) that every example of The Clerk&#x27;s Handbook runs on, with sample rows and a SQLite script to recreate it.">
+<meta name="description" content="The small bakery database (customers, products, staff, orders, order lines, refunds and staff leave) that every example of The Clerk&#x27;s Handbook runs on, with sample rows and a SQLite script to recreate it.">
 <link rel="canonical" href="https://alephb.uk/learn/database.html">
 <!-- alternates: colour_learn.mjs -->
 <link rel="alternate" hreflang="en" href="https://alephb.uk/learn/database.html">
@@ -18,14 +18,14 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:title" content="The bakery example database (SQLite script) -- AlephB">
-<meta property="og:description" content="The small bakery database (customers, products, staff, orders, order lines and refunds) that every example of The Clerk&#x27;s Handbook runs on, with sample rows and a SQLite script to recreate it.">
+<meta property="og:description" content="The small bakery database (customers, products, staff, orders, order lines, refunds and staff leave) that every example of The Clerk&#x27;s Handbook runs on, with sample rows and a SQLite script to recreate it.">
 <meta property="og:url" content="https://alephb.uk/learn/database.html">
 <meta property="og:image" content="https://alephb.uk/ritz-affair/landing-pillow.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="A calling card signed A. L., lying on a white damask pillow with gold tassels">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The bakery database","description":"The small bakery database (customers, products, staff, orders, order lines and refunds) that every example of The Clerk's Handbook runs on, with sample rows and a SQLite script to recreate it.","url":"https://alephb.uk/learn/database.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The bakery database","description":"The small bakery database (customers, products, staff, orders, order lines, refunds and staff leave) that every example of The Clerk's Handbook runs on, with sample rows and a SQLite script to recreate it.","url":"https://alephb.uk/learn/database.html","image":"https://alephb.uk/ritz-affair/landing-pillow.jpg","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Tutorial","educationalLevel":"Beginner","teaches":"SQL","author":{"@type":"Organization","name":"AlephB","url":"https://alephb.uk/"},"isPartOf":{"@type":"WebSite","name":"AlephB","url":"https://alephb.uk/"}}</script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@
 <!-- /side menu -->
 <h1>The bakery database</h1>
 <p class="lede">Every example in this handbook runs on this one small, invented database, so you only have to learn its tables once.</p>
-<p>The bakery sells twenty products and keeps six tables. A <b>table</b> is a grid, like one sheet of a spreadsheet: each <b>row</b> is one thing (one customer, one order), and each <b>column</b> is one fact about it (a name, a price), with a name at the top. The tables record four weeks of trade, from Monday 2 March to Sunday 29 March 2026; the shop is closed on Fridays.</p>
+<p>The bakery sells twenty products and keeps seven tables. A <b>table</b> is a grid, like one sheet of a spreadsheet: each <b>row</b> is one thing (one customer, one order), and each <b>column</b> is one fact about it (a name, a price), with a name at the top. The tables record four weeks of trade, from Monday 2 March to Sunday 29 March 2026; the shop is closed on Fridays.</p>
 <table class="result">
 <tr><th>Table</th><th>Columns</th><th>One row is</th></tr>
 <tr><td>customer</td><td>id, name, town, joined, referred_by, email</td><td>a regular customer; <code>referred_by</code> is the id of the customer who recommended the shop, or NULL; <code>email</code> is as the customer wrote it (some in uppercase or with a stray space), or NULL</td></tr>
@@ -98,17 +98,19 @@
 <tr><td>orders</td><td>id, customer_id, day, time, staff_id</td><td>one visit to the counter; <code>day</code> is <code>YYYY-MM-DD</code>, <code>time</code> is <code>HH:MM</code>, <code>staff_id</code> who served it</td></tr>
 <tr><td>order_item</td><td>order_id, product_id, quantity, unit_price</td><td>one line of an order: how many of one product, at the price paid that day (three products cost more from Monday 16 March)</td></tr>
 <tr><td>refund</td><td>id, order_id, day, amount, reason</td><td>money given back on an order, in euros; <code>reason</code> may be NULL</td></tr>
+<tr><td>staff_leave</td><td>id, staff_id, away_from, back_on</td><td>a spell away from work: <code>away_from</code> is the first day away, <code>back_on</code> the first day back</td></tr>
 </table>
-<p>In five of the six tables each row has an <b>id</b>, a number that names that one row and no other. <code>order_item</code> has none: an order line is named by its order and its product. The ids link the tables: each order line points to its order and its product, each order to its customer and to the member of staff who served it, each refund to its order, a customer to the customer who referred them, and a member of staff to their manager. The drawing below is the <b>schema</b>, the map of the tables and their links. A gold key marks each <b>primary key</b>, the column whose value names a row (the <code>id</code>). A silver key marks each <b>foreign key</b>, a column that holds the id of a row in another table (<code>customer_id</code> in <code>orders</code>). Every line runs from a foreign key (N, many rows can share a value) to the key it points to (1). The loop beside <code>customer</code> is <code>referred_by</code>, and the one beside <code>staff</code> is <code>manager_id</code>: each points back into its own table. <a href="schema.html">The next page</a> explains how to read such a drawing.</p>
-<div class="erd bakery-erd" role="img" aria-label="Schema of the bakery database: customer, product, staff, orders, order_item and refund, their keys and the links between them">
+<p>In six of the seven tables each row has an <b>id</b>, a number that names that one row and no other. <code>order_item</code> has none: an order line is named by its order and its product. The ids link the tables: each order line points to its order and its product, each order to its customer and to the member of staff who served it, each refund to its order, each leave to the member of staff away, a customer to the customer who referred them, and a member of staff to their manager. The drawing below is the <b>schema</b>, the map of the tables and their links. A gold key marks each <b>primary key</b>, the column whose value names a row (the <code>id</code>). A silver key marks each <b>foreign key</b>, a column that holds the id of a row in another table (<code>customer_id</code> in <code>orders</code>). Every line runs from a foreign key (N, many rows can share a value) to the key it points to (1). The loop beside <code>customer</code> is <code>referred_by</code>, and the one beside <code>staff</code> is <code>manager_id</code>: each points back into its own table. <a href="schema.html">The next page</a> explains how to read such a drawing.</p>
+<div class="erd bakery-erd" role="img" aria-label="Schema of the bakery database: customer, product, staff, orders, order_item, refund and staff_leave, their keys and the links between them">
 <!-- bakery schema: erd.py -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 402" width="480" height="402">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 534" width="480" height="534">
 <defs><symbol id="erd-key" viewBox="0 0 16 10"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></symbol></defs>
 <g class="fk" data-from="order_item.product_id" data-to="product"><path class="rel" d="M401.4 232 L401.4 275 Q401.4 283 393.4 283 L337.333 283 Q329.333 283 329.333 291 L329.333 306"/><circle cx="401.4" cy="233" r="2.6"/><circle cx="329.333" cy="305" r="2.6"/><text x="406.4" y="243">1</text><text x="334.333" y="302">N</text></g>
 <g class="fk" data-from="order_item.order_id" data-to="orders"><path class="rel" d="M172.133 246 L172.133 261 Q172.133 269 180.133 269 L299.867 269 Q307.867 269 307.867 277 L307.867 306"/><circle cx="172.133" cy="247" r="2.6"/><circle cx="307.867" cy="305" r="2.6"/><text x="177.133" y="257">1</text><text x="312.867" y="302">N</text></g>
-<g class="fk" data-from="orders.staff_id" data-to="staff"><path class="rel" d="M401.4 72 L401.4 125.5 Q401.4 133.5 393.4 133.5 L97.3333 133.5 Q89.3333 133.5 89.3333 141.5 L89.3333 160"/><circle cx="401.4" cy="73" r="2.6"/><circle cx="89.3333" cy="159" r="2.6"/><text x="406.4" y="83">1</text><text x="94.3333" y="156">N</text></g>
-<g class="fk" data-from="orders.customer_id" data-to="customer"><path class="rel" d="M161.4 100 L161.4 118.5 Q161.4 126.5 153.4 126.5 L75.8667 126.5 Q67.8667 126.5 67.8667 134.5 L67.8667 160"/><circle cx="161.4" cy="101" r="2.6"/><circle cx="67.8667" cy="159" r="2.6"/><text x="166.4" y="111">1</text><text x="72.8667" y="156">N</text></g>
+<g class="fk" data-from="orders.staff_id" data-to="staff"><path class="rel" d="M390.667 72 L390.667 129 Q390.667 137 382.667 137 L97.3333 137 Q89.3333 137 89.3333 145 L89.3333 160"/><circle cx="390.667" cy="73" r="2.6"/><circle cx="89.3333" cy="159" r="2.6"/><text x="395.667" y="83">1</text><text x="94.3333" y="156">N</text></g>
+<g class="fk" data-from="orders.customer_id" data-to="customer"><path class="rel" d="M161.4 100 L161.4 122 Q161.4 130 153.4 130 L75.8667 130 Q67.8667 130 67.8667 138 L67.8667 160"/><circle cx="161.4" cy="101" r="2.6"/><circle cx="67.8667" cy="159" r="2.6"/><text x="166.4" y="111">1</text><text x="72.8667" y="156">N</text></g>
 <g class="fk" data-from="refund.order_id" data-to="orders"><path class="rel" d="M150.667 246 L150.667 268 Q150.667 276 142.667 276 L86.6 276 Q78.6 276 78.6 284 L78.6 306"/><circle cx="150.667" cy="247" r="2.6"/><circle cx="78.6" cy="305" r="2.6"/><text x="155.667" y="257">1</text><text x="83.6" y="302">N</text></g>
+<g class="fk" data-from="staff_leave.staff_id" data-to="staff"><path class="rel" d="M412.133 72 L412.133 115 Q412.133 123 420.133 123 L458 123 Q466 123 466 131 L466 414 Q466 422 458 422 L326.6 422 Q318.6 422 318.6 430 L318.6 452"/><circle cx="412.133" cy="73" r="2.6"/><circle cx="318.6" cy="451" r="2.6"/><text x="417.133" y="83">1</text><text x="323.6" y="448">N</text></g>
 <g class="fk" data-from="customer.referred_by" data-to="customer"><path class="rel" d="M212 79 L222 79 Q230 79 230 71 L230 31 Q230 23 222 23 L212 23"/><circle cx="213" cy="79" r="2.6"/><circle cx="213" cy="23" r="2.6"/><text x="216" y="90">N</text><text x="216" y="19">1</text></g>
 <g class="fk" data-from="staff.manager_id" data-to="staff"><path class="rel" d="M452 65 L462 65 Q470 65 470 57 L470 31 Q470 23 462 23 L452 23"/><circle cx="453" cy="65" r="2.6"/><circle cx="453" cy="23" r="2.6"/><text x="456" y="76">N</text><text x="456" y="19">1</text></g>
 <g class="table" data-table="customer" transform="translate(28,0)">
@@ -203,6 +205,20 @@
 <use href="#erd-key" class="key fk" x="4" y="61" width="14" height="9"/>
 <text class="col" x="21" y="69">manager_id</text>
 <text class="type" x="178" y="69" text-anchor="end">INTEGER</text></g>
+<g class="table" data-table="staff_leave" transform="translate(268,452)">
+<rect width="184" height="72" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">staff_leave</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<use href="#erd-key" class="key fk" x="4" y="33" width="14" height="9"/>
+<text class="col" x="21" y="41">staff_id</text>
+<text class="type" x="178" y="41" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="55">away_from</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">back_on</text>
+<text class="type" x="178" y="69" text-anchor="end">TEXT</text></g>
 </svg>
 <!-- /bakery schema -->
 </div>
@@ -260,7 +276,7 @@
 </details>
 </div>
 
-<p><!-- bakery counts: bakery.py -->The full database is forty customers, twenty products, six staff, 303 orders, 680 order lines and eight refunds.<!-- /bakery counts --> To run the examples yourself, paste this script (a list of SQL commands that build the tables and fill them) into any SQLite tool (the <code>sqlite3</code> command line, DB Browser for SQLite, or an online SQLite playground), then try each query from the pages below. SQLite is the small database program the examples run on; the game's terminal runs it inside your browser. The examples follow the rules of this site's terminal, and plain SQLite differs from it in one place that matters for them: there <code>LIKE</code> ignores case and <code>ILIKE</code> does not exist, so write <code>lower(name) LIKE '%croissant%'</code> instead of <code>ILIKE</code>.</p>
+<p><!-- bakery counts: bakery.py -->The full database is forty customers, twenty products, six staff, 303 orders, 680 order lines, eight refunds and seven absences.<!-- /bakery counts --> To run the examples yourself, paste this script (a list of SQL commands that build the tables and fill them) into any SQLite tool (the <code>sqlite3</code> command line, DB Browser for SQLite, or an online SQLite playground), then try each query from the pages below. SQLite is the small database program the examples run on; the game's terminal runs it inside your browser. The examples follow the rules of this site's terminal, and plain SQLite differs from it in one place that matters for them: there <code>LIKE</code> ignores case and <code>ILIKE</code> does not exist, so write <code>lower(name) LIKE '%croissant%'</code> instead of <code>ILIKE</code>.</p>
 <details class="script"><summary>The bakery database as a SQLite script</summary>
 <!-- bakery script: bakery.py -->
 <pre class="script"><code>CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT, town TEXT, joined TEXT, referred_by INTEGER REFERENCES customer(id), email TEXT);
@@ -269,6 +285,7 @@ CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT, role TEXT, manager_id INT
 CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customer(id), day TEXT, time TEXT, staff_id INTEGER REFERENCES staff(id));
 CREATE TABLE order_item (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES product(id), quantity INTEGER, unit_price REAL);
 CREATE TABLE refund (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), day TEXT, amount REAL, reason TEXT);
+CREATE TABLE staff_leave (id INTEGER PRIMARY KEY, staff_id INTEGER REFERENCES staff(id), away_from TEXT, back_on TEXT);
 INSERT INTO customer VALUES
  (1,'Alice Turner','Riverside','2024-01-15',NULL,'alice.turner@mail.com'),
  (2,'Ben Okafor','Hillcrest','2024-02-03',1,'Ben.Okafor@Mail.com'),
@@ -517,7 +534,15 @@ INSERT INTO refund VALUES
  (5,173,'2026-03-19',3.90,NULL),
  (6,179,'2026-03-21',1.90,'stale'),
  (7,229,'2026-03-24',3.90,'wrong item'),
- (8,237,'2026-03-25',1.20,'stale');</code></pre>
+ (8,237,'2026-03-25',1.20,'stale');
+INSERT INTO staff_leave VALUES
+ (1,2,'2026-03-05','2026-03-09'),
+ (2,2,'2026-03-13','2026-03-19'),
+ (3,5,'2026-03-16','2026-03-18'),
+ (4,6,'2026-03-18','2026-03-21'),
+ (5,6,'2026-03-25','2026-03-28'),
+ (6,1,'2026-03-27','2026-03-29'),
+ (7,2,'2026-03-27','2026-03-30');</code></pre>
 <!-- /bakery script -->
 </details>
 <!-- pager: colour_learn.mjs -->

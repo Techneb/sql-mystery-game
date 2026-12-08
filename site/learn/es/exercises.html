@@ -91,13 +91,14 @@
     </span></div>
     <div class="erd bakery-erd" role="img" aria-label="Esquema de la base de la panadería: customer, product, orders y order_item, sus claves y las relaciones entre ellas">
 <!-- bakery schema: erd.py -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 402" width="480" height="402">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 534" width="480" height="534">
 <defs><symbol id="erd-key" viewBox="0 0 16 10"><circle cx="4" cy="5" r="2.8"/><path d="M7 5H15M12 5V8M14.5 5V7.5"/></symbol></defs>
 <g class="fk" data-from="order_item.product_id" data-to="product"><path class="rel" d="M401.4 232 L401.4 275 Q401.4 283 393.4 283 L337.333 283 Q329.333 283 329.333 291 L329.333 306"/><circle cx="401.4" cy="233" r="2.6"/><circle cx="329.333" cy="305" r="2.6"/><text x="406.4" y="243">1</text><text x="334.333" y="302">N</text></g>
 <g class="fk" data-from="order_item.order_id" data-to="orders"><path class="rel" d="M172.133 246 L172.133 261 Q172.133 269 180.133 269 L299.867 269 Q307.867 269 307.867 277 L307.867 306"/><circle cx="172.133" cy="247" r="2.6"/><circle cx="307.867" cy="305" r="2.6"/><text x="177.133" y="257">1</text><text x="312.867" y="302">N</text></g>
-<g class="fk" data-from="orders.staff_id" data-to="staff"><path class="rel" d="M401.4 72 L401.4 125.5 Q401.4 133.5 393.4 133.5 L97.3333 133.5 Q89.3333 133.5 89.3333 141.5 L89.3333 160"/><circle cx="401.4" cy="73" r="2.6"/><circle cx="89.3333" cy="159" r="2.6"/><text x="406.4" y="83">1</text><text x="94.3333" y="156">N</text></g>
-<g class="fk" data-from="orders.customer_id" data-to="customer"><path class="rel" d="M161.4 100 L161.4 118.5 Q161.4 126.5 153.4 126.5 L75.8667 126.5 Q67.8667 126.5 67.8667 134.5 L67.8667 160"/><circle cx="161.4" cy="101" r="2.6"/><circle cx="67.8667" cy="159" r="2.6"/><text x="166.4" y="111">1</text><text x="72.8667" y="156">N</text></g>
+<g class="fk" data-from="orders.staff_id" data-to="staff"><path class="rel" d="M390.667 72 L390.667 129 Q390.667 137 382.667 137 L97.3333 137 Q89.3333 137 89.3333 145 L89.3333 160"/><circle cx="390.667" cy="73" r="2.6"/><circle cx="89.3333" cy="159" r="2.6"/><text x="395.667" y="83">1</text><text x="94.3333" y="156">N</text></g>
+<g class="fk" data-from="orders.customer_id" data-to="customer"><path class="rel" d="M161.4 100 L161.4 122 Q161.4 130 153.4 130 L75.8667 130 Q67.8667 130 67.8667 138 L67.8667 160"/><circle cx="161.4" cy="101" r="2.6"/><circle cx="67.8667" cy="159" r="2.6"/><text x="166.4" y="111">1</text><text x="72.8667" y="156">N</text></g>
 <g class="fk" data-from="refund.order_id" data-to="orders"><path class="rel" d="M150.667 246 L150.667 268 Q150.667 276 142.667 276 L86.6 276 Q78.6 276 78.6 284 L78.6 306"/><circle cx="150.667" cy="247" r="2.6"/><circle cx="78.6" cy="305" r="2.6"/><text x="155.667" y="257">1</text><text x="83.6" y="302">N</text></g>
+<g class="fk" data-from="staff_leave.staff_id" data-to="staff"><path class="rel" d="M412.133 72 L412.133 115 Q412.133 123 420.133 123 L458 123 Q466 123 466 131 L466 414 Q466 422 458 422 L326.6 422 Q318.6 422 318.6 430 L318.6 452"/><circle cx="412.133" cy="73" r="2.6"/><circle cx="318.6" cy="451" r="2.6"/><text x="417.133" y="83">1</text><text x="323.6" y="448">N</text></g>
 <g class="fk" data-from="customer.referred_by" data-to="customer"><path class="rel" d="M212 79 L222 79 Q230 79 230 71 L230 31 Q230 23 222 23 L212 23"/><circle cx="213" cy="79" r="2.6"/><circle cx="213" cy="23" r="2.6"/><text x="216" y="90">N</text><text x="216" y="19">1</text></g>
 <g class="fk" data-from="staff.manager_id" data-to="staff"><path class="rel" d="M452 65 L462 65 Q470 65 470 57 L470 31 Q470 23 462 23 L452 23"/><circle cx="453" cy="65" r="2.6"/><circle cx="453" cy="23" r="2.6"/><text x="456" y="76">N</text><text x="456" y="19">1</text></g>
 <g class="table" data-table="customer" transform="translate(28,0)">
@@ -192,6 +193,20 @@
 <use href="#erd-key" class="key fk" x="4" y="61" width="14" height="9"/>
 <text class="col" x="21" y="69">manager_id</text>
 <text class="type" x="178" y="69" text-anchor="end">INTEGER</text></g>
+<g class="table" data-table="staff_leave" transform="translate(268,452)">
+<rect width="184" height="72" rx="4"/>
+<path class="head" d="M0 16 V4 A4 4 0 0 1 4 0 H180 A4 4 0 0 1 184 4 V16 Z"/>
+<text class="tname" x="6" y="12">staff_leave</text>
+<use href="#erd-key" class="key pk" x="4" y="19" width="14" height="9"/>
+<text class="col" x="21" y="27">id</text>
+<text class="type" x="178" y="27" text-anchor="end">INTEGER</text>
+<use href="#erd-key" class="key fk" x="4" y="33" width="14" height="9"/>
+<text class="col" x="21" y="41">staff_id</text>
+<text class="type" x="178" y="41" text-anchor="end">INTEGER</text>
+<text class="col" x="21" y="55">away_from</text>
+<text class="type" x="178" y="55" text-anchor="end">TEXT</text>
+<text class="col" x="21" y="69">back_on</text>
+<text class="type" x="178" y="69" text-anchor="end">TEXT</text></g>
 </svg>
 <!-- /bakery schema -->
 </div>

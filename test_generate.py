@@ -524,7 +524,7 @@ class Erd(unittest.TestCase):
         import erd
         with open("site/learn/database.html") as f:
             live = erd.bakery_conn(f.read())
-        for conn, names in ((live, None), (bakery.conn(), ["customer", "order_item", "orders", "product", "refund", "staff"])):
+        for conn, names in ((live, None), (bakery.conn(), ["customer", "order_item", "orders", "product", "refund", "staff", "staff_leave"])):
             tables, fks = erd.read_schema(conn)
             if names:
                 self.assertEqual(sorted(tables), names)
@@ -563,7 +563,7 @@ class Bakery(unittest.TestCase):
         self.assertEqual(bakery.script(), bakery.script())
         # pinned: a change here changes every pasted result; rerun bakery.py --paste and reread the pages
         self.assertEqual(hashlib.sha256(bakery.script().encode()).hexdigest(),
-                         "469dbc1cdd7cea49f54016e8faca81a913048785019581af06d9b25ec1e1e647")
+                         "8eb38c2785478b905b60f1b8c843618e7cafc99cdc8dacd6e284eda730313581")
 
     def test_every_planted_case_is_in_the_data(self):
         import bakery
@@ -641,7 +641,7 @@ class HandbookResults(unittest.TestCase):
                 n += 1
                 with self.subTest(f):   # every stale page listed, not just the first
                     self.assertEqual(got, rows, f + ": run " + self.paste_hint(f) + ": " + sql)
-            self.assertEqual(n, 144, d)   # bump when an example is added: a block the regex misses is a block unchecked
+            self.assertEqual(n, 146, d)   # bump when an example is added: a block the regex misses is a block unchecked
 
     def test_each_language_runs_on_its_own_bakery(self):
         """The same rows, ids and numbers in every language; only words differ, and they do differ."""
@@ -939,7 +939,7 @@ class Languages(unittest.TestCase):
         import bakery
         self.assertEqual(bakery.values("en"), {})
         en, xx = bakery.conn(), bakery.conn({"pastry": "patisserie", "bread": "pain"})
-        for t in ["customer", "product", "staff", "orders", "order_item", "refund"]:
+        for t in ["customer", "product", "staff", "orders", "order_item", "refund", "staff_leave"]:
             a, b = en.execute("SELECT * FROM %s ORDER BY 1" % t).fetchall(), xx.execute("SELECT * FROM %s ORDER BY 1" % t).fetchall()
             self.assertEqual(len(a), len(b))
             self.assertEqual([[v for v in r if not isinstance(v, str)] for r in a], [[v for v in r if not isinstance(v, str)] for r in b])

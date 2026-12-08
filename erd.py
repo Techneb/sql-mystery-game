@@ -284,7 +284,7 @@ BAKERY_PAGES = ("database.html", "exercises.html")
 BAKERY_MARK = re.compile(r"(<!-- bakery schema: erd.py -->\n)[\s\S]*?(<!-- /bakery schema -->)")
 # Its rows, top down (a table the database lacks is skipped): each self-reference's loop runs beside its table, out
 # of every line's way, since every line here crosses a single gap.
-BAKERY_ROWS = [["customer", "staff"], ["orders", "product"], ["refund", "order_item"]]
+BAKERY_ROWS = [["customer", "staff"], ["orders", "product"], ["refund", "order_item"], ["staff_leave"]]
 
 
 def bakery_conn(database_html):

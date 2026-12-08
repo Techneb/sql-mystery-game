@@ -317,7 +317,7 @@ test("handbook: each learning chapter's side menu lists the fourteen in order, i
 
 test("handbook: every example passes the strict terminal; each wrong one is refused, its refusal written by colour_learn.mjs", () => {
   const bakery = bakerySchema(learnHtml["database.html"]);
-  assert.deepEqual(Object.keys(bakery).sort(), ["customer", "order_item", "orders", "product", "refund", "staff"]);
+  assert.deepEqual(Object.keys(bakery).sort(), ["customer", "order_item", "orders", "product", "refund", "staff", "staff_leave"]);
   let wrong = 0;
   for (const f of learnPages) {
     assert.equal(colourPage(learnHtml[f], bakery), learnHtml[f], f + ": run node colour_learn.mjs");
@@ -495,7 +495,7 @@ test("tasks: every learning chapter has one or two, static and complete; each so
     assert.ok(n >= 1 && n <= 2, f + ": one or two tasks");
     assert.equal([...learnHtml[f].matchAll(TASK_RE)].length, n, f + ": every task in the static shape (question, row count, closed solution)");
   }
-  assert.equal(tasks.length, 15);
+  assert.equal(tasks.length, 16);
   tasks.forEach((t, i) => {
     const res = taskRun[i];
     assert.equal(strictCheck(t.sql, bakery), null, t.f + ": " + t.sql);

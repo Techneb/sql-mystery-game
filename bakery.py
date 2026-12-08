@@ -21,7 +21,8 @@ SCHEMA = ["CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT, town TEXT, 
           "CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT, role TEXT, manager_id INTEGER REFERENCES staff(id));",
           "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customer(id), day TEXT, time TEXT, staff_id INTEGER REFERENCES staff(id));",
           "CREATE TABLE order_item (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES product(id), quantity INTEGER, unit_price REAL);",
-          "CREATE TABLE refund (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), day TEXT, amount REAL, reason TEXT);"]
+          "CREATE TABLE refund (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), day TEXT, amount REAL, reason TEXT);",
+          "CREATE TABLE staff_leave (id INTEGER PRIMARY KEY, staff_id INTEGER REFERENCES staff(id), away_from TEXT, back_on TEXT);"]
 PER_LINE = {"orders": 3, "order_item": 10}   # rows per script line
 
 FIRST_WEEK = {
@@ -55,6 +56,11 @@ UNSOLD, LAUNCHED = 19, 20          # never sold; first sold on RISE_DAY or later
 STAFF = [(1, 'Margaret Hale', 'owner', None), (2, 'Tom Becker', 'head baker', 1), (3, 'Nina Patel', 'counter', 2),
          (4, 'Omar Reyes', 'counter', 2), (5, 'Lucy Brandt', 'counter', 2), (6, 'Sam Ito', 'baker', 2)]
 NEVER_SERVES = 6
+# staff away (back_on is the first day back, so not a day away), never on a day they served; dates-times.html asks
+# who was away on Wednesday 18 March (one leave starts that day, one ends that morning) and on Saturday 28 March
+LEAVE = [(1, 2, '2026-03-05', '2026-03-09'), (2, 2, '2026-03-13', '2026-03-19'), (3, 5, '2026-03-16', '2026-03-18'),
+         (4, 6, '2026-03-18', '2026-03-21'), (5, 6, '2026-03-25', '2026-03-28'), (6, 1, '2026-03-27', '2026-03-29'),
+         (7, 2, '2026-03-27', '2026-03-30')]
 FIRST_WEEK_EMAIL = {1: 'alice.turner@mail.com', 2: 'Ben.Okafor@Mail.com', 3: 'chloe.martin@post.net', 4: None,
             5: 'emma.novak@post.net ', 6: 'FARID.HADDAD@MAIL.COM', 7: 'grace.lee@mail.com', 8: None}
 MESSY = {16: lambda e: e.title(), 23: lambda e: e + ' ', 29: lambda e: ' ' + e}   # noise customers' messy emails
@@ -191,7 +197,7 @@ def tables():
             refunds.append((later, oid, it[3], REASONS[len(refunds) % len(REASONS)]))
     refunds = [(i, oid, day, amount, reason) for i, (day, oid, amount, reason) in enumerate(sorted(refunds), 1)]
     return {"customer": customers, "product": products, "staff": STAFF, "orders": rows,
-            "order_item": [tuple(it) for it in items], "refund": refunds}
+            "order_item": [tuple(it) for it in items], "refund": refunds, "staff_leave": LEAVE}
 
 
 def value(v):
@@ -253,7 +259,8 @@ def counts():
     c = conn()
     n = lambda t: c.execute('SELECT COUNT(*) FROM ' + t).fetchone()[0]
     parts = ['%s %s' % (words(n(t)), label) for t, label in (('customer', 'customers'), ('product', 'products'),
-             ('staff', 'staff'), ('orders', 'orders'), ('order_item', 'order lines'), ('refund', 'refunds'))]
+             ('staff', 'staff'), ('orders', 'orders'), ('order_item', 'order lines'), ('refund', 'refunds'),
+             ('staff_leave', 'absences'))]
     return 'The full database is ' + ', '.join(parts[:-1]) + ' and ' + parts[-1] + '.'
 
 
@@ -311,6 +318,15 @@ def check():
     assert one('WITH RECURSIVE t(id, d) AS (SELECT id, 1 FROM staff WHERE manager_id IS NULL UNION ALL '
                'SELECT s.id, t.d + 1 FROM staff AS s JOIN t ON s.manager_id = t.id) SELECT MAX(d) FROM t') == 3
     assert col('SELECT id FROM staff WHERE id NOT IN (SELECT staff_id FROM orders)') == [NEVER_SERVES]
+    # leaves: none overlaps another of the same person, nobody serves while away, and the page's two days hold
+    assert one('SELECT COUNT(*) FROM staff_leave AS a JOIN staff_leave AS b ON a.staff_id = b.staff_id AND a.id < b.id '
+               'AND a.away_from < b.back_on AND b.away_from < a.back_on') == 0
+    assert one('SELECT COUNT(*) FROM orders AS o JOIN staff_leave AS l ON l.staff_id = o.staff_id '
+               'AND o.day >= l.away_from AND o.day < l.back_on') == 0
+    for day, away in (('2026-03-18', [2, 6]), ('2026-03-28', [1, 2])):
+        assert col("SELECT staff_id FROM staff_leave WHERE away_from <= '%s' AND back_on > '%s' ORDER BY staff_id" % (day, day)) == away
+        assert one("SELECT COUNT(*) FROM staff_leave WHERE back_on = '%s'" % day) == 1, 'a leave ends that morning'
+    assert one("SELECT COUNT(*) FROM staff_leave WHERE away_from = '2026-03-18'") == 1
     # products: one unsold, one launched mid-month, three dearer from Monday 16 March
     assert col('SELECT id FROM product WHERE id NOT IN (SELECT product_id FROM order_item)') == [UNSOLD]
     assert one('SELECT MIN(o.day) FROM order_item AS i JOIN orders AS o ON o.id = i.order_id WHERE i.product_id = %d' % LAUNCHED) >= RISE_DAY
