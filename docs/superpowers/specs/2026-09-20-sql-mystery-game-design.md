@@ -334,13 +334,21 @@ handbook review (Part 1) and bakery v2 with twenty exercises (Part 2) of `2026-1
 Since then (2026-10-21/25): Nick's video (2026-10-21), the GA monitoring desk (Global, Game, Handbook, Pivot table),
 GA on the handbook, the site's own dialogs, and the Strix audit and its fixes, and Tab completion in both terminals (2026-10-25: tables, columns and the strict terminal's functions, revealed tables only).
 
-**Open right now (2026-12-06).** Everything is deployed; the repo has only `main`. The whole-site review of
-2026-12-06 is fixed and live (all 19 confirmed bugs, the seven shortcuts closed, the owner's decisions below). French and Spanish are done
+**Open right now (2026-12-08).** Everything is deployed; the repo has only `main` and no sub-session is running. The whole-site review of
+2026-12-06 is fixed and live (all 19 confirmed bugs, the seven shortcuts closed, the owner's decisions below). Since then
+(2026-12-07, owner): the FR/ES house ads read "23 exercices corriges." / "23 ejercicios resueltos." on one line; the
+language switch is a flag dropdown left of New investigation (168c6c0); the terminal's shortcuts use typewriter keys and
+fit on one line (746fb5f). French and Spanish are done
 (P1-P5, 2026-12-04 to 2026-12-06): the handbook, the game's learn mode on its own database, the films' subtitles and
 the privacy notice, all public and indexed (canonical, reciprocal hreflang, sitemap). Ads are paused since 2026-12-04
 after AdSense's fifth refusal (2026-12-03); the sixth request waits for Search Console to show the new pages indexed: a
-scheduled check on 2026-12-22 reminds the owner, who presses Request review. The owner applied to Carbon Ads on
-2026-12-04 (no answer yet; Carbon wants exclusivity). Open notes for the owner on the translations: Spanish "caballero"
+scheduled check on 2026-12-22 reminds the owner, who presses Request review. On 2026-12-08 the Supermain cut alephb.uk's
+home page to open with The Ritz Affair (alephb-site 26efd4b, about 822 words; the handbook stays in its nav and footer).
+The owner applied to Carbon Ads on
+2026-12-04 (no answer yet; Carbon wants exclusivity). The LinkedIn post is drafted (`docs/drafts/2026-12-07-linkedin-post.*`,
+day and night screenshots) and waits for AdSense approval; refresh its GA figures before posting. Analytics of
+2026-12-07: about 45 users a day and falling, chapter I 651 opened / 240 solved, chapter II 202 / 97, FR/ES pages about one
+visitor each, some US data-centre traffic. Open notes for the owner on the translations: Spanish "caballero"
 for both knight and gentleman, "encargado de noche", the Spanish film lines, film wordings. The first creator email
 (Stephen) went out 2026-11-22; the other 23 wait. Waiting on the owner: a look at the desk charts with real data; a full
 forgot-password test with a real account. Not verified end to end since the module split: a real compete season.
