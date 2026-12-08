@@ -44,7 +44,7 @@ TEXT = {
  2: dict(
   title="La suite vecina",
   story="**Ganimard** vuelve a dejar sobre tu mesa el informe que encontraste. *«Está todo ahí, escribano, si lo lee como es debido. A mí no me pagan por leer dos veces.»*\n\nEl Ritz ha enviado su *registro*: cada huésped, cada suite y cada precio desde enero.",
-  objective="El informe dice de dónde vino el ladrón. ¿Quién dormía allí?",
+  objective="El informe dice de dónde vino el ladrón. ¿Quién dormía allí esa noche?",
   answer_form="el nombre del huésped",
   telegram="MI QUERIDO GANIMARD STOP SU SENORIA RONCA STOP CRUCE SU BALCON DOS VECES Y NI SE MOVIO STOP SU AYUDA DE CAMARA DUERME MENOS STOP PREGUNTELE POR MI ABRIGO STOP A L"),
  3: dict(
@@ -133,7 +133,7 @@ EXPLAIN = {
 
 WHERE = {
   1: "Ya tienes la fecha. Ahora busca en `police_report`: el lugar, el tipo de delito y esa fecha dejan un solo informe.",
-  2: "Vuelve a leer el informe del robo del capítulo I: describe la suite de la que vino el ladrón. `hotel_register` dice quién durmió en cada suite, qué noches y a qué precio.",
+  2: "Vuelve a leer el informe del robo del capítulo I: describe la suite de la que vino el ladrón. `hotel_register` dice quién durmió en cada suite, qué noches y a qué precio. Un huésped durmió en una suite una noche dada si llegó esa noche o antes y se fue después.",
   3: "Lee lo que el vecino le contó a Ganimard en `interview`: su ayuda de cámara vio parte de la placa y cómo pagó el hombre. `cab_ride` tiene una columna para cada cosa, y otra para la fecha.",
   4: "Toma la placa del capítulo III y lista todas las carreras que hizo esa semana. Una dirección de destino se repite, así que cuenta las carreras por dirección.",
   5: "La dirección del capítulo IV tiene su propio id en `address`. `person` apunta a él: una de las personas que viven allí tiene un oficio que encaja.",

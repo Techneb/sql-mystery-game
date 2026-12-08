@@ -39,7 +39,7 @@ TEXT = {
  2: dict(
   title="La suite voisine",
   story="**Ganimard** laisse retomber sur votre bureau le rapport que vous avez trouvé. *« Tout y est, greffier, pour qui le lit comme il faut. On ne me paie pas pour lire deux fois. »*\n\nLe Ritz a fait porter son *registre* : chaque client, chaque suite et chaque prix depuis janvier.",
-  objective="Le rapport dit d'où venait le voleur. Qui dormait là ?",
+  objective="Le rapport dit d'où venait le voleur. Qui y dormait cette nuit-là ?",
   answer_form="le nom du client",
   telegram="MON CHER GANIMARD STOP SA SEIGNEURIE RONFLE STOP J AI TRAVERSE DEUX FOIS SON BALCON SANS QU ELLE REMUE STOP SON VALET DORT MOINS STOP PARLEZ LUI DE MON PARDESSUS STOP A L"),
  3: dict(
@@ -118,7 +118,7 @@ STEP1 = dict(
 
 WHERE = {
  1: "Vous avez la date. Cherchez maintenant dans `police_report` : le lieu, le type de délit et cette date ne laissent qu'un rapport.",
- 2: "Relisez le rapport de vol du chapitre I : il décrit la suite d'où venait le voleur. `hotel_register` dit qui a dormi dans chaque suite, quelles nuits et à quel prix.",
+ 2: "Relisez le rapport de vol du chapitre I : il décrit la suite d'où venait le voleur. `hotel_register` dit qui a dormi dans chaque suite, quelles nuits et à quel prix. Un client a dormi dans une suite une nuit donnée s'il est arrivé cette nuit-là ou avant, et reparti après.",
  3: "Lisez ce que le voisin a dit à Ganimard dans `interview` : son valet de chambre a vu une partie de la plaque et la façon dont l'homme a payé. `cab_ride` a une colonne pour chacun de ces faits, et une pour la date.",
  4: "Prenez la plaque du chapitre III et listez toutes les courses de ce taxi cette semaine-là. Une adresse de destination revient sans cesse : comptez donc les courses par adresse.",
  5: "L'adresse du chapitre IV a son propre id dans `address`. `person` y renvoie : l'une des personnes qui y habitent exerce un métier qui convient.",

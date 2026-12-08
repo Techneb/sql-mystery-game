@@ -1889,7 +1889,7 @@
   {
    "title": "The Neighbouring Suite",
    "story": "**Ganimard** drops the report you found back on your desk. *'It is all in here, clerk, if you read it properly. I am not paid to read twice.'*\n\nThe Ritz has sent over its *register*: every guest, every suite and every price since January.",
-   "objective": "The report says where the thief came from. Who slept there?",
+   "objective": "The report says where the thief came from. Who slept there that night?",
    "answer_form": "the guest's name",
    "telegram": "MY DEAR GANIMARD STOP HIS LORDSHIP SNORES STOP I CROSSED HIS BALCONY TWICE AND HE NEVER STIRRED STOP HIS VALET SLEEPS LESS STOP ASK HIM ABOUT MY COAT STOP A L",
    "board": "The neighbour",
@@ -1902,7 +1902,7 @@
    "answer_sha256": [
     "2bfed5243b13cf6ecaaef3b52f924a77ace86b858b6877633ffe1afd9f2b7432"
    ],
-   "where": "Read the theft report from chapter I again: it describes the suite the thief came from. `hotel_register` says who slept in each suite, on which nights, and at what price.",
+   "where": "Read the theft report from chapter I again: it describes the suite the thief came from. `hotel_register` says who slept in each suite, on which nights, and at what price. A guest slept in a suite on a given night if they checked in on or before that night and checked out after it.",
    "howto": {
     "iter": 200000,
     "salts": [

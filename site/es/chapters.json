@@ -1889,7 +1889,7 @@
   {
    "title": "La suite vecina",
    "story": "**Ganimard** vuelve a dejar sobre tu mesa el informe que encontraste. *«Está todo ahí, escribano, si lo lee como es debido. A mí no me pagan por leer dos veces.»*\n\nEl Ritz ha enviado su *registro*: cada huésped, cada suite y cada precio desde enero.",
-   "objective": "El informe dice de dónde vino el ladrón. ¿Quién dormía allí?",
+   "objective": "El informe dice de dónde vino el ladrón. ¿Quién dormía allí esa noche?",
    "answer_form": "el nombre del huésped",
    "telegram": "MI QUERIDO GANIMARD STOP SU SENORIA RONCA STOP CRUCE SU BALCON DOS VECES Y NI SE MOVIO STOP SU AYUDA DE CAMARA DUERME MENOS STOP PREGUNTELE POR MI ABRIGO STOP A L",
    "board": "El vecino",
@@ -1902,7 +1902,7 @@
    "answer_sha256": [
     "2bfed5243b13cf6ecaaef3b52f924a77ace86b858b6877633ffe1afd9f2b7432"
    ],
-   "where": "Vuelve a leer el informe del robo del capítulo I: describe la suite de la que vino el ladrón. `hotel_register` dice quién durmió en cada suite, qué noches y a qué precio.",
+   "where": "Vuelve a leer el informe del robo del capítulo I: describe la suite de la que vino el ladrón. `hotel_register` dice quién durmió en cada suite, qué noches y a qué precio. Un huésped durmió en una suite una noche dada si llegó esa noche o antes y se fue después.",
    "howto": {
     "iter": 200000,
     "salts": [

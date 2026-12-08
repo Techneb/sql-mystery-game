@@ -299,7 +299,7 @@ CHAPTERS = [
 # Table names in `backticks` render as links to the schema (app.js whereHtml). Owner-approved texts, 2026-10-28.
 WHERE = {
  1: "You have the date. Now search `police_report`: the place, the type of crime and that date leave one report.",   # step 2; step 1 has its own
- 2: "Read the theft report from chapter I again: it describes the suite the thief came from. `hotel_register` says who slept in each suite, on which nights, and at what price.",
+ 2: "Read the theft report from chapter I again: it describes the suite the thief came from. `hotel_register` says who slept in each suite, on which nights, and at what price. A guest slept in a suite on a given night if they checked in on or before that night and checked out after it.",
  3: "Read what the neighbour told Ganimard in `interview`: his valet saw part of the plate and how the man paid. `cab_ride` has a column for each, and one for the date.",
  4: "Take the plate from chapter III and list every ride it made that week. One drop-off address keeps coming back, so count the rides per address.",
  5: "The address from chapter IV has its own id in `address`. `person` points to it: one of the people living there has a trade that fits.",
@@ -450,7 +450,7 @@ TEXT = {
   telegram_compete="MY DEAR GANIMARD STOP MY FRIEND NEVER WALKS STOP THE RIVAL COMPANY KEEPS BETTER BOOKS THAN YOURS STOP A L",
   story="**Ganimard** drops the report you found back on your desk. *'It is all in here, clerk, if you read it properly. I am not paid to read twice.'*\n\nThe Ritz has sent over its *register*: every guest, every suite and every price since January.",
   story_compete="**Ganimard** reads the Meurice report you found and swears, once. *'A friend, he says. Lupin has no friends, clerk, only names. He has habits, though. What he did at the Meurice in June, he had done at the Ritz in May: the same floor, the same taste in rooms.'*\n\nThe Ritz has sent over its *register*: every guest, every suite and every price since January. *'On that floor, the two dearest suites share one price: the royal pair. He never touches those. Find me **the one just below the royal pair**, the night of the 17th of May.'*",
-  objective="The report says where the thief came from. Who slept there?",
+  objective="The report says where the thief came from. Who slept there that night?",
   answer_form="the guest's name",
   telegram="MY DEAR GANIMARD STOP HIS LORDSHIP SNORES STOP I CROSSED HIS BALCONY TWICE AND HE NEVER STIRRED STOP HIS VALET SLEEPS LESS STOP ASK HIM ABOUT MY COAT STOP A L"),
  3: dict(
