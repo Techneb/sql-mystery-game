@@ -81,6 +81,7 @@
       <li><a href="#three-ways-to-write-a-moment">Trois façons d'écrire un instant</a></li>
       <li><a href="#why-text-order-is-calendar-order">Pourquoi l'ordre du texte est celui du calendrier</a></li>
       <li><a href="#comparing-and-filtering-ranges">Comparer et filtrer des intervalles</a></li>
+      <li><a href="#period-covers-a-day">Une période qui couvre un jour</a></li>
       <li><a href="#taking-apart">Découper une date : substr</a></li>
       <li><a href="#from-text-to-number-cast">Du texte au nombre : CAST</a></li>
       <li><a href="#dates-stored-as-numbers">Dates enregistrées en nombres</a></li>
@@ -99,7 +100,7 @@
 </ol></nav>
 <!-- /side menu -->
 <h1>Dates et heures enregistrées en texte ou en nombres</h1>
-<p class="game-label">Jeu : chapitres <a href="../../">I</a>, <a href="../../">IV</a>, <a href="../../">VI</a>, <a href="../../">VII</a> et <a href="../../">XI</a></p>
+<p class="game-label">Jeu : chapitres <a href="../../">I</a>, <a href="../../">II</a>, <a href="../../">IV</a>, <a href="../../">VI</a>, <a href="../../">VII</a> et <a href="../../">XI</a></p>
 <p class="lede">SQLite n'a pas de type date. Une date est un texte ou un nombre que l'on convient de lire comme une date, et une fois le format correct, les comparaisons ordinaires font presque tout.</p>
 
 <h2 id="three-ways-to-write-a-moment">Trois façons d'écrire un instant</h2>
@@ -173,6 +174,36 @@
 <tr><td>4</td><td>2026-03-18</td><td>3.6</td></tr>
 <tr><td>5</td><td>2026-03-19</td><td>3.9</td></tr>
 <tr><td>6</td><td>2026-03-21</td><td>1.9</td></tr>
+</table>
+</details>
+</div>
+
+<h2 id="period-covers-a-day">Une période qui couvre un jour</h2>
+<p>Certaines lignes décrivent une durée avec deux dates, un début et une fin. Dans <code>staff_leave</code>, <code>away_from</code> est le premier jour d'absence et <code>back_on</code> le jour du retour, qui n'est pas un jour d'absence. Une absence couvre un jour donné quand elle a commencé ce jour-là ou avant, et qu'elle finit après : <code>away_from &lt;= jour AND back_on &gt; jour</code>. Voici qui était absent le mercredi 18 mars.</p>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">staff_id</span>, <span class="sql-id">away_from</span>, <span class="sql-id">back_on</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff_leave</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">away_from</span> &lt;= <span class="sql-str">'2026-03-18'</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">back_on</span> &gt; <span class="sql-str">'2026-03-18'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">staff_id</span>;</code></pre>
+<table class="result">
+<tr><th>staff_id</th><th>away_from</th><th>back_on</th></tr>
+<tr><td>2</td><td>2026-03-13</td><td>2026-03-19</td></tr>
+<tr><td>6</td><td>2026-03-18</td><td>2026-03-21</td></tr>
+</table>
+<p>Deux essais rapides se trompent. <code>away_from = '2026-03-18'</code> ne trouve que l'absence qui commence ce jour-là (la personne 6) et perd la personne 2, absente depuis le 13. <code>'2026-03-18' BETWEEN away_from AND back_on</code> garde les deux bornes, et ajoute donc la personne 5, revenue au travail ce matin-là. Quand la fin est le jour du retour, comparez-la avec <code>&gt;</code>, pas avec <code>&gt;=</code>. Le même test dit si deux périodes se chevauchent : chacune commence avant que l'autre finisse, <code>a.away_from &lt; b.back_on AND b.away_from &lt; a.back_on</code>.</p>
+
+<div class="task">
+<p class="task-q"><b>À vous.</b> Qui était absent le samedi 28 mars 2026 ? Donnez le staff_id, le away_from et le back_on de chaque absence qui couvre ce jour. &middot; Attendu : 2 lignes.</p>
+<details class="solution"><summary>Solution</summary>
+<pre><code><span class="sql-kw">SELECT</span> <span class="sql-id">staff_id</span>, <span class="sql-id">away_from</span>, <span class="sql-id">back_on</span>
+<span class="sql-kw">FROM</span> <span class="sql-id">staff_leave</span>
+<span class="sql-kw">WHERE</span> <span class="sql-id">away_from</span> &lt;= <span class="sql-str">'2026-03-28'</span>
+  <span class="sql-kw">AND</span> <span class="sql-id">back_on</span> &gt; <span class="sql-str">'2026-03-28'</span>
+<span class="sql-kw">ORDER</span> <span class="sql-kw">BY</span> <span class="sql-id">staff_id</span>;</code></pre>
+<table class="result">
+<tr><th>staff_id</th><th>away_from</th><th>back_on</th></tr>
+<tr><td>1</td><td>2026-03-27</td><td>2026-03-29</td></tr>
+<tr><td>2</td><td>2026-03-27</td><td>2026-03-30</td></tr>
 </table>
 </details>
 </div>
@@ -258,7 +289,7 @@
 <p>Comparer une date en texte à un nombre, <code>day = 20260305</code>, ou une date en nombre à un texte, <code>d = '20260305'</code> : écrivez la valeur dans le type et le format de la colonne. Écrire une date sous une autre forme que celle de la colonne, comme <code>'2026-3-5'</code> face à <code>'2026-03-05'</code>, qui se compare comme du texte et ne correspond à rien. Des heures sans zéro initial. <code>BETWEEN</code> avec une borne de fin sans heure sur une colonne qui contient aussi l'heure. Soustraire des nombres <code>AAAAMMJJ</code> pour compter des jours. Faire de l'arithmétique sur des résultats de <code>substr</code> sans <code>CAST</code>. Chercher des dates avec <code>LIKE '%...%'</code>, qui trouve les chiffres n'importe où.</p>
 
 <p class="try-it"><b>Essayez :</b> <a href="exercises.html#early-customers">Les premiers clients</a> et <a href="exercises.html#busy-hours">Heures de pointe</a>, sur la page d'exercices.</p>
-<p class="in-game"><b>Dans le jeu :</b> les archives tiennent leurs dates et leurs heures sous les formes que décrit cette page. Le chapitre I, <i>La nuit du 17</i>, le chapitre IV, <i>La semaine du taxi</i>, et le chapitre VI, <i>Suivez les francs</i>, comparent des dates ; le chapitre VII, <i>L'heure la plus calme</i>, et le chapitre XI, <i>Le silence</i>, comparent des heures.</p>
+<p class="in-game"><b>Dans le jeu :</b> les archives tiennent leurs dates et leurs heures sous les formes que décrit cette page. Le chapitre I, <i>La nuit du 17</i>, le chapitre IV, <i>La semaine du taxi</i>, et le chapitre VI, <i>Suivez les francs</i>, comparent des dates ; le chapitre VII, <i>L'heure la plus calme</i>, et le chapitre XI, <i>Le silence</i>, comparent des heures. Le chapitre II, <i>La suite voisine</i>, demande une période qui couvre un jour.</p>
 <!-- pager: colour_learn.mjs -->
 <nav class="learn-pager"><a class="prev" href="like.html">Précédent : LIKE et les motifs de texte</a><a class="next" href="group-by-having.html">Suivant : GROUP BY, fonctions d'agrégation et HAVING</a></nav>
 <!-- /pager -->
