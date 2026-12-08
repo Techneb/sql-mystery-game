@@ -6,7 +6,7 @@ import { normalise, sha256, ADMIN_PASS_SHA256, fmtTime, resultsLink, askDialog }
 import { wireFeedback } from "./feedback.js";
 import { startSync, wireAccount, schedulePush, pushSaves } from "./account.js";
 import { track, trackOnce, useFeature, queryFail, initConsent, initAds, showAd, quietStats } from "./stats.js";
-import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, seasonRedirect, howtoIn, LANG_KEY, langRedirect } from "./state.js";
+import { freshState, migrateSave, bridgeImport, importWrites, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, answerVerdict, missOf, shapeMiss, seasonRedirect, howtoIn, LANG_KEY, langRedirect } from "./state.js";
 import { wireEditor, runSql, runHtml, runInfo, columns, openSqlJs, terminalDb, readSchema, pushHistory, ROW_CAP, emptyRun } from "./terminal.js";
 import { BADGES, eggText, seenFilms, detectBadges, rank, replayPart } from "./badges.js";
 import { suspectsOn, metSuspects, foundSuspects, suspectCard, cardPicture, portraitSrc, iconSrc, boardSuspects } from "./suspects.js";
@@ -268,6 +268,23 @@ export const TAUNTS = [
 // Chapter I's step 1 answered with the 17th (any spelling, `step1.eve_sha256`): still a wrong answer, with its own line.
 export const EVE_REPLY = "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.";
 
+// A number where a name is asked, and the reverse (state.js shapeMiss): one line each, the same whatever was typed.
+export const SHAPE_REPLY = {
+  number: "I asked for a name, clerk, and you hand me a number.",
+  name: "I asked for a number, clerk, and you hand me a name.",
+};
+// The reply to a wrong answer, with the fixed slug GA's answer_miss gets (kind; null: nothing to send): the eve's line,
+// then a wrong answer the plot foresaw (missOf), then the wrong shape, then a suspect's line or a default (judgeWrong).
+// Never the typed text in `kind`: a miss id from plot.py or shape_number / shape_name.
+export function wrongReply(verdict, hash, norm, ch, data, state, met) {
+  if (verdict === "eve") return { text: t(EVE_REPLY), kind: null };
+  const miss = missOf(hash, ch, state);
+  if (miss) return { text: miss.reply, kind: miss.id };
+  const shape = shapeMiss(norm, ch, state);
+  if (shape) return { text: t(SHAPE_REPLY[shape]), kind: "shape_" + shape };
+  return { text: judgeWrong(norm, data, state, met), kind: null };
+}
+
 // A name with its own reply (plot.WRONG_SUSPECTS), matched in full or by its last word ("Senor Ortega", "Lupin"): a
 // suspect's (cast, normalised) only once met (met; none given, no gate), Grey's only from chapter X on (it says a Mr.
 // Grey exists), Lupin's and Ganimard's whenever typed.
@@ -469,7 +486,9 @@ async function checkAnswer() {
     default:   // "eve" or "wrong"
       state.wrong[ch.n] = (state.wrong[ch.n] || 0) + 1; state.wrongStreak++;
       if ([1, 3].includes(state.wrong[ch.n])) track("answer_wrong", { chapter: ch.n, mode: state.mode, n: state.wrong[ch.n] });
-      $("reply").textContent = verdict === "eve" ? t(EVE_REPLY) : judgeWrong(norm, data, state, metSuspects(data.cast, state, data.chapters).map(s => normalise(s.name)));
+      const reply = wrongReply(verdict, hash, norm, ch, data, state, metSuspects(data.cast, state, data.chapters).map(s => normalise(s.name)));
+      $("reply").textContent = reply.text;
+      if (reply.kind) trackOnce("miss:" + ch.n + ":" + reply.kind, "answer_miss", { chapter: ch.n, mode: state.mode, kind: reply.kind });
       if (state.wrongStreak % 3 === 0) typeTelegram(t(TAUNTS[(state.wrongStreak / 3 - 1) % TAUNTS.length]), "taunt");
       award(detectBadges(ctx({ event: "answer", norm, verdict }), state.badges));
   }

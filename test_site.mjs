@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { normalise, sha256, teamKey, fmtTime, resultsLink } from "./site/shared.js";
-import { freshState, migrateSave, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, stepOn, answerVerdict } from "./site/state.js";
-import { competeStats, eventPayload, clockStart, clockMs, watchOn, judgeWrong, TAUNTS, legendEntries, PENALTY, duration, recordQuery, queryMilestone, chapterLeave, lateFinish, REFUSALS, resetMessage, FIRST_QUERY, starterSql, scanRun, solveRoute, winningQuery, EVE_REPLY } from "./site/app.js";
+import { freshState, migrateSave, currentChapter, part1Done, awaitingCode, competeDone, storageKey, partStats, visibleTables, unseenBadges, stepOn, answerVerdict, missOf, shapeMiss } from "./site/state.js";
+import { competeStats, eventPayload, clockStart, clockMs, watchOn, judgeWrong, TAUNTS, legendEntries, PENALTY, duration, recordQuery, queryMilestone, chapterLeave, lateFinish, REFUSALS, resetMessage, FIRST_QUERY, starterSql, scanRun, solveRoute, winningQuery, EVE_REPLY, SHAPE_REPLY, wrongReply } from "./site/app.js";
 import { mastheadChapterHtml, crackedHtml, objectiveHtml, currentObjectiveHtml, boardCardsHtml, whereOpened } from "./site/board.js";
 import { renderResults, ROW_CAP, LONG_CELL, pushHistory, highlightSql, formatSql, cartesian, SQL_KEYWORDS, strictHtml, sqliteHelp, errorHtml, dateArithmeticNote, suggestSql, SUGGEST_FUNCS, SUGGEST_KEYWORDS, SUGGEST_MAX, runSql, runHtml, columns, blankLiterals, straightQuotes } from "./site/terminal.js";
 import { strictCheck, SQLITE_FUNCS, toSqlite, ilike, ymd } from "./site/strict.js";
@@ -79,6 +79,56 @@ test("history keeps 20, newest first, no consecutive duplicates", () => {
   pushHistory(s, "q24");
   assert.equal(s.history.length, 20);
   assert.equal(s.history[0], "q24");
+});
+
+test("a wrong answer the plot foresaw gets its own reply: eve, then miss, then shape, then suspect, then default", async () => {
+  const h = x => sha256(normalise(x));
+  for (const dir of ["", "fr/", "es/"]) {
+    const d = JSON.parse(fs.readFileSync("site/" + dir + "chapters.json", "utf8"));
+    const [c1, c2, c3, c6] = [0, 1, 2, 5].map(i => d.chapters[i]);
+    const fresh = freshState(), at = n => ({ ...fresh, step1: "18", solved: [...Array(n - 1).keys()].map(i => i + 1) });
+    // chapter II: the victim is a miss (surname alone too), before her suspects line or a default
+    const victim = missOf(await h("Comtesse de Cagliostro"), c2, at(2));
+    assert.equal(victim.id, "victim", dir);
+    assert.equal(victim.reply, c2.misses.replies[c2.misses.ids.indexOf("victim")]);
+    assert.equal(missOf(await h("Mr. Han Solo"), c2, at(2)).id, "no_night");
+    assert.equal(missOf(await h("Solo"), c2, at(2)).id, "no_night", "the surname alone, as for the answer");
+    assert.equal(missOf(await h("Raul Ortega"), c2, at(2)).id, "same_night");
+    assert.equal(wrongReply("wrong", await h("Raul Ortega"), "raul ortega", c2, d, at(2), ["raul ortega"]).kind, "same_night", "the miss before the suspect's line");
+    assert.equal(missOf(await h("nobody at all"), c2, at(2)), null);
+    assert.equal(missOf(c2.answer_sha256[0], c2, at(2)), null, "the answer is never a miss");
+    // chapter I: step 1 reads the step's misses, step 2 the chapter's
+    assert.equal(missOf(await h("19 May 1912"), c1, fresh).id, "decoy_date");
+    assert.equal(missOf(await h("02:10"), c1, fresh).id, "hour");
+    assert.equal(missOf(await h("18 May 1912"), c1, fresh), null, "the date is the answer at step 1");
+    assert.equal(missOf(await h("18 May 1912"), c1, at(1)).id, "date_again");
+    assert.equal(missOf(await h("19 May 1912"), c1, at(1)), null);
+    assert.deepEqual(wrongReply("eve", await h("17 May 1912"), "x", c1, d, fresh, []), { text: EVE_REPLY, kind: null }, "the eve keeps its line");
+    // shape: the same line for any number or any name, never at the date step, a plate chapter has none
+    assert.equal(shapeMiss("214", c2, at(2)), "number");
+    assert.equal(shapeMiss("2 14", c2, at(2)), "number");
+    assert.equal(shapeMiss("suite214b", c2, at(2)), null);
+    assert.equal(shapeMiss("afternoon", c6, at(6)), "name");
+    assert.equal(shapeMiss("a7", c6, at(6)), null);
+    assert.equal(shapeMiss("montmartre", c3, at(3)), null, "a plate is neither");
+    assert.equal(shapeMiss("nobody", c1, fresh), null, "the date step has no shape");
+    assert.equal(shapeMiss("nobody", c1, at(1)), "name");
+    const any = wrongReply("wrong", await h("999"), "999", c2, d, at(2), []);
+    assert.deepEqual(any, { text: SHAPE_REPLY.number, kind: "shape_number" });
+    assert.deepEqual(wrongReply("wrong", await h("212"), "212", c2, d, at(2), []), any, "the right suite gets what any number gets");
+    assert.deepEqual(wrongReply("wrong", await h("paul sernine"), "paul sernine", c6, d, at(6), ["paul sernine"]).kind, "shape_name", "shape before a suspect's line");
+    assert.deepEqual(wrongReply("wrong", await h("zz top"), "zz top", c2, d, at(2), []), { text: d.wrong_default[0], kind: null });
+    for (const c of d.chapters) for (const q of [c, c.step1].filter(Boolean)) {
+      assert.ok(q.misses.ids.every(id => /^[a-z_]+$/.test(id)) && q.misses.replies.length === q.misses.ids.length, dir + c.n);
+      assert.ok(Object.keys(q.misses.sha256).every(k => /^[0-9a-f]{64}$/.test(k)), "hashes only");
+    }
+  }
+  const season = { n: 2, answer_sha256: ["x"] };   // a compete file: no misses, no shape
+  assert.equal(missOf("y", season, { ...freshState(), mode: "compete" }), null);
+  assert.equal(shapeMiss("214", season, { ...freshState(), mode: "compete" }), null);
+  const src = fs.readFileSync("site/app.js", "utf8");
+  assert.match(src, /trackOnce\("miss:" \+ ch\.n \+ ":" \+ reply\.kind, "answer_miss", \{ chapter: ch\.n, mode: state\.mode, kind: reply\.kind \}\)/, "GA gets the slug, never the typed text");
+  assert.ok(!/answer_miss[^\n]*\b(norm|raw)\b/.test(src));
 });
 
 test("wrong answers get suspect-specific or rotating default replies", () => {
@@ -1955,7 +2005,7 @@ async function i18nKeys() {
   const strict = await import("./site/strict.js"), acc = await import("./site/account.js"), ex = await import("./site/learn/exercises.js");
   const app = await import("./site/app.js");
   add(BADGES.map(([n, x]) => [n, x]), [...Array(200).keys()].map(rank), onb.CALLOUTS.map(c => c[1]), onb.PROLOGUE_STEPS,
-    [false, true].map(n => onb.tourSteps(n, true).map(s => s.slice(1))), ex.EX_CALLOUTS.map(c => c[1]), app.TAUNTS, app.EVE_REPLY,
+    [false, true].map(n => onb.tourSteps(n, true).map(s => s.slice(1))), ex.EX_CALLOUTS.map(c => c[1]), app.TAUNTS, app.EVE_REPLY, Object.values(app.SHAPE_REPLY),
     Object.values(strict.SQLITE_FUNCS), Object.values(strict.STRICT_SECTIONS).map(s => s[1]), acc.UPDATES_LABEL, Object.values(acc.EMAIL_ERRORS),
     "ledgers", "tables", JSON.parse(fs.readFileSync("site/chapters.json", "utf8")).cast.map(c => c.nationality));
   // the handbook's builder: its t() literals (menu row, pagers, switcher) and the table of contents' labels and blurbs

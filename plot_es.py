@@ -254,3 +254,60 @@ ENDINGS = dict(
   part1="Gare du Nord, 20 de mayo, 09:10. **Ganimard** llega antes de hora: *Lupin le había pedido que no llegara tarde.* Su mano cae sobre el hombro de **{lupin_alias}, Esq.**\n\n*«Monsieur {lupin_alias}. Queda usted detenido.»*\n\nEl caballero sonríe. *«Encantado, inspector.»* Deja que el inspector le quite de la mano el pequeño estuche de terciopelo. Ganimard lo abre. *Está vacío.*\n\nUn gendarme se lleva al preso esposado, que sigue sonriendo. Detrás de ellos sale el expreso de Calais, un día después que la Lágrima del cielo: *cruzó ayer, en un baúl.*",
   part2="La **condesa** recibe a **Ganimard** en su suite; la piedra, le recuerda, estaba asegurada en trescientos mil francos. Le ofrece té. Ganimard lo rechaza, *cosa que no había ocurrido nunca*, y deja sobre el escritorio el libro mayor del banco: vendida por cuarenta mil, asegurada en trescientos mil.\n\n*«Aritmética, inspector.»*\n\n*«Madame la Comtesse, queda usted detenida.»* El joyero no compró nada: los cuarenta mil eran de ella, y pasaron por siete puertas para volver a casa en forma de venta. Ella pide sus pieles. A ti te ascienden a una mesa con ventana. **Lupin**, desde Londres, envía un telegrama.",
 )
+
+# Respuestas a las respuestas equivocadas previsibles (plot.MISSES): por pregunta, id -> réplica de Ganimard.
+MISSES = {
+ "1step": {
+  "decoy_date": "Esa fecha está en un informe con las palabras justas, escribano, pero no es la noche. El señor Duroc estaba allí: lea su declaración.",
+  "hour": "Eso es una hora, escribano. ¿En qué fecha cae?"},
+ 1: {
+  "other_day": "Un robo en el Ritz, escribano, archivado con otra fecha. Ya tiene la fecha: no se aparte de ella.",
+  "not_theft": "Archivado en el Ritz con esa fecha, escribano, y allí no robaron nada. Mire el tipo de delito.",
+  "elsewhere": "Un robo archivado con esa fecha, escribano, pero en otro lugar de París. El nuestro fue en el Ritz.",
+  "date_again": "Esa es la fecha, escribano. Ahora, el informe archivado con ella."},
+ 2: {
+  "no_night": "Nadie pagó más en esa planta, escribano, pero ¿cuándo? El registro empieza en enero, y al ladrón le bastó una noche.",
+  "victim": "Madame es la víctima, escribano. El informe dice de dónde vino el ladrón: vuelva a leerlo.",
+  "same_night": "En esa planta esa noche, escribano, y no era el único. El informe dice algo más sobre la suite.",
+  "wrong_floor": "La cama más cara de la casa esa noche, escribano, y en otra planta. Vuelva a leer el informe."},
+ 3: {
+  "other_start": "Pagado como lo vio el ayuda de cámara, escribano, y tomado en la plaza. Pero él también leyó cómo empezaba la placa.",
+  "francs": "La plaza correcta y el comienzo correcto, escribano, y sigue sin ser su taxi. El ayuda de cámara se fijó en algo más.",
+  "opera": "Ese taxi salió de la Ópera, escribano. Lea dónde estaba el ayuda de cámara.",
+  "eve": "Pagado como lo vio el ayuda de cámara y con el comienzo correcto, escribano, pero otro día. La fecha es la primera ficha de su tablero.",
+  "prefix": "Así empieza la placa, escribano. Quiero el resto."},
+ 4: {
+  "night_ride": "Ahí fue el taxi aquella única noche, escribano. Pregunté adónde iba una y otra vez toda la semana.",
+  "twice": "El taxi fue allí, escribano, pero no tantas veces como para llamarlo costumbre. Cuente las carreras.",
+  "pickup": "Ahí subían los pasajeros, escribano. Pregunté dónde bajaba uno una y otra vez.",
+  "plate": "Ese es el taxi, escribano. ¿Adónde iba una y otra vez?"},
+ 5: {
+  "housemate": "Esa persona vive en la misma puerta, escribano, pero mire su oficio. Pregunté por el joyero.",
+  "trade": "El oficio ya lo conozco, escribano. Quiero el nombre."},
+ 6: {
+  "biggest_one": "El pago más gordo de una sola vez, escribano. Dije en tres partes.",
+  "biggest_total": "El que más dinero recibió de todos, escribano, pero cuente los pagos.",
+  "small_three": "Tres partes, escribano, pero pequeñas. De las cuentas pagadas en tres partes, ¿cuál recibió más?",
+  "own": "Esa es su propia cuenta, escribano. Pregunté adónde fue el dinero.",
+  "wires": "¿Un número sacado de un telegrama, escribano? El banco lleva un libro mayor. Úselo."},
+ 7: {
+  "wrong_box": "Eligió la casilla antes de contar, escribano. Cuatro casillas: ¿cuál es la más tranquila?"},
+ 8: {
+  "not_first": "Lo bebió antes del alba, escribano. ¿Fue lo primero que pidió? El telegrama dice el primero.",
+  "bottle": "Esa es la botella, escribano. ¿Quién la pidió?"},
+ 9: {
+  "household": "Ese baúl viajó con el boleto de su propio criado, escribano. Un ayuda de cámara o una doncella son de su casa.",
+  "own_ticket": "Su baúl con su propio boleto, escribano. Nada raro en eso."},
+ 10: {
+  "himself": "Nunca se cruzó consigo mismo en el pasillo, escribano, se lo concedo. Quiero al otro hombre.",
+  "crossed_once": "Un cliente habitual, escribano, y casi un desconocido para él. Pero una vez no es nunca.",
+  "six_nights": "¿Seis noches, escribano? Dije seis estancias."},
+ 11: {
+  "lift_only": "Tranquila en el ascensor, escribano. Pero el ascensor es un libro de tres.",
+  "late_silence": "Un silencio largo, escribano, pero no a la hora de nuestro ladrón. ¿Cuándo oyó el portero el ascensor?",
+  "robbed": "El ladrón pasó por ahí, escribano. Pregunté qué suite se quedó en silencio."},
+ 12: {
+  "big_transfer": "Una transferencia gorda, escribano, pero por otro camino. Siga el noventa y ocho por ciento, puerta a puerta.",
+  "sender": "Él envió el dinero, escribano. No se lo quedó. ¿De quién es la última cuenta?",
+  "jeweller": "El joyero pagó, escribano. Siga adónde fue el dinero después."},
+}

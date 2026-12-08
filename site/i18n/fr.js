@@ -97,6 +97,8 @@ export default {
     "MON CHER GREFFIER STOP LES DONNEES NE CHANGENT PAS D AVIS STOP VOUS LE POUVEZ ENCORE STOP A L",
   "MY DEAR CLERK STOP A QUERY IS CHEAPER THAN A GUESS STOP RUN ONE STOP A L":
     "MON CHER GREFFIER STOP UNE REQUETE COUTE MOINS CHER QU UNE REPONSE AU HASARD STOP EXECUTEZ EN UNE STOP A L",
+  "I asked for a name, clerk, and you hand me a number.": "J'ai demandé un nom, greffier, et vous me donnez un numéro.",
+  "I asked for a number, clerk, and you hand me a name.": "J'ai demandé un numéro, greffier, et vous me donnez un nom.",
   "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.":
     "Le 17, c'est le soir où la nuit a commencé, greffier, pas la date à laquelle la police l'a classée. M. Duroc connaît l'heure : lisez sa déposition.",
 

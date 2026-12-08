@@ -67,6 +67,21 @@ export function answerVerdict(hash, ch, state) {
   return step && step.eve_sha256.includes(hash) ? "eve" : "wrong";
 }
 
+// A wrong answer the plot foresaw (plot.MISSES, shipped as hashes: `misses` {replies, ids, sha256: {hash: index}} on
+// the chapter, and on chapter I's step 1 for the date): {id, reply} or null. Learn only: a season file has none.
+export function missOf(hash, ch, state) {
+  const m = (stepOn(state, ch) || ch).misses, i = m && Object.hasOwn(m.sha256, hash) ? m.sha256[hash] : -1;
+  return i < 0 ? null : { id: m.ids[i], reply: m.replies[i] };
+}
+// A number typed where a name is asked ("number"), or words without a digit where a number is asked ("name"), else
+// null. Chapter I's date step and the chapters wanting a plate, a trunk or an address (`shape` "other") have none.
+// The reply is the same for every number or every name, so it confirms nothing.
+export function shapeMiss(norm, ch, state) {
+  if (stepOn(state, ch)) return null;
+  if (ch.shape === "name" && /^[\d ]+$/.test(norm)) return "number";
+  return ch.shape === "number" && !/\d/.test(norm) ? "name" : null;
+}
+
 export function currentChapter(state, chapters) {
   const next = state.solved.length + 1;
   const cap = state.part2 ? 12 : 8;

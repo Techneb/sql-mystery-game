@@ -549,11 +549,110 @@ assert all(t.startswith(("SELECT date ", "SELECT pr.date ")) for t in CHAPTERS[0
     "a step 1 trap must read the date (a chapter I trap spelled otherwise stayed an id query)"
 
 
+# Replies to likely wrong answers (owner, 2026-12-08, after the chapter II drop-off study; learn only, plan
+# docs/superpowers/plans/2026-12-08-wrong-answer-replies.md). Per question a list in precedence order; each miss has an
+# `id` (the only thing GA sees), a `reply` and either `query` (run at build time on that build's database: every
+# first-column value is a wrong value; never LIMIT, a tie would hash one row of several) or `values` (formatted with V);
+# `date=True` spells each value as a date (generate_db.date_short). generate_db.miss_hashes ships hashes only and
+# fails the build when a miss matches nothing, too much (MISS_MAX) or an accepted answer. A reply names the step
+# skipped, never a property of the answer, never a count of what is left, never a planted value or an answer.
+_NIGHT = "hotel_register WHERE checkin <= {eve_date} AND checkout > {eve_date}"
+_WEEK = "FROM cab_ride WHERE plate = '{plate}' AND date BETWEEN 19120513 AND 19120519"
+_PAID = "FROM person AS p JOIN bank_account AS b ON b.person_id = p.id JOIN bank_transaction AS t ON t.account_id = b.id WHERE p.name = '{fence}' AND t.date BETWEEN 19120501 AND 19120531"
+_TOP = " SELECT acc FROM pay WHERE amount = (SELECT MAX(amount) FROM pay)"
+_TRUNKS = "SELECT l.trunk_no FROM luggage AS l JOIN train_ticket AS t ON l.ticket_id = t.id JOIN person AS p ON p.id = t.person_id WHERE l.owner_name = '{neighbour}' AND p.name "
+MISSES = {
+ "1step": [
+  dict(id="decoy_date", date=True, query="SELECT date FROM police_report WHERE place = 'Hotel Ritz' AND type = 'theft' AND date BETWEEN 19120516 AND 19120519 AND date NOT IN ({theft_date}, {eve_date})",
+       reply="That date is on a report with the right words in it, clerk, and the wrong night. Mr. Duroc was there: read him."),
+  dict(id="hour", values=["02:10", "2h10", "2.10 am", "ten past two", "deux heures dix", "las dos y diez"],
+       reply="That is an hour, clerk. Under which date does it fall?")],
+ 1: [
+  dict(id="other_day", query="SELECT id FROM police_report WHERE place = 'Hotel Ritz' AND type = 'theft' AND date BETWEEN 19120516 AND 19120519 AND date <> {theft_date}",
+       reply="A theft at the Ritz, clerk, filed under another date. You have the date: keep to it."),
+  dict(id="not_theft", query="SELECT id FROM police_report WHERE place = 'Hotel Ritz' AND date = {theft_date} AND type <> 'theft'",
+       reply="Filed at the Ritz under that date, clerk, and nothing was stolen in it. Look at the type of crime."),
+  dict(id="elsewhere", query="SELECT id FROM police_report WHERE place <> 'Hotel Ritz' AND date = {theft_date} AND type = 'theft'",
+       reply="A theft filed under that date, clerk, somewhere else in Paris. Ours was at the Ritz."),
+  dict(id="date_again", date=True, values=["{theft_date}"], reply="That is the date, clerk. Now the report filed under it.")],
+ 2: [
+  dict(id="no_night", query="SELECT guest_name FROM hotel_register WHERE floor = 2 AND price = (SELECT MAX(price) FROM hotel_register WHERE floor = 2)",
+       reply="Nobody paid more on that floor, clerk, but when? The register runs since January, and the thief needed one night."),
+  dict(id="victim", values=["{comtesse}"], reply="Madame is the victim, clerk. The report says where the thief came from: read it again."),
+  dict(id="same_night", query="SELECT guest_name FROM " + _NIGHT + " AND floor = 2",
+       reply="On that floor that night, clerk, and not the only one. The report says more about the suite than that."),
+  dict(id="wrong_floor", query="SELECT guest_name FROM " + _NIGHT + " AND price = (SELECT MAX(price) FROM " + _NIGHT + ")",
+       reply="The dearest bed in the house that night, clerk, and on the wrong floor. Read the report again.")],
+ 3: [
+  dict(id="other_start", query="SELECT plate FROM cab_ride WHERE date = {theft_date} AND currency = 'pound' AND pickup = 'Place Vendome' AND time < '06:00' AND plate NOT LIKE '{plate_prefix}%'",
+       reply="Paid the way the valet saw, clerk, and from the square. But he also read how the plate began."),
+  dict(id="francs", query="SELECT plate FROM cab_ride WHERE plate LIKE '{plate_prefix}%' AND date = {theft_date} AND pickup = 'Place Vendome' AND currency = 'franc'",
+       reply="The right square and the right start, clerk, and still not his cab. The valet noticed one thing more."),
+  dict(id="opera", query="SELECT plate FROM cab_ride WHERE plate LIKE '{plate_prefix}%' AND date = {theft_date} AND pickup = 'Opera' AND time < '06:00'",
+       reply="That cab left from the Opera, clerk. Read where the valet was standing."),
+  dict(id="eve", query="SELECT plate FROM cab_ride WHERE plate LIKE '{plate_prefix}%' AND date = {eve_date} AND currency = 'pound'",
+       reply="Paid the way the valet saw and the right start, clerk, on the wrong day. The date is the first card on your board."),
+  dict(id="prefix", values=["{plate_prefix}"], reply="That is how the plate begins, clerk. I want the rest of it.")],
+ 4: [
+  dict(id="night_ride", query="SELECT dropoff " + _WEEK + " AND date = {theft_date}",
+       reply="That is where the cab went on the one night, clerk. I asked where it kept going all week."),
+  dict(id="twice", query="SELECT dropoff " + _WEEK + " GROUP BY dropoff HAVING COUNT(*) = 2",
+       reply="The cab went there, clerk, but not often enough to call it a habit. Count the rides."),
+  dict(id="pickup", query="SELECT pickup " + _WEEK + " GROUP BY pickup HAVING COUNT(*) >= 5",
+       reply="That is where fares got in, clerk. I asked where one kept getting out."),
+  dict(id="plate", values=["{plate}"], reply="That is the cab, clerk. Where did it keep going?")],
+ 5: [
+  dict(id="housemate", query="SELECT p.name FROM person AS p JOIN address AS a ON p.address_id = a.id WHERE a.number = {fence_number} AND a.street = '{fence_street}'",
+       reply="That one lodges at the same door, clerk, but look at the trade. I asked for the jeweller."),
+  dict(id="trade", query="SELECT DISTINCT occupation FROM person WHERE occupation = 'jeweller'", reply="The trade I know, clerk. I want the name.")],
+ 6: [
+  dict(id="biggest_one", query="WITH pay AS (SELECT t.counterparty_id AS acc, t.amount AS amount " + _PAID + ")" + _TOP,
+       reply="The fattest single payment, clerk. I said three pieces."),
+  dict(id="biggest_total", query="WITH pay AS (SELECT t.counterparty_id AS acc, SUM(t.amount) AS amount " + _PAID + " GROUP BY t.counterparty_id)" + _TOP,
+       reply="The most money of all, clerk, but count the pieces."),
+  dict(id="small_three", query="SELECT t.counterparty_id " + _PAID + " GROUP BY t.counterparty_id HAVING COUNT(*) = 3",
+       reply="Three pieces, clerk, and small ones. Of those paid in three, which received the most?"),
+  dict(id="own", values=["{fence_account}"], reply="That is his own account, clerk. I asked where the money went."),
+  dict(id="wires", query="SELECT CAST(substr(text, 12, 5) AS INTEGER) FROM telegram WHERE text LIKE 'PAYMENT TO %'",
+       reply="A number out of a telegram, clerk? The bank keeps a ledger. Use it.")],
+ 7: [
+  dict(id="wrong_box", query="SELECT id FROM telegram WHERE office = 'Ritz' AND date = {theft_date} AND sender = 'R.'",
+       reply="You chose the box before you counted, clerk. Four boxes: which is the quietest?")],
+ 8: [
+  dict(id="not_first", query="SELECT guest_name FROM hotel_register WHERE floor = 2 AND checkin <= {theft_date} AND checkout > {theft_date} AND suite IN (SELECT suite FROM room_service WHERE date = {theft_date} AND item = '{champagne}' AND time < '06:00')",
+       reply="He drank it before dawn, clerk. Was it the first thing he rang for? The wire says first."),
+  dict(id="bottle", values=["{champagne}"], reply="That is the bottle, clerk. Who rang for it?")],
+ 9: [
+  dict(id="household", query=_TRUNKS + "IN ('Bertram Hobbs', 'Ada Pringle')",
+       reply="That trunk went on his own servant's ticket, clerk. A valet or a maid is his household."),
+  dict(id="own_ticket", query=_TRUNKS + "= '{neighbour}'", reply="His trunk on his own ticket, clerk. Nothing odd in that.")],
+ 10: [
+  dict(id="himself", values=["{lupin_alias}"], reply="He never met himself in the corridor, clerk, I grant you. I want the other man."),
+  dict(id="crossed_once", values=["Paul Sernine", "Ines de Almagro"], reply="A regular, clerk, and nearly a stranger to him. But once is not never."),
+  dict(id="six_nights", query="WITH n AS (SELECT guest_name, COUNT(*) AS c FROM hotel_register WHERE checkout - checkin = 6 AND guest_name <> '{lupin_alias}' GROUP BY guest_name) SELECT guest_name FROM n WHERE c = (SELECT MAX(c) FROM n)",
+       reply="Six nights, clerk? I said six stays.")],
+ 11: [
+  dict(id="lift_only", query="SELECT suite FROM lift_log WHERE date = {theft_date} AND time < '06:00' GROUP BY suite HAVING COUNT(*) <= 2",
+       reply="Quiet in the lift, clerk. But the lift is one ledger of three."),
+  dict(id="late_silence", values=["{velmont_suite}"], reply="A long silence, clerk, at the wrong hour for our thief. When did the porter hear the lift?"),
+  dict(id="robbed", query="SELECT suite FROM " + _NIGHT + " AND guest_name IN ('{comtesse}', '{neighbour}')",
+       reply="The thief passed that way, clerk. I asked which suite fell silent.")],
+ 12: [
+  dict(id="big_transfer", query="WITH big AS (SELECT p.name AS name, t.date AS date FROM bank_transaction AS t JOIN bank_account AS b ON b.id = t.counterparty_id JOIN person AS p ON p.id = b.person_id WHERE t.amount > 20000 AND t.date >= {theft_date}) SELECT name FROM big WHERE date = (SELECT MAX(date) FROM big)",
+       reply="A fat transfer, clerk, on the wrong road. Follow the ninety-eight per cent, door by door."),
+  dict(id="sender", values=["{lupin_alias}", "{double_alias}", "Arsene Lupin"], reply="He sent it, clerk. He did not keep it. Whose is the last account?"),
+  dict(id="jeweller", values=["{fence}"], reply="The jeweller paid in, clerk. Follow where the money went after that.")],
+}
+for _ch in CHAPTERS:
+    _ch["misses"] = MISSES[_ch["n"]]
+CHAPTERS[0]["step1"]["misses"] = MISSES["1step"]
+
+
 # French and Spanish (plan docs/superpowers/plans/2026-12-04-french-spanish.md, section 2): an overlay per language
 # (plot_fr.py, plot_es.py, UTF-8 NFC, outside the ASCII rule) keyed like this file. localised() merges it over deep
 # copies of the English; structure, ids, answers, meet/cleared and the SQL's shape come from this file alone.
 OVERLAY_KEYS = {"TEXT", "WHERE", "HOWTO", "CAST", "WRONG_SUSPECTS", "WRONG_DEFAULT", "ENDINGS", "STEP1", "DISCOVERY",
-                "BOARD", "EXPLAIN", "SQL_LABELS", "LIKE"}
+                "BOARD", "EXPLAIN", "SQL_LABELS", "LIKE", "MISSES"}
 LEARN_TEXT = ["title", "story", "objective", "answer_form", "telegram"]   # each chapter's TEXT an overlay must translate
 
 
@@ -573,6 +672,7 @@ def overlay_missing(ov):
     out += ["CAST[%s]" % c["name"] for c in CAST if c["name"] not in get("CAST")]
     out += ["ENDINGS.%s" % k for k in ENDINGS if k not in get("ENDINGS")]
     out += [k for k in ["WRONG_SUSPECTS", "WRONG_DEFAULT"] if not get(k)]
+    out += ["MISSES[%s].%s" % (k, m["id"]) for k, ms in MISSES.items() for m in ms if m["id"] not in get("MISSES").get(k, {})]
     return out
 
 
@@ -606,6 +706,10 @@ def localised(lang="en", overlay=None, cells=None):
                 q[k] = sqlx(q[k])
             if "traps" in q:
                 q["traps"] = [sqlx(t) for t in q["traps"]]
+            for m in q["misses"]:   # the reply in this language, the query with this database's literals
+                m.update(reply=ov.get("MISSES", {}).get("1step" if q is not ch else n, {}).get(m["id"], m["reply"]))
+                if "query" in m:
+                    m["query"] = sqlx(m["query"])
         for d in ch.get("discovery", []):   # shared with step 1: rewritten once
             d["query"] = sqlx(d["query"])
     cast = copy.deepcopy(CAST)

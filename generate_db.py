@@ -1400,6 +1400,51 @@ def answer_forms(answer, name):
     return [n] + [n.split()[-1]] * (name and " " in n)
 
 
+def date_short(d):
+    """A date's commonest spellings, normalised, for a miss (plot.MISSES `date=True`): date_forms gives 791 a date,
+    too many to ship for a reply. The number, ISO, d/m, d/m/y, the bare day, the Nth, and day with month in English,
+    French and Spanish, with or without the year."""
+    y, m, day = d // 10000, d // 100 % 100, d % 100
+    nth = "%d%s" % (day, "th" if 10 <= day <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th"))
+    raw = {str(d), "%d-%02d-%02d" % (y, m, day), "%d/%d" % (day, m), "%02d/%02d" % (day, m), "%02d/%02d/%d" % (day, m, y),
+           "%d/%d/%d" % (day, m, y), str(day), "the " + nth, "le %d" % day, "el %d" % day}
+    for mo in [MONTHS[m - 1], MOIS[m - 1], MESES[m - 1]]:
+        for f in ["%s %s" % (day, mo), "%s %s" % (nth, mo), "%s of %s" % (nth, mo), "%s %s" % (mo, day), "%s %s" % (mo, nth), "%s de %s" % (day, mo)]:
+            raw |= {f, "%s %d" % (f, y), "%s de %d" % (f, y)}
+    return sorted({normalise(f) for f in raw})
+
+
+MISS_MAX = 12   # values a miss may match: a reply for half a table is noise, and an aid to elimination
+
+
+def shape(V, ch):
+    """What the answer looks like, for the page's generic reply to a number where a name is asked (or the reverse):
+    "name", "number" (written in digits only: ids, accounts, suites; never a plate or a trunk) or "other"."""
+    return "name" if is_name(ch) else "number" if str(V[ch["answer_key"]]).isdigit() else "other"
+
+
+def miss_hashes(conn, V, q, accepted, name=False):
+    """A question's replies to likely wrong answers (plot.MISSES; q a chapter or its step 1, accepted its normalised
+    answers): {"replies": [...], "ids": [...], "sha256": {hash: index}}, hashes only. A value belongs to the first miss
+    that yields it; a miss that matches nothing (its decoy left the data), more than MISS_MAX values or nothing but
+    accepted answers fails the build like a trap that stops biting."""
+    out, taken = {"replies": [], "ids": [], "sha256": {}}, set(accepted)
+    for i, m in enumerate(q["misses"]):
+        where = "chapter %s miss %s" % (q["n"], m["id"])
+        assert ("query" in m) != ("values" in m) and "LIMIT" not in m.get("query", "").upper(), where + ": one of query or values, never LIMIT"
+        vals = [r[0] for r in conn.execute(sqlite_sql(m["query"].format(**V)))] if "query" in m else [v.format(**V) for v in m["values"]]
+        assert len(set(vals)) <= MISS_MAX, "%s matches %d values" % (where, len(set(vals)))
+        forms = {f for v in vals for f in (date_short(int(v)) if m.get("date") else answer_forms(v, name))}
+        assert all(forms), where + ": an empty value"
+        forms -= taken
+        assert forms, where + " matches nothing of its own"
+        taken |= forms
+        out["replies"].append(m["reply"])
+        out["ids"].append(m["id"])
+        out["sha256"].update((hashlib.sha256(f.encode()).hexdigest(), i) for f in sorted(forms))
+    return out
+
+
 def howto_payload(V, ch):
     """The walkthrough's steps and the reference SQL, as solution.sql prints them."""
     sql = [[d.get("note", "").format(**V), format_sql(d["query"].format(**V) + ";")] for d in ch.get("discovery", [])]
@@ -1407,9 +1452,10 @@ def howto_payload(V, ch):
     return {"steps": ch["howto"], "sql": sql}
 
 
-def chapters_json(V, mode="learn", P=None, code=None):
+def chapters_json(V, mode="learn", P=None, code=None, conn=None):
     """P: plot.localised(lang, ...) for a language build (learn only), None for the English. code: that language's
-    Part II code (its 9001 wire), accepted beside the English one."""
+    Part II code (its 9001 wire), accepted beside the English one. conn: the built database, for the learn replies to
+    likely wrong answers (`misses`, `shape`); without it the file has neither."""
     P = P or plot.localised()
     lang, chapters = P.lang, []
     src = P.CHAPTERS if mode == "learn" else P.CHAPTERS[:8]
@@ -1429,6 +1475,13 @@ def chapters_json(V, mode="learn", P=None, code=None):
                     d["step1"] = dict(objective=st["objective"], answer_form=st["answer_form"], board=st["board"], where=st["where"],
                                       answer_sha256=[sha(f) for f in date_forms(V[st["answer_key"]])],
                                       eve_sha256=sorted(sha(f) for f in set(date_forms(V["eve_date"]) + [normalise(w) for w in st["wrong"]])))   # the eve's spellings, hashed: its own reply and the "Filed Under the 17th" badge
+                if conn:
+                    forms = date_forms(V[st["answer_key"]]) if step else answer_forms(V[ch["answer_key"]], is_name(ch))
+                    if step:   # the eve has its own reply; the report typed early too
+                        forms = forms + date_forms(V["eve_date"]) + [normalise(w) for w in st["wrong"]] + answer_forms(V[ch["answer_key"]], False)
+                    (d["step1"] if step else d)["misses"] = miss_hashes(conn, V, st, forms, not step and is_name(ch))
+            if conn:
+                d["shape"] = shape(V, ch)
             d["howto"] = howto_box(howto_payload(V, ch), answer_forms(V[ch["answer_key"]], is_name(ch)), V["seed"], ch["n"], lang)
         chapters.append(d)
     out = dict(mode=mode, normalise_fixture=FIXTURE,
@@ -1550,7 +1603,7 @@ def write_outputs(conn, V, site_dir="site", mode="learn"):
     conn.backup(disk)
     disk.close()
     with open(os.path.join(site_dir, ("chapters" if mode == "learn" else stem) + ".json"), "w") as f:
-        json.dump(chapters_json(V, mode), f, indent=1, ensure_ascii=True)
+        json.dump(chapters_json(V, mode, conn=conn), f, indent=1, ensure_ascii=True)
     if mode == "learn":
         with open("solution.sql", "w") as f:
             f.write(solution_sql(V))
@@ -1652,7 +1705,7 @@ def self_check(conn, V, mode="learn", P=None):
         check_like_traps(conn, V, P)
         check_like_sweep(conn, V, P, SWEEP_KNOWN if P.lang == "en" else ())
     check_data(conn, P.lang)
-    json.dumps(chapters_json(V, mode, P))   # serialises (written with ensure_ascii for English, as UTF-8 otherwise)
+    json.dumps(chapters_json(V, mode, P, conn=conn))   # serialises; the misses' own checks run here (miss_hashes) (written with ensure_ascii for English, as UTF-8 otherwise)
 
 
 # English shortcuts the sweep found when it was added (2026-12-04, P1 of the French and Spanish plan, which keeps the
@@ -1737,7 +1790,7 @@ def build_lang(conn_en, V, lang, overlay, dbmap):
     P = plot.localised(lang, overlay, cell_map(dbmap))
     code = translate_telegram(V["part2_code"], dbmap)
     self_check(conn, V, "learn", P)
-    out = chapters_json(V, "learn", P, code)
+    out = chapters_json(V, "learn", P, code, conn)
     if shared:
         out["db"] = "../mystery"   # loadDb's stem, relative to the page: the English database one folder up
     if "FILM_LINES" in dbmap:

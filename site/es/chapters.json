@@ -1872,8 +1872,174 @@
      "ff65db4a38cf65873a38688cef9ec12cedee9a9a9157d1b822456f0473bba90b",
      "ff7ef109727f2647bdd7cbdf14a7ba9f48a4ea01a8de42d67228892a29c8f8a8",
      "ffa67f5b284285bef9d66bbb2be8e792b7f5ce42027876e0bea2cc7ff12f28ba"
-    ]
+    ],
+    "misses": {
+     "replies": [
+      "Esa fecha está en un informe con las palabras justas, escribano, pero no es la noche. El señor Duroc estaba allí: lea su declaración.",
+      "Eso es una hora, escribano. ¿En qué fecha cae?"
+     ],
+     "ids": [
+      "decoy_date",
+      "hour"
+     ],
+     "sha256": {
+      "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9": 0,
+      "084bc493e3f29dd66e1beebbe2bc09a3a72659addae2635e0fc90ada08e31d2f": 0,
+      "f87555f13c51f0cd98eeae019e1427362aaace0afc01bacd63f14081324f2880": 0,
+      "1d47325a8d2feb5c15e15ff2f70090341e7fb3c99a998f6604172352741d4081": 0,
+      "8903eb04e46eabdc83e51e48cce634128447ba8cb7b4bfb560aa66a8f4709900": 0,
+      "bd467f5d4d23332cf6ba3a0abc2d759351f39edb74537e4eaeb86eaee94f0e89": 0,
+      "b5643734244598db6b7f86cd5f20680475b37597222713086bd8f539d70b142e": 0,
+      "5909daa6fb5cf239d52027367f111ecd9c280866d73f8bd47cda43ef5495af6a": 0,
+      "ce063e3384dcae39dc9901c905e017f2483d21185963e75db7eb2333be84f009": 0,
+      "bc52dd634277c4a34a2d6210994a9a5e2ab6d33bb4a3a8963410e00ca6c15a02": 0,
+      "1a31a48a08256e52d0aa94c3f98c3c14dadb29c942cd508e20919238d0f80270": 0,
+      "ebfe8b621fa2896ec233041294964a179cd55583545a5ca7e6c93377730165a4": 0,
+      "f658c7a343ce43780faaac871149e0f140721380d8b1335d4a27cf43f18827f8": 0,
+      "a8733ef5a4f39454bb41ba16b9b93933a3a7cf982d6a15371ecc0d26ee9c113c": 0,
+      "e6ae47f858ce317b90eb9154be489824672bb3d9e59a1aa430173bf96090ddb5": 0,
+      "fd3539741e1b774cca0a1ddbdc891fa65d6b143466edbd6622e644d34cf1b59f": 0,
+      "3d4e83dbf698779fd101a6eda77e772c1b215e6737313fcfb4d3070f425b1cb4": 0,
+      "cb7e1a200976292d159a794275aff2f079ac7f95b7f4320181dc04ff1fa9d439": 0,
+      "71d5a058a1a39698797671251a91b010c9b09589950b463e9ae464798147a0a7": 0,
+      "2a007bda8539a93bf9b4cb4f3989f21b976105c34ed2096e054ad7b36678f165": 0,
+      "78621a5925f1b006cf39ca38b6b06b6404a2a1dfb712f6736693530f42da0519": 0,
+      "55bead9b130f7893d77fce5889d6fb0a74d4b585207b00a2790a16fb4079b4e8": 0,
+      "6adf3c25703c648ebf575f797b51c34292043c55bdfd3cdb63600e453a934b74": 0,
+      "c61be49e81707303de4c998d2f9cd2bafb9575559b28c34836cfb67b54795178": 0,
+      "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767": 0,
+      "9e80e99ae605a0a704459f4bf270c95e730fac589682b85ff70af1966b22b474": 0,
+      "f274ea70955d647f9d453e88faeaa96caabad881ff7d1af3b00ddac43a668335": 0,
+      "59f2eeb510328ee4ba040f5765819420440f016ebf64ad094c831912479691c8": 0,
+      "9461c459d9ea310edbb6ecf514a3d4c214401cd7673349f5d17f20657fb2555e": 0,
+      "06190434e0b40d2787623fe439b93c26a715fbb326f3199121e8590d647efda2": 0,
+      "a8db9a9ae6c5434c5f6b20b032f3b770684e51e17435af8a47f4359b953dfd21": 0,
+      "56a3a46a3ba4fb713fd3e4cfa51a5748abf2c2662fefb0b5a863fdef34572255": 0,
+      "7757df04875b7de70df5aaa2af9449b98681ab84a351a71df54411b2fd06acd6": 0,
+      "f8323f97f079333dcf5e243568385fb10695514f15154bd044d346d0eb3c47dc": 0,
+      "adb5a45441923d599a06dbd979eb6cc3543b21d1062fa183d03c091d7a06c1c0": 0,
+      "1dfacb2ea5a03e0a915999e03b5a56196f1b1664d2f768d1b7eff60ac059789d": 0,
+      "e330bb552611c4a8b1e84b0e1ee42892cfa34f6c7742d153a1b5de0ea75c125e": 0,
+      "fae0d9484c41f1d5a813a2b4d372fccc0a010b7d8efc328368ed8d6ac1a8f302": 0,
+      "5ea12b59461ea11f9183dc8cbbb97e112002d99c13e6c3c75beacd8a34f6159b": 0,
+      "5a867bb47bd1592f7bca311b0e62e732cb2df17619497e14274f951dbcd15ee6": 0,
+      "65772098129613ef676c0f31ff886cf353d2e8e63396d2e49a06c90021200d78": 0,
+      "da79c18a1fa023804fe0278345223a559f0886c858355d1e927ea94b88554ddb": 0,
+      "e0c4465b4d32dff663e6203be6f9d2ad636b1eb7e29f817ccda6c1d0f23d14f6": 0,
+      "fc35ec89622b52722ff1954ac1caf0514a6e6b7dabfc59745c36fb11422d89bd": 0,
+      "3c9ed9bc0eb6522e93ceb70ca4c795d43879cd57a450666b8ce0bb6105dd66f2": 0,
+      "840aa3791405122c1982facad50ccdfbea988d42ca58bf289ea6980abf05bb91": 0,
+      "869dfb5634f3032e41ae40e77936ec1e3c9a77ac0aa97218ca99d100810576e8": 0,
+      "53f3bc676431ad4382094b073b76893fa30bd665c91df2062529983055fed41f": 0,
+      "0c5a3a84ce5295b357ffb9e27fd85ea12115a9b2cd043751b41d7853373361fc": 0,
+      "40be126d1fcf704d2a938acae624db78f1bd4833f6d1430d35fa8d9c04a97c3f": 0,
+      "4dfc08e7ba2c9c97cd403e214fbadb7a0090c331e44853e6ac6d3fe6645091e7": 0,
+      "74733100c0fb048abaa388483a4851825b5e90d4bed69ba1eef0ec1e3f2fe51c": 0,
+      "f6c4fdea9eb4f243722cf170a6b6620d0e43f9db663159eeb67e34b9cedcc3fe": 0,
+      "3c5d49dc40009b418f617fc08cba2ddac9f9602a9c614b4639fa2199ea0d72e6": 0,
+      "6fa353dccc21867a78b9b1db77d971f9b774f55df275a01a951ffdbcfc43db78": 0,
+      "cd4ef29fe674d48e7ab643417156573de95c8ea27ebf4a9ba10195b2499cde22": 0,
+      "6e462d36355f96c951c17250f2cb9622da85183014f5b1c2a98627b0d2c04709": 0,
+      "915ff7b9b096c0b05805ff4c0a428eab54329c07f3015faad8a71619934c2bd6": 0,
+      "819101392445436e673ea47eb3c578c626b28c737fa80c920a3e9d70c337985b": 0,
+      "000caba6b5b1d7fedf60a66d5f480c1bfbe37c1ad6b4a494979d01c23482fbac": 0,
+      "260fb0151c90bbaf9b37ada2679c49e09633cbbc810c564ab9a8f368e1405925": 0,
+      "3bcaafd35089bf28c0bb2c5647b061a3ebfe8e437ffedc0735d85e82fd8ad715": 0,
+      "6684acf93afdd0442090f995cbe04a7f497ce37dd53dccb4ddd372116435cfa3": 0,
+      "4eec75d6d4e06be488d58ca4fd5f3eb3aa9edd141eaef728c5ced87de0ad303d": 0,
+      "bdcc245d9cedc4cb8193c1f4175a16d4b53962c1ec69599dab84493c80434ed5": 0,
+      "1193b05845087774ef7dd2cb9cdb54af5a3a60a792e05ea3a5aaff4e43f0a3a7": 0,
+      "a6d99ab403bb71361f93182016282d22cd115e5d27d71a069637b0a22c1f942b": 0,
+      "64b4e57be929666d5b66b1cf4753e13320ec9c2266b7679be59477f3061c71c9": 0,
+      "cf5eea0d1886af01f1bcadbda2cbc11b66ab0cd6cae7cfed8b14c7152b29a670": 0,
+      "8f08163763a4fa0ee00f1f7f3418bde444e674cfbf233d4e5f0b0e0dc5a0e4ff": 0,
+      "f5af79150d09bb251ca7ee30aa9f0244eaee3668bd8149c04126bfb9e42ff247": 0,
+      "066b211cc7b36c4fac74c6e5d3cb9fbe24fb91f6548a409bf94a2f93532145cf": 0,
+      "a789e9a3c6bd4a04f9084111de0f77c9a2bf342d09b04d9f689c77f6b732e8cc": 0,
+      "24e924d07befecd5333010770de4f307c8a63efc13890ec6c259cf95724a9b10": 0,
+      "ed53159c0cc8f49a084f0e3421e54532b871f77c70743453e1b59b2342ad428c": 1,
+      "d29d53701d3c859e29e1b90028eec1ca8e2f29439198b6e036c60951fb458aa1": 1,
+      "8bb5207081e717f857ac88f2f81b9e3ed1931c67c29450f138276172eaf844c5": 1,
+      "d503a821eb7794e7f4d98dfdc3005e97534d672f1b2360c2d6cbee1f92925ed7": 1,
+      "686c83badac470e4700692b0e0afc24b7399c6ac4eece6e37908026e07ac6cab": 1,
+      "826cafe5171344ecd303651eb234ecaadee8f88b054e04f5ead7f82469b39cb9": 1
+     }
+    }
    },
+   "misses": {
+    "replies": [
+     "Un robo en el Ritz, escribano, archivado con otra fecha. Ya tiene la fecha: no se aparte de ella.",
+     "Archivado en el Ritz con esa fecha, escribano, y allí no robaron nada. Mire el tipo de delito.",
+     "Un robo archivado con esa fecha, escribano, pero en otro lugar de París. El nuestro fue en el Ritz.",
+     "Esa es la fecha, escribano. Ahora, el informe archivado con ella."
+    ],
+    "ids": [
+     "other_day",
+     "not_theft",
+     "elsewhere",
+     "date_again"
+    ],
+    "sha256": {
+     "34be1021b378c5701b4dd1430970982e0dbe72b3b340018d7a9b65939881ed7b": 0,
+     "7cbc1f697e71f94e5e4871b5d4e89420f2823dc219d95a58b79482c206f5cbb1": 0,
+     "497e671df1de83a45eec09ac98062e8149b2f4cc8ca4e9cfbf89dc86a45404dd": 0,
+     "d2388821e8b13716fc4a68f4a82fd8c66265b9cccb7b7ed3ad88d3be47418b9c": 0,
+     "a64332fe1df1790cb79d428bf5b5767ddd589b1cca825cb1b9eb30f7e9aaee03": 0,
+     "c7bf117459b946244dc57d552cabfe3329feb70dddd1584aec7419ecf290dca6": 0,
+     "33cc6da30d940c4ffa0caeecac021a427f610fc8c8b8dfaff690adbb70bff7fe": 0,
+     "c91bcd9ef3968cb25256c8fda7b1613b6a3cdddb7513ca818193e4daac5f00e1": 1,
+     "6dd6d77794056ba92bc53c43a5dd1b0149d7e88e4273e880d693baec4ff45860": 1,
+     "d874e4e4a5df21173b0f83e313151f813bea4f488686efe670ae47f87c177595": 1,
+     "7d6095eca00e93bd0c9cb8a1e44d64add19d521ce0f37877ff72bd48bc33d21c": 1,
+     "12132cd6767ee325d35883d25c0b7f5e1d142d60d33c563c39cea29984dcea57": 1,
+     "46372791018924b8cbc444334300f85a211d2f29a56f2bb4890780b5983fc201": 2,
+     "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d": 2,
+     "4103f0a4e707b1c7bebbc42809ab0ace8dd3f56d844d7903bfe9f95a2ccc6972": 2,
+     "3b5aa0daf8ef42ee7df60f25e0eaf68de5d7c8338c26d5c4319695a676f8bf52": 2,
+     "e7303ad874c1009003d08c7bd18c3c1f1bbc6fde77ed0f6024ab9c998285ddb8": 2,
+     "9e6a72557ada15d02001f024f43f06edc4a31437e0e1bb3eeac36ca2d0c4fda7": 2,
+     "35d5aa731b1e6a3a5289b288e3913427c85ebe2e937ff61273da39d601af2f1f": 2,
+     "ba8b61671c5a1344acefbc986cb110f88f924b2367852345131717c3ff1f19a9": 2,
+     "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a": 3,
+     "b25f5025ebdcec55c74e7c065d36ec15f6df53ea1f25c702d7b7de74d2438833": 3,
+     "4789f490018112bae73ff6caddc92470da772959e482cb2c0df7a68250b802a8": 3,
+     "65bc7b0727c073d36e5a2ad10d65ada593a36f84d7758e2960ee6dbd19f21f38": 3,
+     "1d17a070f955e3cc54ac1fe0ccb0d27669fd9acfbc9a8f7c1739c4f6855d2ba8": 3,
+     "4fa2939abf7816c8476ac02cd76360d9f4c4ab3e0d87ca505b06bafe3035d0fe": 3,
+     "e391bdb357db22ad2d45d0c1f00b3e86bd738f50924e2cf5fa7bfdfc0988e2c0": 3,
+     "672eb365c903a3b4558bebaef687a5fe9599d87f8b816558d88cc53f5ae9e577": 3,
+     "31e26cc6faa47472cc438db732a0a68c861c5a15f211319db55b7ce9d0761c06": 3,
+     "61a229bae1e90331edd986b6bbbe617f7035de88a5bf7c018c3add6c762a6e8d": 3,
+     "96995c6a19ffe858bf59370fc421faf67077f1b2cc7341c99e22df4856832f77": 3,
+     "a0a54ea574f80938e3fb816bb62ae5a38a85a54c8b313d442f76113f45ce840c": 3,
+     "f95722627d5dfd0528b4e7c5a3650ed543029e77e96aa010b6824c2601c7569f": 3,
+     "bd490603dea42639b818236e02b5fd599d44ec68dde1e8dd13818472ac2d75be": 3,
+     "0b8c84fd32492e1b192a4d9fee7d0ba83523241806338a1425a2b5f3e5b1e25d": 3,
+     "baf30d80f0930342b81f93fd973112cee8dac678cab59769e6e631e8a77d162c": 3,
+     "2ac4b54f88cc39593a5f5548a0655173e7a6e5a71c13b87ba01be464864fe1df": 3,
+     "efcd1f33005670ffaef0febf663752406241fab4563901977a07ee28a9ec3a83": 3,
+     "c9a814a7c6fd931155e9fcac14c6a6ea38e4a916a2e49e28a85f0953de34e896": 3,
+     "016e7e0e2aa2db6a06223439754dbf2459dae4a6410f1545ba9fb8c47c7db66c": 3,
+     "0ce74f4b8e73c0ddf491102adeadbbedb06c5f79346afdbc366bafdbbfb31da8": 3,
+     "528455b9884b9d3ec05e2fce5182747598121b3e39e34a98824c7b30458064a9": 3,
+     "98b9d0a0614f489d9873ebdf4ee95fae1bd084ccce0fa2fed405d74f3cf936ba": 3,
+     "4534deac3d372084edc6685c1fd5871b53fc1254e21646d48c42fee524e9319e": 3,
+     "391a2a35f261fb6c0bfcb501224dfb1abec5abaf96d370002e5451012ebfd25a": 3,
+     "8aef9e08210a801c6b447337e24394e3e8584f2545b7a0c3a491c832982851d0": 3,
+     "6f62e5ea9ffc9697c588f1caea5b992d635dc54574e615bc205bb8c0de510068": 3,
+     "5274b40303ae0cd7c130fd02c81b22de61af1a3a8097a3652a6cc6517ab9dfab": 3,
+     "a5f2dcecb069f2d1775facfd9ea53caf873da41a1eb47d1edc2d4e5133a99454": 3,
+     "4f14a254c5cf99fe71b311644fb761f02cd568b9e63bb6c10eeefeff8b4ad785": 3,
+     "dfe2e462edab0a82fb055676bede1273c3cbb3cfaa35de0da8a3be3ef6899540": 3,
+     "67c63ebbce8ffb59e239d31f8bf311b23db466c2df57a27d4f5eed19da7399ea": 3,
+     "2df1d1330ca22713d64541b594196dda02459624fb0a05512c2621a84d932b16": 3,
+     "518c9afa75e917e7355b7cfd4ee8dd5738f0ab47348f1f7a18d3ea23bf630f53": 3,
+     "83101c5f9ead07671005231756467e59fa08caffb9f2cd67a7079afb24702709": 3,
+     "82998b33c7c7ae6430a3c53e8f7800a27ddabaa9c3c5dad63d6175ece5ec6861": 3,
+     "8185be931c55c38afd2e506959729488bcb658dfd2748ac4137faf79f413ab6b": 3
+    }
+   },
+   "shape": "number",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1903,6 +2069,46 @@
     "2bfed5243b13cf6ecaaef3b52f924a77ace86b858b6877633ffe1afd9f2b7432"
    ],
    "where": "Vuelve a leer el informe del robo del capítulo I: describe la suite de la que vino el ladrón. `hotel_register` dice quién durmió en cada suite, qué noches y a qué precio. Un huésped durmió en una suite una noche dada si llegó esa noche o antes y se fue después.",
+   "misses": {
+    "replies": [
+     "Nadie pagó más en esa planta, escribano, pero ¿cuándo? El registro empieza en enero, y al ladrón le bastó una noche.",
+     "Madame es la víctima, escribano. El informe dice de dónde vino el ladrón: vuelva a leerlo.",
+     "En esa planta esa noche, escribano, y no era el único. El informe dice algo más sobre la suite.",
+     "La cama más cara de la casa esa noche, escribano, y en otra planta. Vuelva a leer el informe."
+    ],
+    "ids": [
+     "no_night",
+     "victim",
+     "same_night",
+     "wrong_floor"
+    ],
+    "sha256": {
+     "e8da3665e8c5a3d45213e3813c8a6059ad5c09824c2c308f66dcbd85803fa80f": 0,
+     "74c4746224fbba6d495d4ca065606e7e7332c673d00e60e5ae09945fae529b6e": 0,
+     "e965520a9f72892d03701b5c6fef4931553e8c57d3abb201954dee1d8b05da13": 0,
+     "79a025d9c4f49dae4fbaea440e2e6917b79b83b52165438df60840cbc0eeceef": 0,
+     "7b59b4870a5a4c8b57385473bd215bf3487f6417946146e03e0662ed3eb97337": 0,
+     "e8eb4b70865ee5fce375386b4503b487a14286bc9bc6095d580549508c5dc14a": 0,
+     "b6dcf3bf4909be86ac2e86bf11b19e6be51b6b5ec0253ec232f739189729e8e7": 0,
+     "2948b8ff74b897c2d299cff99e071f470a0a791353525d8d7f88a1fa15113a8b": 0,
+     "f1e978b9b267e4445a3f01b80e1d2cb3d3d9a0cd044577c943aa9bd6718d7a05": 0,
+     "5364f2f2fc4f54e9d47ad29cfb08ef430c8153394bf2a0dff5cbe77a0ffef861": 0,
+     "5f4b9a3cb0977d77cc43bb37fbe173d26ede96c880d6074ae72555b7c0adcd8c": 1,
+     "e387ce586b4a34cfba8f1436b08b16454653be077f97dcfcbd8c0676823740d1": 2,
+     "de6f9b0fe8953bd5654b84b3e3cb7cda3b2c0cf2b7b08b514ef5b70855766662": 2,
+     "a868a0bf9a97be145b2f4f38261fe6be48dfd7340e76ec0f2ec46190274f2457": 2,
+     "54fa4f06e3225f1b5602e1ca757989dd1de0efda45146afc67bcfd9d794ce5fe": 2,
+     "2ffeb435f5747da699a36b82c3809e597ce8286ed44376daba341988211fe162": 2,
+     "341c3a49f1c3d55082608cec03d74f3f9ca742c3c74cd7c2c410813523c3de16": 2,
+     "552e9defaa5ac580467cd3e5a846734d3531250eef54566ebb75aaa586976f5d": 2,
+     "024c19a5b3272788562f6b42e508f38d594761b102bed30d5edfe37ef18a8c40": 2,
+     "1433c3f521e239ce822d6d6ff7cbb46067e9545eaeb0b81a66e5b250cc290ab8": 2,
+     "b4e52d92f74581941f5a04857361e3214b954fd3fd599b4ab2537e0c243e4309": 2,
+     "5867418bcd6408d09c617985f2cc928a222d22b196291d813a2f64fd100f106d": 3,
+     "94cf0e79844b5e60159a1b48d2f9928e0e5bfb019ce6ef256204f1f8555e4914": 3
+    }
+   },
+   "shape": "name",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1931,6 +2137,38 @@
     "27d6a6ca8995fb021b2bc928319ec3b3b3ab82d0744fc45077c5ca8175638ea5"
    ],
    "where": "Lee lo que el vecino le contó a Ganimard en `interview`: su ayuda de cámara vio parte de la placa y cómo pagó el hombre. `cab_ride` tiene una columna para cada cosa, y otra para la fecha.",
+   "misses": {
+    "replies": [
+     "Pagado como lo vio el ayuda de cámara, escribano, y tomado en la plaza. Pero él también leyó cómo empezaba la placa.",
+     "La plaza correcta y el comienzo correcto, escribano, y sigue sin ser su taxi. El ayuda de cámara se fijó en algo más.",
+     "Ese taxi salió de la Ópera, escribano. Lea dónde estaba el ayuda de cámara.",
+     "Pagado como lo vio el ayuda de cámara y con el comienzo correcto, escribano, pero otro día. La fecha es la primera ficha de su tablero.",
+     "Así empieza la placa, escribano. Quiero el resto."
+    ],
+    "ids": [
+     "other_start",
+     "francs",
+     "opera",
+     "eve",
+     "prefix"
+    ],
+    "sha256": {
+     "e1cb35d4277add29812099c0077d1f0837dc741560e3f374fdba1569cef18dfe": 0,
+     "570e2e27b2d780047199e082cbc1563f451ba6e10b3454dfe233759cbe98989f": 0,
+     "5a37df0a5da0eb0156abf018fff79ae73d3819b338a78900e73a883688327650": 1,
+     "58e9e89b66be0ed3691220b89d1a8b2296bec3f2009315b09e83c13d3fad9dc5": 2,
+     "c56951cf45afa1a6323fdd3f0465a156a44ec1f208e7318831dbde0869b2b2b2": 2,
+     "f9c3ee88bab1626ed46af7dbbd361ba2547d34d1ad7b36a32ff449ad0344294e": 2,
+     "2b730059cf45d4a4d589868405a2c2c7983a22686e9879f8603840a89a4a873e": 3,
+     "f59e99cccebaab90be59d24e4f9eab03cebd92879e2275ce2a4a3c09273370ea": 3,
+     "b0d73a062b6487ce5b9957ff5c2d299c4a5c677fd530f7757630e899448d367c": 3,
+     "875dbae37f1c3fbc55d522cc94afb2522663f371515110cee2af933fb0714cb9": 3,
+     "ec0e01618df8850ae8bf2ffbc048d29bc1755745bf879badcb9be0c886f9d736": 3,
+     "702b1dfdae47513d3af4979260225f8853077ca1637f43bd05169271025d57af": 3,
+     "8b80f49ec2822cb3cdbe97d9405e39ae40ba418b084c06604b51e2a5af11a7f8": 4
+    }
+   },
+   "shape": "other",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1957,6 +2195,33 @@
     "6d71eb5495c5a18d933c60ee4d5e9999e9bef84fbf614721e3d3ac425287c4cb"
    ],
    "where": "Toma la placa del capítulo III y lista todas las carreras que hizo esa semana. Una dirección de destino se repite, así que cuenta las carreras por dirección.",
+   "misses": {
+    "replies": [
+     "Ahí fue el taxi aquella única noche, escribano. Pregunté adónde iba una y otra vez toda la semana.",
+     "El taxi fue allí, escribano, pero no tantas veces como para llamarlo costumbre. Cuente las carreras.",
+     "Ahí subían los pasajeros, escribano. Pregunté dónde bajaba uno una y otra vez.",
+     "Ese es el taxi, escribano. ¿Adónde iba una y otra vez?"
+    ],
+    "ids": [
+     "night_ride",
+     "twice",
+     "pickup",
+     "plate"
+    ],
+    "sha256": {
+     "670d2e7feb9e3eb910a3d978da9f086a507deb7c7a6dd12e05d3847ae932f8a5": 0,
+     "caed2284e16371e6009abfe348f84eb1d9d3f8fafa51a7511c00945c942d11c8": 1,
+     "dd4f117e5a5dc33127892de852eaf6c98d9639f05142fd7e9ed0416587883bf3": 1,
+     "a08947b2014cee3a64281a470195ee499f27cd12bb341d343f2e1eb25941da91": 2,
+     "95214e6ad78cd9d1309b60d04d17073023de0d4ccaca7974a22178a8c849658d": 2,
+     "3c3274c3dd31ac8a4709c7c7880be51aa4f8b542b0634225ce1ebbd27635a0c8": 2,
+     "f79926c01dc6dfc2c3b562072c8b86353e1ef6b41f9f314ea82639fb5a05e659": 2,
+     "95867460037674f38c8b615f9ba952df861d05b337fdf16f1a369b2ea2fa024d": 2,
+     "2bf95a3c26373bc0c190dce3f7d46fab51394db45f595c37442688dab22ebd93": 2,
+     "27d6a6ca8995fb021b2bc928319ec3b3b3ab82d0744fc45077c5ca8175638ea5": 3
+    }
+   },
+   "shape": "other",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -1988,6 +2253,28 @@
     "5dde5e4b49fe2adc11c9311f47537f78a166acb40c1e6873d9915a7c2b0f7190"
    ],
    "where": "La dirección del capítulo IV tiene su propio id en `address`. `person` apunta a él: una de las personas que viven allí tiene un oficio que encaja.",
+   "misses": {
+    "replies": [
+     "Esa persona vive en la misma puerta, escribano, pero mire su oficio. Pregunté por el joyero.",
+     "El oficio ya lo conozco, escribano. Quiero el nombre."
+    ],
+    "ids": [
+     "housemate",
+     "trade"
+    ],
+    "sha256": {
+     "bffc923a78b831759c88981b84733325b274316a66c94949d1d247da95721fbf": 0,
+     "23d100f4667eb158c77578380ed0b93b894a5e86079781cb40274ce50c35d0bd": 0,
+     "96d533d5bdb33c29987d02d07e53e251d56cf8a662aa2dfb4eb908f76fd7cc36": 0,
+     "5515ea2b44a8208f9b2b9dc8d88b777c5adee7bf497b5d45f1d51cf2c0949abd": 0,
+     "1c6e281708b8252f6cc122112ee29bcb80394dad8b50840a4d37db0cf1e16c5d": 0,
+     "9c0736a282d77e28ea176f88efa2ed4d316a36f21e5f1e4b2b5cdfccc7faea64": 0,
+     "312ddc807e2383f5a2034126e9674c1f9cea1c13f2de699ad45f39cf3a0726c7": 0,
+     "d1906f9f464fd7aa5722860276324122041a913d4365ca7d93fd2b3c572c4171": 0,
+     "2041294d5e550ca12612b027223ddd05bc626779adbfbd9a302098a8641b536c": 1
+    }
+   },
+   "shape": "name",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2019,6 +2306,37 @@
     "fe6340be87fd5e43b7f0cac5741e76205dd69a68b2024fda16c696848a720f7a"
    ],
    "where": "Parte de la cuenta del propio joyero en `bank_account` y sigue con sus pagos de mayo en `bank_transaction`. «En tres partes» quiere decir tres pagos a la misma cuenta, así que agrupa por la cuenta que los recibió.",
+   "misses": {
+    "replies": [
+     "El pago más gordo de una sola vez, escribano. Dije en tres partes.",
+     "El que más dinero recibió de todos, escribano, pero cuente los pagos.",
+     "Tres partes, escribano, pero pequeñas. De las cuentas pagadas en tres partes, ¿cuál recibió más?",
+     "Esa es su propia cuenta, escribano. Pregunté adónde fue el dinero.",
+     "¿Un número sacado de un telegrama, escribano? El banco lleva un libro mayor. Úselo."
+    ],
+    "ids": [
+     "biggest_one",
+     "biggest_total",
+     "small_three",
+     "own",
+     "wires"
+    ],
+    "sha256": {
+     "b0efc797ea75795a4fc4d408463c70b8900e59baf58a91b6fa9761ec77e1681c": 0,
+     "c2b6e1f87f1fb289ff787dc16e5a3a06dd1c19c7d70590ecef159b231607ef5f": 1,
+     "43871a4ea259ce408e919860279fa4f7af23f0000303064f8e692fb6317ca397": 2,
+     "9a1b6288c1d0bb97708744bc0d5f778060a6aee66bd4e2abc670007bebf6f84f": 3,
+     "cc3b02a1d33c8770569ce864b253d728fed3b629d605bd911bd8d824e36302eb": 4,
+     "977575423826add9269f443b159d72cea5e9bc7cdb537f9864951d96ffe1dea6": 4,
+     "cdc4f04b7654657e1736e7c4126c9b9add20707f524e2ad728c967fe5c5c2f67": 4,
+     "a77512227fad3750c98a65d7e69cc2313e294eb0c6e66294afe3226907179412": 4,
+     "d1821593bed0c8649b1af145763c5c7a805f5f6a1b423842be1aeab4a1f30a6e": 4,
+     "886f1ac2f5ef0479a80b3089f8efba266c2770939f5e00a350aaa27be5328d28": 4,
+     "eaf3a2df0fc44d5ffa9c2f38d75d954c219bd294a2ad677f29f4dac54fdccc1c": 4,
+     "babec119da799e6d940fc9ff0a755bdc42812bd81b3aab09987bc1a78a5fce04": 4
+    }
+   },
+   "shape": "number",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2047,6 +2365,20 @@
     "c47e82e01e20ad22f816159eb3c3c048308ffca5b116cfc0c9aaaf012ee5b729"
    ],
    "where": "Antes de elegir casilla, cuenta los telegramas del Ritz del 18 en cada una de las cuatro casillas de Ganimard, con CASE WHEN dentro de un GROUP BY. La casilla más tranquila no es la que casi todo el mundo supone. La ficha de un sospechoso da la letra de la firma.",
+   "misses": {
+    "replies": [
+     "Eligió la casilla antes de contar, escribano. Cuatro casillas: ¿cuál es la más tranquila?"
+    ],
+    "ids": [
+     "wrong_box"
+    ],
+    "sha256": {
+     "272228055649002aa68a0787a821ee7e0eff838b2053b6d08531f26b39e09473": 0,
+     "ee09198e46224875cf39928511ef2b855895c43ee86d1de894ee82bc7c990afa": 0,
+     "1b365a4dfc8a9d9d77b27e0e07614e4001bb2e0ffb38676277f9155a082913c0": 0
+    }
+   },
+   "shape": "number",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2076,6 +2408,23 @@
     "de6f9b0fe8953bd5654b84b3e3cb7cda3b2c0cf2b7b08b514ef5b70855766662"
    ],
    "where": "Vuelve a leer el telegrama del capítulo VII: nombra una bebida y una costumbre. El telegrama va en mayúsculas, pero `room_service` escribe la bebida en letras normales. Numera por hora los pedidos del 18 de cada suite y busca una suite cuyo primer pedido coincida. El registro da el nombre de su huésped.",
+   "misses": {
+    "replies": [
+     "Lo bebió antes del alba, escribano. ¿Fue lo primero que pidió? El telegrama dice el primero.",
+     "Esa es la botella, escribano. ¿Quién la pidió?"
+    ],
+    "ids": [
+     "not_first",
+     "bottle"
+    ],
+    "sha256": {
+     "2ffeb435f5747da699a36b82c3809e597ce8286ed44376daba341988211fe162": 0,
+     "552e9defaa5ac580467cd3e5a846734d3531250eef54566ebb75aaa586976f5d": 0,
+     "90bbc9533a02213ffdf4d1482eb9b97a5feec554e33641d40f24777cbe5a8341": 1,
+     "4ede56d06dfa06dfcf80dd042f8c32dbc4dc76cf9fe6f00eab3d4fdf74297d99": 1
+    }
+   },
+   "shape": "name",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2107,6 +2456,26 @@
     "20377cec9f51f6bf5ba1fa64649f3b1614e4eee833fd0fc5893f24f6e0accbaf"
    ],
    "where": "Pon cada baúl del vecino junto al boleto con el que viajó y el nombre del titular de ese boleto. Luego pregúntate quién es de su casa y quién no.",
+   "misses": {
+    "replies": [
+     "Ese baúl viajó con el boleto de su propio criado, escribano. Un ayuda de cámara o una doncella son de su casa.",
+     "Su baúl con su propio boleto, escribano. Nada raro en eso."
+    ],
+    "ids": [
+     "household",
+     "own_ticket"
+    ],
+    "sha256": {
+     "4539e4b4889079c2a00afeae0bfc1439840ef2379a1fb81c8ba27361ad476d6b": 0,
+     "66220e71591b2d933c0e935c138ebfd60710b91fe2fb7599eced4430b3dbb3c9": 0,
+     "730bea4ff16f200fb931b06cae08a5da8e279813775d7ed81e680b4a77946fe1": 0,
+     "ce609b5bf3b974a84907e237aca3011286182be9b1b87cad7b4e9cf5d0be355f": 0,
+     "f55ff16f66f43360266b95db6f8fec01d76031054306ae4a4b380598f6cfd114": 1,
+     "2c3a4249d77070058649dbd822dcaf7957586fce428cfb2ca88b94741eda8b07": 1,
+     "f46dd28a5499d8efef0b8fb8ee1ec1c5a5e407c9381741d576ba8deb4f59ec3f": 1
+    }
+   },
+   "shape": "other",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2133,6 +2502,29 @@
     "67fc36385bb47db091a4d850d450021a8b7ba3b58615fc918808d4e636d8ad46"
    ],
    "where": "Busca primero a los clientes habituales, los huéspedes con seis estancias o más. Dos estancias comparten una noche cuando cada una empieza antes de que termine la otra, así que combina `hotel_register` consigo misma con esa condición.",
+   "misses": {
+    "replies": [
+     "Nunca se cruzó consigo mismo en el pasillo, escribano, se lo concedo. Quiero al otro hombre.",
+     "Un cliente habitual, escribano, y casi un desconocido para él. Pero una vez no es nunca.",
+     "¿Seis noches, escribano? Dije seis estancias."
+    ],
+    "ids": [
+     "himself",
+     "crossed_once",
+     "six_nights"
+    ],
+    "sha256": {
+     "de6f9b0fe8953bd5654b84b3e3cb7cda3b2c0cf2b7b08b514ef5b70855766662": 0,
+     "024c19a5b3272788562f6b42e508f38d594761b102bed30d5edfe37ef18a8c40": 0,
+     "e387ce586b4a34cfba8f1436b08b16454653be077f97dcfcbd8c0676823740d1": 1,
+     "54fa4f06e3225f1b5602e1ca757989dd1de0efda45146afc67bcfd9d794ce5fe": 1,
+     "341c3a49f1c3d55082608cec03d74f3f9ca742c3c74cd7c2c410813523c3de16": 1,
+     "1433c3f521e239ce822d6d6ff7cbb46067e9545eaeb0b81a66e5b250cc290ab8": 1,
+     "59195c6c541c8307f1da2d1e768d6f2280c984df217ad5f4c64c3542b04111a4": 2,
+     "058606a0170dc0f0d7f7d3670857aadbbf4ccefaf37f1b8fd460f588e66187dc": 2
+    }
+   },
+   "shape": "name",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2161,6 +2553,25 @@
     "802b906a18591ead8a6dd809b262ace4c65c16e89764c40ae326cfcff811e10c"
    ],
    "where": "Una suite puede hacer ruido en tres libros: el ascensor, el servicio de habitaciones y los telegramas. Pon los sucesos de esa noche de los tres en una sola lista y usa LAG para medir, en cada suite, el tiempo pasado desde su suceso anterior.",
+   "misses": {
+    "replies": [
+     "Tranquila en el ascensor, escribano. Pero el ascensor es un libro de tres.",
+     "Un silencio largo, escribano, pero no a la hora de nuestro ladrón. ¿Cuándo oyó el portero el ascensor?",
+     "El ladrón pasó por ahí, escribano. Pregunté qué suite se quedó en silencio."
+    ],
+    "ids": [
+     "lift_only",
+     "late_silence",
+     "robbed"
+    ],
+    "sha256": {
+     "84a5092e4a5b6fe968fd523fb2fc917dbffae44105f82b6b94c8ed5b9a800223": 0,
+     "fc56dbc6d4652b315b86b71c8d688c1ccdea9c5f1fd07763d2659fde2e2fc49a": 1,
+     "d29d53701d3c859e29e1b90028eec1ca8e2f29439198b6e036c60951fb458aa1": 2,
+     "fa2b7af0a811b9acde602aacb78e3638e8506dfead5fe6c3425b10b526f94bdd": 2
+    }
+   },
+   "shape": "number",
    "howto": {
     "iter": 200000,
     "salts": [
@@ -2187,6 +2598,30 @@
     "5f4b9a3cb0977d77cc43bb37fbe173d26ede96c880d6074ae72555b7c0adcd8c"
    ],
    "where": "Parte de la cuenta del capítulo VI. En cada paso, sigue la única transferencia que vale el 98 por ciento de la anterior. Algunas transferencias se pagan en partes, así que primero súmalas por par de cuentas. WITH RECURSIVE repite el paso.",
+   "misses": {
+    "replies": [
+     "Una transferencia gorda, escribano, pero por otro camino. Siga el noventa y ocho por ciento, puerta a puerta.",
+     "Él envió el dinero, escribano. No se lo quedó. ¿De quién es la última cuenta?",
+     "El joyero pagó, escribano. Siga adónde fue el dinero después."
+    ],
+    "ids": [
+     "big_transfer",
+     "sender",
+     "jeweller"
+    ],
+    "sha256": {
+     "332255e9d1a1b1978b8eb2934fb7ea1cb2227e7ad6f6cf8fdf6b25a3d478bb4d": 0,
+     "424e9661130eeeb05edccfd89125d903eafd4e9f9cdf6d0b88fff6b51df92a69": 0,
+     "fe3c26d316bc72dbebebeb832b145c50f3fa95521d82eedd56b46804b9f1abf6": 1,
+     "de6f9b0fe8953bd5654b84b3e3cb7cda3b2c0cf2b7b08b514ef5b70855766662": 1,
+     "67fc36385bb47db091a4d850d450021a8b7ba3b58615fc918808d4e636d8ad46": 1,
+     "9f955a0544ad84b27900a9818179cf4e53a5a362f911f69217afbe530d3c5c81": 1,
+     "024c19a5b3272788562f6b42e508f38d594761b102bed30d5edfe37ef18a8c40": 1,
+     "19ff3eb5cfacb9fdaa755c9ce0fb8774ba68f4821b0d6d44998db1b0553ecf2c": 2,
+     "5dde5e4b49fe2adc11c9311f47537f78a166acb40c1e6873d9915a7c2b0f7190": 2
+    }
+   },
+   "shape": "name",
    "howto": {
     "iter": 200000,
     "salts": [

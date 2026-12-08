@@ -248,3 +248,60 @@ ENDINGS = dict(
   part1="Gare du Nord, 20 mai, 09:10. **Ganimard** est en avance : *Lupin l'avait prié de ne pas être en retard.* Sa main s'abat sur l'épaule de **{lupin_alias}, Esq.**\n\n*« Monsieur {lupin_alias}. Vous êtes en état d'arrestation. »*\n\nLe gentleman sourit. *« Enchanté, inspecteur. »* Il laisse l'inspecteur lui prendre des mains le petit écrin de velours. Ganimard l'ouvre. *Il est vide.*\n\nUn gendarme emmène le prisonnier, menottes aux poignets, toujours souriant. Derrière eux, le rapide de Calais s'ébranle, un jour après la Larme du ciel : *elle a traversé hier, dans une malle.*",
   part2="La **Comtesse** reçoit **Ganimard** dans sa suite ; la pierre, lui rappelle-t-elle, était assurée pour trois cent mille francs. Elle propose du thé. Ganimard refuse, *ce qui est une première*, et pose le grand-livre de la banque sur son bureau : vendue quarante mille, assurée pour trois cent mille.\n\n*« De l'arithmétique, inspecteur. »*\n\n*« Madame la Comtesse, vous êtes en état d'arrestation. »* Le bijoutier n'a rien acheté : les quarante mille étaient à elle, envoyés par sept portes pour revenir sous l'apparence d'une vente. Elle demande ses fourrures. On vous donne de l'avancement : un bureau avec une fenêtre. **Lupin**, à Londres, envoie un télégramme.",
 )
+
+# Réponses aux mauvaises réponses prévisibles (plot.MISSES) : par question, id -> réplique de Ganimard.
+MISSES = {
+ "1step": {
+  "decoy_date": "Cette date figure sur un rapport qui contient les bons mots, greffier, mais ce n'est pas la bonne nuit. M. Duroc y était : lisez-le.",
+  "hour": "C'est une heure, greffier. À quelle date appartient-elle ?"},
+ 1: {
+  "other_day": "Un vol au Ritz, greffier, classé à une autre date. Vous avez la date : tenez-vous-y.",
+  "not_theft": "Classé au Ritz à cette date, greffier, et l'on n'y a rien volé. Regardez le type de délit.",
+  "elsewhere": "Un vol classé à cette date, greffier, mais ailleurs dans Paris. Le nôtre a eu lieu au Ritz.",
+  "date_again": "C'est la date, greffier. Maintenant, le rapport classé à cette date."},
+ 2: {
+  "no_night": "Personne n'a payé plus cher à cet étage, greffier, mais quand ? Le registre remonte à janvier, et il n'a fallu qu'une nuit au voleur.",
+  "victim": "Madame est la victime, greffier. Le rapport dit d'où venait le voleur : relisez-le.",
+  "same_night": "À cet étage cette nuit-là, greffier, et pas tout seul. Le rapport en dit plus long sur la suite.",
+  "wrong_floor": "Le lit le plus cher de la maison cette nuit-là, greffier, et au mauvais étage. Relisez le rapport."},
+ 3: {
+  "other_start": "Payé comme le valet l'a vu, greffier, et pris sur la place. Mais il a lu aussi le début de la plaque.",
+  "francs": "La bonne place et le bon début, greffier, et ce n'est toujours pas son taxi. Le valet a remarqué autre chose.",
+  "opera": "Ce taxi est parti de l'Opéra, greffier. Relisez où se tenait le valet.",
+  "eve": "Payé comme le valet l'a vu, avec le bon début, greffier, mais le mauvais jour. La date est la première fiche de votre tableau.",
+  "prefix": "C'est le début de la plaque, greffier. Je veux la suite."},
+ 4: {
+  "night_ride": "C'est là que le taxi est allé cette seule nuit, greffier. J'ai demandé où il n'a cessé de retourner toute la semaine.",
+  "twice": "Le taxi y est allé, greffier, mais pas assez souvent pour parler d'habitude. Comptez les courses.",
+  "pickup": "C'est là que montaient les clients, greffier. J'ai demandé où l'un d'eux ne cessait de descendre.",
+  "plate": "C'est le taxi, greffier. Où n'a-t-il cessé de retourner ?"},
+ 5: {
+  "housemate": "Cette personne loge à la même porte, greffier, mais regardez son métier. J'ai demandé le bijoutier.",
+  "trade": "Le métier, je le connais, greffier. Je veux le nom."},
+ 6: {
+  "biggest_one": "Le plus gros paiement d'un seul coup, greffier. J'ai dit en trois fois.",
+  "biggest_total": "Le plus d'argent de tous, greffier, mais comptez les paiements.",
+  "small_three": "En trois fois, greffier, mais de petites sommes. Parmi ceux qu'il a payés en trois fois, lequel a reçu le plus ?",
+  "own": "C'est son propre compte, greffier. J'ai demandé où est allé l'argent.",
+  "wires": "Un numéro pris dans un télégramme, greffier ? La banque tient un grand livre. Servez-vous-en."},
+ 7: {
+  "wrong_box": "Vous avez choisi la case avant de compter, greffier. Quatre cases : laquelle est la plus calme ?"},
+ 8: {
+  "not_first": "Il en a bu avant l'aube, greffier. Était-ce sa première commande ? Le télégramme dit la première.",
+  "bottle": "C'est la bouteille, greffier. Qui l'a commandée ?"},
+ 9: {
+  "household": "Cette malle a voyagé avec le billet de son propre domestique, greffier. Un valet ou une femme de chambre, c'est sa maison.",
+  "own_ticket": "Sa malle avec son propre billet, greffier. Rien d'étrange à cela."},
+ 10: {
+  "himself": "Il ne s'est jamais croisé lui-même dans le couloir, greffier, je vous l'accorde. Je veux l'autre homme.",
+  "crossed_once": "Un habitué, greffier, et presque un inconnu pour lui. Mais une fois, ce n'est pas jamais.",
+  "six_nights": "Six nuits, greffier ? J'ai dit six séjours."},
+ 11: {
+  "lift_only": "Calme du côté de l'ascenseur, greffier. Mais l'ascenseur n'est qu'un cahier sur trois.",
+  "late_silence": "Un long silence, greffier, mais pas à l'heure de notre voleur. Quand le portier a-t-il entendu l'ascenseur ?",
+  "robbed": "Le voleur est passé par là, greffier. J'ai demandé quelle suite s'est tue."},
+ 12: {
+  "big_transfer": "Un gros virement, greffier, mais sur la mauvaise route. Suivez les quatre-vingt-dix-huit pour cent, porte après porte.",
+  "sender": "Il a envoyé l'argent, greffier. Il ne l'a pas gardé. À qui est le dernier compte ?",
+  "jeweller": "Le bijoutier a versé l'argent, greffier. Suivez où il est allé ensuite."},
+}

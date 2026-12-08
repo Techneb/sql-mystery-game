@@ -87,6 +87,8 @@ export default {
   "MY DEAR CLERK STOP THREE GUESSES STOP GANIMARD GUESSED ONCE IN 1898 AND STILL BLUSHES STOP READ THE OBJECTIVE AGAIN STOP A L": "MI QUERIDO ESCRIBANO STOP TRES RESPUESTAS AL AZAR STOP GANIMARD PROBO SUERTE UNA VEZ EN 1898 Y TODAVIA SE SONROJA STOP RELEA EL OBJETIVO STOP A L",
   "MY DEAR CLERK STOP THE DATA DOES NOT CHANGE ITS MIND STOP YOU MIGHT STOP A L": "MI QUERIDO ESCRIBANO STOP LOS DATOS NO CAMBIAN DE OPINION STOP USTED PODRIA STOP A L",
   "MY DEAR CLERK STOP A QUERY IS CHEAPER THAN A GUESS STOP RUN ONE STOP A L": "MI QUERIDO ESCRIBANO STOP UNA CONSULTA CUESTA MENOS QUE UNA CONJETURA STOP EJECUTE UNA STOP A L",
+  "I asked for a name, clerk, and you hand me a number.": "Pedí un nombre, escribano, y me da usted un número.",
+  "I asked for a number, clerk, and you hand me a name.": "Pedí un número, escribano, y me da usted un nombre.",
   "The 17th is when the night began, clerk, not where the police filed it. Mr. Duroc knows the hour: read him.": "El 17 es cuando empezó la noche, escribano, no la fecha con la que la policía la archivó. El señor Duroc sabe la hora: lea su declaración.",
 
   // --- board.js, howto.js, i18n.js ---

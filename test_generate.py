@@ -817,6 +817,7 @@ def english_overlay():
                 DISCOVERY={c["n"]: [{k: d[k] for k in ["must_contain", "note"] if k in d} for d in c.get("discovery", [])] for c in chs},
                 CAST={c["name"]: {"bio": c["bio"], "notes": c["notes"]} for c in plot.CAST},
                 WRONG_SUSPECTS=plot.WRONG_SUSPECTS, WRONG_DEFAULT=plot.WRONG_DEFAULT, ENDINGS=plot.ENDINGS,
+                MISSES={k: {m["id"]: m["reply"] for m in ms} for k, ms in plot.MISSES.items()},
                 SQL_LABELS={}, LIKE={})
 
 
@@ -835,13 +836,13 @@ class Languages(unittest.TestCase):
         conn, V = built(1912)
         lconn, P, out = g.build_lang(conn, V, "en", english_overlay(), english_dbmap(conn))
         self.assertEqual(list(lconn.iterdump()), list(conn.iterdump()))
-        self.assertEqual(json.dumps(out), json.dumps(g.chapters_json(V)))
+        self.assertEqual(json.dumps(out), json.dumps(g.chapters_json(V, conn=conn)))
 
     def test_a_language_overlay_must_cover_every_text(self):
         ov = english_overlay()
         plot.localised("fr", ov)   # complete: builds
-        del ov["TEXT"][3]["story"], ov["HOWTO"][7]
-        with self.assertRaisesRegex(AssertionError, r"HOWTO\[7\].*TEXT\[3\]\.story"):
+        del ov["TEXT"][3]["story"], ov["HOWTO"][7], ov["MISSES"][2]["victim"]
+        with self.assertRaisesRegex(AssertionError, r"HOWTO\[7\].*TEXT\[3\]\.story.*MISSES\[2\]\.victim"):
             plot.localised("fr", ov)
 
     def test_plot_sql_literals_follow_the_cell_and_like_maps(self):
@@ -956,6 +957,86 @@ def runs(s):
     """A text's markup shape: bold runs, italic runs, placeholders, paragraphs, table lines."""
     return dict(bold=s.count("**"), italic=s.replace("**", "").count("*"), vars=sorted(re.findall(r"\{\w+\}", s)),
                 paras=s.count("\n\n"), table=len(re.findall(r"(?m)^\|", s)))
+
+
+class Misses(unittest.TestCase):
+    """Replies to likely wrong answers (plot.MISSES, owner 2026-12-08): hashes only, never an accepted answer, and no
+    reply hands out an answer, a withheld fact or a planted value."""
+    @classmethod
+    def setUpClass(cls):
+        cls.conn, cls.V = built(1912)
+        cls.langs = [("en", plot.localised(), cls.conn)]
+        for lang in g.LANGS[1:]:
+            lconn, P, _ = g.build_lang(cls.conn, cls.V, lang, *g.language(lang))
+            cls.langs.append((lang, P, lconn))
+
+    def test_shape_and_ids(self):
+        for k, ms in plot.MISSES.items():
+            ids = [m["id"] for m in ms]
+            self.assertEqual(len(ids), len(set(ids)), k)
+            for m in ms:
+                self.assertRegex(m["id"], r"^[a-z_]+$")
+                self.assertEqual(len({"query", "values"} & set(m)), 1, m["id"])
+                self.assertNotIn("LIMIT", m.get("query", ""), "a tie would hash one row of several")
+                self.assertTrue(m["reply"].isascii() and len(m["reply"]) <= 160 and "clerk" in m["reply"], m["id"])
+                self.assertNotRegex(m["reply"].lower(), r"close|the other one|\b(one|two|three|four|five|six|seven) (others|left|remain)", m["id"])
+        self.assertEqual([g.shape(self.V, ch) for ch in plot.CHAPTERS],
+                         "number name other other name number number name other name number name".split())   # a plate, a trunk, an address: other
+
+    def test_hashes_never_meet_an_accepted_answer_and_values_stay_out_of_the_file(self):
+        for lang, P, conn in self.langs:
+            js = g.chapters_json(self.V, "learn", P, conn=conn)
+            raw = json.dumps(js, ensure_ascii=False)
+            code = set(js["part2_code_sha256"])
+            for ch, c in zip(P.CHAPTERS, js["chapters"]):
+                for q, src in [(c, ch)] + ([(c["step1"], ch["step1"])] if "step1" in c else []):
+                    m = q["misses"]
+                    self.assertEqual(m["ids"], [x["id"] for x in src["misses"]])
+                    self.assertEqual(sorted(set(m["sha256"].values())), list(range(len(m["ids"]))), "%s %d: every miss matches something" % (lang, ch["n"]))
+                    self.assertFalse(set(m["sha256"]) & (set(q["answer_sha256"]) | set(c["answer_sha256"]) | set(q.get("eve_sha256", [])) | code), (lang, ch["n"]))
+                self.assertNotIn("misses", json.dumps(c["howto"]))
+            self.assertNotRegex(raw, r'"(query|values)"')   # no miss query or value ships, only hashes and replies
+        self.assertNotIn("misses", json.dumps(g.chapters_json(built(7)[1], mode="compete")))   # learn only
+        self.assertNotIn("shape", json.dumps(g.chapters_json(self.V)["chapters"][0]))   # and only with the database at hand
+
+    def test_a_miss_that_matches_nothing_or_too_much_fails_the_build(self):
+        ch = dict(n=2, misses=[dict(id="gone", query="SELECT guest_name FROM hotel_register WHERE floor = 99", reply="x")])
+        with self.assertRaisesRegex(AssertionError, "matches nothing"):
+            g.miss_hashes(self.conn, self.V, ch, [], True)
+        ch["misses"][0]["query"] = "SELECT guest_name FROM hotel_register"
+        with self.assertRaisesRegex(AssertionError, "matches \\d+ values"):
+            g.miss_hashes(self.conn, self.V, ch, [], True)
+        ch["misses"][0] = dict(id="answer", values=["{neighbour}"], reply="x")   # only the answer itself: nothing of its own
+        with self.assertRaisesRegex(AssertionError, "matches nothing"):
+            g.miss_hashes(self.conn, self.V, ch, g.answer_forms(self.V["neighbour"], True), True)
+        ok = g.miss_hashes(self.conn, self.V, dict(n=2, misses=[dict(id="a", values=["Mr. Han Solo"], reply="x"), dict(id="b", values=["Mr. Han Solo", "Mlle Cosette"], reply="y")]), [], True)
+        self.assertEqual(sorted(ok["sha256"].values()), [0, 0, 1, 1], "a value belongs to the first miss that yields it")
+
+    def test_date_short_is_short_and_within_date_forms(self):
+        short = g.date_short(19120519)
+        self.assertLess(len(short), 45)
+        self.assertLessEqual(set(short), set(g.date_forms(19120519)))
+        for w in ["19120519", "1912-05-19", "19/05/1912", "19 May 1912", "19", "le 19 mai", "19 de mayo de 1912"]:
+            self.assertIn(g.normalise(w), short, w)
+
+    def test_no_reply_gives_an_answer_a_withheld_fact_or_a_planted_value(self):
+        V = self.V
+        needles = lambda ch: [n.format(**V).lower() for d in ch.get("discovery", []) for n in ([d["must_contain"]] if isinstance(d.get("must_contain"), str) else d.get("must_contain", []))]
+        planted = {str(x).lower() for v in V.values() for x in (v if isinstance(v, (list, tuple)) else [v]) if len(str(x)) >= 3}
+        answers = {f for ch in plot.CHAPTERS for f in g.answer_forms(V[ch["answer_key"]], g.is_name(ch))} | set(g.date_short(V["theft_date"])) - {"18"}
+        for lang, P, conn in self.langs:
+            js = g.chapters_json(V, "learn", P, conn=conn)["chapters"]
+            for ch, c in zip(P.CHAPTERS, js):
+                for q in [ch] + ([ch["step1"]] if "step1" in ch else []):
+                    for m in q["misses"]:
+                        low, words = m["reply"].lower(), " %s " % g.normalise(m["reply"])
+                        for n in {x for later in P.CHAPTERS[ch["n"] - 1:] for x in needles(later)} | planted:   # this chapter's withheld facts and later ones
+                            self.assertNotIn(n, low, "%s chapter %d %s" % (lang, ch["n"], m["id"]))
+                        for a in answers:
+                            self.assertNotIn(" %s " % a, words, "%s chapter %d %s names an answer" % (lang, ch["n"], m["id"]))
+                        self.assertNotRegex(m["reply"], r"\d", "%s chapter %d %s: no number in a reply" % (lang, ch["n"], m["id"]))
+            self.assertEqual({k: [m["id"] for m in ms] for k, ms in plot.MISSES.items()},
+                             {**{c["n"]: c["misses"]["ids"] for c in js}, "1step": js[0]["step1"]["misses"]["ids"]}, lang)
 
 
 class Translated(unittest.TestCase):
