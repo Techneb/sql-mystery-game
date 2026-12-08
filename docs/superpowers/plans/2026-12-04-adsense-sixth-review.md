@@ -32,6 +32,8 @@ Ordered by evidence and cost. Steps 1 and 2 are in this repo; step 3 belongs to 
 3. **Home page as the showcase** (Supermain, alephb-site). A plain top navigation bar (Articles, The Clerk's Handbook,
    The Ritz Affair, About), real paragraphs saying what AlephB is, the handbook presented as the main content, links
    to the articles. Reviewers judge the root and sample a few links from it.
+   Changed 2026-12-08 (owner): the home page opens with The Ritz Affair (alephb-site 26efd4b); the handbook stays in
+   the top nav and footer only. Kept as is for the sixth review; its recrawl was requested 2026-12-08.
 4. **Consolidate, do not add.** No new pages this round. Check the root sitemap and the learn sitemap list only pages
    worth reading; consider noindex on near-duplicate pages if an audit finds any (Supermain for the root).
 5. **Wait, then request.** Once 1-3 are live, check Search Console shows the home page recrawled; request the sixth

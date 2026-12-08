@@ -345,8 +345,7 @@ fifth refusal (2026-12-03). On 2026-12-08 the Supermain cut alephb.uk's home pag
 (alephb-site 26efd4b); the same day Claude requested its recrawl in Search Console (last crawl had been 4 Dec): 35 pages
 indexed, all three sitemaps read, the 3 "crawled, not indexed" are new Spanish handbook pages of 6 Dec, the 4 noindex
 are the desk and bridge as intended. The sixth review is requested about 2026-12-22 to 12-29 by the owner (a scheduled
-check reminds them). Note for the owner: the new home page leads with the game, where the sixth-review plan made the
-handbook the main content. The owner applied to Carbon Ads on 2026-12-04 (no answer yet; Carbon wants exclusivity).
+check reminds them). The owner keeps this game-first home page for the sixth review (2026-12-08). The owner applied to Carbon Ads on 2026-12-04 (no answer yet; Carbon wants exclusivity).
 The LinkedIn post (`docs/drafts/2026-12-07-linkedin-post.*`) waits for AdSense approval; refresh its GA figures first.
 Analytics of 2026-12-07: about 45 users a day and falling, chapter I 651 opened / 240 solved, chapter II 202 / 97.
 Open notes for the owner on the translations: Spanish "caballero" for both knight and gentleman, "encargado de noche",
