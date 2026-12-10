@@ -72,6 +72,7 @@ export default {
   "Not yet earned.": "Aún sin conseguir.",
   "Badges, {n} new": "Insignias, {n} nuevas",
   "Badges": "Insignias",
+  "Click to see all your badges.": "Haz clic para ver todas tus insignias.",
   "The code is accepted. Ganimard has gone home. You have not.": "La clave es correcta. Ganimard se ha ido a casa. Tú no.",
   "That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read.": "Esa no es la clave. Cuatro palabras, la primera STOP, en un telegrama que nadie debía leer.",
   "Correct. Ganimard writes the date on the folder. Now find its report.": "Correcto. Ganimard escribe la fecha en la carpeta. Ahora encuentra su informe.",

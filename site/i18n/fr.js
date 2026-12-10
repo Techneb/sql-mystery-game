@@ -78,6 +78,7 @@ export default {
   "Not yet earned.": "Pas encore obtenue.",
   "Badges, {n} new": "Médailles (nouvelles : {n})",
   "Badges": "Médailles",
+  "Click to see all your badges.": "Cliquez pour voir toutes vos médailles.",
   "The code is accepted. Ganimard has gone home. You have not.": "Le code est accepté. Ganimard est rentré chez lui. Pas vous.",
   "That is not the code. Four words, the first of them STOP, in a telegram nobody was meant to read.":
     "Ce n'est pas le code. Quatre mots, dont le premier est STOP, dans un télégramme que personne ne devait lire.",

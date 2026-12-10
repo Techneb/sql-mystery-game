@@ -374,6 +374,8 @@ body:has(#consent:not([hidden])) #landing { padding-bottom: 110px; }
 @media (min-width: 1400px) { body:has(#landing:not([hidden])) .consent { right: auto; width: calc(50vw - 340px); } }
 .toast { background: var(--ink); color: var(--paper); padding: 8px 12px; border-left: 4px solid var(--gold); border-radius: var(--r-panel); animation: slidein .4s ease-out both; max-width: 320px; }
 .toast b { color: var(--gold); }
+.badge-toast { cursor: pointer; }
+.toast-more { display: block; margin-top: 4px; font-size: 12px; opacity: .75; text-decoration: underline; }
 
 /* certificate and print */
 #certificate { display: none; }

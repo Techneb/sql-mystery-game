@@ -319,8 +319,9 @@ function toast(text, title) {
 function award(list) {
   list.forEach((b, i) => {
     state.badges.push(b.name); track("badge", { name: b.name });
-    const el = document.createElement("div"); el.className = "toast"; el.innerHTML = "<b>" + t("Badge: {name}", { name: esc(t(b.name)) }) + "</b><br>" + esc(t(b.text));
-    $("toasts").appendChild(el); setTimeout(() => el.remove(), 5000 + i * 400);   // stagger so a badge burst doesn't vanish as one block
+    const el = document.createElement("div"); el.className = "toast badge-toast"; el.innerHTML = "<b>" + t("Badge: {name}", { name: esc(t(b.name)) }) + "</b><br>" + esc(t(b.text)) + '<span class="toast-more">' + t("Click to see all your badges.") + "</span>";
+    btnLike(el, () => { el.remove(); $("btn-badges").click(); });   // the Badges panel is the toasts' history (owner, 2026-12-10)
+    $("toasts").appendChild(el); setTimeout(() => el.remove(), 8000 + i * 400);   // stagger so a badge burst doesn't vanish as one block
   });
   if (list.length) { save(state); markBadges(); schedulePush(); }
 }
