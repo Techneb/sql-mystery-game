@@ -334,24 +334,24 @@ handbook review (Part 1) and bakery v2 with twenty exercises (Part 2) of `2026-1
 Since then (2026-10-21/25): Nick's video (2026-10-21), the GA monitoring desk (Global, Game, Handbook, Pivot table),
 GA on the handbook, the site's own dialogs, and the Strix audit and its fixes, and Tab completion in both terminals (2026-10-25: tables, columns and the strict terminal's functions, revealed tables only).
 
-**Open right now (2026-12-08, evening).** Everything is deployed (main at 8092395); the repo has only `main` and no
-sub-session is running. Shipped today: the chapter II drop-off study's fixes (objective "Who slept there that night?" and a
-Where-to-look line on what sleeping there means, EN/FR/ES, b5ff4f8), a handbook section on a period that covers a day
-(dates-times, new bakery table `staff_leave`, merge 61e5524), prepared replies to likely wrong answers in all twelve learn
-chapters (38e285b, GA `answer_miss`), and the desk monitoring review's fixes (14cecf3, backend redeployed on the same URL;
-the two leftovers, the phone menu dot and dead font names, 8092395). A scheduled task remeasures chapter II on 2026-12-22
-09:30 London (`~/.claude/scheduled-tasks/ritz-chapter2-remeasure/`). Ads are paused since 2026-12-04 after AdSense's
-fifth refusal (2026-12-03). On 2026-12-08 the Supermain cut alephb.uk's home page to open with The Ritz Affair
-(alephb-site 26efd4b); the same day Claude requested its recrawl in Search Console (last crawl had been 4 Dec): 35 pages
-indexed, all three sitemaps read, the 3 "crawled, not indexed" are new Spanish handbook pages of 6 Dec, the 4 noindex
-are the desk and bridge as intended. The sixth review is requested about 2026-12-22 to 12-29 by the owner (a scheduled
-check reminds them). The owner keeps this game-first home page for the sixth review (2026-12-08). The owner applied to Carbon Ads on 2026-12-04 (no answer yet; Carbon wants exclusivity).
-The LinkedIn post (`docs/drafts/2026-12-07-linkedin-post.*`) waits for AdSense approval; refresh its GA figures first.
-Analytics of 2026-12-07: about 45 users a day and falling, chapter I 651 opened / 240 solved, chapter II 202 / 97.
-Open notes for the owner on the translations: Spanish "caballero" for both knight and gentleman, "encargado de noche",
-the Spanish film lines. The first creator email (Stephen) went out 2026-11-22; the other 23 wait. Waiting on the owner:
-a look at the desk's Game view with real data (not seen since the monitoring fixes); a full forgot-password test with a
-real account. Not verified end to end since the module split: a real compete season.
+**Open right now (2026-12-12).** Everything is deployed (main at 519e59c); the repo has only `main`. Since the
+2026-12-08 checkpoint: a badge toast now opens the Badges panel, which serves as the toasts' history, and stays 8 s
+(player feedback, 519e59c). The owner posted on LinkedIn on 2026-12-08 (https://lnkd.in/p/eZ8xapq9; LinkedIn: 2,139
+impressions, 1,351 members reached); GA sees at most 9 users from linkedin.com (EU consent and in-app browsers hide the
+rest), and the one change that lasted is the handbook at 44-47 sessions a day against 27 before
+(`docs/drafts/2026-12-09-linkedin-traffic.md`). Search Console's email of 2026-12-08 (domain property): the redirects
+are the old mystery.alephb.uk pages, the noindex pages the desk, the canonicals correct; the one 404,
+alephb.uk/ritz-affair.html (the article's name before 2026-10-31), stays a 404 (owner, 2026-12-11: a forwarding file
+would shadow alephb.uk/ritz-affair -> the game, and the apex is not proxied by Cloudflare, so no redirect rule).
+mystery.alephb.uk, the address in Nick's video (800K+ views on Instagram), must stay up with its bridge. A scheduled
+task remeasures chapter II on 2026-12-22 09:30 London (`~/.claude/scheduled-tasks/ritz-chapter2-remeasure/`). Ads are
+paused since 2026-12-04 after AdSense's fifth refusal; the owner requests the sixth review about 2026-12-22 to 12-29
+(a scheduled check reminds them), keeping the game-first alephb.uk home page (alephb-site 26efd4b). The owner applied
+to Carbon Ads on 2026-12-04 (no answer yet; Carbon wants exclusivity). Open notes for the owner on the translations:
+Spanish "caballero" for both knight and gentleman, "encargado de noche", the Spanish film lines. The first creator
+email (Stephen) went out 2026-11-22; the other 23 wait. Waiting on the owner: a look at the desk's Game view with
+real data; a full forgot-password test with a real account. Not verified end to end since the module split: a real
+compete season.
 
 ## 8. Backlog (not scheduled)
 
