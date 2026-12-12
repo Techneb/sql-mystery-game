@@ -203,3 +203,19 @@ Game starts were back to normal on the 9th, after the dip on the 8th. Exercise r
 ### Conclusion
 
 GA can see at most 9 users from LinkedIn and about 20 extra users a day on 8-9 Dec, and those extra users were mostly US schools. LinkedIn's own figures (1,351 members reached) are still the only measure of the post's reach. The handbook's extra 15-20 sessions a day over 8-10 Dec are the one change that lasted. GA can't tell how many of them came from the post.
+
+## Update 2026-12-12 (GA through 11 Dec, LinkedIn reread)
+
+LinkedIn post analytics, about 4 days after posting: 2,471 impressions (33% in network, 67% out), 1,564 members reached, 31 profile views, 5 followers, 31 reactions, 1 comment, 8 saves, 1 send. There's still no link-click figure.
+
+GA active users per day (device rows added up; tablets are 0-2):
+
+| Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 | **8** | **9** | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Users | 102 | 83 | 72 | 84 | 48 | 46 | 77 | **95** | **111** | 67 | 69 |
+| Desktop | 61 | 49 | 38 | 49 | 29 | 23 | 59 | 65 | **86** | 54 | 45 |
+| New users | 72 | 66 | 51 | 64 | 33 | 33 | 47 | 80 | **87** | 49 | 55 |
+
+`linkedin.com / referral` shows up now: 6 sessions on the 9th, 4 on the 10th and 2 on the 11th, so **12 sessions in all** (none on the 8th). Most LinkedIn clicks probably reach GA as direct, or not at all (consent, in-app browser).
+
+The 9th, a full day now, is the period's peak: 111 users, 86 of them on desktop. Not all of that is LinkedIn: `teams.public.onecdn.static.microsoft / referral` also sent about 9 sessions on the 9th and some on the 8th, 10th and 11th, which looks like the game shared in a Teams class or workplace. The rise on 8-9 Dec over the weekday baseline (about 85) is roughly 10 + 26 = **about 35 extra users across two days**. That is an upper bound for the post. By the 10th it was back to baseline.

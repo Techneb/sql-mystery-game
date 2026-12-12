@@ -336,9 +336,10 @@ GA on the handbook, the site's own dialogs, and the Strix audit and its fixes, a
 
 **Open right now (2026-12-12).** Everything is deployed (main at 519e59c); the repo has only `main`. Since the
 2026-12-08 checkpoint: a badge toast now opens the Badges panel, which serves as the toasts' history, and stays 8 s
-(player feedback, 519e59c). The owner posted on LinkedIn on 2026-12-08 (https://lnkd.in/p/eZ8xapq9; LinkedIn: 2,139
-impressions, 1,351 members reached); GA sees at most 9 users from linkedin.com (EU consent and in-app browsers hide the
-rest), and the one change that lasted is the handbook at 44-47 sessions a day against 27 before
+(player feedback, 519e59c). The owner posted on LinkedIn on 2026-12-08 (https://lnkd.in/p/eZ8xapq9; LinkedIn on 12 Dec: 2,471
+impressions, 1,564 members reached, 31 reactions, 8 saves; no link-click count on a personal post); GA: at most about
+35 extra users on 8-9 Dec (peak 111 on the 9th, part of it a Teams share), back to normal by the 10th, 12 sessions
+from linkedin.com; the handbook had its best days, Investigate presses did not rise: a few engaged visitors, no wave
 (`docs/drafts/2026-12-09-linkedin-traffic.md`). Search Console's email of 2026-12-08 (domain property): the redirects
 are the old mystery.alephb.uk pages, the noindex pages the desk, the canonicals correct; the one 404,
 alephb.uk/ritz-affair.html (the article's name before 2026-10-31), stays a 404 (owner, 2026-12-11: a forwarding file
