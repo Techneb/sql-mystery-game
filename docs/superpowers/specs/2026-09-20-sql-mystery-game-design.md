@@ -787,6 +787,9 @@ compete season.
   agency addresses (Matt Mike, Arjay) included, only once ads are active; the school is not named.
   Changed 2026-11-22 (owner): the first email, to Stephen, sent before ads are live, with the link to Nick's Instagram
   video; the other 23 still wait.
+  Owner, 2026-12-12: the other 23 wait for AdSense's verdict on the sixth review (requested 22-29 Dec). Once ads
+  are approved, Claude refreshes the drafts (creators still active, latest posts, current GA figure, French and
+  Spanish, wrong-answer replies, sign-in) and the owner sends them; refused again, the owner decides.
 - ~~Handbook ideas from SQLBolt~~ Done 2026-10-18 (owner asked to implement them): sqlbolt.com, a free 18-lesson SQL tutorial, is a
   complement, not a rival. Ideas worth taking, never its text or exercises: (a) a page on `UNION` / `INTERSECT` /
   `EXCEPT`, which the handbook does not cover; (b) a findable "order of execution" page or anchor (only mentioned
